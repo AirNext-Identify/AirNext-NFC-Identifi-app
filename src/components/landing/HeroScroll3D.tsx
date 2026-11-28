@@ -1,12 +1,15 @@
 import BrandText from '../BrandText';
 import { useEffect, useRef, useState } from 'react';
 import {
-  motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform,
+  AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform,
   type MotionValue,
 } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { sanitizeSlug } from '../../lib/freeBio';
+import { setWantedSlug } from '../../lib/wantedSlug';
 import { QRCodeSVG } from 'qrcode.react';
-import { Camera, ChevronDown, Globe, MessageCircle, Nfc, Play, Star, UserPlus } from 'lucide-react';
+import { ArrowRight, Camera, ChevronDown, Globe, MessageCircle, Nfc, Play, Star, UserPlus } from 'lucide-react';
 
 /**
  * Hero da landing — "Seu link na bio, do seu jeito, com um toque."
@@ -270,6 +273,94 @@ function Ring({ p, start }: { p: MV; start: number }) {
 }
 
 /* ───────────── componente principal ───────────── */
+/* ───────────── "Quem já usa": a palavra troca sozinha ───────────── */
+const QUEM_USA = [
+  'influenciadores', 'criadores', 'restaurantes', 'bares', 'barbearias', 'nail designers',
+  'pizzarias', 'hamburguerias', 'professores', 'profissionais', 'empresas', 'artistas',
+];
+
+function QuemJaUsa({ reduce }: { reduce: boolean }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const t = window.setInterval(() => setI(n => (n + 1) % QUEM_USA.length), 2200);
+    return () => window.clearInterval(t);
+  }, [reduce]);
+
+  return (
+    <div className="mt-4 lg:mt-6">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6e6e73] lg:text-xs">Quem já usa</p>
+      {/* Leitores de tela recebem a frase inteira; a palavra animada fica escondida deles. */}
+      <p className="sr-only">
+        O link na bio de criadores, artistas, empresas, restaurantes, professores e de quem mais tiver algo para mostrar.
+      </p>
+      <p aria-hidden className="mt-1 text-[17px] font-semibold leading-snug text-[#1d1d1f] lg:text-2xl">
+        O link na bio de{' '}
+        <span className="relative inline-block min-w-[1ch] align-bottom text-[#0071e3]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={QUEM_USA[i]}
+              className="inline-block"
+              initial={reduce ? false : { y: '60%', opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={reduce ? { opacity: 0 } : { y: '-60%', opacity: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {QUEM_USA[i]}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/* ───────────── Cadastro direto no hero: escolhe o endereço e segue ───────────── */
+function ClaimAddress() {
+  const nav = useNavigate();
+  const { user } = useAuth();
+  const [slug, setSlug] = useState('');
+
+  const go = (e: React.FormEvent) => {
+    e.preventDefault();
+    // O endereço escolhido acompanha a pessoa até o cadastro e o assistente (/comecar).
+    setWantedSlug(slug);
+    nav(user ? '/comecar' : '/register');
+  };
+
+  return (
+    <form onSubmit={go} className="mx-auto mt-4 w-full max-w-md lg:mx-0 lg:mt-7 lg:max-w-xl" aria-label="Criar meu link">
+      <label htmlFor="hero-slug" className="mb-1.5 block text-left text-[12px] font-semibold text-[#6e6e73] lg:text-sm">
+        Seu próximo endereço
+      </label>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <div className="flex min-h-[48px] flex-1 items-center rounded-full border border-black/10 bg-white pl-4 pr-3 shadow-sm focus-within:border-[#0071e3] focus-within:ring-2 focus-within:ring-[#0071e3]/25">
+          <span className="select-none text-[15px] font-medium text-[#6e6e73]">onne.link/</span>
+          <input
+            id="hero-slug"
+            value={slug}
+            onChange={(e) => setSlug(sanitizeSlug(e.target.value))}
+            placeholder="seu-nome"
+            inputMode="url"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={30}
+            className="min-w-0 flex-1 bg-transparent py-3 text-[15px] font-semibold text-[#1d1d1f] placeholder:font-normal placeholder:text-[#a1a1a6] focus:outline-none"
+          />
+        </div>
+        <button
+          type="submit"
+          className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0071e3] px-6 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(0,113,227,0.8)] transition hover:bg-[#0077ed] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
+        >
+          Criar meu onne.link
+          <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -295,11 +386,6 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
   const chipY = useTransform(p, [0.62, 0.67], [10, 0]);
   const cueOp = useTransform(p, [0, 0.07], [1, 0]);
 
-  const btnPrimary =
-    'group inline-flex items-center gap-3 rounded-full bg-[#1d1d1f] px-6 py-3 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(0,0,0,0.6)] transition hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1d1f]';
-  const btnGhost =
-    'inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/[0.04] px-6 py-3 text-[15px] font-semibold text-[#1d1d1f] transition hover:bg-black/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1d1f]';
-
   return (
     <section id="top" aria-label="AirNext: seu link na bio com página personalizada, NFC e QR Code" className="acc-neon relative bg-[#fbfbfd] text-[#1d1d1f]">
       <div ref={wrapRef} className={reduce ? 'relative' : 'relative h-[320svh] lg:h-[340svh]'}>
@@ -321,31 +407,27 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
                 <Nfc size={13} className="text-ap-link" /> Link na bio · NFC · QR Code
               </p>
 
-              <h1 className="text-[clamp(2rem,min(9.5vw,5.6svh),4.6rem)] font-bold leading-[1.04] tracking-[-0.045em] lg:text-[clamp(2.8rem,4.7vw,4.9rem)]">
-                <motion.span className="block" style={{ opacity: w1 }}>Seu link na bio,</motion.span>
-                <motion.span className="block" style={{ opacity: w2 }}>completo e</motion.span>
-                <motion.span className="block" style={{ opacity: w3 }}>do seu jeito.</motion.span>
+              <h1 className="text-[clamp(1.75rem,min(8.4vw,4.9svh),3.6rem)] font-bold leading-[1.06] tracking-[-0.04em] lg:text-[clamp(2.4rem,3.9vw,4.1rem)]">
+                <motion.span className="block" style={{ opacity: w1 }}>Sua identidade,</motion.span>
+                <motion.span className="block" style={{ opacity: w2 }}>seus conteúdos e</motion.span>
+                <motion.span className="block" style={{ opacity: w3 }}>seu público em um só lugar.</motion.span>
                 <span className="sr-only"> Página personalizada em árvore de links, com NFC e QR Code. Atendemos Balneário Camboriú, Itajaí e região.</span>
               </h1>
 
-              <p className="mx-auto mt-3 max-w-md text-[15px] font-medium leading-snug text-[#424245] lg:mx-0 lg:mt-6 lg:max-w-xl lg:text-xl lg:leading-relaxed">
-                Monte seu perfil AirNext, escolha o que quer mostrar e use o link na bio.
+              <QuemJaUsa reduce={!!reduce} />
+
+              <p className="mx-auto mt-2 max-w-md text-[14px] font-medium leading-snug text-[#424245] lg:mx-0 lg:mt-3 lg:max-w-xl lg:text-lg lg:leading-relaxed">
+                Link em destaque, personalização e números de 30 dias já no Free.
               </p>
-              <p className="ai-definition mt-4 hidden max-w-xl text-base leading-relaxed text-[#6e6e73] md:block">
+              <p className="ai-definition sr-only">
                 Uma página personalizada em árvore de links: WhatsApp, Instagram, Pix, cardápio, avaliações e o que mais você quiser. Quem toca no seu cartão NFC ou lê o QR Code abre tudo na hora, sem app e sem bateria.
               </p>
 
-              <div className="mt-4 flex flex-wrap justify-center gap-3 lg:mt-8 lg:justify-start">
-                <Link to="/register" className={btnPrimary}>
-                  Montar meu perfil
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition group-hover:bg-white/30">
-                    <ChevronDown size={14} />
-                  </span>
-                </Link>
-                <a href="#entenda-recursos" className={btnGhost}>
-                  <Play size={15} /> Ver como funciona
-                </a>
-              </div>
+              <ClaimAddress />
+
+              <a href="#entenda-recursos" className="mx-auto mt-3 inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[#0071e3] hover:underline lg:mx-0 lg:text-sm">
+                <Play size={13} aria-hidden="true" /> Ver como funciona
+              </a>
             </div>
 
             {/* cena 3D */}

@@ -27,7 +27,7 @@ const AirNextHighlightsSection = lazy(() => import('../components/landing/AirNex
 const ServicosSection = lazy(() => import('../components/landing/ServicosSection'));
 const PetStorySection = lazy(() => import('../components/landing/PetStorySection'));
 const TagShowcaseSection = lazy(() => import('../components/landing/TagShowcaseSection'));
-import FloatingProfileCta from '../components/landing/FloatingProfileCta';
+import { ParaQuemDropdown, ParaQuemAccordion } from '../components/landing/ParaQuemMenu';
 const InsightsSection = lazy(() => import('../components/landing/InsightsSection'));
 import {
   ChevronRight, ShoppingBag, Nfc, QrCode,
@@ -874,6 +874,7 @@ export default function LandingPage() {
             >
               <ShoppingBag size={14} aria-hidden="true" /> Loja
             </Link>
+            <ParaQuemDropdown dark={navDark} />
             {links.map(l => (
               <a
                 key={l.label}
@@ -1003,6 +1004,7 @@ export default function LandingPage() {
               </Link>
 
               <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto px-2 no-scrollbar">
+                <ParaQuemAccordion dark={isDark} onNavigate={() => setMobileOpen(false)} />
                 {links.map(l => (
                   <a key={l.label} href={l.href} onClick={(e) => goToSection(e, l.href)} className={`text-lg font-semibold py-3 border-b ${isDark ? 'border-white/10 text-white' : 'border-gray-100 text-gray-900'} flex items-center justify-between`}>
                     {l.label} <ChevronRight size={18} className={isDark ? 'text-gray-500' : 'text-gray-400'} />
@@ -1072,8 +1074,6 @@ export default function LandingPage() {
 
       {/* Sacola e pedidos — mesma da Loja */}
       <SacolaDrawer isDark={isDark} lockScroll={false} />
-
-      <FloatingProfileCta hidden={cookieBannerVisible || mobileOpen || searchOpen} />
 
       <main>
         {/* --- Hero: palco 3D com scroll (celular se aproxima da tag NFC) --- */}
