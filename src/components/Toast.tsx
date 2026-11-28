@@ -13,10 +13,10 @@ const icons: Record<ToastType, React.ElementType> = {
 const colors: Record<ToastType, string> = {
   success: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
   error: 'text-red-400 bg-red-500/10 border-red-500/20',
-  info: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
+  info: 'text-neon-400 bg-neon-500/10 border-neon-500/20',
   copy: 'text-brand-400 bg-brand-500/10 border-brand-500/20',
-  share: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
-  warning: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
+  share: 'text-neon-400 bg-neon-500/10 border-neon-500/20',
+  warning: 'text-orange-400 bg-orange-500/10 border-orange-500/20',
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

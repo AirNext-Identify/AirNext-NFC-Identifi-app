@@ -21,6 +21,7 @@ const SECTIONS = [
   { id: 'seus-dados', label: 'Seus dados' },
   { id: 'como-usamos', label: 'Como usamos' },
   { id: 'compartilhamento', label: 'Compartilhamento' },
+  { id: 'infraestrutura', label: 'Onde ficam os dados' },
   { id: 'protecao', label: 'Proteção' },
   { id: 'controles', label: 'Seus controles' },
   { id: 'perfis', label: 'Perfis especiais' },
@@ -52,8 +53,6 @@ export default function PrivacyPolicyPage() {
           <LegalCard title="Controlador" icon={<FileText className="h-4 w-4" />}>
             <p>
               <strong className="text-zinc-800">{LEGAL_CONFIG.legalName}</strong>
-              <br />
-              Nome fantasia: {LEGAL_CONFIG.companyName}
               {LEGAL_CONFIG.cnpj ? (
                 <>
                   <br />
@@ -80,7 +79,7 @@ export default function PrivacyPolicyPage() {
               {LEGAL_CONFIG.dataControllerName ? (
                 <>
                   <br />
-                  Responsável: {LEGAL_CONFIG.dataControllerName}
+                  Responsável: {LEGAL_CONFIG.dataControllerName}{LEGAL_CONFIG.dataControllerRole ? `, ${LEGAL_CONFIG.dataControllerRole}` : ''}
                 </>
               ) : null}
             </p>
@@ -230,6 +229,51 @@ export default function PrivacyPolicyPage() {
       </LegalSectionBlock>
 
       <LegalSectionBlock
+        id="infraestrutura"
+        title="Onde ficam os dados e quem responde por eles"
+        lead="Transparência sobre a infraestrutura que sustenta a AirNext."
+      >
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong className="text-zinc-800">Armazenamento:</strong> os dados das contas, dos perfis e dos arquivos
+            enviados ficam na infraestrutura do <strong className="text-zinc-800">{LEGAL_CONFIG.dataHost}</strong>{' '}
+            (banco de dados, autenticação e armazenamento de arquivos).
+          </li>
+          <li>
+            <strong className="text-zinc-800">Hospedagem do site:</strong> o site da AirNext é hospedado na{' '}
+            <strong className="text-zinc-800">{LEGAL_CONFIG.siteHost}</strong>.
+          </li>
+          <li>
+            <strong className="text-zinc-800">Gestão e responsabilidade:</strong> a plataforma é gerida por{' '}
+            <strong className="text-zinc-800">{LEGAL_CONFIG.dataControllerName}</strong>, {LEGAL_CONFIG.dataControllerRole},
+            em nome da {LEGAL_CONFIG.legalName}. É a AirNext quem responde perante você pelo tratamento dos seus dados.
+          </li>
+          <li>
+            <strong className="text-zinc-800">Papel dos provedores:</strong> {LEGAL_CONFIG.dataHost} e {LEGAL_CONFIG.siteHost}{' '}
+            são prestadores de infraestrutura. Eles tratam dados apenas para hospedar e operar o serviço, seguindo as
+            próprias políticas de segurança e as nossas instruções.
+          </li>
+          <li>
+            <strong className="text-zinc-800">Localização:</strong> dependendo da região contratada junto aos provedores,
+            os dados podem ser armazenados ou processados fora do Brasil, observadas as exigências da legislação de
+            proteção de dados.
+          </li>
+        </ul>
+        <p>
+          Adotamos medidas técnicas e administrativas razoáveis para proteger as informações, mas nenhum sistema é
+          totalmente imune a falhas. Por isso, use uma senha forte e não a compartilhe. Para exercer seus direitos ou
+          tirar dúvidas, escreva para{' '}
+          <a
+            className="font-medium text-zinc-900 underline-offset-2 hover:underline"
+            href={`mailto:${LEGAL_CONFIG.privacyEmail}`}
+          >
+            {LEGAL_CONFIG.privacyEmail}
+          </a>
+          .
+        </p>
+      </LegalSectionBlock>
+
+      <LegalSectionBlock
         id="protecao"
         title="Como protegemos suas informações"
         lead="Adotamos medidas técnicas e organizacionais razoáveis — sem prometer segurança absoluta na internet."
@@ -330,7 +374,7 @@ export default function PrivacyPolicyPage() {
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-semibold text-zinc-900">{p.name}</h3>
                 {'sensitive' in p && p.sensitive && (
-                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                  <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-orange-700">
                     Atenção
                   </span>
                 )}
@@ -339,7 +383,7 @@ export default function PrivacyPolicyPage() {
             </div>
           ))}
         </div>
-        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-5 sm:p-6">
+        <div className="rounded-2xl border border-orange-200/80 bg-orange-50/50 p-5 sm:p-6">
           <h3 className="text-sm font-semibold text-zinc-900">Kids, Senior e TEA</h3>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-600">
             <li>O usuário ou responsável escolhe as informações.</li>

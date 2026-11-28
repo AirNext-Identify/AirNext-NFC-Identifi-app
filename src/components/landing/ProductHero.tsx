@@ -3,6 +3,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { AnimatePresence } from 'framer-motion';
 import { Nfc, ZoomIn } from 'lucide-react';
 import ImageLightbox from './ImageLightbox';
+import BrandText from '../BrandText';
 
 interface Props {
   images: string[];
@@ -66,7 +67,7 @@ export default function ProductHero({ images, name, isDark }: Props) {
 
       <div className="pointer-events-none absolute top-6 left-6 z-10 flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/45 backdrop-blur-sm text-white">
         <Nfc size={13} />
-        <span style={{ fontFamily: "'Lobster', cursive" }} className="text-xs tracking-wide leading-none translate-y-[1px]">AirNext</span>
+        <BrandText className="text-xs tracking-wide translate-y-[1px]" />
       </div>
 
       <AnimatePresence>

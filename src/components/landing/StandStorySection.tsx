@@ -74,11 +74,11 @@ const IMPACT = [
 const INTEGRATIONS = [
   { icon: Star, name: 'Avaliações Google', text: 'Abre direto a tela de avaliar o seu negócio.', color: '#fbbc04' },
   { icon: Wifi, name: 'Wi-Fi', text: 'Conexão rápida para o cliente, sem digitar senha.', color: '#34c759' },
-  { icon: UtensilsCrossed, name: 'Cardápio e catálogo', text: 'Produtos e serviços sempre atualizados.', color: '#ff9500' },
+  { icon: UtensilsCrossed, name: 'Cardápio e catálogo', text: 'Produtos e serviços sempre atualizados.', color: '#FF8A1F' },
   { icon: Camera, name: 'Instagram', text: 'Seguidores novos a um toque de distância.', color: '#e1306c' },
   { icon: MessageCircle, name: 'WhatsApp', text: 'Atendimento e pedidos direto na conversa.', color: '#25d366' },
-  { icon: Globe, name: 'Site', text: 'Leve o cliente para a página que importa.', color: '#0a84ff' },
-  { icon: MapPin, name: 'Localização', text: 'Rota e horários de funcionamento.', color: '#ff453a' },
+  { icon: Globe, name: 'Site', text: 'Leve o cliente para a página que importa.', color: '#2997ff' },
+  { icon: MapPin, name: 'Localização', text: 'Rota e horários de funcionamento.', color: '#86D10A' },
   { icon: Wallet, name: 'Pix', text: 'Dados de pagamento sempre à mão.', color: '#32ade6' },
 ];
 
@@ -128,7 +128,7 @@ function StandHero() {
             aria-hidden={!showTitle}
             className={stack}
           >
-            <p className="eyebrow text-[#8ab4f8] mb-3 sm:mb-4">AirNext Stand</p>
+            <p className="eyebrow text-[var(--accent-text)] mb-3 sm:mb-4">AirNext Stand</p>
             <h2 className="text-[clamp(1.9rem,8.2vw,4.75rem)] font-bold tracking-[-0.035em] leading-[1.04]">
               O seu balcão<br />agora conversa<br />com o cliente.
             </h2>
@@ -180,7 +180,7 @@ function StandChapters() {
   const [active, setActive] = useState(0);
 
   return (
-    <section className="relative bg-[#050505] text-white py-14 md:py-28">
+    <section className="acc-coral on-dark relative bg-[#050505] text-white py-14 md:py-28">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-8 lg:gap-20">
         {/* Foto fixa (somente desktop) */}
         <div className="hidden lg:block lg:order-2">
@@ -247,7 +247,7 @@ const CARD = 'flex min-h-[460px] w-full flex-col rounded-[28px] p-7 sm:min-h-[52
 
 function StandChange() {
   return (
-    <section className="relative bg-[#f5f5f7] text-[#1d1d1f] py-20 md:py-28 overflow-hidden">
+    <section className="acc-coral on-light relative bg-[#f5f5f7] text-[#1d1d1f] py-20 md:py-28 overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 28 }}
@@ -268,7 +268,7 @@ function StandChange() {
           <ul className="space-y-4 mt-auto">
             {BEFORE.map((t) => (
               <li key={t} className="flex gap-3 text-[15px] text-[#6e6e73] leading-snug">
-                <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[#ff3b30]/10 flex items-center justify-center"><X size={12} className="text-[#ff3b30]" /></span>
+                <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-zinc-500/15 flex items-center justify-center"><X size={12} className="text-zinc-400" /></span>
                 {t}
               </li>
             ))}
@@ -290,7 +290,7 @@ function StandChange() {
 
         {IMPACT.map(({ icon: Icon, title, text }, i) => {
           const dark = i === 1;
-          const color = ['#ff9f0a', '#0a84ff', '#30d158'][i];
+          const color = ['#4DB5FF', '#69A30B', '#2997ff'][i];
           return (
             <div key={title} className={`${CARD} ${dark ? 'bg-[#1d1d1f] text-white' : 'bg-white'}`}>
               <h3 className="text-[32px] sm:text-[36px] font-semibold leading-[1.08] tracking-tight">{title}</h3>
@@ -349,9 +349,9 @@ function StandIntegrations({ whatsapp, onBuy }: Props) {
       <div className="max-w-6xl mx-auto px-6 mt-14 md:mt-20">
         <div className="rounded-[32px] px-6 py-14 md:py-20 text-center bg-[#f5f5f7]">
           <div className="flex items-center justify-center gap-3 mb-6" aria-hidden="true">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0a84ff] text-white"><Nfc size={20} /></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ap-btn text-ap-btn-fg"><Nfc size={20} /></span>
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1d1d1f] text-white"><QrCode size={20} /></span>
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#bf5af2] text-white"><Palette size={20} /></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ap-btn text-ap-btn-fg"><Palette size={20} /></span>
           </div>
           <h3 className="text-[clamp(2rem,4.5vw,3.25rem)] font-semibold tracking-tight leading-[1.1] mb-4">
             Leve o AirNext Stand<br className="hidden sm:block" /> para o seu balcão.
@@ -362,7 +362,7 @@ function StandIntegrations({ whatsapp, onBuy }: Props) {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={onBuy}
-              className="rounded-full bg-[#0071e3] px-7 py-3 text-[17px] font-medium text-white transition-colors hover:bg-[#0077ed]"
+              className="rounded-full bg-ap-btn px-7 py-3 text-[17px] font-medium text-ap-btn-fg transition-colors hover:bg-ap-btn-hover min-h-[48px]"
             >
               Comprar
             </button>
@@ -370,9 +370,9 @@ function StandIntegrations({ whatsapp, onBuy }: Props) {
               href={`https://wa.me/${whatsapp}?text=${msg}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full px-5 py-3 text-[17px] font-medium text-[#0066cc] hover:underline"
+              className="btn-neon-ghost btn-wa-neon group"
             >
-              Falar no WhatsApp <ChevronRight size={18} />
+              <MessageCircle size={18} /> Falar no WhatsApp <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" />
             </a>
           </div>
         </div>

@@ -74,6 +74,8 @@ export interface Product {
   productLine?: 'STANDARD' | 'GOOGLE';
   /** Destino do QR (somente GOOGLE). */
   redirectUrl?: string;
+  /** Id do produto principal ao qual este está vinculado (abre o mesmo que ele). */
+  linkedTo?: string;
 }
 
 export interface Lot {
@@ -177,6 +179,7 @@ export type AdminModule =
   | 'dashboard'
   | 'customers'
   | 'orders'
+  | 'financeiro'
   | 'stickers'
   | 'feedbacks'
   | 'products'
@@ -192,6 +195,6 @@ export type AdminModule =
 
 /** Módulos válidos do painel (usado para abrir direto por #endereço e no botão voltar do navegador). */
 export const ADMIN_MODULES: AdminModule[] = [
-  'dashboard', 'orders', 'feedbacks', 'customers', 'products', 'lots', 'nfc',
+  'dashboard', 'orders', 'financeiro', 'feedbacks', 'customers', 'products', 'lots', 'nfc',
   'labels', 'stickers', 'validity', 'notifications', 'analytics', 'guide', 'settings',
 ];

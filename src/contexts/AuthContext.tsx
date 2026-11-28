@@ -111,6 +111,12 @@ interface Ctx {
   /** Troca o destino do QR de uma plaquinha Google (sem reimprimir). */
   updateGoogleRedirect: (productId: string, url: string) => Promise<{ ok: boolean; error?: string }>;
   setupProfile: (data: any) => Promise<{ ok: boolean; error?: any }>;
+  /** Só confere o código (não grava nada no produto). */
+  checkActivationCode: (code: string) => Promise<{ ok: boolean; line?: 'GOOGLE' | 'STANDARD'; error?: string }>;
+  /** Último passo: ativa o produto e grava o perfil numa única operação atômica. */
+  completeActivation: (input: {
+    code: string; category: string; profile_data: Record<string, any>; slug: string; theme: string; visibility?: string;
+  }) => Promise<{ ok: boolean; product?: any; error?: string; reason?: string }>;
 
   updateProfile: (productId: string, data: any) => Promise<{ ok: boolean; error?: any }>;
   updateTheme: (productId: string, theme: string) => Promise<void>;
@@ -133,6 +139,21 @@ interface Ctx {
   consentStatus: ConsentStatus;
   refreshConsents: () => Promise<ConsentStatus>;
 }
+
+const ACTIVATION_REASONS: Record<string, string> = {
+  not_found: 'Código inválido ou não encontrado',
+  already_yours: 'Este produto já está ativado na sua conta',
+  unavailable: 'Este código já foi ativado em outra conta',
+  not_ready: 'Este produto ainda não foi liberado para ativação. Fale com o suporte AirNext.',
+  blocked: 'Este produto está bloqueado. Fale com o suporte AirNext.',
+  cancelled: 'Este produto foi cancelado. Fale com o suporte AirNext.',
+  expired: 'Este produto está expirado. Fale com o suporte AirNext.',
+  not_authenticated: 'Usuário não autenticado',
+  too_many_attempts: 'Muitas tentativas com código inválido. Aguarde alguns minutos e tente novamente.',
+  slug_taken: 'Esse endereço de perfil já está em uso. Escolha outro (volte ao passo 1).',
+  invalid_data: 'Alguns dados do perfil são inválidos. Revise os passos e tente de novo.',
+  google_url_required: 'Este código é de uma plaquinha AirNext Google. Volte e digite o código novamente.',
+};
 
 const AuthContext = createContext<Ctx | undefined>(undefined);
 
@@ -715,6 +736,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: true, product: data.product };
   }, [user, loadUserData]);
 
+  const checkActivationCode = useCallback(async (code: string) => {
+    if (!user) return { ok: false, error: 'Usuário não autenticado' };
+    const { data, error } = await supabase.rpc('check_activation_code', {
+      p_code: code.trim().replace(/\s+/g, '').toUpperCase(),
+    });
+    if (error) return { ok: false, error: error.message };
+    if (!data?.ok) return { ok: false, error: ACTIVATION_REASONS[data?.reason as string] || 'Não foi possível validar o código' };
+    return { ok: true, line: data.line === 'GOOGLE' ? 'GOOGLE' as const : 'STANDARD' as const };
+  }, [user]);
+
+  const completeActivation = useCallback(async (input: {
+    code: string; category: string; profile_data: Record<string, any>; slug: string; theme: string; visibility?: string;
+  }) => {
+    if (!user) return { ok: false, error: 'Usuário não autenticado' };
+    const consentsOk = await hasCurrentRequiredConsents(user.id);
+    if (!consentsOk) {
+      return { ok: false, error: 'Aceite a Política de Privacidade e os Termos de Uso antes de ativar o produto.' };
+    }
+    // Uma única chamada: status, user_id, activated_at, slug, category, theme e
+    // profile_data são gravados juntos, com where status = 'DISPONIVEL'.
+    const { data, error } = await supabase.rpc('complete_activation', {
+      p_code: input.code.trim().replace(/\s+/g, '').toUpperCase(),
+      p_category: input.category,
+      p_profile_data: input.profile_data,
+      p_slug: input.slug,
+      p_theme: input.theme,
+      p_visibility: input.visibility ?? 'public',
+    });
+    if (error) return { ok: false, error: error.message };
+    if (!data?.ok) {
+      const reason = data?.reason as string;
+      return { ok: false, reason, error: ACTIVATION_REASONS[reason] || 'Não foi possível ativar o produto' };
+    }
+
+    // profiles é só espelho (products é a fonte oficial): falha aqui não desfaz a ativação.
+    const { error: profileError } = await supabase.from('profiles').upsert({
+      user_id: user.id,
+      product_id: data.product.id,
+      profile_type: input.category,
+      name: input.profile_data?.nome || input.profile_data?.nomeEmpresa || '',
+      bio: input.profile_data?.bio || '',
+      public_slug: input.slug,
+      email: user.email,
+      visible: (input.visibility ?? 'public') === 'public',
+    }, { onConflict: 'user_id' });
+    if (profileError) console.error('Falha ao sincronizar profiles:', profileError);
+
+    await loadUserData(user.id);
+    return { ok: true, product: data.product };
+  }, [user, loadUserData]);
+
   const updateGoogleRedirect = useCallback(async (productId: string, url: string) => {
     if (!user) return { ok: false, error: 'Usuário não autenticado' };
     const clean = normalizeGoogleReviewUrl(url);
@@ -1130,7 +1202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading, hasProfile, adminUsers, adminProducts, feedbacks, adminDataLoaded,
     blockedReason, clearBlockedReason,
     consentStatus, refreshConsents,
-    login, register, updateAccount, sendPasswordReset, loginWithGoogle, logout, activateProduct, updateGoogleRedirect, setupProfile,
+    login, register, updateAccount, sendPasswordReset, loginWithGoogle, logout, activateProduct, checkActivationCode, completeActivation, updateGoogleRedirect, setupProfile,
     updateProfile, updateTheme, updateVisibility, getPublicProfile, loadProducts, loadAdminData,
     markNotificationsRead, deleteNotification, clearAllNotifications, requestAccountDeletion, recordVisit,
     adminCreateBatch, adminBlockProduct,
@@ -1138,7 +1210,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user, allProducts, googleProducts, visits, notifications, unreadCount, loading, hasProfile,
     adminUsers, adminProducts, feedbacks, adminDataLoaded, blockedReason, clearBlockedReason,
     consentStatus, refreshConsents,
-    login, register, updateAccount, sendPasswordReset, loginWithGoogle, logout, activateProduct, updateGoogleRedirect, setupProfile, updateProfile,
+    login, register, updateAccount, sendPasswordReset, loginWithGoogle, logout, activateProduct, checkActivationCode, completeActivation, updateGoogleRedirect, setupProfile, updateProfile,
     updateTheme, updateVisibility, loadProducts, loadAdminData,
     markNotificationsRead, deleteNotification, clearAllNotifications, requestAccountDeletion,
     adminCreateBatch, adminBlockProduct,

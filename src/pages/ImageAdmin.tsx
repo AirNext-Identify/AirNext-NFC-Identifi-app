@@ -106,15 +106,15 @@ function MediaSlotRow({
           <h3 className="text-white font-bold text-sm flex items-center gap-2">
             {slot.label}
             {slot.flexibleMedia && (
-              <span className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#0071e3]/20 text-[#4da3ff]">
+              <span className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#4DB5FF]/20 text-[#7CC8FF]">
                 Foto ou vídeo
               </span>
             )}
           </h3>
           {savedFlash && <span className="text-xs text-green-400 font-semibold">Salvo ✓</span>}
-          {uploading && <span className="text-xs text-[#4da3ff] font-semibold">Enviando...</span>}
+          {uploading && <span className="text-xs text-[#7CC8FF] font-semibold">Enviando...</span>}
         </div>
-        <p className="text-[#0071e3] text-xs font-semibold mb-1">Tamanho recomendado: {slot.recommendedSize}</p>
+        <p className="text-[var(--accent-text)] text-xs font-semibold mb-1">Tamanho recomendado: {slot.recommendedSize}</p>
         <p className="text-gray-400 text-xs mb-3 leading-relaxed">{slot.note}</p>
         {errorMsg && <p className="text-red-400 text-xs mb-3">{errorMsg}</p>}
 
@@ -129,9 +129,9 @@ function MediaSlotRow({
                 ? 'Colar link (URL) da foto ou do vídeo...'
                 : isVideo ? 'Colar link (URL) do novo vídeo (.mp4)...' : 'Colar link (URL) da nova imagem...'
             }
-            className="flex-1 min-w-0 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-[#0071e3]"
+            className="flex-1 min-w-0 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-[#4DB5FF]"
           />
-          <button onClick={handleUrlSave} disabled={uploading} className="bg-[#0071e3] hover:bg-[#0077ed] disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-xl transition whitespace-nowrap active:scale-[0.98]">
+          <button onClick={handleUrlSave} disabled={uploading} className="bg-[#4DB5FF] hover:bg-[#7CC8FF] disabled:opacity-50 text-black text-sm font-semibold px-4 py-3 rounded-xl transition whitespace-nowrap active:scale-[0.98] min-h-[48px]">
             Usar link
           </button>
         </div>
@@ -218,7 +218,7 @@ export default function ImageAdmin() {
                 <button
                   key={slot.id}
                   onClick={() => scrollToSlot(slot.id)}
-                  className="flex items-center gap-1.5 bg-[#0071e3]/10 hover:bg-[#0071e3]/20 border border-[#0071e3]/30 text-[#4da3ff] text-xs font-semibold px-3 py-1.5 rounded-full transition active:scale-[0.98]"
+                  className="flex items-center gap-1.5 bg-[#4DB5FF]/10 hover:bg-[#4DB5FF]/20 border border-[#4DB5FF]/30 text-[#7CC8FF] text-xs font-semibold px-3 py-1.5 rounded-full transition active:scale-[0.98]"
                 >
                   🎬 {slot.label}
                 </button>
@@ -235,7 +235,7 @@ export default function ImageAdmin() {
                 <button
                   key={slot.id}
                   onClick={() => scrollToSlot(slot.id)}
-                  className="flex items-center gap-1.5 bg-[#0071e3]/10 hover:bg-[#0071e3]/20 border border-[#0071e3]/30 text-[#4da3ff] text-xs font-semibold px-3 py-1.5 rounded-full transition active:scale-[0.98]"
+                  className="flex items-center gap-1.5 bg-[#4DB5FF]/10 hover:bg-[#4DB5FF]/20 border border-[#4DB5FF]/30 text-[#7CC8FF] text-xs font-semibold px-3 py-1.5 rounded-full transition active:scale-[0.98]"
                 >
                   ▶ {slot.label}
                 </button>

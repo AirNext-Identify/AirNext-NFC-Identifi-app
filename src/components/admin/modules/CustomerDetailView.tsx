@@ -105,7 +105,7 @@ export function CustomerDetailView({
   const statusConfig: Record<CustomerStatus, { label: string; color: string; dot: string }> = {
     Ativo: { label: 'Ativo', color: 'bg-emerald-500/10 text-emerald-400', dot: 'bg-emerald-500' },
     Bloqueado: { label: 'Bloqueado', color: 'bg-red-500/10 text-red-400', dot: 'bg-red-500' },
-    Suspenso: { label: 'Suspenso', color: 'bg-yellow-500/10 text-yellow-400', dot: 'bg-yellow-500' },
+    Suspenso: { label: 'Suspenso', color: 'bg-orange-500/10 text-orange-400', dot: 'bg-orange-500' },
     Inativo: { label: 'Inativo', color: 'bg-zinc-500/10 text-zinc-400', dot: 'bg-zinc-500' },
   };
   const cfg = statusConfig[customer.status];
@@ -180,7 +180,7 @@ export function CustomerDetailView({
               onClick={() => setActiveTab(tab.id)}
               title={tab.label}
               className={`flex shrink-0 items-center gap-2 rounded-t-xl px-3 py-2.5 text-sm font-medium transition-colors sm:px-4 ${
-                activeTab === tab.id ? 'border-b-2 border-indigo-500 text-zinc-100' : 'text-zinc-500 hover:text-zinc-300'
+                activeTab === tab.id ? 'border-b-2 border-neon-500 text-zinc-100' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -239,7 +239,7 @@ export function CustomerDetailView({
                   placeholder="Adicionar observação..."
                   className="h-10 flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-zinc-700"
                 />
-                <button onClick={handleAddNote} className="shrink-0 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600">
+                <button onClick={handleAddNote} className="shrink-0 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
                   Adicionar
                 </button>
               </div>
@@ -292,7 +292,7 @@ export function CustomerDetailView({
             <div className="relative space-y-6 pl-4 before:absolute before:left-1.5 before:top-2 before:h-full before:w-px before:bg-zinc-800">
               {customerLogs.map((log) => (
                 <div key={log.id} className="relative min-w-0">
-                  <span className="absolute -left-[21px] top-1.5 h-3 w-3 rounded-full border-2 border-zinc-900 bg-indigo-500" />
+                  <span className="absolute -left-[21px] top-1.5 h-3 w-3 rounded-full border-2 border-zinc-900 bg-neon-500" />
                   <p className="text-sm font-medium text-zinc-200">{log.action}</p>
                   <p className="break-words text-xs text-zinc-500">{formatDateTime(log.performedAt)} • {log.performedBy}</p>
                   <p className="mt-1 break-words text-sm text-zinc-400">{log.details}</p>

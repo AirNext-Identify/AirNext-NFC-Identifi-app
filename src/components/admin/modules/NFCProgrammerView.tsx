@@ -20,15 +20,20 @@ import { SearchBar } from '@/components/admin/ui/SearchBar';
 import { Badge } from '@/components/admin/ui/Badge';
 import { EmptyState } from '@/components/admin/ui/EmptyState';
 import { Modal } from '@/components/admin/ui/Modal';
+import { WriteReceipt, type WriteReceiptData } from '@/components/admin/modules/WriteReceipt';
 import { cn, formatDateTime } from '@/lib/adminUtils';
 import { isWebNFCSupported, programNFCTag, readNFCTag, formatNFCTag, describeNFCError, getNFCDiagnostics, type NFCReadResult } from '@/lib/nfc';
 import { DEFAULT_LABEL_OPTIONS, loadPrinted, printLabels, savePrinted } from '@/lib/labels';
-import type { Lot, Product, NFCProgrammingRecord } from '@/types/admin';
+import { ChipInfoCard } from '@/components/admin/modules/ChipInfoCard';
+import { extractNfcUuid } from '@/lib/chipLink';
+import type { Lot, Product, NFCProgrammingRecord, Customer } from '@/types/admin';
 
 interface NFCProgrammerViewProps {
   products: Product[];
   lots: Lot[];
   nfcRecords: NFCProgrammingRecord[];
+  /** Clientes (opcional): usado para mostrar o dono do chip em "Ler chip". */
+  customers?: Customer[];
   onProgram: (productId: string, success: boolean, meta?: { serialNumber?: string }) => void | Promise<void>;
   /** Apaga os dados de gravação de um produto (volta para "Não programado"). */
   onResetProduct?: (productId: string) => Promise<boolean>;
@@ -48,18 +53,21 @@ interface NFCProgrammerViewProps {
 
 type ScanStatus = 'idle' | 'waiting' | 'writing' | 'verifying' | 'success' | 'error';
 
-export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onResetProduct, onClearFailed, preselectedLotId, onLotConsumed, preselectedProductId, onProductConsumed, appUrl, onUpdateAppUrl }: NFCProgrammerViewProps) {
+export function NFCProgrammerView({ products, lots, nfcRecords, customers, onProgram, onResetProduct, onClearFailed, preselectedLotId, onLotConsumed, preselectedProductId, onProductConsumed, appUrl, onUpdateAppUrl }: NFCProgrammerViewProps) {
   const [mode, setMode] = useState<'single' | 'continuous' | 'manual'>('single');
   const [search, setSearch] = useState('');
   const [selectedLot, setSelectedLot] = useState<string>('');
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [status, setStatus] = useState<ScanStatus>('idle');
   const [statusMessage, setStatusMessage] = useState<string>('');
-  const [lastResult, setLastResult] = useState<{ product: Product; success: boolean; serialNumber?: string } | null>(null);
+  const [lastResult, setLastResult] = useState<{ product: Product; success: boolean; serialNumber?: string; receipt?: WriteReceiptData } | null>(null);
   const [continuousRunning, setContinuousRunning] = useState(false);
   const [pausedProduct, setPausedProduct] = useState<Product | null>(null);
   const [recordedModalOpen, setRecordedModalOpen] = useState(false);
   const [urlEditorOpen, setUrlEditorOpen] = useState(false);
+  // Janela automática com todos os dados do chip logo após gravar (para o operador anotar).
+  const [receiptModal, setReceiptModal] = useState<{ product: Product; receipt: WriteReceiptData } | null>(null);
+  const receiptResolveRef = useRef<(() => void) | null>(null);
   const cancelRef = useRef(false);
   // Seriais dos chips já gravados e validados nesta sessão: impede gravar o
   // produto seguinte POR CIMA do chip anterior (que ainda está encostado).
@@ -132,9 +140,25 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
     return availableProducts.filter((p) => p.lotId === selectedLot);
   }, [availableProducts, selectedLot]);
 
+  /** Abre a janela com os dados do chip gravado. Resolve quando o operador fecha (usado no modo contínuo). */
+  const showReceipt = useCallback((product: Product, receipt?: WriteReceiptData) => {
+    if (!receipt) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      receiptResolveRef.current = resolve;
+      setReceiptModal({ product, receipt });
+    });
+  }, []);
+
+  const closeReceipt = () => {
+    setReceiptModal(null);
+    const resolve = receiptResolveRef.current;
+    receiptResolveRef.current = null;
+    resolve?.();
+  };
+
   /** Executa a gravação real via Web NFC. Nunca simula. Sucesso = o Chrome confirmou o write(). */
   const runProgramCycle = useCallback(
-    async (product: Product): Promise<{ success: boolean; serialNumber?: string }> => {
+    async (product: Product): Promise<{ success: boolean; serialNumber?: string; receipt?: WriteReceiptData }> => {
       setActiveProduct(product);
 
       if (!supported) {
@@ -153,14 +177,24 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
         }
         setStatus('success');
         setStatusMessage('Chip gravado com sucesso. Pode afastar o chip.');
-        return { success: true, serialNumber: result.serialNumber };
+        const receipt: WriteReceiptData = {
+          activationCode: product.activationCode,
+          internalCode: product.internalCode,
+          uuid: product.uuid,
+          lotCode: lots.find((l) => l.id === product.lotId)?.code,
+          url: result.url,
+          serialNumber: result.serialNumber,
+          writtenAt: new Date().toISOString(),
+          strategy: result.strategy,
+        };
+        return { success: true, serialNumber: result.serialNumber, receipt };
       } catch (err) {
         setStatus('error');
         setStatusMessage(describeNFCError(err));
         return { success: false };
       }
     },
-    [supported]
+    [supported, lots]
   );
 
   // ─── Modo contínuo: grava um chip, registra no banco e segue para o próximo.
@@ -185,7 +219,7 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
     if (supported) {
       await onProgram(product.id, result.success, { serialNumber: result.serialNumber });
     }
-    setLastResult({ product, success: result.success, serialNumber: result.serialNumber });
+    setLastResult({ product, success: result.success, serialNumber: result.serialNumber, receipt: result.receipt });
 
     if (!result.success) {
       // Falhou: interrompe e aguarda decisão do operador.
@@ -197,7 +231,11 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
 
     setPausedProduct(null);
     queueIndexRef.current = index + 1;
-    await delay(1200);
+    // Mostra os dados do chip gravado e ESPERA o operador anotar e fechar a janela
+    // antes de seguir para o próximo chip.
+    await showReceipt(product, result.receipt);
+    if (cancelRef.current) return;
+    await delay(600);
     if (cancelRef.current) return;
     await processAt(index + 1);
   };
@@ -233,11 +271,13 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
     if (supported) {
       await onProgram(product.id, result.success, { serialNumber: result.serialNumber });
     }
-    setLastResult({ product, success: result.success, serialNumber: result.serialNumber });
+    setLastResult({ product, success: result.success, serialNumber: result.serialNumber, receipt: result.receipt });
+    if (result.success) void showReceipt(product, result.receipt);
   };
 
   const stopContinuous = () => {
     cancelRef.current = true;
+    if (receiptResolveRef.current) closeReceipt();
     setContinuousRunning(false);
     setStatus('idle');
     setStatusMessage('');
@@ -277,7 +317,7 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
   return (
     <div className="space-y-6 p-4 sm:p-6">
       <SupportBanner supported={supported} />
-      <ChipReaderCard supported={supported} />
+      <ChipReaderCard supported={supported} products={products} lots={lots} nfcRecords={nfcRecords} customers={customers} />
 
       {/* Barra de resumo + atalhos: contador de gravados/pendentes, janela com
           os produtos já gravados (código, lote, data) e edição rápida da URL
@@ -289,10 +329,10 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
             <span className="text-sm font-semibold text-emerald-300">{recordedProducts.length}</span>
             <span className="text-xs text-emerald-400/80">gravados</span>
           </div>
-          <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 px-3 py-2">
-            <Radio className="h-4 w-4 text-amber-400" />
-            <span className="text-sm font-semibold text-amber-300">{availableProducts.length}</span>
-            <span className="text-xs text-amber-400/80">pendentes de gravação</span>
+          <div className="flex items-center gap-2 rounded-xl bg-orange-500/10 px-3 py-2">
+            <Radio className="h-4 w-4 text-orange-400" />
+            <span className="text-sm font-semibold text-orange-300">{availableProducts.length}</span>
+            <span className="text-xs text-orange-400/80">pendentes de gravação</span>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -327,7 +367,7 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
             onClick={() => { setMode('single'); stopContinuous(); }}
             className={cn(
               'flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium',
-              mode === 'single' ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'
+              mode === 'single' ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'
             )}
           >
             <Cpu className="h-4 w-4" /> Programação única
@@ -336,7 +376,7 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
             onClick={() => setMode('continuous')}
             className={cn(
               'flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium',
-              mode === 'continuous' ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'
+              mode === 'continuous' ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'
             )}
           >
             <Zap className="h-4 w-4" /> Modo contínuo
@@ -345,7 +385,7 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
             onClick={() => { setMode('manual'); stopContinuous(); }}
             className={cn(
               'flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium',
-              mode === 'manual' ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'
+              mode === 'manual' ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'
             )}
           >
             <Smartphone className="h-4 w-4" /> Manual (NFC Tools)
@@ -380,7 +420,7 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
               {filteredProducts.slice(0, 9).map((p) => {
                 const isActive = activeProduct?.id === p.id && isBusy;
                 return (
-                  <div key={p.id} className={cn('rounded-2xl border p-4 transition-all', isActive ? 'border-indigo-500 bg-indigo-500/5' : 'border-zinc-800 bg-zinc-900')}>
+                  <div key={p.id} className={cn('rounded-2xl border p-4 transition-all', isActive ? 'border-neon-500 bg-white/[0.07]' : 'border-zinc-800 bg-zinc-900')}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate font-medium text-zinc-200">{p.internalCode}</p>
@@ -388,7 +428,7 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1">
                         <Badge colorClass="bg-zinc-500/10 text-zinc-400">{lots.find((l) => l.id === p.lotId)?.code}</Badge>
-                        {p.productLine === 'GOOGLE' && <Badge colorClass="bg-amber-500/10 text-amber-400">Google</Badge>}
+                        {p.productLine === 'GOOGLE' && <Badge colorClass="bg-orange-500/10 text-orange-400">Google</Badge>}
                       </div>
                     </div>
                     <p className="mt-2 truncate text-xs text-zinc-500">{p.nfcUrl}</p>
@@ -396,7 +436,7 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
                       onClick={() => programSingle(p)}
                       disabled={isBusy || !supported}
                       title={!supported ? 'Abra este painel no Chrome para Android com NFC habilitado para gravar de verdade.' : undefined}
-                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-600 disabled:opacity-50"
+                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-neon-500 py-2 text-sm font-semibold text-white transition-colors hover:bg-neon-600 disabled:opacity-50"
                     >
                       {isActive ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radio className="h-4 w-4" />}
                       {isActive ? 'Gravando...' : !supported ? 'Gravação indisponível' : 'Ler e gravar NFC'}
@@ -451,12 +491,12 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
 
       {/* Pausa: a gravação falhou. O fluxo não avança sozinho — o operador tenta de novo ou pula este item. */}
       {pausedProduct && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-yellow-500/30 bg-yellow-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-orange-500/30 bg-orange-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-yellow-400" />
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-orange-400" />
             <div>
-              <p className="text-sm font-semibold text-yellow-300">Falha na gravação — o fluxo está pausado</p>
-              <p className="mt-0.5 text-xs text-yellow-400/80">
+              <p className="text-sm font-semibold text-orange-300">Falha na gravação — o fluxo está pausado</p>
+              <p className="mt-0.5 text-xs text-orange-400/80">
                 O chip de <strong>{pausedProduct.internalCode}</strong> não pôde ser gravado. Aproxime o mesmo chip
                 novamente e tente de novo, ou pule para o próximo.
               </p>
@@ -466,7 +506,7 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
             <button
               onClick={retryPaused}
               disabled={isBusy}
-              className="flex items-center gap-2 rounded-xl bg-yellow-500 px-4 py-2 text-sm font-semibold text-black hover:bg-yellow-400 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-black hover:bg-orange-400 disabled:opacity-50"
             >
               <Radio className="h-4 w-4" /> Tentar novamente
             </button>
@@ -482,11 +522,11 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
       )}
 
       {(isBusy || (mode === 'continuous' && continuousRunning)) && (
-        <div className="flex items-center gap-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/10 p-4">
-          <Loader2 className="h-5 w-5 animate-spin text-indigo-400" />
+        <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-4">
+          <Loader2 className="h-5 w-5 animate-spin text-zinc-300" />
           <div>
-            <p className="text-sm font-medium text-indigo-200">{activeProduct?.internalCode}</p>
-            <p className="text-xs text-indigo-300/70">{statusMessage}</p>
+            <p className="text-sm font-medium text-neon-200">{activeProduct?.internalCode}</p>
+            <p className="text-xs text-neon-300/70">{statusMessage}</p>
           </div>
         </div>
       )}
@@ -509,7 +549,8 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
                 <p className="mt-2 rounded-lg bg-zinc-950 px-3 py-2 text-xs text-red-300">Motivo: {statusMessage}</p>
               )}
               <p className="mt-2 truncate text-xs text-zinc-400">{lastResult.product.internalCode} • {lastResult.product.uuid}</p>
-              <p className="text-xs text-zinc-500">{formatDateTime(new Date().toISOString())}</p>
+              <p className="text-xs text-zinc-500">{formatDateTime(lastResult.receipt?.writtenAt || new Date().toISOString())}</p>
+              {lastResult.success && lastResult.receipt && <WriteReceipt data={lastResult.receipt} className="mt-3" />}
               {lastResult.success && (
                 <button
                   onClick={() => {
@@ -586,6 +627,45 @@ export function NFCProgrammerView({ products, lots, nfcRecords, onProgram, onRes
         )}
       </div>
 
+      <Modal
+        isOpen={!!receiptModal}
+        onClose={closeReceipt}
+        title="Chip gravado com sucesso"
+        description="Anote os dados abaixo. Pode afastar o chip do celular."
+        maxWidth="max-w-lg"
+      >
+        {receiptModal && (
+          <div className="space-y-3">
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-center">
+              <p className="text-[10px] uppercase tracking-widest text-emerald-400/80">Código de ativação</p>
+              <p className="font-mono text-3xl font-bold tracking-wider text-emerald-300">{receiptModal.receipt.activationCode}</p>
+              <p className="mt-1 text-xs text-zinc-400">Interno: <span className="font-mono text-zinc-200">{receiptModal.receipt.internalCode}</span></p>
+            </div>
+            <WriteReceipt data={receiptModal.receipt} />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  printLabels([receiptModal.product], { ...DEFAULT_LABEL_OPTIONS, baseUrl: appUrl });
+                  const printed = loadPrinted();
+                  printed.add(receiptModal.product.id);
+                  savePrinted(printed);
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2.5 text-sm font-medium text-zinc-200 hover:bg-zinc-800"
+              >
+                <Printer className="h-4 w-4" /> Imprimir etiqueta
+              </button>
+              <button
+                type="button"
+                onClick={closeReceipt}
+                className="flex-1 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-600"
+              >
+                {continuousRunning ? 'Anotei — próximo chip' : 'Anotei, fechar'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
       <RecordedProductsModal
         isOpen={recordedModalOpen}
         onClose={() => setRecordedModalOpen(false)}
@@ -619,11 +699,11 @@ function SupportBanner({ supported }: { supported: boolean }) {
     );
   }
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-yellow-500/20 bg-yellow-500/10 p-4">
-      <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-yellow-400" />
+    <div className="flex items-start gap-3 rounded-2xl border border-orange-500/20 bg-orange-500/10 p-4">
+      <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-orange-400" />
       <div>
-        <p className="text-sm font-medium text-yellow-300">Leitura/gravação NFC real indisponível neste dispositivo</p>
-        <p className="text-xs text-yellow-400/70">
+        <p className="text-sm font-medium text-orange-300">Leitura/gravação NFC real indisponível neste dispositivo</p>
+        <p className="text-xs text-orange-400/70">
           A Web NFC API funciona apenas no Google Chrome para Android com NFC habilitado, via HTTPS. Abra este painel em um
           smartphone Android compatível para gravar os chips fisicamente. Aqui a gravação fica bloqueada — nenhum dado falso é
           criado no painel.
@@ -720,7 +800,7 @@ function RecordedProductsModal({
                       {isLast && <Badge colorClass="bg-emerald-500/15 text-emerald-300">Gravado agora</Badge>}
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {p.productLine === 'GOOGLE' && <Badge colorClass="bg-amber-500/10 text-amber-400">Google</Badge>}
+                      {p.productLine === 'GOOGLE' && <Badge colorClass="bg-orange-500/10 text-orange-400">Google</Badge>}
                       <Badge colorClass="bg-zinc-500/10 text-zinc-400">{lotCode || 'Sem lote'}</Badge>
                     </div>
                   </div>
@@ -802,7 +882,7 @@ function UrlEditorModal({
               value={value}
               onChange={(e) => setValue(e.target.value)}
               placeholder="https://airnext.com.br"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2.5 pl-9 pr-3 text-sm text-zinc-100 outline-none focus:border-indigo-500"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2.5 pl-9 pr-3 text-sm text-zinc-100 outline-none focus:border-neon-500"
             />
           </div>
         </div>
@@ -814,7 +894,7 @@ function UrlEditorModal({
           <button
             onClick={handleSave}
             disabled={saving || !value.trim()}
-            className="flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:opacity-50 min-h-[48px]"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
             Salvar URL
@@ -826,7 +906,19 @@ function UrlEditorModal({
 }
 
 /** Leitor de teste: encosta um chip e mostra serial + conteúdo, sem gravar nada. */
-function ChipReaderCard({ supported }: { supported: boolean }) {
+function ChipReaderCard({
+  supported,
+  products,
+  lots,
+  nfcRecords,
+  customers,
+}: {
+  supported: boolean;
+  products: Product[];
+  lots: Lot[];
+  nfcRecords: NFCProgrammingRecord[];
+  customers?: Customer[];
+}) {
   const [state, setState] = useState<'idle' | 'reading' | 'done' | 'error'>('idle');
   const [info, setInfo] = useState<NFCReadResult | null>(null);
   const [error, setError] = useState('');
@@ -888,20 +980,30 @@ function ChipReaderCard({ supported }: { supported: boolean }) {
           {state === 'reading' ? 'Aproxime o chip...' : 'Ler chip'}
         </button>
       </div>
-      {state === 'done' && info && (
-        <div className="mt-3 space-y-1 rounded-xl bg-zinc-950 p-3 text-xs text-zinc-300">
-          <p>Serial: <span className="font-mono text-emerald-300">{info.serialNumber}</span></p>
-          {info.records.length === 0 ? (
-            <p className="text-zinc-500">Chip vazio (sem registros NDEF).</p>
-          ) : (
-            info.records.map((r, i) => (
-              <p key={i} className="break-all">
-                <span className="text-zinc-500">{r.recordType}:</span> {r.data || '(vazio)'}
-              </p>
-            ))
-          )}
-        </div>
-      )}
+      {state === 'done' && info && (() => {
+        // 1) pelo link /n/<uuid> gravado no chip; 2) pelo serial registrado numa gravação anterior.
+        let chipUuid: string | null = null;
+        for (const r of info.records) {
+          chipUuid = extractNfcUuid(r.data);
+          if (chipUuid) break;
+        }
+        let product = chipUuid ? products.find((p) => (p.uuid || '').toLowerCase() === chipUuid) : undefined;
+        if (!product && !chipUuid && info.serialNumber !== 'desconhecido') {
+          const rec = nfcRecords.find((r) => r.chipSerialNumber === info.serialNumber && r.status === 'Sucesso');
+          if (rec) product = products.find((p) => p.id === rec.productId);
+        }
+        const rec = product ? nfcRecords.find((r) => r.productId === product!.id && r.chipSerialNumber) : undefined;
+        return (
+          <ChipInfoCard
+            info={info}
+            product={product}
+            chipUuid={chipUuid}
+            lotCode={product ? lots.find((l) => l.id === product!.lotId)?.code : undefined}
+            customer={product?.customerId ? customers?.find((c) => c.id === product!.customerId) : undefined}
+            lastProgrammedSerial={rec?.chipSerialNumber}
+          />
+        );
+      })()}
       {state === 'error' && <p className="mt-3 rounded-xl bg-zinc-950 p-3 text-xs text-red-300">{error}</p>}
       {prep.msg && (
         <p className={cn('mt-3 rounded-xl bg-zinc-950 p-3 text-xs', prep.ok === false ? 'text-red-300' : prep.ok ? 'text-emerald-300' : 'text-zinc-300')}>{prep.msg}</p>
@@ -1001,7 +1103,7 @@ function ManualWriteCard({
       ) : !current ? (
         <p className="rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-300">Nenhum chip pendente neste lote. Tudo gravado!</p>
       ) : (
-        <div className="rounded-2xl border border-indigo-500/30 bg-indigo-500/5 p-4">
+        <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
             <span>Faltam <strong className="text-zinc-200">{ordered.length}</strong> neste lote{doneCount > 0 ? ` · ${doneCount} marcado(s) agora` : ''}</span>
             {lastDone && <span>Último: {lastDone}</span>}

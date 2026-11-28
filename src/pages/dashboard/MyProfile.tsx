@@ -27,7 +27,7 @@ import { QRCodeSVG } from 'qrcode.react';
 const THEMES: { id: ProfileTheme; label: string; bg: string }[] = [
   { id: 'escuro', label: 'Tesla', bg: 'bg-zinc-950' },
   { id: 'claro', label: 'Apple', bg: 'bg-zinc-100' },
-  { id: 'moderno', label: 'Indigo', bg: 'bg-gradient-to-br from-blue-600 via-violet-600 to-purple-700' },
+  { id: 'moderno', label: 'Indigo', bg: 'bg-gradient-to-br from-neon-600 via-neon-600 to-neon-700' },
   { id: 'minimalista', label: 'Minimal', bg: 'bg-white' },
   { id: 'empresarial', label: 'Business', bg: 'bg-slate-950' },
 ];
@@ -109,7 +109,7 @@ export default function MyProfile() {
     }
   }, [product?.id]);
 
-  if (!product) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-blue-400" /></div>;
+  if (!product) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-zinc-300" /></div>;
 
   const cat = product.category || 'PERSONAL';
   const fields = FIELDS[cat] || FIELDS.PERSONAL;
@@ -133,7 +133,7 @@ export default function MyProfile() {
     setOrder(newOrder);
   };
 
-  const inp = "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-blue-500/50 placeholder:text-zinc-700 transition-all";
+  const inp = "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-neon-500/50 placeholder:text-zinc-700 transition-all";
   const orderedFields = order.map(k => fields.find(f => f.key === k)).filter(Boolean) as FieldDef[];
   const initials = (form.nome || form.nomeEmpresa || 'A')[0]?.toUpperCase() || 'A';
 
@@ -146,7 +146,7 @@ export default function MyProfile() {
           <button onClick={() => setMobileMode('edit')} className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${mobileMode === 'edit' ? 'bg-white/10 text-white' : 'text-zinc-600'}`}>Editar</button>
           <button onClick={() => setMobileMode('preview')} className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${mobileMode === 'preview' ? 'bg-white/10 text-white' : 'text-zinc-600'}`}>Prévia</button>
         </div>
-        <button onClick={handleSave} disabled={isSaving} className="bg-blue-600 disabled:opacity-50 text-white px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 active:scale-95">
+        <button onClick={handleSave} disabled={isSaving} className="bg-neon-600 disabled:opacity-50 text-white px-4 py-3 rounded-full text-sm font-bold flex items-center gap-1.5 active:scale-95 min-h-[48px]">
           {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Salvar
         </button>
       </header>
@@ -158,7 +158,7 @@ export default function MyProfile() {
             <button onClick={() => navigate('/dashboard')} className="p-1.5 rounded-full hover:bg-white/5 text-zinc-400"><X className="h-5 w-5" /></button>
             <div><h1 className="text-sm font-bold text-white">Meu Perfil</h1><p className="text-[10px] text-zinc-600">Edite, organize e personalize</p></div>
           </div>
-          <button onClick={handleSave} disabled={isSaving} className="bg-blue-600 disabled:opacity-50 text-white px-5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 active:scale-95">
+          <button onClick={handleSave} disabled={isSaving} className="bg-neon-600 disabled:opacity-50 text-white px-5 py-3 rounded-full text-sm font-bold flex items-center gap-1.5 active:scale-95 min-h-[48px]">
             {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Salvar
           </button>
         </div>
@@ -179,7 +179,7 @@ export default function MyProfile() {
           {tab === 'info' && (
             <div className="space-y-6 fade-up">
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-                <div className="relative group h-16 w-16 rounded-2xl bg-zinc-800 border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden cursor-pointer hover:border-blue-500/50 shrink-0">
+                <div className="relative group h-16 w-16 rounded-2xl bg-zinc-800 border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden cursor-pointer hover:border-neon-500/50 shrink-0">
                   {form.foto ? <img src={form.foto} className="w-full h-full object-cover" /> : <Plus className="h-5 w-5 text-zinc-600" />}
                   <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={e => { const f = e.target.files?.[0]; if (f) { const r = new FileReader(); r.onload = () => setField('foto', r.result); r.readAsDataURL(f); } }} />
                 </div>
@@ -202,9 +202,9 @@ export default function MyProfile() {
 
           {tab === 'organizar' && (
             <div className="space-y-3 fade-up">
-              <div className="p-3.5 rounded-2xl bg-blue-500/5 border border-blue-500/10">
-                <p className="text-xs font-semibold text-blue-400">Arraste para reordenar</p>
-                <p className="text-[10px] text-blue-400/60 mt-0.5">Ative/desative cada bloco. As mudanças aparecem na prévia ao vivo.</p>
+              <div className="p-3.5 rounded-2xl bg-white/[0.07] border border-white/15">
+                <p className="text-xs font-semibold text-neon-400">Arraste para reordenar</p>
+                <p className="text-[10px] text-neon-400/60 mt-0.5">Ative/desative cada bloco. As mudanças aparecem na prévia ao vivo.</p>
               </div>
               {orderedFields.map(f => {
                 const isHidden = hiddenFields.includes(f.key);
@@ -214,7 +214,7 @@ export default function MyProfile() {
                     <GripVertical className="h-4 w-4 text-zinc-700 shrink-0" />
                     {f.icon ? <BrandIcon name={f.icon} className="w-5 h-5 shrink-0" /> : <div className="w-5 h-5 shrink-0" />}
                     <span className="text-sm font-medium text-white flex-1 min-w-0 truncate">{f.label}</span>
-                    <button onClick={() => toggleHidden(f.key)} className={`relative w-10 h-5 rounded-full transition-colors shrink-0 ${isHidden ? 'bg-zinc-700' : 'bg-blue-500'}`}>
+                    <button onClick={() => toggleHidden(f.key)} className={`relative w-10 h-5 rounded-full transition-colors shrink-0 ${isHidden ? 'bg-zinc-700' : 'bg-neon-500'}`}>
                       <div className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${isHidden ? 'translate-x-0.5' : 'translate-x-5'}`} />
                     </button>
                   </div>
@@ -229,10 +229,10 @@ export default function MyProfile() {
               <div className="grid grid-cols-2 gap-3">
                 {THEMES.map(t => (
                   <button key={t.id} onClick={() => updateTheme(product.id, t.id)}
-                    className={`group relative aspect-[4/3] rounded-2xl overflow-hidden border-2 transition-all ${product.theme === t.id ? 'border-blue-500 scale-[1.02]' : 'border-white/5 hover:border-white/10'}`}>
+                    className={`group relative aspect-[4/3] rounded-2xl overflow-hidden border-2 transition-all ${product.theme === t.id ? 'border-neon-500 scale-[1.02]' : 'border-white/5 hover:border-white/10'}`}>
                     <div className={`absolute inset-0 ${t.bg}`} />
                     <div className="absolute bottom-2 left-2"><p className="text-[10px] font-black text-white uppercase drop-shadow">{t.label}</p></div>
-                    {product.theme === t.id && <div className="absolute top-2 right-2 h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center"><CheckCircle2 className="h-3 w-3 text-white" /></div>}
+                    {product.theme === t.id && <div className="absolute top-2 right-2 h-5 w-5 bg-neon-500 rounded-full flex items-center justify-center"><CheckCircle2 className="h-3 w-3 text-white" /></div>}
                   </button>
                 ))}
               </div>
@@ -252,10 +252,10 @@ export default function MyProfile() {
                     const Ic = v.Icon;
                     return (
                       <button key={v.id} onClick={() => updateVisibility(product.id, v.id as any)}
-                        className={`w-full flex items-center gap-3 p-4 rounded-2xl border-2 transition-all text-left ${visibility === v.id ? 'border-blue-500 bg-blue-500/5' : 'border-white/5 hover:border-white/10'}`}>
-                        <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${visibility === v.id ? 'bg-blue-500/20 text-blue-400' : 'bg-white/5 text-zinc-500'}`}><Ic className="h-4 w-4" /></div>
+                        className={`w-full flex items-center gap-3 p-4 rounded-2xl border-2 transition-all text-left ${visibility === v.id ? 'border-neon-500 bg-white/[0.07]' : 'border-white/5 hover:border-white/10'}`}>
+                        <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${visibility === v.id ? 'bg-white/[0.07] text-zinc-300' : 'bg-white/5 text-zinc-500'}`}><Ic className="h-4 w-4" /></div>
                         <div className="flex-1 min-w-0"><p className="text-sm font-bold text-white">{v.label}</p><p className="text-[10px] text-zinc-500">{v.desc}</p></div>
-                        {visibility === v.id && <CheckCircle2 className="h-4 w-4 text-blue-400 shrink-0" />}
+                        {visibility === v.id && <CheckCircle2 className="h-4 w-4 text-zinc-300 shrink-0" />}
                       </button>
                     );
                   })}
@@ -266,7 +266,7 @@ export default function MyProfile() {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs font-bold text-zinc-600 uppercase tracking-wider ml-1 flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /> Localização (Maps)</p>
-                    <button onClick={() => toggleHidden('endereco')} className={`relative w-9 h-5 rounded-full transition-colors ${hiddenFields.includes('endereco') ? 'bg-zinc-700' : 'bg-blue-500'}`}>
+                    <button onClick={() => toggleHidden('endereco')} className={`relative w-9 h-5 rounded-full transition-colors ${hiddenFields.includes('endereco') ? 'bg-zinc-700' : 'bg-neon-500'}`}>
                       <div className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${hiddenFields.includes('endereco') ? 'translate-x-0.5' : 'translate-x-4'}`} />
                     </button>
                   </div>
@@ -300,14 +300,14 @@ export default function MyProfile() {
             title={product.slug ? 'Abrir perfil público em uma nova aba' : undefined}
             className={`w-full text-left rounded-[3rem] transition-all duration-500 ${product.slug ? 'cursor-pointer hover:scale-[1.015] active:scale-[0.99]' : 'cursor-default'} ${justSynced ? 'ring-4 ring-emerald-400/50' : 'ring-0 ring-transparent'}`}
           >
-            <div className="bg-[#0a0a0a] rounded-[3rem] border-[12px] border-[#1c1c1e] shadow-[0_0_100px_-30px_rgba(59,130,246,0.15)] overflow-hidden aspect-[9/19.5] relative ring-[0.5px] ring-white/5">
+            <div className="bg-[#0a0a0a] rounded-[3rem] border-[12px] border-[#1c1c1e] shadow-[0_0_100px_-30px_rgba(77,181,255,0.15)] overflow-hidden aspect-[9/19.5] relative ring-[0.5px] ring-white/5">
               <div className="absolute top-0 inset-x-0 h-10 z-[100] flex justify-center pt-3"><div className="w-[110px] h-[26px] bg-black rounded-full ring-[0.5px] ring-white/5" /></div>
               <div className="h-full overflow-y-auto hide-scrollbar">
                 <Preview form={form} order={order} hidden={hiddenFields} theme={product.theme} initials={initials} slug={product.slug} />
               </div>
             </div>
           </button>
-          <div className="flex items-center justify-center gap-2 mt-4"><Smartphone className="h-4 w-4 text-blue-500" /><p className="text-[10px] font-bold text-zinc-700 uppercase tracking-[.2em]">{product.slug ? 'Toque para abrir o perfil real' : 'Prévia ao Vivo'}</p></div>
+          <div className="flex items-center justify-center gap-2 mt-4"><Smartphone className="h-4 w-4 text-neon-500" /><p className="text-[10px] font-bold text-zinc-700 uppercase tracking-[.2em]">{product.slug ? 'Toque para abrir o perfil real' : 'Prévia ao Vivo'}</p></div>
         </div>
       </main>
     </div>
@@ -315,9 +315,9 @@ export default function MyProfile() {
 }
 
 function Preview({ form, order, hidden, theme, initials, slug }: any) {
-  const bg: Record<string, string> = { escuro: 'bg-zinc-950', claro: 'bg-zinc-50', moderno: 'bg-gradient-to-br from-blue-700 via-violet-700 to-purple-800', minimalista: 'bg-white', empresarial: 'bg-slate-950' };
-  const tx: Record<string, string> = { escuro: 'text-white', claro: 'text-zinc-900', moderno: 'text-white', minimalista: 'text-zinc-800', empresarial: 'text-white' };
-  const sb: Record<string, string> = { escuro: 'text-zinc-500', claro: 'text-zinc-500', moderno: 'text-white/70', minimalista: 'text-zinc-400', empresarial: 'text-slate-500' };
+  const bg: Record<string, string> = { escuro: 'bg-zinc-950', claro: 'bg-zinc-50', moderno: 'bg-gradient-to-br from-neon-400 via-neon-500 to-neon-600', minimalista: 'bg-white', empresarial: 'bg-slate-950' };
+  const tx: Record<string, string> = { escuro: 'text-white', claro: 'text-zinc-900', moderno: 'text-black', minimalista: 'text-zinc-800', empresarial: 'text-white' };
+  const sb: Record<string, string> = { escuro: 'text-zinc-500', claro: 'text-zinc-500', moderno: 'text-black/70', minimalista: 'text-zinc-400', empresarial: 'text-slate-500' };
   const card: Record<string, string> = { escuro: 'bg-white/5', claro: 'bg-zinc-100', moderno: 'bg-white/10', minimalista: 'bg-zinc-100', empresarial: 'bg-white/5' };
   const socialKeys = ['whatsapp', 'whatsappTutor', 'instagram', 'linkedin', 'facebook', 'tiktok', 'youtube', 'telegram', 'spotify', 'github'];
   const visibleFields = order.filter((k: string) => !hidden.includes(k) && form[k]);

@@ -72,11 +72,11 @@ export function LotsView({ lots, products, onCreate, onUpdate, onDelete, onProgr
         <SearchBar value={search} onChange={setSearch} placeholder="Buscar lote, fornecedor..." className="w-full sm:max-w-xs" />
         <div className="flex flex-col gap-2 sm:flex-row">
           {onCreateGoogleLot && (
-            <button onClick={onCreateGoogleLot} className="flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600">
+            <button onClick={onCreateGoogleLot} className="flex items-center justify-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
               <Plus className="h-4 w-4" /> Gerar lote Google
             </button>
           )}
-          <button onClick={() => setCreateModal(true)} className="flex items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600">
+          <button onClick={() => setCreateModal(true)} className="flex items-center justify-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
             <Plus className="h-4 w-4" /> Novo lote
           </button>
         </div>
@@ -151,7 +151,7 @@ function StatBlocks({ products, size = 'sm' }: { products: Product[]; size?: 'sm
   const count = (state: ReturnType<typeof stateOf>) => products.filter((p) => stateOf(p) === state).length;
   const items = [
     { label: 'Aguard. chip', value: count('pending_chip'), color: 'text-orange-400' },
-    { label: 'Prontas', value: count('available'), color: 'text-yellow-300' },
+    { label: 'Prontas', value: count('available'), color: 'text-orange-300' },
     { label: 'Ativadas', value: count('active'), color: 'text-green-400' },
     { label: 'Erro', value: count('blocked'), color: 'text-red-400' },
   ];
@@ -195,15 +195,15 @@ function LotCard({
     <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 transition-all hover:border-zinc-700">
       <div className="mb-4 flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
-          <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', google ? 'bg-blue-500/10' : 'bg-indigo-500/10')}>
-            {google ? <Star className="h-5 w-5 text-blue-400" /> : <Boxes className="h-5 w-5 text-indigo-400" />}
+          <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', google ? 'bg-white/[0.07]' : 'bg-white/[0.07]')}>
+            {google ? <Star className="h-5 w-5 text-zinc-300" /> : <Boxes className="h-5 w-5 text-zinc-300" />}
           </div>
           <div className="min-w-0">
             <h3 className="truncate font-semibold text-zinc-100">{lot.code}</h3>
             <p className="text-xs text-zinc-500">{formatDate(lot.createdAt)}</p>
           </div>
         </div>
-        <Badge colorClass={cn('shrink-0', google ? 'bg-blue-500/10 text-blue-400' : 'bg-indigo-500/10 text-indigo-300')}>{google ? 'Google' : 'Padrão'}</Badge>
+        <Badge colorClass={cn('shrink-0', google ? 'bg-white/[0.07] text-neon-400' : 'bg-white/[0.07] text-neon-300')}>{google ? 'Google' : 'Padrão'}</Badge>
       </div>
       {lot.description ? (
         <p className="mb-4 text-sm text-zinc-400">{lot.description}</p>
@@ -233,11 +233,11 @@ function LotCard({
       <button onClick={onCodes} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/10 py-2 text-sm font-medium text-emerald-300 hover:bg-emerald-500/20">
         <KeyRound className="h-4 w-4" /> Ver códigos
       </button>
-      <button onClick={onChips} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-500/10 py-2 text-sm font-medium text-blue-300 hover:bg-blue-500/20">
+      <button onClick={onChips} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-white/[0.07] py-2 text-sm font-medium text-neon-300 hover:bg-neon-500/20">
         <Nfc className="h-4 w-4" /> Ver chip{pendingChip > 0 ? ` (${pendingChip} aguardando)` : ''}
       </button>
       <div className="mt-2 flex gap-2">
-        <button onClick={onEdit} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-800 py-2 text-xs font-medium text-zinc-400 hover:border-indigo-500/40 hover:text-indigo-300">
+        <button onClick={onEdit} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-800 py-2 text-xs font-medium text-zinc-400 hover:border-neon-500/40 hover:text-neon-300">
           <Pencil className="h-3.5 w-3.5" /> Editar
         </button>
         {onDelete && (
@@ -372,7 +372,7 @@ function LotDetailModal({
                       <td className="px-3 py-2"><Badge colorClass={chipOf(p).color}>{chipOf(p).label}</Badge></td>
                       {onMoveProduct && (
                         <td className="px-3 py-2 text-right">
-                          <button onClick={() => onMoveProduct(p)} title="Mover para outro lote ou cliente" className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 px-2 py-1 text-xs font-medium text-zinc-300 hover:border-indigo-500/40 hover:text-indigo-300">
+                          <button onClick={() => onMoveProduct(p)} title="Mover para outro lote ou cliente" className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 px-2 py-1 text-xs font-medium text-zinc-300 hover:border-neon-500/40 hover:text-neon-300">
                             <ArrowRightLeft className="h-3.5 w-3.5" /> Mover
                           </button>
                         </td>
@@ -394,10 +394,10 @@ function LotDetailModal({
           <button onClick={() => onCodes(lot)} className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500/10 py-2 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/20">
             <KeyRound className="h-4 w-4" /> Ver códigos
           </button>
-          <button onClick={() => onChips(lot)} className="flex items-center justify-center gap-2 rounded-xl bg-blue-500/10 py-2 text-sm font-semibold text-blue-300 hover:bg-blue-500/20">
+          <button onClick={() => onChips(lot)} className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.07] py-2 text-sm font-semibold text-neon-300 hover:bg-neon-500/20">
             <Nfc className="h-4 w-4" /> Ver chip
           </button>
-          <button onClick={() => onEdit(lot)} className="flex items-center justify-center gap-2 rounded-xl border border-zinc-800 py-2 text-sm font-medium text-zinc-300 hover:border-indigo-500/40 hover:text-indigo-300">
+          <button onClick={() => onEdit(lot)} className="flex items-center justify-center gap-2 rounded-xl border border-zinc-800 py-2 text-sm font-medium text-zinc-300 hover:border-neon-500/40 hover:text-neon-300">
             <Pencil className="h-4 w-4" /> Editar lote
           </button>
           {onDelete && (
@@ -522,7 +522,7 @@ function CodesModal({
                   <p className="mt-0.5 truncate text-[11px] text-zinc-600">Interno (estoque): {p.internalCode}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <Badge colorClass={p.status === 'Não programado' ? 'bg-amber-500/10 text-amber-400' : 'bg-zinc-500/10 text-zinc-400'}>{p.status}</Badge>
+                  <Badge colorClass={p.status === 'Não programado' ? 'bg-orange-500/10 text-orange-400' : 'bg-zinc-500/10 text-zinc-400'}>{p.status}</Badge>
                   <button
                     onClick={() => copyCode(p.id, p.activationCode)}
                     className="flex items-center gap-1.5 rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
@@ -641,7 +641,7 @@ function CreateLotModal({
                 onClick={() => setQuantity(q)}
                 className={cn(
                   'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors',
-                  quantity === q ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
+                  quantity === q ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
                 )}
               >
                 {q.toLocaleString('pt-BR')}
@@ -671,9 +671,9 @@ function CreateLotModal({
           </div>
         </div>
 
-        <div className="flex items-start gap-2 rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-3">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
-          <p className="text-xs text-indigo-300/80">
+        <div className="flex items-start gap-2 rounded-xl border border-white/15 bg-white/[0.07] p-3">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-zinc-300" />
+          <p className="text-xs text-neon-300/80">
             Cada um dos {quantity.toLocaleString('pt-BR')} produtos receberá um UUID (128 bits) e um código de ativação de alta
             entropia com dígito verificador, verificados contra todos os produtos já existentes na plataforma — eliminando
             qualquer chance de repetição ou de o código ser adivinhado.
@@ -685,7 +685,7 @@ function CreateLotModal({
           <button
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:cursor-not-allowed disabled:opacity-50 min-h-[48px]"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             {submitting ? 'Gerando produtos únicos...' : 'Criar lote'}
@@ -789,7 +789,7 @@ function EditLotModal({
           <button
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:cursor-not-allowed disabled:opacity-50 min-h-[48px]"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-4 w-4" />}
             {submitting ? 'Salvando...' : 'Salvar alterações'}

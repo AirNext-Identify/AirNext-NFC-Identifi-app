@@ -75,18 +75,18 @@ function GlassPill({ children, className = '' }: { children: React.ReactNode; cl
 function ProfileGlass({ isDark, compact = false }: { isDark: boolean; compact?: boolean }) {
   const rows = [
     { icon: <MessageCircle size={12} className="text-emerald-400" />, label: 'WhatsApp' },
-    { icon: <Camera size={12} className="text-pink-400" />, label: 'Instagram' },
-    { icon: <Globe size={12} className="text-sky-400" />, label: 'Portfólio' },
+    { icon: <Camera size={12} className="text-red-400" />, label: 'Instagram' },
+    { icon: <Globe size={12} className="text-zinc-300" />, label: 'Portfólio' },
   ];
   return (
     <div
       className={`relative w-full overflow-hidden rounded-[24px] md:rounded-[28px] p-3.5 md:p-4 text-white border shadow-2xl backdrop-blur-2xl
-      ${isDark ? 'bg-zinc-900/75 border-white/15 shadow-black/50' : 'bg-[#0b1326]/90 border-white/10 shadow-blue-900/30'}`}
+      ${isDark ? 'bg-zinc-900/75 border-white/15 shadow-black/50' : 'bg-[#0b1326]/90 border-white/10 shadow-black/25'}`}
     >
-      <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-[#0071e3]/40 blur-3xl pointer-events-none" />
+      <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-ap-btn/40 blur-3xl pointer-events-none" />
       <div className="relative flex items-center gap-3">
         <div className="relative shrink-0">
-          <div className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-[#0071e3] to-[#5ac8fa] flex items-center justify-center text-base font-bold ring-2 ring-white/20">
+          <div className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-zinc-600 to-zinc-900 flex items-center justify-center text-base font-bold ring-2 ring-white/20">
             A
           </div>
           <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#0b1326] flex items-center justify-center">
@@ -97,7 +97,7 @@ function ProfileGlass({ isDark, compact = false }: { isDark: boolean; compact?: 
           <p className="text-[13px] md:text-sm font-semibold leading-tight truncate">Ana Souza</p>
           <p className="text-[10px] md:text-[11px] text-slate-400 leading-tight truncate">Designer de Produto</p>
         </div>
-        <span className="ml-auto text-[9px] font-bold tracking-widest text-sky-300/80 shrink-0">TOQUE</span>
+        <span className="ml-auto text-[9px] font-bold tracking-widest text-zinc-300 shrink-0">TOQUE</span>
       </div>
       {!compact && (
         <div className="relative mt-3 space-y-1.5">
@@ -133,8 +133,8 @@ export default function HeroShowcase({ isDark }: Props) {
     <div className="relative max-w-6xl mx-auto">
       {/* brilho de fundo */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/4 h-2/3 -z-0">
-        <div className={`absolute left-[10%] top-0 w-[45%] h-full rounded-full blur-[110px] ${isDark ? 'bg-[#0071e3]/25' : 'bg-[#0071e3]/15'}`} />
-        <div className={`absolute right-[8%] top-10 w-[38%] h-3/4 rounded-full blur-[110px] ${isDark ? 'bg-[#ff9500]/15' : 'bg-[#ff9500]/10'}`} />
+        <div className={`absolute left-[10%] top-0 w-[45%] h-full rounded-full blur-[110px] ${isDark ? 'bg-ap-btn/25' : 'bg-ap-btn/15'}`} />
+        <div className={`absolute right-[8%] top-10 w-[38%] h-3/4 rounded-full blur-[110px] ${isDark ? 'bg-[#FF8A1F]/15' : 'bg-[#FF8A1F]/10'}`} />
       </div>
 
       <div className="relative grid grid-cols-2 gap-3 sm:gap-4 md:flex md:items-end md:gap-5 lg:gap-7">
@@ -201,7 +201,7 @@ export default function HeroShowcase({ isDark }: Props) {
             <ProfileGlass isDark compact />
             <div>
               <p className="text-[26px] font-bold leading-none tracking-tight flex items-center gap-1.5">
-                <Zap size={20} className="text-[#5ac8fa]" /> 1 toque
+                <Zap size={20} className="text-ap-link" /> 1 toque
               </p>
               <p className="text-[11px] text-slate-400 mt-1.5 leading-snug">Aproxime o celular. Sem app, sem fio.</p>
             </div>
@@ -247,7 +247,7 @@ export default function HeroShowcase({ isDark }: Props) {
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs md:text-sm font-semibold border backdrop-blur-xl
             ${isDark ? 'bg-white/[0.06] border-white/10 text-gray-200' : 'bg-white border-gray-200 text-gray-700 shadow-sm'}`}
           >
-            <span className="text-[#0071e3]">{b.icon}</span>
+            <span className="text-ap-link">{b.icon}</span>
             {b.label}
           </li>
         ))}

@@ -3,24 +3,23 @@
  * Páginas específicas (ex.: PublicProfile) sobrescrevem via <Seo />.
  */
 
-import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, type SeoProps } from './seo';
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SEO_HOME_TITLE, type SeoProps } from './seo';
 
 export type RouteMeta = SeoProps & { match: RegExp | string };
 
 export const ROUTES_META: RouteMeta[] = [
   {
     match: /^\/$/,
-    title: `${SITE_NAME} — Cartões NFC e Perfis Digitais`,
-    description:
-      'AirNext é uma plataforma de cartões, tags e pulseiras NFC que abrem um perfil digital com um toque, sem instalar app. Ideal para networking, pet, kids, TEA e negócios.',
+    title: SEO_HOME_TITLE,
+    description: SITE_DESCRIPTION,
     image: DEFAULT_OG_IMAGE,
     type: 'website',
   },
   {
     match: /^\/loja\/?$/,
-    title: 'Loja AirNext — cartões, tags e pulseiras NFC',
+    title: 'Loja NFC: Placa de Avaliação Google, Cartão e Tag Pet | AirNext',
     description:
-      'Compre cartões, tags e pulseiras NFC AirNext com perfil digital. Pix ou cartão em até 12x, frete grátis acima de R$150 e sem mensalidade.',
+      'Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão em até 12x, frete grátis acima de R$150 e sem mensalidade.',
     image: DEFAULT_OG_IMAGE,
   },
   {

@@ -18,7 +18,7 @@ export default function CustomSitesSection({ whatsapp }: Props) {
   return (
     <section
       id="sites-personalizados"
-      className="relative py-20 md:py-28 overflow-hidden bg-[#0b1020] text-white"
+      className="acc-teal on-dark relative py-20 md:py-28 overflow-hidden bg-[#0a0a0c] text-white"
     >
       
       
@@ -50,7 +50,7 @@ export default function CustomSitesSection({ whatsapp }: Props) {
                 <div className="h-2.5 w-2/3 rounded-full bg-white/25 mt-4" />
                 <div className="h-2.5 w-1/2 rounded-full bg-white/25" />
               </div>
-              <div className="h-9 w-32 rounded-full bg-[#0071e3]" />
+              <div className="h-9 w-32 rounded-full bg-ap-btn" />
               <div className="grid grid-cols-3 gap-3 pt-2">
                 {[0, 1, 2].map(i => (
                   <div key={i} className="aspect-[4/3] rounded-xl bg-gradient-to-br from-white/[0.08] to-white/[0.02] border border-white/10" />
@@ -69,7 +69,7 @@ export default function CustomSitesSection({ whatsapp }: Props) {
               <div className="h-3 w-4/5 rounded-full bg-white/90" />
               <div className="h-3 w-3/5 rounded-full bg-white/90" />
               <div className="h-2 w-full rounded-full bg-white/20" />
-              <div className="h-7 w-full rounded-full bg-[#0071e3] flex items-center justify-center"><Smartphone size={12} /></div>
+              <div className="h-7 w-full rounded-full bg-ap-btn flex items-center justify-center"><Smartphone size={12} /></div>
               <div className="aspect-[4/3] rounded-lg bg-white/[0.06] border border-white/10" />
             </div>
           </motion.div>
@@ -77,7 +77,7 @@ export default function CustomSitesSection({ whatsapp }: Props) {
 
         {/* Texto */}
         <div>
-          <p className="eyebrow text-[#4da3ff] mb-3">Sites personalizados</p>
+          <p className="eyebrow text-[var(--accent-text)] mb-3">Sites personalizados</p>
           <h2 className="h2-apple mb-5">Também criamos o site do seu negócio.</h2>
           <p className="text-lg leading-relaxed text-gray-400 mb-8 max-w-xl">
             Além dos produtos NFC, a AirNext desenvolve sites sob medida — do desenho à publicação. Tudo com a
@@ -87,7 +87,7 @@ export default function CustomSitesSection({ whatsapp }: Props) {
           <ul className="space-y-3.5 mb-10">
             {FEATURES.map(f => (
               <li key={f} className="flex items-start gap-3 text-[15px] text-gray-200">
-                <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[#0071e3]/20 text-[#4da3ff] flex items-center justify-center"><Check size={13} /></span>
+                <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-ap-btn/20 text-[var(--accent-text)] flex items-center justify-center"><Check size={13} /></span>
                 {f}
               </li>
             ))}
@@ -97,7 +97,7 @@ export default function CustomSitesSection({ whatsapp }: Props) {
             href={`https://wa.me/${whatsapp}?text=${msg}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#0071e3] text-white px-7 py-3.5 rounded-full text-sm font-bold hover:bg-[#0077ed] active:scale-[0.98] transition shadow-xl shadow-blue-500/25"
+            className="inline-flex items-center gap-2 bg-ap-btn text-ap-btn-fg px-7 py-3.5 rounded-full text-sm font-bold hover:bg-ap-btn-hover active:scale-[0.98] transition shadow-xl shadow-black/25 min-h-[48px]"
           >
             <MessageCircle size={16} /> Pedir orçamento
           </a>

@@ -133,8 +133,8 @@ interface UIProps {
   onDone: () => void;
 }
 
-const ACCENT = '#0071e3';
-const STAR = '#ff9f0a';
+const ACCENT = 'var(--ap-btn-bg)';
+const STAR = '#FF8A1F';
 const SAFE_BOTTOM = 'env(safe-area-inset-bottom, 0px)';
 
 function FeedbackUI(p: UIProps) {
@@ -160,7 +160,7 @@ function FeedbackUI(p: UIProps) {
         }`}
         style={{ right: 'max(1rem, calc(env(safe-area-inset-right, 0px) + 1rem))', bottom: `calc(${SAFE_BOTTOM} + 0.75rem)` }}
       >
-        <Star size={18} strokeWidth={1.8} className="transition-colors group-hover:fill-[#ff9f0a] group-hover:text-[#ff9f0a]" />
+        <Star size={18} strokeWidth={1.8} className="transition-colors group-hover:fill-[#FF8A1F] group-hover:text-[#FF8A1F]" />
         <span
           className={`pointer-events-none absolute right-full mr-2 hidden whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium opacity-0 shadow-lg transition-opacity group-hover:opacity-100 md:block ${
             dark ? 'bg-[#2c2c2e] text-white' : 'bg-gray-900 text-white'
@@ -240,7 +240,7 @@ function Balloon({ dark, moment, onOpen, onBalloonClose, onDone, reduce }: UIPro
         <button
           type="button"
           onClick={goGoogle}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-white transition active:scale-[.97]"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-3 min-h-[44px] text-xs font-semibold text-ap-btn-fg transition active:scale-[.97]"
           style={{ background: ACCENT }}
         >
           Avaliar no Google <ExternalLink size={12} />
@@ -420,7 +420,7 @@ function Sheet({ dark, source, onClose, onDone, reduce }: UIProps & { reduce: bo
                       whileTap={reduce ? undefined : { scale: 0.85 }}
                       animate={reduce ? undefined : { scale: rating === n ? [1, 1.25, 1] : 1 }}
                       transition={{ duration: 0.25 }}
-                      className="rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]/60"
+                      className="rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-ap-btn/60"
                     >
                       <Star
                         size={36}
@@ -451,7 +451,7 @@ function Sheet({ dark, source, onClose, onDone, reduce }: UIProps & { reduce: bo
                       onChange={e => setComment(e.target.value.slice(0, 600))}
                       rows={3}
                       placeholder={rating >= 4 ? 'O que você mais gostou? (opcional)' : 'O que podemos melhorar? (opcional)'}
-                      className={`mt-3 w-full resize-none rounded-2xl border px-4 py-3 text-sm outline-none transition focus:ring-2 focus:ring-[#0071e3]/40 ${
+                      className={`mt-3 w-full resize-none rounded-2xl border px-4 py-3 text-sm outline-none transition focus:ring-2 focus:ring-ap-btn/40 ${
                         dark
                           ? 'border-white/10 bg-white/5 text-white placeholder:text-white/35'
                           : 'border-black/10 bg-black/[.03] text-gray-900 placeholder:text-gray-400'
@@ -462,7 +462,7 @@ function Sheet({ dark, source, onClose, onDone, reduce }: UIProps & { reduce: bo
                         <input
                           key={ph} type={type} value={val} autoComplete={ac} maxLength={60}
                           onChange={e => set(e.target.value)} placeholder={ph} aria-label={ph}
-                          className={`w-full rounded-2xl border px-3 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-[#0071e3]/40 ${
+                          className={`w-full rounded-2xl border px-3 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-ap-btn/40 ${
                             dark ? 'border-white/10 bg-white/5 text-white placeholder:text-white/35' : 'border-black/10 bg-black/[.03] text-gray-900 placeholder:text-gray-400'
                           }`}
                         />
@@ -481,7 +481,7 @@ function Sheet({ dark, source, onClose, onDone, reduce }: UIProps & { reduce: bo
                 <button
                   type="button"
                   onClick={sendGoogle}
-                  className="flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-white transition active:scale-[.98]"
+                  className="flex w-full items-center justify-center gap-2 rounded-full py-3.5 min-h-[48px] text-sm font-semibold text-ap-btn-fg transition active:scale-[.98]"
                   style={{ background: ACCENT }}
                 >
                   Avaliar no Google <ExternalLink size={14} />

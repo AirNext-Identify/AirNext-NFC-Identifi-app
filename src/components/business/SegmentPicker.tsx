@@ -42,7 +42,7 @@ export function SegmentPicker({ value, otherText = '', onChange, onOtherTextChan
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar: barbearia, dentista, cafeteria…"
-          className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-3 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#3B82F6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/50"
+          className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-3 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-ap-btn focus:outline-none focus-visible:ring-2 focus-visible:ring-ap-btn/50"
         />
       </div>
 
@@ -68,13 +68,13 @@ export function SegmentPicker({ value, otherText = '', onChange, onOtherTextChan
                         className="peer sr-only"
                       />
                       <span
-                        className="flex min-h-[48px] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left text-sm text-zinc-200 motion-safe:transition-colors hover:bg-white/[0.07] peer-checked:border-[#3B82F6]/70 peer-checked:bg-[#2563EB]/15 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#60A5FA]"
+                        className="flex min-h-[48px] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left text-sm text-zinc-200 motion-safe:transition-colors hover:bg-white/[0.07] peer-checked:border-ap-btn/70 peer-checked:bg-ap-btn/15 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ap-btn"
                       >
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]" aria-hidden>
                           <Icon className="h-4 w-4" />
                         </span>
                         <span className="min-w-0 flex-1 leading-snug">{s.label}</span>
-                        {checked && <Check className="h-4 w-4 shrink-0 text-[#60A5FA]" aria-hidden />}
+                        {checked && <Check className="h-4 w-4 shrink-0 text-ap-link" aria-hidden />}
                       </span>
                     </label>
                   );
@@ -100,7 +100,7 @@ export function SegmentPicker({ value, otherText = '', onChange, onOtherTextChan
             maxLength={60}
             onChange={(e) => onOtherTextChange(e.target.value)}
             placeholder="Ex: Estúdio de tatuagem"
-            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#3B82F6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/50"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-ap-btn focus:outline-none focus-visible:ring-2 focus-visible:ring-ap-btn/50"
           />
         </div>
       )}

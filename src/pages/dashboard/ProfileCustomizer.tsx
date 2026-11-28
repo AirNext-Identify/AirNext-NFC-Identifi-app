@@ -9,7 +9,7 @@ import { QRCodeSVG } from 'qrcode.react';
 const WALLPAPERS = [
   { id: 'glass-dark', label: 'Tesla', css: 'bg-zinc-950', preview: 'bg-zinc-900' },
   { id: 'glass-light', label: 'Apple', css: 'bg-white', preview: 'bg-zinc-100' },
-  { id: 'grad-flux', label: 'Indigo', css: 'bg-gradient-to-br from-blue-600 via-violet-600 to-purple-700', preview: 'bg-indigo-600' },
+  { id: 'grad-flux', label: 'Indigo', css: 'bg-gradient-to-br from-neon-600 via-neon-600 to-neon-700', preview: 'bg-neon-600' },
   { id: '4k-abstract', label: 'Liquid', css: 'bg-[url("https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop")] bg-cover bg-center', preview: 'bg-slate-700' },
 ];
 
@@ -54,7 +54,7 @@ export default function ProfileCustomizer() {
 
   if (!product) return (
     <div className="min-h-screen bg-surface flex items-center justify-center">
-      <div className="flex items-center gap-2 text-white"><Loader2 className="h-5 w-5 animate-spin text-blue-400" /><span>Carregando editor...</span></div>
+      <div className="flex items-center gap-2 text-white"><Loader2 className="h-5 w-5 animate-spin text-zinc-300" /><span>Carregando editor...</span></div>
     </div>
   );
 
@@ -89,7 +89,7 @@ export default function ProfileCustomizer() {
           <button onClick={() => setMobileMode('edit')} className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${mobileMode==='edit' ? 'bg-white/10 text-white' : 'text-zinc-600'}`}>Editar</button>
           <button onClick={() => setMobileMode('preview')} className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${mobileMode==='preview' ? 'bg-white/10 text-white' : 'text-zinc-600'}`}>Prévia</button>
         </div>
-        <button onClick={handleSave} disabled={isSaving} className="bg-blue-600 disabled:opacity-50 text-white px-5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all">
+        <button onClick={handleSave} disabled={isSaving} className="bg-neon-600 disabled:opacity-50 text-white px-5 py-3 rounded-full text-sm font-bold flex items-center gap-1.5 active:scale-95 transition-all min-h-[48px]">
           {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Salvar
         </button>
       </header>
@@ -103,7 +103,7 @@ export default function ProfileCustomizer() {
             <div className="h-5 w-px bg-white/5" />
             <h1 className="text-sm font-bold text-white tracking-tight">Editor Apple</h1>
           </div>
-          <button onClick={handleSave} disabled={isSaving} className="bg-blue-600 disabled:opacity-50 text-white px-5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all">
+          <button onClick={handleSave} disabled={isSaving} className="bg-neon-600 disabled:opacity-50 text-white px-5 py-3 rounded-full text-sm font-bold flex items-center gap-1.5 active:scale-95 transition-all min-h-[48px]">
             {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Salvar Alterações
           </button>
         </div>
@@ -121,29 +121,29 @@ export default function ProfileCustomizer() {
           {activeTab==='info' && (
             <div className="space-y-6 fade-up">
               <div className="flex items-center gap-4 p-4 rounded-[1.5rem] bg-white/[0.02] border border-white/5">
-                <div className="relative group h-16 w-16 rounded-[1.2rem] bg-zinc-800 border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden cursor-pointer hover:border-blue-500/50 shrink-0">
+                <div className="relative group h-16 w-16 rounded-[1.2rem] bg-zinc-800 border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden cursor-pointer hover:border-neon-500/50 shrink-0">
                   {form.foto ? <img src={form.foto} className="w-full h-full object-cover"/> : <Plus className="h-5 w-5 text-zinc-600"/>}
                   <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={e => { const f=e.target.files?.[0]; if(f){const r=new FileReader(); r.onload=()=>setForm(p=>({...p, foto: r.result})); r.readAsDataURL(f);}}} />
                 </div>
                 <div className="min-w-0"><p className="text-xs font-bold text-white">Foto</p><p className="text-[10px] text-zinc-500 truncate">Clique para trocar a imagem</p></div>
               </div>
               <div className="space-y-3">
-                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-blue-500/50 placeholder:text-zinc-700" placeholder="Nome" value={form.nome||''} onChange={e=>setForm(p=>({...p,nome:e.target.value}))} />
-                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-blue-500/50 placeholder:text-zinc-700" placeholder="Bio curta" value={form.cargo||form.descricao||''} onChange={e=>setForm(p=>({...p,cargo:e.target.value}))} />
-                <textarea className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-blue-500/50 placeholder:text-zinc-700 h-24 resize-none" placeholder="Biografia completa..." value={form.bio||''} onChange={e=>setForm(p=>({...p,bio:e.target.value}))} />
+                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-neon-500/50 placeholder:text-zinc-700" placeholder="Nome" value={form.nome||''} onChange={e=>setForm(p=>({...p,nome:e.target.value}))} />
+                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-neon-500/50 placeholder:text-zinc-700" placeholder="Bio curta" value={form.cargo||form.descricao||''} onChange={e=>setForm(p=>({...p,cargo:e.target.value}))} />
+                <textarea className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-neon-500/50 placeholder:text-zinc-700 h-24 resize-none" placeholder="Biografia completa..." value={form.bio||''} onChange={e=>setForm(p=>({...p,bio:e.target.value}))} />
               </div>
               <div className="pt-4 border-t border-white/5 space-y-3 fade-up">
                 <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider ml-1">Contatos</p>
-                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-blue-500/50 placeholder:text-zinc-700" placeholder="WhatsApp (5511999999999)" value={form.whatsapp||''} onChange={e=>setForm(p=>({...p,whatsapp:e.target.value}))} />
-                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-blue-500/50 placeholder:text-zinc-700" placeholder="Telefone" value={form.telefone||''} onChange={e=>setForm(p=>({...p,telefone:e.target.value}))} />
-                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-blue-500/50 placeholder:text-zinc-700" placeholder="E-mail" value={form.email||''} onChange={e=>setForm(p=>({...p,email:e.target.value}))} />
+                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-neon-500/50 placeholder:text-zinc-700" placeholder="WhatsApp (5511999999999)" value={form.whatsapp||''} onChange={e=>setForm(p=>({...p,whatsapp:e.target.value}))} />
+                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-neon-500/50 placeholder:text-zinc-700" placeholder="Telefone" value={form.telefone||''} onChange={e=>setForm(p=>({...p,telefone:e.target.value}))} />
+                <input className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-neon-500/50 placeholder:text-zinc-700" placeholder="E-mail" value={form.email||''} onChange={e=>setForm(p=>({...p,email:e.target.value}))} />
               </div>
             </div>
           )}
 
           {activeTab==='grid' && (
             <div className="space-y-2 fade-up">
-              <div className="p-3 mb-4 rounded-2xl bg-blue-500/5 border border-blue-500/10"><p className="text-xs font-semibold text-blue-400">Arraste os aplicativos para reorganizar</p></div>
+              <div className="p-3 mb-4 rounded-2xl bg-white/[0.07] border border-white/15"><p className="text-xs font-semibold text-neon-400">Arraste os aplicativos para reorganizar</p></div>
               {config.gridOrder.map(id => {
                 const item = SOCIAL_ITEMS.find(s=>s.id===id); if(!item) return null;
                 return (
@@ -152,7 +152,7 @@ export default function ProfileCustomizer() {
                     <GripVertical className="h-4 w-4 text-zinc-700 shrink-0" />
                     <BrandIcon name={id} className="w-5 h-5 shrink-0" />
                     <span className="text-sm font-medium text-white flex-1 min-w-0 truncate">{item.label}</span>
-                    <input className="bg-transparent border-none text-right text-xs text-blue-400 placeholder:text-zinc-700 w-24 sm:w-32" placeholder="@user" value={form[id]||''} onChange={e=>setForm(p=>({...p,[id]:e.target.value}))} />
+                    <input className="bg-transparent border-none text-right text-xs text-zinc-300 placeholder:text-zinc-700 w-24 sm:w-32" placeholder="@user" value={form[id]||''} onChange={e=>setForm(p=>({...p,[id]:e.target.value}))} />
                   </div>
                 );
               })}
@@ -165,10 +165,10 @@ export default function ProfileCustomizer() {
               <div className="grid grid-cols-2 gap-3">
                 {WALLPAPERS.map(w => (
                   <button key={w.id} onClick={()=>setConfig({...config,wallpaper:w.css,wallpaperId:w.id})}
-                    className={`group relative aspect-[4/5] rounded-[1.5rem] overflow-hidden border-2 transition-all ${config.wallpaperId===w.id?'border-blue-500 scale-[1.02]':'border-white/5 hover:border-white/10'}`}>
+                    className={`group relative aspect-[4/5] rounded-[1.5rem] overflow-hidden border-2 transition-all ${config.wallpaperId===w.id?'border-neon-500 scale-[1.02]':'border-white/5 hover:border-white/10'}`}>
                     <div className={`absolute inset-0 ${w.preview} ${w.css}`} />
                     <div className="absolute bottom-2 left-2"><p className="text-[9px] font-black text-white uppercase">{w.label}</p></div>
-                    {config.wallpaperId===w.id&&<div className="absolute top-2 right-2 h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center shadow-lg"><CheckCircle2 className="h-3 w-3 text-white"/></div>}
+                    {config.wallpaperId===w.id&&<div className="absolute top-2 right-2 h-5 w-5 bg-neon-500 rounded-full flex items-center justify-center shadow-lg"><CheckCircle2 className="h-3 w-3 text-white"/></div>}
                   </button>
                 ))}
               </div>
@@ -194,7 +194,7 @@ export default function ProfileCustomizer() {
             title={product.slug ? 'Abrir perfil público em uma nova aba' : undefined}
             className={`w-full text-left rounded-[3rem] transition-all duration-500 ${product.slug ? 'cursor-pointer hover:scale-[1.015] active:scale-[0.99]' : 'cursor-default'} ${justSynced ? 'ring-4 ring-emerald-400/50' : 'ring-0 ring-transparent'}`}
           >
-            <div className="bg-[#0a0a0a] rounded-[3rem] border-[12px] border-[#1c1c1e] shadow-[0_0_100px_-30px_rgba(59,130,246,0.15)] overflow-hidden aspect-[9/19.5] relative ring-[0.5px] ring-white/5">
+            <div className="bg-[#0a0a0a] rounded-[3rem] border-[12px] border-[#1c1c1e] shadow-[0_0_100px_-30px_rgba(77,181,255,0.15)] overflow-hidden aspect-[9/19.5] relative ring-[0.5px] ring-white/5">
               <div className="absolute top-0 inset-x-0 h-10 z-[100] flex justify-center pt-3">
                 <div className="w-[120px] h-[26px] bg-black rounded-full ring-[0.5px] ring-white/5" />
               </div>
@@ -240,7 +240,7 @@ export default function ProfileCustomizer() {
             </div>
           </button>
           <div className="flex items-center justify-center gap-2 mt-4">
-            <Smartphone className="h-4 w-4 text-blue-500"/> 
+            <Smartphone className="h-4 w-4 text-neon-500"/> 
             <p className="text-[10px] font-bold text-zinc-700 uppercase tracking-[.2em]">
               {product.slug ? 'Toque para abrir o perfil real' : 'Apple Live Preview'}
             </p>

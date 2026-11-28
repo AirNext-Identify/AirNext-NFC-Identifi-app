@@ -304,17 +304,17 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
       )}
 
       {syncWarn && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+        <div className="rounded-2xl border border-orange-500/30 bg-orange-500/10 p-3 text-xs text-orange-200">
           Não consegui salvar o marcador no banco, então ele está valendo só neste navegador.
           {getPrintedRemoteError() && <> Erro do Supabase: <code>{getPrintedRemoteError()}</code></>}
         </div>
       )}
 
-      <div className="flex items-start gap-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/10 p-4">
-        <Printer className="mt-0.5 h-5 w-5 shrink-0 text-indigo-300" />
+      <div className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-4">
+        <Printer className="mt-0.5 h-5 w-5 shrink-0 text-zinc-300" />
         <div>
-          <p className="text-sm font-medium text-indigo-200">Imprima por lote, não um por um</p>
-          <p className="mt-1 text-xs text-indigo-300/80">
+          <p className="text-sm font-medium text-neon-200">Imprima por lote, não um por um</p>
+          <p className="mt-1 text-xs text-neon-300/80">
             Escolha o lote e imprima a folha inteira: cada etiqueta sai com o <strong>QR e o código juntos</strong>, numerada e
             sempre na mesma ordem (por código interno). Para gravar o chip de qualquer etiqueta, toque em <strong>Gravar</strong> no
             cartão dela — a estação acima já abre com o produto certo.
@@ -338,13 +338,13 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
             <button
               key={t.id}
               onClick={() => setStatus(t.id)}
-              className={cn('rounded-xl px-3 py-1.5 text-xs font-medium', status === t.id ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-800')}
+              className={cn('rounded-xl px-3 py-1.5 text-xs font-medium', status === t.id ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-800')}
             >
               {t.label}
             </button>
           ))}
           <label className="ml-auto flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
-            <input type="checkbox" checked={onlyUnprinted} onChange={(e) => setOnlyUnprinted(e.target.checked)} className="h-4 w-4 accent-indigo-500" />
+            <input type="checkbox" checked={onlyUnprinted} onChange={(e) => setOnlyUnprinted(e.target.checked)} className="h-4 w-4 accent-neon-500" />
             Mostrar só o que falta imprimir
           </label>
         </div>
@@ -360,7 +360,7 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
                 key={m.id}
                 onClick={() => setMode(m.id)}
                 title={m.hint}
-                className={cn('rounded-xl px-3 py-2 text-xs font-medium', mode === m.id ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-800')}
+                className={cn('rounded-xl px-3 py-2 text-xs font-medium', mode === m.id ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-800')}
               >
                 {m.label}
               </button>
@@ -381,7 +381,7 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
           </select>
         </div>
         <label className="flex cursor-pointer items-center gap-2 text-xs text-zinc-300 sm:col-span-2 lg:col-span-4">
-          <input type="checkbox" checked={showInternal} onChange={(e) => setShowInternal(e.target.checked)} className="h-4 w-4 accent-indigo-500" />
+          <input type="checkbox" checked={showInternal} onChange={(e) => setShowInternal(e.target.checked)} className="h-4 w-4 accent-neon-500" />
           Mostrar também o código interno (ex.: AN-0001) em letra pequena
         </label>
       </div>
@@ -443,7 +443,7 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
           <button
             onClick={handlePrint}
             disabled={toPrint.length === 0}
-            className="flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:cursor-not-allowed disabled:opacity-50 min-h-[48px]"
           >
             <Printer className="h-4 w-4" /> Imprimir {toPrint.length} etiqueta(s)
           </button>
@@ -451,18 +451,18 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
       </div>
 
       {stickerMsg && (
-        <div role="status" className="rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-3 text-sm text-indigo-200">{stickerMsg}</div>
+        <div role="status" className="rounded-2xl border border-white/15 bg-white/[0.07] p-3 text-sm text-neon-200">{stickerMsg}</div>
       )}
       {stickers.error && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+        <div className="rounded-2xl border border-orange-500/30 bg-orange-500/10 p-3 text-xs text-orange-200">
           Para guardar os adesivos, rode o script <strong>sql/25_adesivos_qr.sql</strong> no Supabase. <code>{stickers.error}</code>
         </div>
       )}
 
       {/* Seleção de QR Codes para download */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm text-zinc-300">
-          <span className="font-semibold text-sky-300">{selectedProducts.length}</span> QR Code(s) selecionado(s) para download
+          <span className="font-semibold text-neon-300">{selectedProducts.length}</span> QR Code(s) selecionado(s) para download
           {selectedHidden > 0 && <span className="ml-2 text-xs text-zinc-500">({selectedHidden} fora do filtro atual)</span>}
           <p className="mt-0.5 text-xs text-zinc-500">Marque a caixinha “Baixar” em cada cartão abaixo, ou use “Selecionar todos”.</p>
         </div>
@@ -484,14 +484,14 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
             onClick={markSelectedAsStickers}
             disabled={selectedProducts.length === 0}
             title="Guarda os selecionados na página Adesivos QR para você saber depois quais já foram baixados"
-            className="flex items-center gap-2 rounded-xl border border-indigo-500/50 bg-indigo-500/10 px-4 py-2 text-sm font-medium text-indigo-200 hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl border border-neon-500/50 bg-white/[0.07] px-4 py-2 text-sm font-medium text-neon-200 hover:bg-neon-500/20 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Tag className="h-4 w-4" /> Marcar como adesivo
           </button>
           <button
             onClick={handleDownloadSelected}
             disabled={selectedProducts.length === 0 || selBusy}
-            className="flex items-center gap-2 rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:cursor-not-allowed disabled:opacity-50 min-h-[48px]"
           >
             <Download className="h-4 w-4" />
             {selBusy ? 'Gerando…' : selectedProducts.length === 1 ? 'Baixar QR Code (PNG)' : `Baixar ${selectedProducts.length} selecionado(s) (ZIP)`}
@@ -512,7 +512,7 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
                 <button
                   onClick={() => toggleExcluded(p.id)}
                   title={off ? 'Clique para incluir na impressão' : 'Clique para tirar da impressão'}
-                  className={cn('relative w-full rounded-2xl border p-3 pb-[4.25rem] text-center transition-all', off ? 'border-zinc-800 bg-zinc-950 opacity-40' : 'border-zinc-800 bg-zinc-900 hover:border-indigo-500/50', selected.has(p.id) && 'ring-2 ring-sky-400')}
+                  className={cn('relative w-full rounded-2xl border p-3 pb-[4.25rem] text-center transition-all', off ? 'border-zinc-800 bg-zinc-950 opacity-40' : 'border-zinc-800 bg-zinc-900 hover:border-neon-500/50', selected.has(p.id) && 'ring-2 ring-neon-400')}
                 >
                   <span className="absolute left-2 top-1.5 text-[10px] text-zinc-500">{i + 1}</span>
                   
@@ -529,7 +529,7 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
                   title={isRecorded(p) ? 'Abrir na estação (chip já gravado)' : 'Gravar o chip deste produto'}
                   className={cn(
                     'absolute left-1/2 top-1.5 -translate-x-1/2 flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                    isRecorded(p) ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                    isRecorded(p) ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-orange-500/40 bg-orange-500/10 text-orange-300 hover:bg-orange-500/20'
                   )}
                 >
                   <Nfc className="h-3 w-3" /> {isRecorded(p) ? 'Gravado' : 'Gravar'}
@@ -554,7 +554,7 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
                     stickerBy.has(p.id)
                       ? (stickerBy.get(p.id)?.downloaded_at
                         ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                        : 'border-indigo-400 bg-indigo-500/20 text-indigo-200')
+                        : 'border-neon-400 bg-white/[0.07] text-neon-200')
                       : 'border-zinc-700 bg-zinc-950/90 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
                   )}
                 >
@@ -565,10 +565,10 @@ export function LabelsView({ products, lots, appUrl, stickers, onProgram }: Labe
                   title="Selecionar este QR Code para download"
                   className={cn(
                     'absolute bottom-1.5 left-1/2 flex -translate-x-1/2 cursor-pointer items-center gap-1 rounded-lg border px-1.5 py-1 text-[10px] font-semibold',
-                    selected.has(p.id) ? 'border-sky-400 bg-sky-500/20 text-sky-200' : 'border-zinc-700 bg-zinc-950/90 text-zinc-400 hover:bg-zinc-800'
+                    selected.has(p.id) ? 'border-neon-400 bg-white/[0.07] text-neon-200' : 'border-zinc-700 bg-zinc-950/90 text-zinc-400 hover:bg-zinc-800'
                   )}
                 >
-                  <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggleSelected(p.id)} className="h-3.5 w-3.5 accent-sky-500" />
+                  <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggleSelected(p.id)} className="h-3.5 w-3.5 accent-neon-500" />
                   Baixar
                 </label>
                 <button

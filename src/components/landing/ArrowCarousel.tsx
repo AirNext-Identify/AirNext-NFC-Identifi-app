@@ -28,7 +28,7 @@ export default function ArrowCarousel({ children, itemClass, dark = false }: { c
     el.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
-  const btn = `w-11 h-11 rounded-full flex items-center justify-center transition disabled:opacity-40 disabled:cursor-default ${dark ? 'bg-white/15 text-white enabled:hover:bg-white/25' : 'bg-black/[0.08] text-[#1d1d1f] enabled:hover:bg-black/[0.14]'}`;
+  const btn = `w-11 h-11 rounded-full flex items-center justify-center transition text-lime shadow-sm disabled:opacity-35 disabled:cursor-default ${dark ? 'bg-white/10 enabled:hover:bg-white/20' : 'bg-[#1d1d1f] enabled:hover:bg-black'}`;
 
   return (
     <div>

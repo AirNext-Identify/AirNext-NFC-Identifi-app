@@ -60,7 +60,7 @@ const TABS: { id: TabKey; label: string }[] = [
   { id: 'google', label: 'AirNext Google' },
 ];
 
-const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#a855f7', '#71717a'];
+const COLORS = ['#4DB5FF', '#F5F5F7', '#FF8A1F', '#FF5A4D', '#5CC8FF', '#A1A1AA', '#52525b'];
 const TOOLTIP = {
   contentStyle: { backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: 12 },
   itemStyle: { color: '#e4e4e7' },
@@ -264,12 +264,12 @@ export function AnalyticsView({ customers, products, renewals, visits, googleSca
   const productStatusData = useMemo(
     () =>
       [
-        { name: 'Ativados', value: snapshot.activated, color: '#10b981' },
-        { name: 'Disponíveis', value: snapshot.available, color: '#6366f1' },
+        { name: 'Ativados', value: snapshot.activated, color: '#4DB5FF' },
+        { name: 'Disponíveis', value: snapshot.available, color: '#F5F5F7' },
         { name: 'Não programados', value: snapshot.notProgrammed, color: '#71717a' },
-        { name: 'Expirando', value: snapshot.expiringProducts, color: '#f59e0b' },
+        { name: 'Expirando', value: snapshot.expiringProducts, color: '#FF8A1F' },
         { name: 'Expirados', value: snapshot.expiredProducts, color: '#ef4444' },
-        { name: 'Bloqueados', value: snapshot.blockedProducts, color: '#a855f7' },
+        { name: 'Bloqueados', value: snapshot.blockedProducts, color: '#5CC8FF' },
       ].filter((x) => x.value > 0),
     [snapshot]
   );
@@ -398,7 +398,7 @@ export function AnalyticsView({ customers, products, renewals, visits, googleSca
               {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
               <span className="hidden sm:inline">Atualizar</span>
             </button>
-            <button onClick={handleExport} className="flex items-center gap-2 rounded-xl bg-indigo-500 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-600">
+            <button onClick={handleExport} className="flex items-center gap-2 rounded-xl bg-neon-500 px-3.5 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
               <Download className="h-4 w-4" />
               <span className="hidden sm:inline">Exportar CSV</span>
             </button>
@@ -465,15 +465,15 @@ export function AnalyticsView({ customers, products, renewals, visits, googleSca
               <AreaChart data={series}>
                 <defs>
                   <linearGradient id="gAcc" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#4DB5FF" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#4DB5FF" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
                 <XAxis dataKey="label" stroke="#52525b" fontSize={11} tickLine={false} axisLine={false} minTickGap={24} />
                 <YAxis stroke="#52525b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip {...TOOLTIP} />
-                <Area type="monotone" dataKey="total" name="Acessos" stroke="#6366f1" strokeWidth={2} fill="url(#gAcc)" />
+                <Area type="monotone" dataKey="total" name="Acessos" stroke="#4DB5FF" strokeWidth={2} fill="url(#gAcc)" />
               </AreaChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -485,7 +485,7 @@ export function AnalyticsView({ customers, products, renewals, visits, googleSca
                 <XAxis dataKey="label" stroke="#52525b" fontSize={11} tickLine={false} axisLine={false} minTickGap={24} />
                 <YAxis stroke="#52525b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip {...TOOLTIP} cursor={{ fill: '#ffffff08' }} />
-                <Bar dataKey="activations" name="Ativações" fill="#10b981" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="activations" name="Ativações" fill="#F5F5F7" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -497,7 +497,7 @@ export function AnalyticsView({ customers, products, renewals, visits, googleSca
                 <XAxis dataKey="label" stroke="#52525b" fontSize={11} tickLine={false} axisLine={false} minTickGap={24} />
                 <YAxis stroke="#52525b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip {...TOOLTIP} cursor={{ fill: '#ffffff08' }} />
-                <Bar dataKey="newCustomers" name="Novos clientes" fill="#f59e0b" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="newCustomers" name="Novos clientes" fill="#FF8A1F" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -528,9 +528,9 @@ export function AnalyticsView({ customers, products, renewals, visits, googleSca
                 <XAxis dataKey="label" stroke="#52525b" fontSize={11} tickLine={false} axisLine={false} minTickGap={24} />
                 <YAxis stroke="#52525b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip {...TOOLTIP} cursor={{ fill: '#ffffff08' }} />
-                <Bar dataKey="nfc" name="NFC" stackId="a" fill="#6366f1" />
-                <Bar dataKey="qr" name="QR Code" stackId="a" fill="#10b981" />
-                <Bar dataKey="link" name="Link" stackId="a" fill="#f59e0b" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="nfc" name="NFC" stackId="a" fill="#4DB5FF" />
+                <Bar dataKey="qr" name="QR Code" stackId="a" fill="#F5F5F7" />
+                <Bar dataKey="link" name="Link" stackId="a" fill="#FF8A1F" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -542,10 +542,10 @@ export function AnalyticsView({ customers, products, renewals, visits, googleSca
             <Donut data={byDevice.map((d, i) => ({ ...d, color: COLORS[i % COLORS.length] }))} />
           </ChartCard>
           <ChartCard title="Dia da semana" empty={noVisits ? 'Sem dados.' : undefined}>
-            <SimpleBars data={byWeekday} color="#6366f1" />
+            <SimpleBars data={byWeekday} color="#5CC8FF" />
           </ChartCard>
           <ChartCard title="Horário de pico" empty={noVisits ? 'Sem dados.' : undefined}>
-            <SimpleBars data={byHour} color="#10b981" />
+            <SimpleBars data={byHour} color="#FF5A4D" />
           </ChartCard>
           <ChartCard title="Cidades" empty={noVisits ? 'Sem dados.' : undefined}>
             <RankList data={byCity} />
@@ -669,7 +669,7 @@ function Kpi({ icon: Icon, label, value, cur, prev }: { icon: React.ElementType;
         <Icon className="h-4 w-4 text-zinc-600" />
       </div>
       <p className="mt-2 text-2xl font-bold tracking-tight text-zinc-100">{value}</p>
-      <p className={cn('mt-1 flex items-center gap-1 text-xs', up ? 'text-emerald-400' : down ? 'text-red-400' : 'text-zinc-500')}>
+      <p className={cn('mt-1 flex items-center gap-1 text-xs font-medium', up ? 'text-[#3B9EFF]' : down ? 'text-[#FF453A]' : 'text-zinc-500')}>
         <Trend className="h-3.5 w-3.5" />
         {prev === 0 && cur === 0 ? 'sem variação' : prev === 0 ? 'novo no período' : `${diff > 0 ? '+' : ''}${diff.toFixed(0)}% vs. anterior`}
       </p>
@@ -678,7 +678,7 @@ function Kpi({ icon: Icon, label, value, cur, prev }: { icon: React.ElementType;
 }
 
 function Mini({ label, value, tone }: { label: string; value: number; tone: 'emerald' | 'red' | 'amber' | 'indigo' | 'zinc' }) {
-  const tones = { emerald: 'text-emerald-400', red: 'text-red-400', amber: 'text-amber-400', indigo: 'text-indigo-300', zinc: 'text-zinc-300' };
+  const tones = { emerald: 'text-neon-400', red: 'text-red-400', amber: 'text-orange-400', indigo: 'text-white', zinc: 'text-zinc-300' };
   return (
     <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-3">
       <p className="truncate text-xs text-zinc-400" title={label}>
@@ -754,7 +754,7 @@ function RankList({ data }: { data: { name: string; value: number }[] }) {
             <span className="ml-3 font-medium text-zinc-100">{d.value}</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800">
-            <div className="h-full rounded-full bg-indigo-500" style={{ width: `${(d.value / max) * 100}%` }} />
+            <div className="h-full rounded-full bg-neon-500" style={{ width: `${(d.value / max) * 100}%` }} />
           </div>
         </li>
       ))}

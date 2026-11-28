@@ -58,10 +58,10 @@ export function GuideView({ onNavigate }: GuideViewProps) {
   return (
     <div className="space-y-6 p-4 sm:p-6">
       {/* Banner de Boas-vindas ao Guia */}
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/60 via-zinc-900 to-zinc-950 p-6 shadow-xl">
+      <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-neon-950/60 via-zinc-900 to-zinc-950 p-6 shadow-xl">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-xs font-semibold text-neon-300">
               <BookOpen className="h-3.5 w-3.5" /> Manual & Guia Operacional Inteligente
             </div>
             <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
@@ -75,7 +75,7 @@ export function GuideView({ onNavigate }: GuideViewProps) {
           <div className="flex shrink-0 flex-wrap gap-2">
             <button
               onClick={() => onNavigate('lots')}
-              className="flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:bg-indigo-600"
+              className="flex items-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-neon-500/25 transition-all hover:bg-neon-600 min-h-[48px]"
             >
               <Boxes className="h-4 w-4" /> Ir para Lotes
             </button>
@@ -103,14 +103,14 @@ export function GuideView({ onNavigate }: GuideViewProps) {
                 className={cn(
                   'flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-all',
                   isSelected
-                    ? 'border-indigo-500 bg-indigo-500/10 text-white shadow-md'
+                    ? 'border-neon-500 bg-white/[0.07] text-white shadow-md'
                     : 'border-zinc-800/80 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:bg-zinc-900 hover:text-zinc-200'
                 )}
               >
                 <div
                   className={cn(
                     'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
-                    isSelected ? 'bg-indigo-500 text-white' : 'bg-zinc-800 text-zinc-400'
+                    isSelected ? 'bg-neon-500 text-white' : 'bg-zinc-800 text-zinc-400'
                   )}
                 >
                   <Icon className="h-4.5 w-4.5" />
@@ -139,7 +139,7 @@ export function GuideView({ onNavigate }: GuideViewProps) {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
-                  <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400 font-bold text-sm">
+                  <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.07] text-zinc-300 font-bold text-sm">
                     A
                   </div>
                   <h4 className="font-semibold text-zinc-200 text-sm">Criação do Lote</h4>
@@ -149,16 +149,16 @@ export function GuideView({ onNavigate }: GuideViewProps) {
                   </p>
                 </div>
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
-                  <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400 font-bold text-sm">
+                  <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.07] text-zinc-300 font-bold text-sm">
                     B
                   </div>
                   <h4 className="font-semibold text-zinc-200 text-sm">Gravação NFC (Fábrica)</h4>
                   <p className="mt-1 text-xs text-zinc-400">
-                    O operador abre o Programador NFC no celular e grava cada chip. A URL gravada é sempre <code className="text-indigo-300">{window.location.origin.includes('localhost') ? 'https://SEU-DOMINIO' : window.location.origin}/n/&#123;uuid&#125;</code> (definida em VITE_PUBLIC_APP_URL).
+                    O operador abre o Programador NFC no celular e grava cada chip. A URL gravada é sempre <code className="text-neon-300">{window.location.origin.includes('localhost') ? 'https://SEU-DOMINIO' : window.location.origin}/n/&#123;uuid&#125;</code> (definida em VITE_PUBLIC_APP_URL).
                   </p>
                 </div>
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
-                  <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400 font-bold text-sm">
+                  <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.07] text-zinc-300 font-bold text-sm">
                     C
                   </div>
                   <h4 className="font-semibold text-zinc-200 text-sm">Ativação pelo Cliente</h4>
@@ -232,7 +232,7 @@ export function GuideView({ onNavigate }: GuideViewProps) {
               <div className="flex justify-end">
                 <button
                   onClick={() => onNavigate('lots')}
-                  className="flex items-center gap-1.5 rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-600"
+                  className="flex items-center gap-1.5 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]"
                 >
                   Criar o primeiro lote agora <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -252,40 +252,40 @@ export function GuideView({ onNavigate }: GuideViewProps) {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-indigo-400 font-semibold text-sm">
+                  <div className="flex items-center gap-2 text-neon-400 font-semibold text-sm">
                     <Smartphone className="h-4 w-4" /> Requisitos do Dispositivo
                   </div>
                   <ul className="space-y-2 text-xs text-zinc-300">
                     <li className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-neon-400" />
                       Smartphone Android compatível com NFC (série Galaxy, Motorola, Xiaomi, Pixel).
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-neon-400" />
                       Navegador <strong>Google Chrome para Android</strong> (versão 89 ou superior).
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-neon-400" />
                       Acesso servido via protocolo seguro <strong>HTTPS</strong> ou localhost.
                     </li>
                   </ul>
                 </div>
 
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-indigo-400 font-semibold text-sm">
+                  <div className="flex items-center gap-2 text-neon-400 font-semibold text-sm">
                     <Radio className="h-4 w-4" /> Chips Recomendados
                   </div>
                   <ul className="space-y-2 text-xs text-zinc-300">
                     <li className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-neon-400" />
                       <strong>NTAG213</strong> (144 bytes): Ideal para cartões, tags adesivas e pulseiras curtas.
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-neon-400" />
                       <strong>NTAG215</strong> (504 bytes): Ótimo para stands com dados extras ou múltiplos NDEF.
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-neon-400" />
                       Todos os chips devem estar desbloqueados ou com a senha de fábrica padrão.
                     </li>
                   </ul>
@@ -316,7 +316,7 @@ export function GuideView({ onNavigate }: GuideViewProps) {
               <div className="flex justify-end">
                 <button
                   onClick={() => onNavigate('nfc')}
-                  className="flex items-center gap-1.5 rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-600"
+                  className="flex items-center gap-1.5 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]"
                 >
                   Testar Programador NFC no Smartphone <ChevronRight className="h-3.5 w-3.5" />
                 </button>

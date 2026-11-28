@@ -26,13 +26,23 @@ const HIGHLIGHTS = [
 ];
 
 const REASONS = [
-  { eyebrow: 'Opções de pagamento', icon: <Wallet size={84} strokeWidth={1.2} />, title: 'Compre em até\n12 vezes.', text: 'Parcele com facilidade e sem mensalidade.', modalTitle: 'Pague do jeito que ficar melhor.', detail: 'Parcele em até 12x no cartão. Sem assinatura, sem mensalidade: você paga uma vez e usa para sempre.' },
-  { eyebrow: 'Frete', icon: <Truck size={84} strokeWidth={1.2} />, title: 'Envio por\nnossa conta.', text: 'Frete grátis para todo o Brasil em compras acima de R$ 150.', modalTitle: 'Do nosso pedido à sua porta.', detail: 'Enviamos para todo o Brasil com rastreio. Em compras acima de R$ 150 o frete é por nossa conta.' },
-  { eyebrow: 'Tecnologia', icon: <Zap size={84} strokeWidth={1.2} />, title: 'Sem app.\nSem bateria.', text: 'Aproxime o celular ou escaneie o QR Code.', modalTitle: 'Funciona na hora, em qualquer celular.', detail: 'O chip NFC dispensa bateria e aplicativo. Se o celular não tiver NFC, o QR Code de backup abre o mesmo perfil.' },
-  { eyebrow: 'Perfil digital', icon: <Nfc size={84} strokeWidth={1.2} />, title: 'Sempre\natualizado.', text: 'Troque links, fotos e contatos quando quiser.', modalTitle: 'Mudou algo? Edite e pronto.', detail: 'Altere o perfil a qualquer momento pelo painel. Nada de reimprimir: o mesmo produto mostra sempre a versão mais recente.' },
-  { eyebrow: 'Privacidade', icon: <Lock size={84} strokeWidth={1.2} />, title: 'Seus dados,\nsuas regras.', text: 'Você decide o que aparece e pode ocultar o perfil.', modalTitle: 'Privacidade por padrão.', detail: 'Você controla cada informação do perfil e segue a LGPD. Não vendemos nem compartilhamos dados de quem escaneia.' },
-  { eyebrow: 'Suporte', icon: <Headphones size={84} strokeWidth={1.2} />, title: 'Ajuda de\nverdade.', text: 'Atendimento humano pelo WhatsApp.', modalTitle: 'Estamos com você.', detail: 'Nossa equipe ajuda a ativar, configurar e tirar dúvidas, direto pelo WhatsApp.' },
+  { eyebrow: 'Opções de pagamento', icon: <Wallet size={84} strokeWidth={1.6} />, title: 'Compre em até\n12 vezes.', text: 'Parcele com facilidade e sem mensalidade.', modalTitle: 'Pague do jeito que ficar melhor.', detail: 'Parcele em até 12x no cartão. Sem assinatura, sem mensalidade: você paga uma vez e usa para sempre.' },
+  { eyebrow: 'Frete', icon: <Truck size={84} strokeWidth={1.6} />, title: 'Envio por\nnossa conta.', text: 'Frete grátis para todo o Brasil em compras acima de R$ 150.', modalTitle: 'Do nosso pedido à sua porta.', detail: 'Enviamos para todo o Brasil com rastreio. Em compras acima de R$ 150 o frete é por nossa conta.' },
+  { eyebrow: 'Tecnologia', icon: <Zap size={84} strokeWidth={1.6} />, title: 'Sem app.\nSem bateria.', text: 'Aproxime o celular ou escaneie o QR Code.', modalTitle: 'Funciona na hora, em qualquer celular.', detail: 'O chip NFC dispensa bateria e aplicativo. Se o celular não tiver NFC, o QR Code de backup abre o mesmo perfil.' },
+  { eyebrow: 'Perfil digital', icon: <Nfc size={84} strokeWidth={1.6} />, title: 'Sempre\natualizado.', text: 'Troque links, fotos e contatos quando quiser.', modalTitle: 'Mudou algo? Edite e pronto.', detail: 'Altere o perfil a qualquer momento pelo painel. Nada de reimprimir: o mesmo produto mostra sempre a versão mais recente.' },
+  { eyebrow: 'Privacidade', icon: <Lock size={84} strokeWidth={1.6} />, title: 'Seus dados,\nsuas regras.', text: 'Você decide o que aparece e pode ocultar o perfil.', modalTitle: 'Privacidade por padrão.', detail: 'Você controla cada informação do perfil e segue a LGPD. Não vendemos nem compartilhamos dados de quem escaneia.' },
+  { eyebrow: 'Suporte', icon: <Headphones size={84} strokeWidth={1.6} />, title: 'Ajuda de\nverdade.', text: 'Atendimento humano pelo WhatsApp.', modalTitle: 'Estamos com você.', detail: 'Nossa equipe ajuda a ativar, configurar e tirar dúvidas, direto pelo WhatsApp.' },
 ];
+
+// Cor de cada motivo (tons do sistema iOS): verde, laranja, vermelho, menta, marrom e lima.
+const REASON_COLORS: Record<string, string> = {
+  'Opções de pagamento': '#34C759',
+  'Frete': '#FF9500',
+  'Tecnologia': '#FF3B30',
+  'Perfil digital': '#00C7BE',
+  'Privacidade': '#A2845E',
+  'Suporte': '#8CC63F',
+};
 
 function VideoModal({ open, src, onClose }: { open: boolean; src: string; onClose: () => void }) {
   useEffect(() => {
@@ -89,7 +99,7 @@ function ReasonSheet({ reason, onClose, whatsapp }: { reason: typeof REASONS[num
             <p className="text-[17px] font-semibold mb-3">{reason.eyebrow}</p>
             <h3 className="text-[32px] sm:text-[40px] font-bold tracking-tight leading-[1.08] mb-5">{reason.modalTitle}</h3>
             <p className="text-[18px] leading-relaxed mb-6">{reason.detail}</p>
-            <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0066cc] text-[17px] hover:underline">Saiba mais <ChevronRight size={16} /></a>
+            <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ap-link text-[17px] hover:underline">Saiba mais <ChevronRight size={16} /></a>
           </motion.div>
         </motion.div>
       )}
@@ -109,7 +119,7 @@ export default function AirNextHighlightsSection({ videoSrc, whatsapp }: Props) 
   return (
     <>
       {/* ── Comece pelos destaques ── */}
-      <section id="destaques-airnext" className="bg-black text-[#f5f5f7] py-20 md:py-28 overflow-hidden">
+      <section id="destaques-airnext" className="acc-blue on-dark bg-black text-[#f5f5f7] py-20 md:py-28 overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-5 md:px-6">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-8 md:mb-12">
             <h2 className="text-[34px] md:text-6xl font-bold tracking-tight leading-[1.05]">
@@ -151,12 +161,12 @@ export default function AirNextHighlightsSection({ videoSrc, whatsapp }: Props) 
       </section>
 
       {/* ── Motivos para comprar ── */}
-      <section id="motivos-para-comprar" className="bg-[#f5f5f7] text-[#1d1d1f] py-20 md:py-28 overflow-hidden">
+      <section id="motivos-para-comprar" className="acc-orange on-light bg-[#f5f5f7] text-[#1d1d1f] py-20 md:py-28 overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-5 md:px-6 mb-8 md:mb-12">
           <h2 className="text-[34px] md:text-6xl font-bold tracking-tight leading-[1.05] max-w-3xl mb-5">
             Motivos para comprar na AirNext.
           </h2>
-          <a href="#produtos" className="inline-flex items-center gap-0.5 text-[#0066cc] text-[19px] hover:underline">
+          <a href="#produtos" className="inline-flex items-center gap-0.5 text-ap-link text-[19px] hover:underline">
             Comprar AirNext <ChevronRight size={18} />
           </a>
         </div>
@@ -168,8 +178,11 @@ export default function AirNextHighlightsSection({ videoSrc, whatsapp }: Props) 
                 <p className="text-[17px] font-semibold mb-2">{r.eyebrow}</p>
                 <h3 className="text-[28px] md:text-[32px] font-bold tracking-tight leading-[1.1] whitespace-pre-line mb-3">{r.title}</h3>
                 <p className="text-[17px] text-[#424245] leading-snug max-w-[18rem]">{r.text}</p>
-                <div className="flex-1 flex items-center justify-center text-[#0071e3]">
-                  <span className="w-36 h-36 rounded-[36px] bg-gradient-to-br from-[#e8f1fd] to-[#f5f5f7] flex items-center justify-center">{r.icon}</span>
+                <div className="flex-1 flex items-center justify-center">
+                  <span
+                    className="w-36 h-36 rounded-[36px] flex items-center justify-center"
+                    style={{ color: REASON_COLORS[r.eyebrow] || '#34C759', background: `linear-gradient(135deg, ${REASON_COLORS[r.eyebrow] || '#34C759'}2e, ${REASON_COLORS[r.eyebrow] || '#34C759'}0d)` }}
+                  >{r.icon}</span>
                 </div>
                 <button onClick={() => setReason(r)} aria-label={`Saiba mais: ${r.eyebrow}`}
                   className="absolute bottom-6 right-6 w-12 h-12 rounded-full bg-[#e8e8ed] hover:bg-[#dcdce1] flex items-center justify-center transition text-[#424245]">

@@ -1,12 +1,13 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { LayoutDashboard, Package, BarChart3, LogOut, Menu, Zap, HelpCircle, Bell, X, Globe, Star, UserCircle, Pencil, ChevronDown } from 'lucide-react';
+import { LayoutDashboard, Package, BarChart3, LogOut, Menu, Zap, HelpCircle, Bell, X, Globe, Star, UserCircle, Pencil, ChevronDown, Home, Layers } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import Logo from './Logo';
 import NotificationCenter from './NotificationCenter';
 import PushPrompt from './PushPrompt';
 import { useToast } from './Toast';
 import { WelcomeTour, HelpFab } from './dashboard/WelcomeTour';
+import { AppleTabBar, type TabBarItem } from './ui/AppleTabBar';
 
 const tourKey = (id: string) => `airnext:tour:${id}`;
 const TOUR_ANCHORS: Record<string, string> = {
@@ -98,6 +99,17 @@ export default function DashboardLayout() {
   };
 
   const unreadCount = (notifications || []).filter(n => !n.read).length;
+
+  // Barra inferior (mobile/tablet): os 5 destinos mais usados, no padrão dos apps.
+  const tabs: TabBarItem[] = [
+    { key: 'home', label: 'Início', to: '/dashboard', icon: Home, active: isActive('/dashboard') },
+    { key: 'perfis', label: 'Perfis', to: '/dashboard/produtos', icon: Layers, active: isActive('/dashboard/produtos') || isActive('/dashboard/perfil') || isActive('/dashboard/google') },
+    { key: 'ativar', label: 'Ativar', to: '/ativar', icon: Zap, active: loc.pathname.startsWith('/ativar'), tour: 'ativar-tab' },
+    { key: 'stats', label: 'Estatísticas', to: '/dashboard/estatisticas', icon: BarChart3, active: isActive('/dashboard/estatisticas') },
+    { key: 'conta', label: 'Conta', to: '/dashboard/conta', icon: UserCircle, active: isActive('/dashboard/conta') || isActive('/dashboard/suporte') },
+  ];
+  // No editor de perfil a tela já tem a própria barra de ações: esconde as abas lá.
+  const showTabs = !loc.pathname.startsWith('/dashboard/perfil/');
   const sb = (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between px-5 pt-5 pb-6">
@@ -109,13 +121,13 @@ export default function DashboardLayout() {
       <nav className="flex-1 px-3 space-y-1">
         {NAV.map(n => (
           <Link key={n.name} to={n.href} data-tour={TOUR_ANCHORS[n.href]} onClick={() => setOpen(false)}
-            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${isActive(n.href) ? 'bg-blue-500/10 text-white' : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'}`}>
-            <n.icon className={`h-4 w-4 ${isActive(n.href) ? 'text-blue-400' : 'text-zinc-600'}`} />
+            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${isActive(n.href) ? 'bg-white/10 text-white' : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'}`}>
+            <n.icon className={`h-4 w-4 ${isActive(n.href) ? 'text-zinc-300' : 'text-zinc-600'}`} />
             {n.name}
           </Link>
         ))}
         <div className="pt-4 mt-4 border-t border-white/5">
-          <Link to="/ativar" data-tour="ativar" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-blue-400 bg-blue-500/5 hover:bg-blue-500/10 transition-all">
+          <Link to="/ativar" data-tour="ativar" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-zinc-300 bg-white/5 hover:bg-white/10 transition-all">
             <Zap className="h-4 w-4" /> Ativar Produto
           </Link>
           <Link
@@ -130,12 +142,12 @@ export default function DashboardLayout() {
       <div className="px-3 pb-4 border-t border-white/5 pt-4 mt-auto">
         <div className="flex items-center gap-2.5 px-2 mb-3">
           <Link to="/dashboard/conta" onClick={() => setOpen(false)} className="flex items-center gap-2.5 min-w-0 flex-1 rounded-xl hover:bg-white/5 p-1 -m-1 transition-colors">
-            <div className="h-8 w-8 rounded-full bg-gradient-to-b from-[#2997ff] to-[#0071e3] flex items-center justify-center text-white text-xs font-semibold shrink-0">{user?.name?.charAt(0)}</div>
+            <div className="h-8 w-8 rounded-full flex items-center justify-center text-ap-btn-fg text-xs font-semibold shrink-0 bg-ap-btn hover:bg-ap-btn-hover">{user?.name?.charAt(0)}</div>
             <div className="min-w-0 flex-1"><p className="text-xs font-medium text-white truncate">{user?.name}</p><p className="text-[10px] text-zinc-500 truncate">{user?.email}</p></div>
           </Link>
-          <button onClick={() => { setNotifOpen(true); setOpen(false); }} className="relative p-1.5 rounded-full hover:bg-white/5 text-zinc-500 lg:hidden">
-            <Bell className="h-4 w-4" />
-            {unreadCount > 0 && <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-blue-500" />}
+          <button onClick={() => { setNotifOpen(true); setOpen(false); }} className={`relative p-1.5 rounded-full lg:hidden transition-all ${unreadCount > 0 ? 'bell-lit' : 'hover:bg-white/5 text-zinc-500'}`}>
+            <Bell className={`h-4 w-4 ${unreadCount > 0 ? 'bell-ring' : ''}`} />
+            {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-[#4DB5FF] ring-2 ring-black" />}
           </button>
         </div>
         <button onClick={doLogout} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"><LogOut className="h-4 w-4" /> Sair</button>
@@ -161,13 +173,18 @@ export default function DashboardLayout() {
           <div className="lg:hidden"><Logo size="sm" /></div>
           <div className="flex-1" />
           {/* Notifications bell */}
-          <button onClick={() => setNotifOpen(true)} className="relative p-2 rounded-full hover:bg-white/5 text-zinc-400 hover:text-white transition-colors">
-            <Bell className="h-5 w-5" />
-            {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-blue-500 ring-2 ring-surface" />}
+          <button onClick={() => setNotifOpen(true)} className={`relative p-2 rounded-full transition-all ${unreadCount > 0 ? 'bell-lit' : 'hover:bg-white/5 text-zinc-400 hover:text-white'}`} title={unreadCount > 0 ? `${unreadCount} notificação(ões) nova(s)` : 'Notificações'}>
+            <Bell className={`h-5 w-5 ${unreadCount > 0 ? 'bell-ring' : ''}`} />
+            {unreadCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#4DB5FF] px-1 text-[10px] font-bold leading-none text-black">
+                <span className="absolute inset-0 animate-ping rounded-full bg-[#4DB5FF] opacity-60" />
+                <span className="relative">{unreadCount > 9 ? '9+' : unreadCount}</span>
+              </span>
+            )}
           </button>
           <div className="relative">
             <button onClick={() => setMenuOpen(v => !v)} aria-haspopup="menu" aria-expanded={menuOpen} className="flex items-center gap-1.5 rounded-full pl-1 pr-2 py-1 hover:bg-white/5 transition-colors">
-              <span className="h-7 w-7 rounded-full bg-gradient-to-b from-[#2997ff] to-[#0071e3] flex items-center justify-center text-white text-[11px] font-semibold">{user?.name?.charAt(0)}</span>
+              <span className="h-7 w-7 rounded-full flex items-center justify-center text-ap-btn-fg text-[11px] font-semibold bg-ap-btn hover:bg-ap-btn-hover">{user?.name?.charAt(0)}</span>
               <ChevronDown className={`h-3.5 w-3.5 text-zinc-500 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
             </button>
             {menuOpen && (
@@ -187,7 +204,7 @@ export default function DashboardLayout() {
                     { to: '/dashboard/suporte', icon: HelpCircle, label: 'Suporte' },
                   ].map(i => (
                     <Link key={i.label} to={i.to} role="menuitem" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/8 transition-colors">
-                      <i.icon className="h-4 w-4 text-[#2997ff]" /> {i.label}
+                      <i.icon className="h-4 w-4 text-ap-link" /> {i.label}
                     </Link>
                   ))}
                   <button onClick={() => { setMenuOpen(false); doLogout(); }} role="menuitem" className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#ff6961] hover:bg-[#ff453a]/10 transition-colors mt-1 border-t border-white/8">
@@ -198,9 +215,10 @@ export default function DashboardLayout() {
             )}
           </div>
         </div>
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 max-w-[1400px] w-full mx-auto"><Outlet /></main>
+        <main className={`flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 max-w-[1400px] w-full mx-auto ${showTabs ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] lg:pb-8' : ''}`}><Outlet /></main>
       </div>
 
+      {showTabs && <AppleTabBar items={tabs} />}
       <NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} />
       <PushPrompt />
       <WelcomeTour open={tourOpen} firstName={user?.firstName || user?.name?.split(' ')[0]} onClose={closeTour} />

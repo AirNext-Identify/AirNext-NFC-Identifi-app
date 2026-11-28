@@ -51,8 +51,8 @@ export default function AppleCarousel({ children, label, dark = false }: Props) 
 
   const pill = dark ? 'bg-white/10' : 'bg-[#e8e8ed]';
   const btn = dark
-    ? 'bg-white/10 text-white hover:bg-white/20 disabled:hover:bg-white/10'
-    : 'bg-[#e8e8ed] text-[#1d1d1f] hover:bg-[#dcdce1] disabled:hover:bg-[#e8e8ed]';
+    ? 'bg-white/10 text-lime hover:bg-white/20 disabled:hover:bg-white/10'
+    : 'bg-[#1d1d1f] text-lime hover:bg-black disabled:hover:bg-[#1d1d1f]';
   const dotOn = dark ? 'bg-white' : 'bg-[#1d1d1f]';
   const dotOff = dark ? 'bg-white/30' : 'bg-[#1d1d1f]/30';
 

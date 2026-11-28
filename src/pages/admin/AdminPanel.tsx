@@ -22,6 +22,7 @@ import { AnalyticsView } from '@/components/admin/modules/AnalyticsView';
 import { SettingsView } from '@/components/admin/modules/SettingsView';
 import { GuideView } from '@/components/admin/modules/GuideView';
 import { OrdersView } from '@/components/admin/modules/OrdersView';
+import { FinanceiroView } from '@/components/admin/modules/FinanceiroView';
 import { StickersView } from '@/components/admin/modules/StickersView';
 import { FeedbacksView } from '@/components/admin/modules/FeedbacksView';
 import { useSiteFeedbacks } from '@/hooks/useSiteFeedbacks';
@@ -42,6 +43,7 @@ const moduleFromHash = (): AdminModule | null => {
 const moduleTitles: Record<AdminModule, { title: string; subtitle?: string }> = {
   dashboard: { title: 'Dashboard', subtitle: 'Visão executiva da plataforma' },
   orders: { title: 'Pedidos', subtitle: 'Pedidos do site em tempo real' },
+  financeiro: { title: 'Financeiro', subtitle: 'Receita bruta dos produtos vendidos' },
   feedbacks: { title: 'Feedbacks', subtitle: 'Avaliações dos clientes — publique na landing page' },
   customers: { title: 'Clientes', subtitle: 'Gerenciamento completo de clientes' },
   products: { title: 'Produtos', subtitle: 'Acompanhamento de todos os produtos' },
@@ -118,6 +120,8 @@ export default function AdminPanel() {
     duplicateProduct,
     transferProduct,
     moveProductToLot,
+    linkProducts,
+    unlinkProduct,
     renewProduct,
     blockProduct,
     createLot,
@@ -248,7 +252,7 @@ export default function AdminPanel() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-zinc-100">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-zinc-300" />
           <p className="text-sm text-zinc-400">Carregando dados do painel administrativo…</p>
         </div>
       </div>
@@ -294,6 +298,9 @@ export default function AdminPanel() {
           onTransfer={transferProduct}
           lots={lots}
           onMove={moveProductToLot}
+          products={products}
+          onLink={linkProducts}
+          onUnlink={unlinkProduct}
           onRenew={renewProduct}
           onBlock={blockProduct}
         />
@@ -302,7 +309,7 @@ export default function AdminPanel() {
 
     switch (module) {
       case 'dashboard':
-        return <DashboardView stats={stats} customers={customers} products={stdProducts} monthlyStats={monthlyStats} growthMapData={growthMapData} />;
+        return <DashboardView stats={stats} customers={customers} products={stdProducts} monthlyStats={monthlyStats} growthMapData={growthMapData} onNavigate={handleNavigate} />;
       case 'orders':
         return (
           <OrdersView
@@ -318,6 +325,8 @@ export default function AdminPanel() {
             onDelete={removeOrder}
           />
         );
+      case 'financeiro':
+        return <FinanceiroView orders={orders} loading={ordersLoading} error={ordersError} adminName={user?.name} customers={customers} />;
       case 'stickers':
         return (
           <StickersView
@@ -357,9 +366,9 @@ export default function AdminPanel() {
           <div>
             <ProductLineSwitch value={productsLine} onChange={setProductsLine} stdLabel="Produtos" googleLabel="AirNext Google" onCreateGoogleLot={() => setGoogleLotOpen(true)} />
             {productsLotFilter && (
-              <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-200">
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-2 text-sm text-neon-200">
                 <span>Mostrando só os produtos do lote <strong>{lots.find((l) => l.id === productsLotFilter)?.code || '—'}</strong></span>
-                <button onClick={() => setProductsLotFilter(null)} className="font-medium text-indigo-300 hover:text-indigo-100">Ver todos</button>
+                <button onClick={() => setProductsLotFilter(null)} className="font-medium text-neon-300 hover:text-neon-100">Ver todos</button>
               </div>
             )}
             {productsLine === 'std' ? (
@@ -433,6 +442,7 @@ export default function AdminPanel() {
             products={products}
             lots={lots}
             nfcRecords={nfcRecords}
+            customers={customers}
             onProgram={programNFC}
             onResetProduct={resetProductProgramming}
             onClearFailed={clearFailedProgrammingRecords}
@@ -476,7 +486,7 @@ export default function AdminPanel() {
       case 'settings':
         return <SettingsView appUrl={appUrl} onUpdateAppUrl={updateAppUrl} logs={logs} />;
       default:
-        return <DashboardView stats={stats} customers={customers} products={stdProducts} monthlyStats={monthlyStats} growthMapData={growthMapData} />;
+        return <DashboardView stats={stats} customers={customers} products={stdProducts} monthlyStats={monthlyStats} growthMapData={growthMapData} onNavigate={handleNavigate} />;
     }
   };
 
@@ -516,8 +526,8 @@ export default function AdminPanel() {
       {/* Aviso de novo pedido */}
       <div className="pointer-events-none fixed right-3 top-3 z-[100] flex w-[min(92vw,360px)] flex-col gap-2 sm:right-4 sm:top-4">
         {orderAlerts.map((o) => (
-          <div key={o.id} className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-indigo-500/40 bg-zinc-900/95 p-4 shadow-2xl backdrop-blur">
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300">
+          <div key={o.id} className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-white/15 bg-zinc-900/95 p-4 shadow-2xl backdrop-blur">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-zinc-300">
               <ShoppingBag className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
@@ -527,7 +537,7 @@ export default function AdminPanel() {
               </p>
               <button
                 onClick={() => { setModule('orders'); setOrderAlerts((p) => p.filter((x) => x.id !== o.id)); }}
-                className="mt-2 text-xs font-medium text-indigo-300 hover:text-indigo-200"
+                className="mt-2 text-xs font-medium text-neon-300 hover:text-neon-200"
               >
                 Ver pedido →
               </button>

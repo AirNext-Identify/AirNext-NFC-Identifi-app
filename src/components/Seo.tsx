@@ -4,6 +4,7 @@ import {
   SITE_NAME,
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
+  SEO_HOME_TITLE,
   DEFAULT_OG_IMAGE,
   TWITTER_HANDLE,
   absoluteUrl,
@@ -77,9 +78,12 @@ export function Seo({
   keywords = SITE_KEYWORDS,
   brandless = false,
   siteName,
+  jsonLd,
 }: SeoProps) {
   const location = useLocation();
-  const pagePath = path ?? location.pathname;
+  // Sem barra final: /produto/pro e /produto/pro/ têm o mesmo canonical.
+  const pagePath = (path ?? location.pathname).replace(/\/+$/, '') || '/';
+  const ldKey = jsonLd ? JSON.stringify(jsonLd) : '';
   const url = absoluteUrl(pagePath);
   const pageTitle = brandless && title ? title : fullTitle(title);
 
@@ -119,9 +123,9 @@ export function Seo({
       // Remove as dimensões fixas da imagem do site (a foto do perfil tem tamanho próprio).
       removeMeta('property', 'og:image:width');
       removeMeta('property', 'og:image:height');
-      ['airnext-ld-org', 'airnext-ld-website', 'airnext-ld-faq', 'airnext-ld-howto', 'airnext-ld-product', 'airnext-ld-speakable'].forEach(removeById);
+      ['airnext-ld-org', 'airnext-ld-website', 'airnext-ld-faq', 'airnext-ld-howto', 'airnext-ld-product', 'airnext-ld-speakable', 'airnext-ld-page-0', 'airnext-ld-page-1'].forEach(removeById);
       upsertLink('canonical', url);
-      return;
+      return undefined;
     }
 
     upsertMeta('name', 'description', description);
@@ -162,11 +166,6 @@ export function Seo({
       url: absoluteUrl('/'),
       description: SITE_DESCRIPTION,
       inLanguage: 'pt-BR',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: `${absoluteUrl('/')}?q={search_term_string}`,
-        'query-input': 'required name=search_term_string',
-      },
     });
 
     // Schemas para AI Overviews / AI Mode (FAQ, HowTo, Product, Speakable)
@@ -176,8 +175,16 @@ export function Seo({
       upsertJsonLd('airnext-ld-howto', buildHowToJsonLd());
       upsertJsonLd('airnext-ld-product', buildProductJsonLd());
       upsertJsonLd('airnext-ld-speakable', buildSpeakableJsonLd());
+    } else {
+      // O JSON-LD da home (FAQ, HowTo, SoftwareApplication) não pode "vazar" para outras rotas na navegação SPA.
+      ['airnext-ld-faq', 'airnext-ld-howto', 'airnext-ld-product', 'airnext-ld-speakable'].forEach(removeById);
     }
-  }, [pageTitle, description, url, image, type, noIndex, keywords, pagePath, brandless, siteName]);
+
+    // JSON-LD próprio da página (ex.: Product + BreadcrumbList nas páginas de produto).
+    const list = ldKey ? (Array.isArray(JSON.parse(ldKey)) ? (JSON.parse(ldKey) as object[]) : [JSON.parse(ldKey) as object]) : [];
+    list.slice(0, 2).forEach((obj, i) => upsertJsonLd(`airnext-ld-page-${i}`, obj));
+    return () => ['airnext-ld-page-0', 'airnext-ld-page-1'].forEach(removeById);
+  }, [pageTitle, description, url, image, type, noIndex, keywords, pagePath, brandless, siteName, ldKey]);
 
   return null;
 }
@@ -276,8 +283,8 @@ export function SeoManager() {
 function routeDefaults(pathname: string): SeoProps {
   if (pathname === '/' || pathname === '') {
     return {
-      title: SITE_SHARE.title,
-      description: SITE_SHARE.description,
+      title: SEO_HOME_TITLE,
+      description: SITE_DESCRIPTION,
     };
   }
   if (pathname.startsWith('/login')) {

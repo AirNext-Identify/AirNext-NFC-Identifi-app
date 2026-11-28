@@ -9,10 +9,12 @@ import { SeoManager } from './components/Seo';
 import ScrollManager from './components/ScrollManager';
 import AnalyticsTracker from './components/AnalyticsTracker';
 import { FeedbackProvider } from './components/feedback';
+import ErrorBoundary from './components/ErrorBoundary';
 
 
 import ScanLoader from './components/ScanLoader';
 import { startScanLookup } from './lib/scanPrefetch';
+import { prefetchPublicProfile } from './lib/publicApi';
 
 // Layouts do painel só carregam quando alguém entra no painel (fora do caminho da landing).
 const DashboardLayout = lazy(() => import('./components/DashboardLayout'));
@@ -45,7 +47,12 @@ const PublicProfile = lazy(loadPublicProfile);
 if (typeof window !== 'undefined') {
   const path = window.location.pathname;
   if (/^\/(n|a)\/[^/]+/.test(path)) { startScanLookup(); void loadNfcRedirect(); void loadPublicProfile(); }
-  else if (/^\/(u|p)\/[^/]+/.test(path)) void loadPublicProfile();
+  else if (/^\/(u|p)\/[^/]+/.test(path)) {
+    // Link direto do perfil: a busca dos dados começa já, em paralelo com o download da tela (antes só começava depois dela montar).
+    const m = path.match(/^\/(?:u|p)\/([^/?#]+)/);
+    if (m) { let slug = m[1]; try { slug = decodeURIComponent(slug); } catch { /* mantém o valor bruto */ } prefetchPublicProfile(slug); }
+    void loadPublicProfile();
+  }
   else if (path === '/' || path === '') void loadLanding();
 }
 
@@ -62,6 +69,8 @@ const AdminClients = lazy(() => import('./pages/admin/Clients'));
 const AdminPanel = lazy(() => import('./pages/admin/AdminPanel'));
 
 const Onboarding = lazy(() => import('./pages/Onboarding'));
+const NfcInfoPage = lazy(() => import('./pages/NfcInfoPage'));
+const ShippingReturnsPage = lazy(() => import('./pages/ShippingReturnsPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 const TermsOfUsePage = lazy(() => import('./pages/TermsOfUsePage'));
 const CookiesPolicyPage = lazy(() => import('./pages/CookiesPolicyPage'));
@@ -74,7 +83,7 @@ function LoadingScreen() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface">
       <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-white border-t-transparent" />
         <p className="text-xs text-zinc-600">Carregando...</p>
       </div>
     </div>
@@ -235,6 +244,7 @@ export default function App() {
         <AuthProvider>
          <AuthCallbackRedirect />
          <FeedbackProvider>
+          <ErrorBoundary level="app" name="o site">
           <Suspense fallback={<LoadingScreen />}>
             <Routes>
 
@@ -246,6 +256,12 @@ export default function App() {
               <Route path="/loja" element={<StoreShell />}>
                 <Route index element={<StorePage />} />
                 <Route path=":id" element={<StoreProductPage />} />
+              </Route>
+
+              {/* Páginas com o mesmo cabeçalho e rodapé da loja */}
+              <Route element={<StoreShell />}>
+                <Route path="/o-que-e-nfc" element={<NfcInfoPage />} />
+                <Route path="/politica-de-trocas-e-entregas" element={<ShippingReturnsPage />} />
               </Route>
 
               {/* Documentos legais (públicos, design premium) */}
@@ -291,6 +307,7 @@ export default function App() {
 
             </Routes>
           </Suspense>
+          </ErrorBoundary>
          </FeedbackProvider>
         </AuthProvider>
       </Router>

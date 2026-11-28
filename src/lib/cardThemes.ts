@@ -28,10 +28,10 @@ export const cardThemeClass = (id?: string) => `pp-theme-${isCardTheme(id) ? id 
 
 export function getCardThemeStyle(
   id: string | undefined,
-  o: { primary: string; secondary: string; light: boolean },
+  o: { primary: string; secondary: string; light: boolean; /** superfície derivada do fundo (cardSurface) */ surface?: string },
 ): CSSProperties {
   const { primary, secondary, light } = o;
-  const base = light ? '#ffffff' : '#101014';
+  const base = o.surface || (light ? '#ffffff' : '#101014');
   const vars = { ['--pp-accent' as any]: primary, ['--pp-accent2' as any]: secondary } as CSSProperties;
   switch (isCardTheme(id) ? id : 'glass') {
     case 'frosted':

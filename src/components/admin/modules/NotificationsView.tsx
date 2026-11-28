@@ -17,9 +17,9 @@ interface NotificationsViewProps {
 }
 
 const statusConfig: Record<Notification['status'], { color: string; dot: string }> = {
-  Enviado: { color: 'bg-blue-500/10 text-blue-400', dot: 'bg-blue-500' },
+  Enviado: { color: 'bg-white/[0.07] text-neon-400', dot: 'bg-neon-500' },
   Aberto: { color: 'bg-emerald-500/10 text-emerald-400', dot: 'bg-emerald-500' },
-  Ignorado: { color: 'bg-yellow-500/10 text-yellow-400', dot: 'bg-yellow-500' },
+  Ignorado: { color: 'bg-orange-500/10 text-orange-400', dot: 'bg-orange-500' },
   Resolvido: { color: 'bg-zinc-500/10 text-zinc-400', dot: 'bg-zinc-500' },
   Falhou: { color: 'bg-red-500/10 text-red-400', dot: 'bg-red-500' },
 };
@@ -44,21 +44,21 @@ export function NotificationsView({ notifications, customers, products, onUpdate
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <div className="rounded-2xl border border-indigo-500/20 bg-indigo-500/10 p-5">
+      <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20">
-            <Zap className="h-5 w-5 text-indigo-400" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.07]">
+            <Zap className="h-5 w-5 text-zinc-300" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-indigo-200">Notificações em tempo real</h3>
-            <p className="text-xs text-indigo-300/70">Sempre que um produto for ativado, o administrador receberá imediatamente uma notificação com cliente, produto, data, hora, código e UUID.</p>
+            <h3 className="text-sm font-semibold text-neon-200">Notificações em tempo real</h3>
+            <p className="text-xs text-neon-300/70">Sempre que um produto for ativado, o administrador receberá imediatamente uma notificação com cliente, produto, data, hora, código e UUID.</p>
           </div>
         </div>
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <SearchBar value={search} onChange={setSearch} placeholder="Buscar notificação, cliente, produto..." className="sm:max-w-xs" />
-        <button onClick={onSend} className="flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600">
+        <button onClick={onSend} className="flex items-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
           <Bell className="h-4 w-4" /> Enviar notificação
         </button>
       </div>

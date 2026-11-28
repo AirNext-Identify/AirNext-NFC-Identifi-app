@@ -91,7 +91,7 @@ function Field({ id, label, error, hint, muted, children, className = '' }: {
 }
 
 function SectionTitle({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#0071e3] mb-3">{icon}{children}</h4>;
+  return <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-ap-link mb-3">{icon}{children}</h4>;
 }
 
 interface Props {
@@ -145,7 +145,7 @@ export default function CheckoutForm({ isDark, value: v, onChange, showErrors }:
 
   const muted = isDark ? 'text-gray-400' : 'text-gray-500';
   const card = isDark ? 'bg-white/5 border-white/10' : 'bg-gray-50 border-gray-100';
-  const inputBase = `w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+  const inputBase = `w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-white/30 ${
     isDark ? 'bg-[#050505] text-white placeholder:text-gray-600' : 'bg-white placeholder:text-gray-400'}`;
   const inputCls = (k: keyof CheckoutInfo) =>
     `${inputBase} ${err(k) ? 'border-red-500/70' : isDark ? 'border-white/10' : 'border-gray-200'}`;
@@ -157,11 +157,11 @@ export default function CheckoutForm({ isDark, value: v, onChange, showErrors }:
         type="button" role="radio" aria-checked={active}
         onClick={() => set('pagamento', id)}
         className={`relative text-left rounded-2xl border p-3.5 transition flex flex-col gap-1.5 ${
-          active ? 'border-[#0071e3] ring-2 ring-[#0071e3]/25 ' + (isDark ? 'bg-[#0071e3]/10' : 'bg-blue-50')
+          active ? 'border-ap-btn ring-2 ring-ap-btn/25 ' + (isDark ? 'bg-ap-btn/10' : 'bg-zinc-100')
                  : (isDark ? 'border-white/10 hover:bg-white/5' : 'border-gray-200 hover:bg-gray-50')}`}
       >
-        {active && <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#0071e3] text-white flex items-center justify-center"><Check size={12} /></span>}
-        <span className={active ? 'text-[#0071e3]' : muted}>{icon}</span>
+        {active && <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full text-ap-btn-fg flex items-center justify-center bg-ap-btn hover:bg-ap-btn-hover"><Check size={12} /></span>}
+        <span className={active ? 'text-ap-link' : muted}>{icon}</span>
         <span className="text-sm font-bold">{title}</span>
         <span className={`text-[11px] leading-snug ${muted}`}>{desc}</span>
       </button>
@@ -195,7 +195,7 @@ export default function CheckoutForm({ isDark, value: v, onChange, showErrors }:
         <div className="space-y-3">
           <label className="flex items-center gap-2.5 text-xs font-semibold cursor-pointer select-none">
             <input type="checkbox" checked={v.recebeOutro} onChange={e => set('recebeOutro', e.target.checked)}
-              className="w-4 h-4 accent-[#0071e3]" />
+              className="w-4 h-4 accent-ap-btn" />
             Outra pessoa vai receber o pedido
           </label>
           {v.recebeOutro && (
@@ -236,7 +236,7 @@ export default function CheckoutForm({ isDark, value: v, onChange, showErrors }:
           </div>
           <label className="flex items-center gap-2 text-[11px] cursor-pointer select-none -mt-1">
             <input type="checkbox" checked={v.semNumero} onChange={e => onChange({ ...v, semNumero: e.target.checked, numero: '' })}
-              className="w-3.5 h-3.5 accent-[#0071e3]" />
+              className="w-3.5 h-3.5 accent-ap-btn" />
             Endereço sem número
           </label>
           <Field id="co-bairro" label="Bairro *" error={err('bairro')} muted={muted}>

@@ -22,37 +22,47 @@ export default function GooglePlaquesSection({ isDark, whatsapp, onBuy }: Props)
   return (
     <section
       id="plaquinhas-google"
-      className={`py-20 md:py-28 overflow-hidden transition-colors duration-500 ${isDark ? 'bg-[#0a0a0a] text-white' : 'bg-white text-gray-900'}`}
+      className={`acc-orange py-20 md:py-28 overflow-hidden transition-colors duration-500 ${isDark ? 'bg-[#0a0a0a] text-white' : 'bg-white text-gray-900'}`}
     >
-      <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         {/* Texto */}
-        <div className="order-2 lg:order-1">
-          <p className="eyebrow text-[#4285f4] mb-3">Em alta</p>
-          <h2 className="h2-apple mb-5">Sua próxima avaliação 5 estrelas está a um toque.</h2>
+        <div className="order-2 lg:order-1 min-w-0">
+          <p className="eyebrow text-[#4285f4] mb-3">Em alta · Placa de avaliação NFC Google</p>
+          <h2 className="h2-apple mb-5">Placa de avaliação NFC Google: sua próxima avaliação 5 estrelas está a um toque.</h2>
           <p className={`text-lg leading-relaxed mb-8 max-w-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
             As plaquinhas de avaliação do Google viraram item obrigatório em restaurantes, clínicas, salões e lojas.
-            Com a AirNext, o cliente satisfeito avalia na hora, ainda no balcão — e a sua reputação no Google cresce
-            sem você precisar pedir.
+            Com a placa NFC de avaliação Google da AirNext, o cliente satisfeito avalia na hora, ainda no balcão — e a sua
+            reputação no Google cresce sem você precisar pedir. Atendemos Balneário Camboriú, Itajaí, Camboriú e região,
+            com envio para todo o Brasil.
           </p>
 
-          <div className="grid sm:grid-cols-2 gap-5 mb-10">
+          <Swiper
+            modules={[Pagination]}
+            spaceBetween={14}
+            slidesPerView={1.12}
+            breakpoints={{ 640: { slidesPerView: 2 } }}
+            pagination={{ clickable: true }}
+            className="!mb-10 !pb-9 w-full max-w-full"
+          >
             {BENEFITS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="flex gap-3.5">
-                <span className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${isDark ? 'bg-white/10 text-[#8ab4f8]' : 'bg-[#f5f5f7] text-[#4285f4]'}`}>
-                  <Icon size={19} />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold mb-0.5">{title}</p>
-                  <p className={`text-[13px] leading-relaxed ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>{text}</p>
+              <SwiperSlide key={title} className="!h-auto">
+                <div className={`flex h-full gap-3.5 rounded-3xl border p-5 ${isDark ? 'border-white/10 bg-white/[0.04]' : 'border-gray-100 bg-[#f5f5f7]'}`}>
+                  <span className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${isDark ? 'bg-white/10 text-[#8ab4f8]' : 'bg-white text-[#4285f4]'}`}>
+                    <Icon size={19} />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold mb-0.5">{title}</p>
+                    <p className="text-[13px] leading-relaxed text-gray-500">{text}</p>
+                  </div>
                 </div>
-              </div>
+              </SwiperSlide>
             ))}
-          </div>
+          </Swiper>
 
           <div className="flex flex-wrap gap-3">
             <button
               onClick={onBuy}
-              className="inline-flex items-center gap-2 bg-[#0071e3] text-white px-7 py-3.5 rounded-full text-sm font-bold hover:bg-[#0077ed] active:scale-[0.98] transition shadow-xl shadow-blue-500/20"
+              className="inline-flex items-center gap-2 bg-ap-btn text-ap-btn-fg px-7 py-3.5 rounded-full text-sm font-bold hover:bg-ap-btn-hover active:scale-[0.98] transition shadow-xl shadow-black/20 min-h-[48px]"
             >
               Quero a minha plaquinha <ArrowRight size={16} />
             </button>

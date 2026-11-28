@@ -11,13 +11,28 @@ export const AIRNEXT_DEFINITION =
   'AirNext é uma plataforma brasileira de cartões, tags e pulseiras NFC que abrem um perfil digital personalizável com um toque no celular, sem instalar aplicativo.';
 
 export const AIRNEXT_HOW_IT_WORKS = [
-  'Aproxime o cartão, tag ou pulseira AirNext do celular (ou leia o QR Code).',
+  'Aproxime o cartão, tag ou pulseira AirNext do celular (ou leia o QR Code, que tem endereço fixo).',
   'O perfil digital abre no navegador — contatos, redes, pet, kids, TEA ou negócio.',
-  'Edite o perfil a qualquer momento no painel online; o produto físico continua o mesmo.',
+  'Edite o perfil a qualquer momento no painel online; o produto físico e o QR Code continuam os mesmos.',
 ];
 
 /** FAQ citável — perguntas como usuários perguntam ao Google/IA. */
 export const AIRNEXT_FAQ: { question: string; answer: string }[] = [
+  {
+    question: 'O que é uma placa de avaliação NFC Google?',
+    answer:
+      'É uma placa com chip NFC e QR Code que leva o cliente direto para a tela de avaliação do seu negócio no Google. O cliente encosta o celular (ou lê o QR Code), escolhe as estrelas e escreve o comentário, sem buscar o seu negócio e sem instalar app.',
+  },
+  {
+    question: 'Como aumentar as avaliações do meu negócio no Google com a placa NFC?',
+    answer:
+      'Deixe a placa NFC de avaliação Google no balcão, na mesa ou na recepção. Quanto mais fácil for avaliar, mais clientes avaliam: com um toque o cliente satisfeito chega à tela de avaliação na hora, ainda no seu estabelecimento. Mais avaliações recentes ajudam a reputação do seu negócio no Google.',
+  },
+  {
+    question: 'A AirNext atende Balneário Camboriú, Itajaí e região?',
+    answer:
+      'Sim. A AirNext atende Balneário Camboriú, Itajaí, Camboriú e toda a região, e envia para todo o Brasil. Peça pela loja ou pelo WhatsApp.',
+  },
   {
     question: 'O que é AirNext?',
     answer:
@@ -26,7 +41,7 @@ export const AIRNEXT_FAQ: { question: string; answer: string }[] = [
   {
     question: 'Como funciona o cartão NFC AirNext?',
     answer:
-      'Cada produto AirNext tem um chip NFC e um QR Code ligados ao seu perfil online. Ao aproximar o celular, o perfil abre no navegador com seus contatos e informações. Você edita o conteúdo pelo painel web sem trocar o cartão físico.',
+      'Cada produto AirNext tem um chip NFC e um QR Code ligados ao seu perfil online. Ao aproximar o celular, o perfil abre no navegador com seus contatos e informações. O QR Code tem endereço fixo; o que muda é o conteúdo do perfil, que você edita pelo painel web sem trocar o produto físico.',
   },
   {
     question: 'Preciso instalar aplicativo para usar AirNext?',
@@ -36,7 +51,7 @@ export const AIRNEXT_FAQ: { question: string; answer: string }[] = [
   {
     question: 'Posso editar o perfil depois de comprar o cartão AirNext?',
     answer:
-      'Sim. O chip aponta para o seu perfil online. Você altera textos, fotos, links e ordem dos blocos quantas vezes quiser no painel; o produto físico permanece o mesmo.',
+      'Sim. O chip aponta para o seu perfil online. Você altera textos, fotos, links e ordem dos blocos no painel sempre que precisar; o produto físico e o QR Code permanecem os mesmos.',
   },
   {
     question: 'AirNext tem mensalidade?',

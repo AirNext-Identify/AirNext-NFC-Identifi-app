@@ -20,7 +20,7 @@ export default function PushToggle() {
 
   if (state === 'ios-install') {
     return (
-      <div className="mx-5 my-3 flex gap-2.5 rounded-xl bg-amber-500/10 p-3 text-[11px] text-amber-200">
+      <div className="mx-5 my-3 flex gap-2.5 rounded-xl bg-orange-500/10 p-3 text-[11px] text-orange-200">
         <Smartphone className="h-4 w-4 shrink-0" />
         <p>No iPhone: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> e abra o painel por lá para ativar os avisos no celular.</p>
       </div>
@@ -42,11 +42,11 @@ export default function PushToggle() {
         onClick={toggle}
         disabled={busy}
         className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors disabled:opacity-60 ${
-          on ? 'border-emerald-500/20 bg-emerald-500/10' : 'border-blue-500/20 bg-blue-500/10 hover:bg-blue-500/15'
+          on ? 'border-emerald-500/20 bg-emerald-500/10' : 'border-white/20 bg-white/10 hover:bg-white/15'
         }`}
       >
         <span className="flex items-center gap-2.5">
-          {on ? <BellRing className="h-4 w-4 text-emerald-400" /> : <BellOff className="h-4 w-4 text-blue-400" />}
+          {on ? <BellRing className="h-4 w-4 text-emerald-400" /> : <BellOff className="h-4 w-4 text-zinc-300" />}
           <span>
             <span className="block text-xs font-semibold text-white">
               {on ? 'Avisos neste aparelho: ligados' : 'Ativar avisos neste aparelho'}

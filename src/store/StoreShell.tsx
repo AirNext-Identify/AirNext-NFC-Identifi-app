@@ -12,6 +12,7 @@ import { StoreProvider, useStore } from './StoreContext';
 const NAV = [
   { to: '/', label: 'Início', end: true },
   { to: '/loja', label: 'Loja', end: false },
+  { to: '/o-que-e-nfc', label: 'O que é NFC', end: false },
   { to: '/suporte', label: 'Suporte', end: false },
   { to: '/contato', label: 'Contato', end: false },
 ];
@@ -35,7 +36,7 @@ function Frame() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-[#fbfbfd] text-[#1d1d1f] antialiased" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }}>
+    <div className="ap-light min-h-screen bg-[#fbfbfd] text-[#1d1d1f] antialiased" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }}>
       <Header />
       <main><Outlet /></main>
       <Footer />
@@ -67,7 +68,7 @@ function Header() {
               {({ isActive }) => (
                 <>
                   {n.label}
-                  <span aria-hidden="true" className={`absolute inset-x-3.5 -bottom-[11px] h-[2px] rounded-full bg-[#2997ff] transition-opacity duration-200 ${isActive ? 'opacity-100' : 'opacity-0'}`} />
+                  <span aria-hidden="true" className={`absolute inset-x-3.5 -bottom-[11px] h-[2px] rounded-full bg-ap-btn transition-opacity duration-200 ${isActive ? 'opacity-100' : 'opacity-0'}`} />
                 </>
               )}
             </NavLink>
@@ -80,7 +81,7 @@ function Header() {
           <button type="button" className={icon} aria-label="Buscar produtos" onClick={() => setSearchOpen(true)}><Search size={18} /></button>
           <button type="button" className={icon} aria-label={`Sacola, ${count} ${count === 1 ? 'item' : 'itens'}`} onClick={openCart}>
             <ShoppingBag size={18} />
-            {count > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#2997ff] px-1 text-[10px] font-bold text-white">{count}</span>}
+            {count > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ap-btn px-1 text-[10px] font-bold text-ap-btn-fg">{count}</span>}
           </button>
           <Link to="/login" className={icon} aria-label="Minha conta"><UserRound size={18} /></Link>
         </div>
@@ -119,7 +120,7 @@ function SearchOverlay() {
             <div className="flex items-center gap-3">
               <form className="relative flex-1" onSubmit={(e) => { e.preventDefault(); setSearchOpen(false); nav(`/loja${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`); }}>
                 <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#86868b]" />
-                <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar na loja" className="h-12 w-full rounded-2xl border border-black/10 bg-white pl-11 pr-4 text-[17px] outline-none transition focus:border-[#0071e3] focus:ring-4 focus:ring-[#0071e3]/15" />
+                <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar na loja" className="h-12 w-full rounded-2xl border border-black/10 bg-white pl-11 pr-4 text-[17px] outline-none transition focus:border-ap-btn focus:ring-4 focus:ring-ap-btn/15" />
               </form>
               <button type="button" onClick={() => setSearchOpen(false)} className="rounded-full p-2.5 text-[#1d1d1f] hover:bg-black/5" aria-label="Fechar busca"><X size={20} /></button>
             </div>
@@ -141,7 +142,7 @@ function SearchOverlay() {
               {results.length === 0 && <li className="px-1 py-6 text-[15px] text-[#6e6e73]">Nenhum produto encontrado para “{q}”.</li>}
             </ul>
             {q.trim() && results.length > 0 && (
-              <button type="button" onClick={() => { setSearchOpen(false); nav(`/loja?q=${encodeURIComponent(q.trim())}`); }} className="mt-3 px-1 text-[14px] font-medium text-[#0066cc] hover:underline">Ver todos os resultados</button>
+              <button type="button" onClick={() => { setSearchOpen(false); nav(`/loja?q=${encodeURIComponent(q.trim())}`); }} className="mt-3 px-1 text-[14px] font-medium text-[var(--accent-text)] hover:underline">Ver todos os resultados</button>
             )}
           </div>
         </motion.div>
@@ -163,10 +164,10 @@ function Footer() {
             <PaymentBadges />
           </div>
           <FooterCol title="Loja" links={[['Todos os produtos', '/loja'], ['AirNext Pro', '/loja/pro'], ['AirNext Pet', '/loja/pet'], ['AirNext Kids', '/loja/kids'], ['AirNext Sênior', '/loja/senior'], ['AirNext TEA', '/loja/tea'], ['AirNext Tag', '/loja/tag'], ['Combo completo', '/loja/combo']]} />
-          <FooterCol title="Ajuda" links={[['Suporte e tutoriais', '/suporte'], ['Ativar produto', '/ativar'], ['Contato', '/contato'], ['Sobre a AirNext', '/sobre']]} />
-          <FooterCol title="Legal" links={[['Privacidade', '/politica-de-privacidade'], ['Termos de uso', '/termos-de-uso'], ['Cookies', '/politica-de-cookies']]} />
+          <FooterCol title="Ajuda" links={[['Entrega, trocas e devoluções', '/politica-de-trocas-e-entregas'], ['O que é NFC', '/o-que-e-nfc'], ['Suporte e tutoriais', '/suporte'], ['Ativar produto', '/ativar'], ['Contato', '/contato'], ['Sobre a AirNext', '/sobre']]} />
+          <FooterCol title="Legal" links={[['Trocas e devoluções', '/politica-de-trocas-e-entregas'], ['Privacidade', '/politica-de-privacidade'], ['Termos de uso', '/termos-de-uso'], ['Cookies', '/politica-de-cookies']]} />
         </div>
-        <p className="mt-10 border-t border-white/10 pt-6 text-[12px] text-white/40">© {new Date().getFullYear()} AirNext. Todos os direitos reservados.</p>
+        <p className="mt-10 border-t border-white/10 pt-6 text-[12px] text-white/40">© {new Date().getFullYear()} AirNext NFC Tecnologia. Todos os direitos reservados.</p>
       </div>
     </footer>
   );

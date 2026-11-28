@@ -14,11 +14,13 @@ import {
   ExternalLink,
   Cpu,
   ArrowRightLeft,
+  Link2,
 } from 'lucide-react';
 import { Badge } from '@/components/admin/ui/Badge';
 import { Modal } from '@/components/admin/ui/Modal';
 import { formatDate, formatDateTime, getValidityStatus, cn } from '@/lib/adminUtils';
 import { MoveProductModal, type MoveProductOptions } from '@/components/admin/modules/MoveProductModal';
+import { LinkProductsModal } from '@/components/admin/modules/LinkProductsModal';
 import type { Customer, Lot, Product } from '@/types/admin';
 
 interface ProductDetailViewProps {
@@ -27,6 +29,10 @@ interface ProductDetailViewProps {
   /** Todos os lotes (padrão + Google) disponíveis como destino do "Mover". */
   lots?: Lot[];
   onMove?: (productId: string, targetLotId: string, opts: MoveProductOptions) => Promise<boolean> | boolean | void;
+  /** Todos os produtos — necessário para o "Vincular" listar os candidatos. */
+  products?: Product[];
+  onLink?: (primaryId: string, childIds: string[]) => Promise<boolean>;
+  onUnlink?: (childId: string) => Promise<boolean>;
   onBack: () => void;
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
@@ -40,6 +46,9 @@ export function ProductDetailView({
   customers,
   lots = [],
   onMove,
+  products = [],
+  onLink,
+  onUnlink,
   onBack,
   onDelete,
   onDuplicate,
@@ -50,12 +59,15 @@ export function ProductDetailView({
   const [showDelete, setShowDelete] = useState(false);
   const [showTransfer, setShowTransfer] = useState(false);
   const [showMove, setShowMove] = useState(false);
+  const [showLink, setShowLink] = useState(false);
   const [showRenew, setShowRenew] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(product.customerId || '');
   const [renewYears, setRenewYears] = useState(2);
 
   const validity = getValidityStatus(product.daysRemaining);
   const customer = customers.find((c) => c.id === product.customerId);
+  const linkedPrimary = product.linkedTo ? products.find((p) => p.id === product.linkedTo) : undefined;
+  const linkedCount = products.filter((p) => p.linkedTo === product.id).length;
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
@@ -80,6 +92,11 @@ export function ProductDetailView({
           {onMove && (
             <button onClick={() => setShowMove(true)} className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-300 hover:border-zinc-700 hover:text-zinc-100">
               <ArrowRightLeft className="h-4 w-4" /> Mover
+            </button>
+          )}
+          {onLink && onUnlink && (
+            <button onClick={() => setShowLink(true)} className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-300 hover:border-zinc-700 hover:text-zinc-100">
+              <Link2 className="h-4 w-4" /> Vincular
             </button>
           )}
           <button onClick={() => setShowRenew(true)} className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-300 hover:border-zinc-700 hover:text-zinc-100">
@@ -142,6 +159,12 @@ export function ProductDetailView({
               <span className="text-sm text-zinc-400">Empresa</span>
               <span className="text-sm text-zinc-200">{customer?.company || '—'}</span>
             </div>
+            {(linkedPrimary || linkedCount > 0) && (
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-zinc-400">{linkedPrimary ? 'Vinculado a' : 'Produtos vinculados'}</span>
+                <span className="text-sm text-zinc-200">{linkedPrimary ? linkedPrimary.internalCode : linkedCount}</span>
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <span className="text-sm text-zinc-400">Lote</span>
               <span className="text-sm text-zinc-200">{product.lotId}</span>
@@ -154,13 +177,17 @@ export function ProductDetailView({
               <span className="text-sm text-zinc-400">Operador</span>
               <span className="text-sm text-zinc-200">{product.programmedBy || '—'}</span>
             </div>
-            <a href={/^https?:\/\//i.test(product.nfcUrl ?? '') ? product.nfcUrl : undefined} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-indigo-400 hover:text-indigo-300">
+            <a href={/^https?:\/\//i.test(product.nfcUrl ?? '') ? product.nfcUrl : undefined} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neon-400 hover:text-neon-300">
               <Cpu className="h-4 w-4" /> {product.nfcUrl}
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
         </SectionCard>
       </div>
+
+      {showLink && onLink && onUnlink && (
+        <LinkProductsModal product={product} products={products} customers={customers} onClose={() => setShowLink(false)} onLink={onLink} onUnlink={onUnlink} />
+      )}
 
       {showMove && onMove && (
         <MoveProductModal product={product} lots={lots} customers={customers} onClose={() => setShowMove(false)} onMove={onMove} />
@@ -179,7 +206,7 @@ export function ProductDetailView({
         )}
         <div className="flex justify-end gap-2">
           <button onClick={() => setShowTransfer(false)} className="rounded-xl px-4 py-2 text-sm text-zinc-400 hover:bg-zinc-800">Cancelar</button>
-          <button onClick={() => { onTransfer(product.id, selectedCustomer || undefined); setShowTransfer(false); }} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600">{selectedCustomer ? 'Transferir' : 'Desvincular'}</button>
+          <button onClick={() => { onTransfer(product.id, selectedCustomer || undefined); setShowTransfer(false); }} className="rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">{selectedCustomer ? 'Transferir' : 'Desvincular'}</button>
         </div>
       </Modal>
 
@@ -187,7 +214,7 @@ export function ProductDetailView({
         <p className="mb-3 text-sm text-zinc-400">Renovar <strong className="text-zinc-200">{product.internalCode}</strong>.</p>
         <div className="mb-4 flex gap-2">
           {[1, 2, 3].map((y) => (
-            <button key={y} onClick={() => setRenewYears(y)} className={`flex-1 rounded-xl py-2 text-sm font-medium ${renewYears === y ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400'}`}>
+            <button key={y} onClick={() => setRenewYears(y)} className={`flex-1 rounded-xl py-2 text-sm font-medium ${renewYears === y ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400'}`}>
               {y} ano{y > 1 ? 's' : ''}
             </button>
           ))}

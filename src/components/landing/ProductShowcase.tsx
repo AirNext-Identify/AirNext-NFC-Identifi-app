@@ -1,83 +1,71 @@
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Pagination } from 'swiper/modules';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 
-import { shortName, type ShowcaseProduct } from '../../lib/productShowcase';
+import type { ShowcaseProduct } from '../../lib/productShowcase';
 
 interface Props {
   products: ShowcaseProduct[];
   getImage: (p: ShowcaseProduct) => string;
-  onBuy: (p: ShowcaseProduct) => void;
 }
 
 /**
- * Vitrine estilo apple.com: carrossel horizontal (arrastar/deslizar) sobre fundo branco.
- * Cada cartão é preto e tem o nome do produto, a foto, uma descrição
- * curta e dois botões — "Saiba mais" e "Comprar". O próximo cartão aparece "espiando".
+ * Vitrine só de imagens: o primeiro produto ganha um cartão grande (2x2) e os
+ * outros se encaixam ao lado em grade. No celular vira um carrossel com snap.
+ * Cada cartão inteiro é um link para "Saiba mais" — sem títulos nem descrições.
  */
-export default function ProductShowcase({ products, getImage, onBuy }: Props) {
-  return (
-    <div className="max-w-[1400px] mx-auto pl-4 md:pl-6">
-      <style>{`
-        .tile-d{--bg:#000;--fg:#f5f5f7;--sub:rgba(245,245,247,.8);--accent:#2997ff}
-      `}</style>
-      <Swiper
-        modules={[Pagination]}
-        pagination={{ clickable: true }}
-        spaceBetween={12}
-        slidesPerView={1.12}
-        breakpoints={{
-          768: { slidesPerView: 2.15, spaceBetween: 16 },
-          1280: { slidesPerView: 3.1, spaceBetween: 20 },
-        }}
-        className="w-full"
-      >
-        {products.map((p) => (
-          <SwiperSlide key={p.id} className="!h-auto">
-            <article
-              className={`tile-d relative h-full flex flex-col items-center text-center overflow-hidden rounded-[28px] md:rounded-[32px] bg-[var(--bg)] text-[var(--fg)] pt-9 md:pt-12 pb-9 md:pb-12`}
-            >
-              <h3 className="flex items-baseline justify-center gap-2 px-6">
-                <span className="font-lobster text-3xl leading-none">
-                  Air<span className="text-[#0071e3]">Next</span>
-                </span>
-                <span className="text-xl md:text-2xl font-bold uppercase tracking-tight">{shortName(p.name)}</span>
-              </h3>
+export default function ProductShowcase({ products, getImage }: Props) {
+  const reduce = useReducedMotion();
 
-              <div className="relative w-full mt-5 aspect-[4/3] overflow-hidden">
+  return (
+    <div className="max-w-[1400px] mx-auto px-4 md:px-6">
+      <ul
+        className="
+          no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2
+          md:mx-0 md:gap-4 md:px-0
+          lg:grid lg:auto-rows-[300px] lg:grid-cols-4 lg:overflow-visible lg:pb-0 xl:auto-rows-[340px]
+        "
+        aria-label="Produtos em destaque"
+      >
+        {products.map((p, i) => {
+          const featured = i === 0;
+          return (
+            <motion.li
+              key={p.id}
+              initial={reduce ? false : { opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.6, delay: Math.min(i, 4) * 0.07, ease: [0.22, 1, 0.36, 1] }}
+              className={`
+                shrink-0 snap-center w-[82%] sm:w-[46%] lg:w-auto
+                ${featured ? 'lg:col-span-2 lg:row-span-2' : ''}
+              `}
+            >
+              <Link
+                to={`/produto/${p.id}`}
+                aria-label={`Saiba mais: ${p.name}`}
+                className="group relative block aspect-[4/5] overflow-hidden rounded-[28px] bg-neutral-200 lg:aspect-auto lg:h-full"
+              >
                 <img
                   src={getImage(p)}
                   alt={p.name}
                   loading="lazy"
                   decoding="async"
                   draggable={false}
-                  className="w-full h-full object-cover"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
                 />
-              </div>
-
-              <p className="mt-2 px-7 max-w-sm text-[18px] md:text-xl leading-snug font-medium text-[var(--sub)]">
-                {p.desc}
-              </p>
-
-              <div className="mt-auto pt-7 flex items-center justify-center gap-3">
-                <Link
-                  to={`/produto/${p.id}`}
-                  className="px-6 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-[15px] font-medium transition"
-                >
-                  Saiba mais
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => onBuy(p)}
-                  className="px-6 py-2.5 rounded-full border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)]/10 text-[15px] font-medium transition"
-                >
-                  Comprar
-                </button>
-              </div>
-            </article>
-          </SwiperSlide>
-        ))}
-      </Swiper>
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/50 to-transparent"
+                />
+                <span className="absolute bottom-5 left-1/2 inline-flex min-h-[46px] -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-6 text-[15px] font-semibold text-black shadow-lg transition group-hover:bg-[#0071e3] group-hover:text-white group-active:scale-95">
+                  Saiba mais <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
+              </Link>
+            </motion.li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

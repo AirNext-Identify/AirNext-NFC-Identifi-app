@@ -50,7 +50,7 @@ export function BrandIcon({ name, className }: { name: string; className?: strin
     case 'googlemaps':
       return <svg viewBox="0 0 24 24" fill="none" className={c}><path fill="#34A853" d="M12 22s7-5.8 7-12a7 7 0 1 0-14 0c0 6.2 7 12 7 12Z"/><path fill="#4285F4" d="M12 13.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path fill="#FBBC04" d="M5 10a7 7 0 0 1 7-7v3.5a3.5 3.5 0 0 0-3.5 3.5H5Z"/><path fill="#EA4335" d="M15.5 10A3.5 3.5 0 0 0 12 6.5V3a7 7 0 0 1 7 7h-3.5Z"/></svg>;
     case 'site':
-      return <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" strokeWidth="2" className={c}><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>;
+      return <svg viewBox="0 0 24 24" fill="none" stroke="#4DB5FF" strokeWidth="2" className={c}><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>;
     case 'email':
       return <svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" strokeWidth="2" className={c}><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>;
     case 'telefone':

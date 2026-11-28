@@ -68,11 +68,15 @@ interface ProductRow {
   /** 'GOOGLE' = plaquinha de avaliações (sem perfil). Definido no banco, pelo lote. */
   product_line?: string | null;
   redirect_url?: string | null;
+  /** Produto principal ao qual este está vinculado (sql/29_vincular_produtos.sql). */
+  linked_to?: string | null;
 }
 
 const PRODUCT_SELECT_LEGACY =
   'id, code, nfc_uuid, internal_code, user_id, status, category, slug, theme, visibility, lote_name, lot_id, product_type, activated_at, expires_at, created_at, programmed_at, programmed_by, programmed_by_name, chip_serial_number';
 const PRODUCT_SELECT = `${PRODUCT_SELECT_LEGACY}, product_line, redirect_url`;
+// Usado só nas cargas (reloadAll / refreshProducts), com fallback sem a coluna se a migração 29 ainda não rodou.
+const PRODUCT_SELECT_LINK = `${PRODUCT_SELECT}, linked_to`;
 
 // URL pública usada para montar os links gravados nos chips NFC e nos QR
 // Codes. Ordem de prioridade:
@@ -140,6 +144,7 @@ function mapAdminProduct(row: ProductRow, renewedRecently: Set<string>, baseUrl:
     nfcUrl: uuid ? `${baseUrl}/n/${uuid}` : '',
     productLine: row.product_line === 'GOOGLE' ? 'GOOGLE' : 'STANDARD',
     redirectUrl: row.redirect_url || undefined,
+    linkedTo: row.linked_to || undefined,
   };
 }
 
@@ -277,7 +282,7 @@ export function useAdminData() {
     const [profilesRes, custProfRes, productsRes, lotsRes, nfcRes, renewalsRes, logsRes, notifRes, settingsRes, visitsRes, authUsersRes] = await Promise.all([
       supabase.from('profiles').select('user_id, name, email, created_at'),
       supabase.from('customer_profiles').select('*'),
-      supabase.from('products').select(PRODUCT_SELECT).order('created_at', { ascending: false }),
+      supabase.from('products').select(PRODUCT_SELECT_LINK).order('created_at', { ascending: false }),
       supabase.from('lots').select('*').order('created_at', { ascending: false }),
       supabase.from('nfc_programming_records').select('*').order('programmed_at', { ascending: false }).limit(500),
       supabase.from('renewals').select('*').order('renewed_at', { ascending: false }),
@@ -292,6 +297,14 @@ export function useAdminData() {
     // redirect_url ausentes): recarrega sem elas para não derrubar o painel inteiro.
     let productsData = productsRes.data as ProductRow[] | null;
     let productsError = productsRes.error;
+    if (productsError) {
+      // Sem a coluna linked_to (migração 29 não rodada): tenta sem ela antes de cair no legado.
+      const noLink = await supabase.from('products').select(PRODUCT_SELECT).order('created_at', { ascending: false });
+      if (!noLink.error) {
+        productsData = noLink.data as ProductRow[] | null;
+        productsError = null;
+      }
+    }
     if (productsError) {
       const legacy = await supabase.from('products').select(PRODUCT_SELECT_LEGACY).order('created_at', { ascending: false });
       if (!legacy.error) {
@@ -1861,12 +1874,120 @@ export function useAdminData() {
 
   // Atualização leve de produtos + lotes (sem a tela de loading global): usada quando
   // um cliente ativa um produto e o painel precisa mostrar o novo status na hora.
+
+  // ---------------------------------------------------------------------------
+  // VINCULAR PRODUTOS — une produtos entre si (não mexe no cliente).
+  //
+  //  • Principal: produto ATIVO, em nome de um cliente e que não esteja vinculado a outro.
+  //  • Vinculado: produto livre (DISPONIVEL, sem cliente). Fica ATIVO sem dono e com linked_to = principal.
+  //    Ao escanear/aproximar, a resolução pública passa pelo principal (ver sql/29_vincular_produtos.sql):
+  //    perfil, link do Google, bloqueio e validade são sempre os do principal.
+  //  • Sem dono, o vinculado não aparece na área do cliente nem pode ser ativado por código.
+  //  • Desvincular devolve o produto para "Disponível" (mesmo estado de quando sai do cliente).
+  // ---------------------------------------------------------------------------
+  const linkProducts = useCallback(
+    async (primaryId: string, childIds: string[]): Promise<boolean> => {
+      const primary = productRows.find((p) => p.id === primaryId);
+      if (!primary) {
+        addToast('Produto principal não encontrado.', 'error');
+        return false;
+      }
+      if (primary.status !== 'ATIVO' || !primary.user_id) {
+        addToast('O produto principal precisa estar ativado em nome de um cliente.', 'error');
+        return false;
+      }
+      if (primary.linked_to) {
+        addToast('Esse produto já está vinculado a outro. Escolha o produto principal.', 'error');
+        return false;
+      }
+
+      const hasChildren = (id: string) => productRows.some((p) => p.linked_to === id);
+      const eligible = childIds
+        .map((id) => productRows.find((p) => p.id === id))
+        .filter(
+          (p): p is ProductRow =>
+            !!p && p.id !== primaryId && p.status === 'DISPONIVEL' && !p.user_id && !p.linked_to && !hasChildren(p.id)
+        );
+      if (eligible.length === 0) {
+        addToast('Nenhum dos produtos escolhidos está livre para vincular.', 'error');
+        return false;
+      }
+
+      const activatedAt = primary.activated_at || new Date().toISOString();
+      const done: ProductRow[] = [];
+      const failed: string[] = [];
+
+      for (const child of eligible) {
+        const patch: Record<string, any> = { linked_to: primaryId, status: 'ATIVO', user_id: null, activated_at: activatedAt, expires_at: null };
+        if (child.product_line === 'GOOGLE' && primary.redirect_url) patch.redirect_url = primary.redirect_url;
+        const { data, error } = await supabase
+          .from('products')
+          .update(patch)
+          .eq('id', child.id)
+          .eq('status', 'DISPONIVEL')
+          .is('user_id', null)
+          .is('linked_to', null)
+          .select('id');
+        if (error || !data || data.length === 0) {
+          console.error('Falha ao vincular produto:', error);
+          failed.push(`${child.code || child.id}${error ? ` (${error.message})` : ''}`);
+          continue;
+        }
+        done.push(child);
+        setProductRows((prev) => prev.map((p) => (p.id === child.id ? { ...p, ...patch } : p)));
+      }
+
+      // Contadores do lote: cada produto vinculado sai de "disponível" e passa a "usado".
+      const perLot = new Map<string, number>();
+      done.forEach((c) => c.lot_id && perLot.set(c.lot_id, (perLot.get(c.lot_id) || 0) + 1));
+      for (const [lotId, n] of perLot) await adjustLotCounters(lotId, { used: n, available: -n });
+
+      if (done.length > 0) {
+        await addLog('Edição', 'Product', primaryId, `${done.length} produto(s) vinculado(s) a ${primary.code}: ${done.map((c) => c.code).join(', ')}.`);
+      }
+      if (failed.length > 0) addToast(`Não foi possível vincular: ${failed.join('; ')}`, 'error');
+      if (done.length > 0) addToast(done.length === 1 ? 'Produto vinculado com sucesso.' : `${done.length} produtos vinculados com sucesso.`, 'success');
+      return done.length > 0;
+    },
+    [productRows, adjustLotCounters, addLog, addToast]
+  );
+
+  const unlinkProduct = useCallback(
+    async (childId: string): Promise<boolean> => {
+      const child = productRows.find((p) => p.id === childId);
+      if (!child || !child.linked_to) {
+        addToast('Esse produto não está vinculado.', 'info');
+        return false;
+      }
+      const patch: Record<string, any> = { linked_to: null, status: 'DISPONIVEL', user_id: null, activated_at: null, expires_at: null };
+      if (child.product_line === 'GOOGLE') patch.redirect_url = null;
+
+      const { error } = await supabase.from('products').update(patch).eq('id', childId);
+      if (error) {
+        console.error('Falha ao desvincular produto:', error);
+        addToast(`Não foi possível desvincular o produto: ${error.message}`, 'error');
+        return false;
+      }
+      setProductRows((prev) => prev.map((p) => (p.id === childId ? { ...p, ...patch } : p)));
+      if (child.status !== 'DISPONIVEL') await adjustLotCounters(child.lot_id, { used: -1, available: 1 });
+
+      await addLog('Edição', 'Product', childId, `Produto ${child.code} desvinculado do principal e devolvido para Disponível.`);
+      addToast('Produto desvinculado: voltou para Disponível.', 'success');
+      return true;
+    },
+    [productRows, adjustLotCounters, addLog, addToast]
+  );
+
   const refreshProducts = useCallback(async () => {
     const [prodRes, lotRes] = await Promise.all([
-      supabase.from('products').select(PRODUCT_SELECT).order('created_at', { ascending: false }),
+      supabase.from('products').select(PRODUCT_SELECT_LINK).order('created_at', { ascending: false }),
       supabase.from('lots').select('*').order('created_at', { ascending: false }),
     ]);
     if (!prodRes.error && prodRes.data) setProductRows(prodRes.data as unknown as ProductRow[]);
+    else if (prodRes.error) {
+      const noLink = await supabase.from('products').select(PRODUCT_SELECT).order('created_at', { ascending: false });
+      if (!noLink.error && noLink.data) setProductRows(noLink.data as unknown as ProductRow[]);
+    }
     if (!lotRes.error && lotRes.data) setLotRows(lotRes.data);
   }, []);
 
@@ -1918,6 +2039,8 @@ export function useAdminData() {
     moveGoogleProduct,
     moveProduct,
     moveProductToLot,
+    linkProducts,
+    unlinkProduct,
     googleScans,
     reloadGoogleScans,
     reloadVisits,

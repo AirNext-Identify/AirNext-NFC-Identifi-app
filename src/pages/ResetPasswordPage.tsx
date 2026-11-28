@@ -58,7 +58,7 @@ export default function ResetPasswordPage() {
   if (phase === 'checking') {
     return (
       <AuthShell title="Redefinir senha" subtitle="Validando seu link..." showForgot={false}>
-        <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-[#4aa3ff]" /></div>
+        <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-ap-link" /></div>
       </AuthShell>
     );
   }

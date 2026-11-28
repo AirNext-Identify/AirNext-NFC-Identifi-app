@@ -49,7 +49,7 @@ export function PixCard({ pixKey, accentText = 'text-white', mutedText = 'text-z
             <span className={`text-xs font-mono flex-1 truncate ${mutedText}`}>{pixKey}</span>
             <button
               onClick={copy}
-              className="text-xs font-bold shrink-0 flex items-center gap-1 text-blue-400 hover:text-blue-300"
+              className="text-xs font-bold shrink-0 flex items-center gap-1 text-zinc-300 hover:text-white"
             >
               {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               {copied ? 'Copiado' : 'Copiar'}

@@ -1,3 +1,4 @@
+import BrandText from '@/components/BrandText';
 import {
   LayoutDashboard,
   Users,
@@ -19,6 +20,7 @@ import {
   Star,
   Printer,
   QrCode,
+  Wallet,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn, getInitials } from '@/lib/adminUtils';
@@ -27,6 +29,7 @@ import type { AdminModule } from '@/types/admin';
 export const menuItems: { id: AdminModule; label: string; icon: React.ElementType }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
+  { id: 'financeiro', label: 'Financeiro', icon: Wallet },
   { id: 'feedbacks', label: 'Feedbacks', icon: Star },
   { id: 'customers', label: 'Clientes', icon: Users },
   { id: 'products', label: 'Produtos', icon: CreditCard },
@@ -41,10 +44,29 @@ export const menuItems: { id: AdminModule; label: string; icon: React.ElementTyp
   { id: 'settings', label: 'Configurações', icon: Settings },
 ];
 
+/** Cor do ícone de cada módulo (um tom por módulo, em vez de tudo verde). */
+export const menuIconTone: Partial<Record<AdminModule, string>> = {
+  dashboard: 'text-zinc-100',
+  orders: 'text-orange-300',
+  financeiro: 'text-emerald-300',
+  feedbacks: 'text-red-300',
+  customers: 'text-teal-300',
+  products: 'text-orange-400',
+  lots: 'text-zinc-300',
+  nfc: 'text-neon-400',
+  labels: 'text-teal-400',
+  stickers: 'text-red-300',
+  validity: 'text-orange-300',
+  notifications: 'text-red-400',
+  analytics: 'text-neon-300',
+  guide: 'text-zinc-300',
+  settings: 'text-zinc-400',
+};
+
 /** Menu organizado por seção (desktop e "Mais" do celular). */
 export const menuGroups: { label: string; ids: AdminModule[] }[] = [
   { label: 'Geral', ids: ['dashboard'] },
-  { label: 'Vendas', ids: ['orders', 'customers', 'feedbacks'] },
+  { label: 'Vendas', ids: ['orders', 'financeiro', 'customers', 'feedbacks'] },
   { label: 'Produção', ids: ['products', 'lots', 'nfc', 'labels', 'stickers'] },
   { label: 'Gestão', ids: ['validity', 'notifications', 'analytics'] },
   { label: 'Sistema', ids: ['guide', 'settings'] },
@@ -69,7 +91,7 @@ export function Sidebar({ active, onNavigate, mobileOpen, onToggleMobile, userNa
         className="hidden"
         title="Abrir menu"
       >
-        {mobileOpen ? <X className="h-5 w-5 text-indigo-400" /> : <Menu className="h-5 w-5" />}
+        {mobileOpen ? <X className="h-5 w-5 text-white" /> : <Menu className="h-5 w-5" />}
       </button>
 
       <aside
@@ -78,12 +100,12 @@ export function Sidebar({ active, onNavigate, mobileOpen, onToggleMobile, userNa
         )}
       >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-zinc-900 px-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-md shadow-indigo-500/20">
-            <Sliders className="h-5 w-5 text-white" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-neon-500 to-neon-600 shadow-md shadow-neon-500/20">
+            <Sliders className="h-5 w-5 text-black" />
           </div>
           <div>
-            <h1 className="font-lobster text-2xl tracking-wide text-zinc-100">AirNext</h1>
-            <p className="text-[10px] font-medium uppercase tracking-wider text-indigo-400">Gestão ERP</p>
+            <h1 className="text-2xl tracking-wide text-zinc-100"><BrandText /></h1>
+            <p className="text-[10px] font-medium uppercase tracking-wider text-neon-400">Gestão ERP</p>
           </div>
         </div>
 
@@ -112,10 +134,10 @@ export function Sidebar({ active, onNavigate, mobileOpen, onToggleMobile, userNa
                           : 'text-zinc-400 hover:bg-zinc-900/50 hover:text-zinc-200'
                       )}
                     >
-                      <Icon className={cn('h-4.5 w-4.5', isActive ? 'text-indigo-400' : 'text-zinc-500')} />
+                      <Icon className={cn('h-4.5 w-4.5', menuIconTone[item.id] || 'text-zinc-300', !isActive && 'opacity-80')} />
                       {item.label}
                       {!!badges?.[item.id] && (
-                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1.5 text-[11px] font-bold text-white animate-pulse">
+                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-neon-500 px-1.5 text-[11px] font-bold text-white animate-pulse">
                           {badges[item.id]}
                         </span>
                       )}
@@ -148,7 +170,7 @@ export function Sidebar({ active, onNavigate, mobileOpen, onToggleMobile, userNa
 
         <div className="shrink-0 border-t border-zinc-900 p-4">
           <div className="flex items-center gap-3 rounded-xl bg-zinc-900/50 px-3 py-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500/10 text-xs font-semibold text-indigo-400">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-zinc-200">
               {getInitials(userName || 'Admin AirNext')}
             </div>
             <div className="min-w-0 flex-1 overflow-hidden">

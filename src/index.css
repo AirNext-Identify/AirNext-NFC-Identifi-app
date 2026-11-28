@@ -3,20 +3,47 @@
 @import "swiper/css/navigation";
 @import "swiper/css/pagination";
 
+/* "dark:" só vale com a classe .dark (a loja é clara; evita o modo escuro do sistema alterar a vitrine). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  /* Botões/links "estilo Apple": branco no escuro, preto no claro (variáveis abaixo). */
+  --color-ap-btn: var(--ap-btn);
+  --color-ap-btn-hover: var(--ap-btn-hover);
+  --color-ap-btn-fg: var(--ap-btn-fg);
+  --color-ap-link: var(--ap-link);
+}
+
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Lobster', cursive;
   --font-script: 'Pacifico', cursive;
   --font-hand: 'Caveat', cursive;
   --font-kalam: 'Kalam', cursive;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-neon: #3b82f6;
+  /* Paleta AirNext: azul oceano (#0B5FA5), azul claro (#4DB5FF), branco e cinzas. Sem verde neon. */
+  --color-neon-50: #f0f7ff;
+  --color-neon-100: #e0efff;
+  --color-neon-200: #b9dcff;
+  --color-neon-300: #7cc0ff;
+  --color-neon-400: #2997ff;
+  --color-neon-500: #0071e3;
+  --color-neon-600: #0066cc;
+  --color-neon-700: #0058b0;
+  --color-neon-800: #004a94;
+  --color-neon-900: #003a75;
+  --color-neon-950: #001f40;
+  --color-neon: #0071e3;
+  /* Azul claro: só em setinhas e pequenos detalhes (text-lime / bg-lime). */
+  --color-lime: #4DB5FF;
+  /* "brand" = alias da escala neon (mantém as classes bg-brand-* funcionando) */
+  --color-brand-50: #f0f7ff;
+  --color-brand-100: #e0efff;
+  --color-brand-200: #b9dcff;
+  --color-brand-300: #7cc0ff;
+  --color-brand-400: #2997ff;
+  --color-brand-500: #0071e3;
+  --color-brand-600: #0066cc;
+  --color-brand-700: #0058b0;
   --color-surface: #09090b;
   --color-surface-50: #fafafa;
   --color-surface-100: #f4f4f5;
@@ -24,6 +51,19 @@
   --color-surface-700: #3f3f46;
   --color-surface-800: #27272a;
   --color-surface-900: #18181b;
+  /* Tokens usados pela vitrine de produtos (components/ui/skate-deck-rail). Paleta clara da loja. */
+  --color-background: #f5f5f7;
+  --color-foreground: #1d1d1f;
+  --color-card: #ffffff;
+  --color-card-foreground: #1d1d1f;
+  --color-muted-foreground: #6e6e73;
+  --color-border: rgba(0, 0, 0, 0.12);
+  --color-ring: #0071e3;
+  --color-chart-1: #b9dcff;
+  --color-chart-2: #2997ff;
+  --color-chart-3: #0071e3;
+  --color-chart-4: #71717a;
+  --color-chart-5: #d4d4d8;
 }
 
 /*
@@ -34,6 +74,21 @@
  * Ativar um tema: document.documentElement.setAttribute('data-theme', 'neon')
  * (ver src/lib/theme.ts para o helper + ThemeProvider).
  */
+/* Padrão = superfícies escuras (dashboard/admin/login): botão azul, texto branco. */
+:root {
+  --ap-btn: #0071e3;
+  --ap-btn-hover: #0077ed;
+  --ap-btn-fg: #ffffff;
+  --ap-link: #2997ff;
+}
+/* Superfícies claras (loja, landing no modo claro): mesmo azul, texto branco. */
+.ap-light {
+  --ap-btn: #0071e3;
+  --ap-btn-hover: #0077ed;
+  --ap-btn-fg: #ffffff;
+  --ap-link: #0066cc;
+}
+
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -42,7 +97,7 @@
   --ui-border: rgba(255,255,255,0.08);
   --ui-text: #fafafa;
   --ui-muted: #a1a1aa;
-  --ui-accent: #6366f1;
+  --ui-accent: #2997ff;
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -51,16 +106,16 @@
   --ui-border: rgba(0,0,0,0.08);
   --ui-text: #18181b;
   --ui-muted: #71717a;
-  --ui-accent: #4f46e5;
+  --ui-accent: #0071e3;
 }
 [data-theme="neon"] {
   color-scheme: dark;
-  --ui-bg: #05060f;
-  --ui-surface: #0d0f1f;
-  --ui-border: rgba(99,255,222,0.18);
-  --ui-text: #f0fdfa;
-  --ui-muted: #5eead4;
-  --ui-accent: #22d3ee;
+  --ui-bg: #000000;
+  --ui-surface: #0d0d0d;
+  --ui-border: rgba(77,181,255,0.22);
+  --ui-text: #fafafa;
+  --ui-muted: #7CC8FF;
+  --ui-accent: #4DB5FF;
 }
 [data-theme="minimal"] {
   color-scheme: light;
@@ -87,7 +142,7 @@
   ::-webkit-scrollbar { width: 0px; height: 0px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 100px; }
-  ::selection { background: #3b82f640; }
+  ::selection { background: #4DB5FF66; color: #000; }
   * { -webkit-tap-highlight-color: transparent; }
   /* Prevent iOS zoom on input focus — keep font ≥ 16px */
   input, textarea, select { font-size: 16px !important; }
@@ -101,12 +156,12 @@
   .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(32px) saturate(1.5); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 8px 32px 0 rgba(0,0,0,0.15); }
   .glass-light { background: rgba(255,255,255,0.85); backdrop-filter: blur(32px) saturate(1.5); border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 8px 32px 0 rgba(0,0,0,0.05); }
   .dot-grid { background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0); background-size: 24px 24px; }
-  .text-gradient { background: linear-gradient(135deg, #60a5fa, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .text-gradient { background: linear-gradient(135deg, #DCFFA0, #4DB5FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
   .hide-scrollbar::-webkit-scrollbar { display: none; }
   .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   
   /* ── Identidade visual AirNext para Login / Cadastro / Ativação ──
-     Paleta oficial da marca (azul #2563EB / #3B82F6 / #60A5FA), fundo escuro
+     Paleta oficial da marca (verde neon #4DB5FF sobre preto), fundo escuro
      com leve varredura de luz em movimento, e um "bloco" (card) elegante com
      borda em degradê e brilho superior — usado nas 3 telas de acesso. */
   .auth-card {
@@ -116,7 +171,7 @@
     backdrop-filter: blur(40px) saturate(1.6);
     -webkit-backdrop-filter: blur(40px) saturate(1.6);
     border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: 0 40px 100px -30px rgba(0, 113, 227, 0.28), 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: 0 40px 100px -30px rgba(77,181,255, 0.22), 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
   .auth-card::before {
     content: '';
@@ -128,7 +183,7 @@
   .auth-bg-sweep {
     position: absolute;
     inset: -20%;
-    background: conic-gradient(from 0deg at 50% 50%, rgba(37,99,235,0.10), rgba(59,130,246,0.08), rgba(37,99,235,0.10));
+    background: conic-gradient(from 0deg at 50% 50%, rgba(77,181,255,0.09), rgba(77,181,255,0.04), rgba(77,181,255,0.09));
     animation: authSweep 22s linear infinite;
     pointer-events: none;
   }
@@ -214,8 +269,9 @@
  * html/body/scrollbar globais, que continuam definidos acima para o dashboard.
  */
 :root {
-  --blue: #0071e3;
-  --blue-hover: #0077ed;
+  --blue: var(--ap-btn);        /* nome legado: agora = botão Apple (preto no claro / branco no escuro) */
+  --blue-hover: var(--ap-btn-hover);
+  --accent-text: #0a0a0a; /* destaque em texto: preto no claro, neon no escuro (LandingPage sobrescreve) */
 }
 
 /* Typography */
@@ -227,7 +283,7 @@
 /* Buttons */
 .btn-primary {
   background: var(--blue);
-  color: #fff;
+  color: var(--ap-btn-fg);
   padding: .75rem 1.75rem;
   border-radius: 980px;
   font-size: .875rem;
@@ -240,7 +296,7 @@
 .btn-primary:hover {
   background: var(--blue-hover);
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px -8px rgba(0,113,227,.6);
+  box-shadow: 0 12px 30px -8px rgba(0,0,0,.35);
 }
 
 /* Glass nav */
@@ -264,7 +320,7 @@
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  border: 2px solid rgba(0,113,227,.5);
+  border: 2px solid rgba(128,128,128,.45);
   animation: nfcPulse 2.4s ease-out infinite;
 }
 .nfc-pulse::after { animation-delay: 1.2s; }
@@ -272,7 +328,7 @@
 /* Shimmer */
 @keyframes shimmer { 0%{ background-position: -200% 0; } 100%{ background-position: 200% 0; } }
 .shimmer-text {
-  background: linear-gradient(90deg, #fff 0%, #8ab8ff 30%, #fff 50%, #c4a7ff 70%, #fff 100%);
+  background: linear-gradient(90deg, #fff 0%, #7CC8FF 30%, #fff 50%, #4DB5FF 70%, #fff 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -574,13 +630,13 @@ html:not(.app-ready) body {
 .pp-theme-solid .pp-social-chip { border: 1px solid rgba(128, 128, 128, 0.15); }
 
 
-/* ─── Visual Apple (preto · branco · azul) das telas de acesso ─────────────── */
+/* ─── Visual Apple (preto · branco · verde neon) das telas de acesso ─────────────── */
 .apple-bg { background: #000; }
 .apple-glow {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(60% 45% at 50% -5%, rgba(0, 113, 227, 0.32), transparent 70%),
-    radial-gradient(40% 30% at 100% 100%, rgba(0, 113, 227, 0.12), transparent 70%);
+    radial-gradient(60% 45% at 50% -5%, rgba(77,181,255, 0.20), transparent 70%),
+    radial-gradient(40% 30% at 100% 100%, rgba(77,181,255, 0.08), transparent 70%);
 }
 /*
  * Componentes de formulário e botão em @layer components (e NÃO soltos fora de
@@ -590,8 +646,8 @@ html:not(.app-ready) body {
  * @layer components, as utilities (pl-11, pr-11, px-8...) voltam a vencer.
  */
 @layer components {
-  .input-dark { @apply w-full border rounded-2xl px-5 py-4 text-[15px] focus:outline-none focus:ring-2 transition-all duration-300 bg-white/5 border-white/10 text-white placeholder:text-zinc-500 focus:ring-blue-500/50 focus:border-blue-500/50; }
-  .input-light { @apply w-full border rounded-2xl px-5 py-4 text-[15px] focus:outline-none focus:ring-2 transition-all duration-300 bg-zinc-50 border-zinc-200 text-zinc-900 placeholder:text-zinc-400 focus:ring-blue-500/30 focus:border-blue-500/50 shadow-sm; }
+  .input-dark { @apply w-full border rounded-2xl px-5 py-4 text-[15px] focus:outline-none focus:ring-2 transition-all duration-300 bg-white/5 border-white/10 text-white placeholder:text-zinc-500 focus:ring-neon-500/50 focus:border-neon-500/50; }
+  .input-light { @apply w-full border rounded-2xl px-5 py-4 text-[15px] focus:outline-none focus:ring-2 transition-all duration-300 bg-zinc-50 border-zinc-200 text-zinc-900 placeholder:text-zinc-400 focus:ring-neon-500/40 focus:border-neon-600 shadow-sm; }
 
   .apple-label { display: block; font-size: 12px; font-weight: 500; color: #a1a1a6; margin-bottom: 6px; letter-spacing: 0.01em; }
   .apple-input {
@@ -600,7 +656,7 @@ html:not(.app-ready) body {
   }
   .apple-input::placeholder { color: #636366; }
   .apple-input:hover { border-color: #3a3a3c; }
-  .apple-input:focus { outline: none; border-color: #0071e3; box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.22); background: #1c1c1e; }
+  .apple-input:focus { outline: none; border-color: #4DB5FF; box-shadow: 0 0 0 4px rgba(77,181,255, 0.22); background: #1c1c1e; }
   .apple-input option { background: #1c1c1e; color: #fff; }
   .auth-help-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
@@ -613,20 +669,174 @@ html:not(.app-ready) body {
   .auth-help-btn:active { transform: scale(0.97); }
   .apple-btn {
     width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
-    background: #0071e3; color: #fff; font-weight: 600; font-size: 15px; padding: 14px 20px;
+    background: #4DB5FF; color: #000; font-weight: 700; font-size: 16px; padding: 16px 22px; min-height: 52px;
     border-radius: 999px; transition: transform .15s, background .15s, opacity .15s;
   }
-  .apple-btn:hover { background: #0a84ff; }
+  .apple-btn:hover { background: #7CC8FF; }
   .apple-btn:active { transform: scale(0.985); }
   .apple-btn:disabled { opacity: .45; cursor: not-allowed; }
   .apple-btn-light {
     width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
-    background: #fff; color: #000; font-weight: 600; font-size: 15px; padding: 13px 20px; border-radius: 999px;
+    background: #fff; color: #000; font-weight: 600; font-size: 15px; padding: 16px 22px; min-height: 52px; border-radius: 999px;
     transition: transform .15s, background .15s, opacity .15s;
   }
   .apple-btn-light:hover { background: #f2f2f7; }
   .apple-btn-light:active { transform: scale(0.985); }
   .apple-btn-light:disabled { opacity: .5; }
   .apple-link { color: #2997ff; font-weight: 500; transition: color .15s; }
-  .apple-link:hover { color: #64b5ff; }
+  .apple-link:hover { color: #7CC8FF; }
 }
+
+
+/* ═══════════════════════════════════════════════════════════
+   Perfil público — superfícies estilo Apple 2026
+   (vidro translúcido, brilho interno, sombras em camadas)
+   ═══════════════════════════════════════════════════════════ */
+.pp-glass {
+  --pp-g-bg: rgba(255,255,255,0.075);
+  --pp-g-bd: rgba(255,255,255,0.13);
+  --pp-g-hl: rgba(255,255,255,0.20);
+  position: relative;
+  background: var(--pp-g-bg);
+  border: 1px solid var(--pp-g-bd);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 var(--pp-g-hl),
+    0 1px 2px rgba(0,0,0,0.14),
+    0 10px 26px -14px rgba(0,0,0,0.5);
+}
+.pp-glass[data-light="true"] {
+  --pp-g-bg: rgba(255,255,255,0.72);
+  --pp-g-bd: rgba(0,0,0,0.06);
+  --pp-g-hl: rgba(255,255,255,0.95);
+  box-shadow:
+    inset 0 1px 0 var(--pp-g-hl),
+    0 1px 2px rgba(0,0,0,0.05),
+    0 10px 26px -14px rgba(0,0,0,0.22);
+}
+
+/* Toque com mola: afunda levemente e volta com overshoot */
+.pp-press {
+  transition: transform .42s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease, background-color .25s ease, opacity .2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.pp-press:active { transform: scale(0.965); transition-duration: .12s; }
+.pp-press:focus-visible { outline: 2px solid rgba(77,181,255,.9); outline-offset: 2px; }
+
+/* Ícone em "tile" (squircle) */
+.pp-tile {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.45);
+}
+.pp-tile-soft { background: rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+.pp-tile-soft[data-light="true"] { background: rgba(0,0,0,0.045); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9); }
+.pp-tile-onbrand { background: rgba(255,255,255,0.20); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); }
+
+/* Botão principal (CTA) — degradê com brilho de vidro e glow na cor da marca */
+.pp-cta {
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.35),
+    0 1px 2px rgba(0,0,0,0.2),
+    0 12px 28px -10px var(--pp-cta-glow, rgba(77,181,255,0.45));
+  transition: transform .42s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease, filter .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pp-cta:hover { filter: brightness(1.06); }
+.pp-cta:active { transform: scale(0.97); transition-duration: .12s; }
+.pp-cta:focus-visible { outline: 2px solid rgba(255,255,255,.9); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-press, .pp-cta { transition: none; }
+  .pp-press:active, .pp-cta:active { transform: none; }
+}
+
+
+/* ===== Acentos por seção da landing =====
+   Cada seção recebe uma classe .acc-* que define: cor do texto/ícone de destaque
+   (mais escura no tema claro, para ter contraste) e o preenchimento dos botões. */
+.acc-neon   { --accent-text: var(--acc-neon-t);   --ap-btn:#4DB5FF; --ap-btn-hover:#7CC8FF; --ap-btn-fg:#000; }
+.acc-orange { --accent-text: var(--acc-orange-t); --ap-btn:#FF8A1F; --ap-btn-hover:#FF8A1F; --ap-btn-fg:#000; }
+.acc-coral  { --accent-text: var(--acc-coral-t);  --ap-btn:#FF5A4D; --ap-btn-hover:#FF7A6E; --ap-btn-fg:#000; }
+.acc-teal   { --accent-text: var(--acc-teal-t);   --ap-btn:#5CC8FF; --ap-btn-hover:#5EEAD4; --ap-btn-fg:#000; }
+
+/* Seções com fundo FIXO (não mudam com o tema): força o tom de texto certo. */
+.on-dark  { --acc-neon-t:#4DB5FF; --acc-orange-t:#FF8A1F; --acc-coral-t:#FF5A4D; --acc-teal-t:#5CC8FF; }
+.on-light { --acc-neon-t:#0B5FA5; --acc-orange-t:#B45300; --acc-coral-t:#C4321E; --acc-teal-t:#0B6E63; }
+
+/* Botões da landing: preto com borda neon (estilo Apple, sem encher de cor). */
+.ap-landing .bg-ap-btn {
+  background: #0a0a0a;
+  color: #ffffff;
+  border: 1.5px solid #4DB5FF;
+}
+.ap-landing .bg-ap-btn:hover { background: #1c1c1e; }
+
+/* Sino de notificação aceso (há itens não lidos) */
+@keyframes bell-ring {
+  0%, 60%, 100% { transform: rotate(0); }
+  10% { transform: rotate(14deg); } 20% { transform: rotate(-12deg); }
+  30% { transform: rotate(9deg); }  40% { transform: rotate(-6deg); } 50% { transform: rotate(3deg); }
+}
+.bell-ring { animation: bell-ring 3.2s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes bell-glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(77,181,255,.35), 0 0 0 1px rgba(77,181,255,.7); }
+  50%      { box-shadow: 0 0 22px rgba(77,181,255,.75), 0 0 0 1px rgba(77,181,255,1); }
+}
+.bell-lit { animation: bell-glow 2s ease-in-out infinite; color: #4DB5FF !important; background: rgba(77,181,255,.10) !important; border-color: #4DB5FF !important; }
+@media (prefers-reduced-motion: reduce) { .bell-ring, .bell-lit { animation: none; } }
+
+
+/* ===== Novos acentos: azul e vermelho (equilibram o verde neon) ===== */
+.acc-blue { --accent-text: var(--acc-blue-t); --ap-btn:#2F6BFF; --ap-btn-hover:#4F8BFF; --ap-btn-fg:#fff; }
+.acc-red  { --accent-text: var(--acc-red-t);  --ap-btn:#E11D2E; --ap-btn-hover:#FF3B30; --ap-btn-fg:#fff; }
+.on-dark  { --acc-blue-t:#4F8BFF; --acc-red-t:#FF5A4D; }
+.on-light { --acc-blue-t:#1D4ED8; --acc-red-t:#C4121F; }
+
+/* Botões da landing: borda azul (antes neon) */
+.ap-landing .bg-ap-btn { border-color: #2F6BFF; }
+
+/* ===== Efeito ao rolar (aplicado por useScrollFX) ===== */
+.fx {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity .9s cubic-bezier(.16,1,.3,1) var(--fx-d,0ms),
+    translate .9s cubic-bezier(.16,1,.3,1) var(--fx-d,0ms),
+    scale .9s cubic-bezier(.16,1,.3,1) var(--fx-d,0ms),
+    filter .9s ease var(--fx-d,0ms);
+}
+.fx-up    { translate: 0 44px; }
+.fx-zoom  { translate: 0 28px; scale: .93; }
+.fx-left  { translate: -48px 0; }
+.fx-right { translate: 48px 0; }
+.fx.fx-in { opacity: 1; filter: none; translate: none; scale: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fx { opacity: 1; filter: none; translate: none; scale: none; transition: none; }
+}
+
+/* Slides de serviços: barra de progresso e faixa SOS */
+@keyframes svc-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.svc-progress { animation-name: svc-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes svc-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.svc-marquee { animation: svc-marquee 28s linear infinite; }
+
+
+/* Setas dos carrosséis: círculo cinza-grafite com a seta em verde neon (único uso de destaque do neon). */
+.swiper-button-next, .swiper-button-prev {
+  --swiper-navigation-color: #4DB5FF;
+  --swiper-navigation-size: 16px;
+  width: 40px !important; height: 40px !important;
+  border-radius: 9999px;
+  background: rgba(29, 29, 31, 0.88);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.swiper-button-next::after, .swiper-button-prev::after { font-weight: 800; }
+.swiper-button-disabled { opacity: 0.35 !important; }
+

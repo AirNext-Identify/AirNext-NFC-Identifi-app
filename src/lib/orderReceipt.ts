@@ -68,7 +68,7 @@ export async function renderReceiptCanvas(o: Order): Promise<HTMLCanvasElement> 
   ctx.font = '64px Lobster, cursive';
   ctx.fillStyle = '#ffffff'; ctx.fillText('Air', PAD, 92);
   const airW = ctx.measureText('Air').width;
-  ctx.fillStyle = '#0071e3'; ctx.fillText('Next', PAD + airW, 92);
+  ctx.fillStyle = '#4DB5FF'; ctx.fillText('Next', PAD + airW, 92);
   ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; ctx.font = `bold 26px ${sans}`;
   ctx.fillText('NOTA DO PEDIDO', W - PAD, 70);
   ctx.fillStyle = '#9ca3af'; ctx.font = `22px ${sans}`;
@@ -82,7 +82,7 @@ export async function renderReceiptCanvas(o: Order): Promise<HTMLCanvasElement> 
   // Dados do pedido / cliente
   label('Data do pedido', y); value(fmtDateTime(o.created_at), y);
   ctx.textAlign = 'right'; ctx.fillStyle = '#6b7280'; ctx.font = `bold 18px ${sans}`; ctx.fillText('STATUS', W - PAD, y);
-  ctx.fillStyle = '#0071e3'; ctx.font = `bold 28px ${sans}`; ctx.fillText(statusLabel(o), W - PAD, y + 34); ctx.textAlign = 'left';
+  ctx.fillStyle = '#86D10A'; ctx.font = `bold 28px ${sans}`; ctx.fillText(statusLabel(o), W - PAD, y + 34); ctx.textAlign = 'left';
   y += 84;
   label('Cliente', y); value(o.customer_name || 'Não informado', y);
   y += 84;
@@ -160,7 +160,7 @@ export function printReceipt(o: Order): boolean {
 @page{size:A4;margin:14mm}
 *{box-sizing:border-box}body{font-family:Helvetica,Arial,sans-serif;color:#111827;margin:0}
 .top{background:#000;color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.logo{font-family:Lobster,cursive;font-size:38px}.logo b{color:#0071e3;font-weight:400}
+.logo{font-family:Lobster,cursive;font-size:38px}.logo b{color:#4DB5FF;font-weight:400}
 .top .r{text-align:right}.top small{color:#9ca3af;display:block;margin-top:4px}
 .wrap{padding:26px 28px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin-bottom:22px}

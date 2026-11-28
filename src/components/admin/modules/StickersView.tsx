@@ -116,8 +116,8 @@ export function StickersView({ stickers, products, lots, appUrl, onOpenLabels }:
     <div className="space-y-5 p-4 sm:p-6">
       <div className="grid grid-cols-3 gap-3">
         {[
-          { label: 'Adesivos na lista', value: counts.todos, icon: Tag, tone: 'text-indigo-300' },
-          { label: 'Falta baixar', value: counts.falta, icon: QrCode, tone: 'text-amber-300' },
+          { label: 'Adesivos na lista', value: counts.todos, icon: Tag, tone: 'text-neon-300' },
+          { label: 'Falta baixar', value: counts.falta, icon: QrCode, tone: 'text-orange-300' },
           { label: 'Já baixados', value: counts.baixados, icon: CheckCircle2, tone: 'text-emerald-300' },
         ].map(c => (
           <div key={c.label} className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
@@ -129,9 +129,9 @@ export function StickersView({ stickers, products, lots, appUrl, onOpenLabels }:
       </div>
 
       {error && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-3 text-sm text-orange-200">
           Para guardar os adesivos, rode o script <strong>sql/25_adesivos_qr.sql</strong> no Supabase.
-          <span className="mt-1 block text-xs text-amber-300/70">{error}</span>
+          <span className="mt-1 block text-xs text-orange-300/70">{error}</span>
         </div>
       )}
       {msg && (
@@ -141,11 +141,11 @@ export function StickersView({ stickers, products, lots, appUrl, onOpenLabels }:
         </div>
       )}
 
-      <div className="flex items-start gap-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/10 p-4">
-        <Tag className="mt-0.5 h-5 w-5 shrink-0 text-indigo-300" />
-        <p className="text-xs text-indigo-300/90">
+      <div className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-4">
+        <Tag className="mt-0.5 h-5 w-5 shrink-0 text-zinc-300" />
+        <p className="text-xs text-neon-300/90">
           Aqui ficam os QR Codes que você marcou como <strong>Adesivo</strong> em{' '}
-          <button onClick={onOpenLabels} className="font-semibold underline underline-offset-2 hover:text-indigo-200">Etiquetas &amp; Gravação</button>.
+          <button onClick={onOpenLabels} className="font-semibold underline underline-offset-2 hover:text-neon-200">Etiquetas &amp; Gravação</button>.
           Quando você baixa um deles (aqui ou lá), ele passa para <strong>Já baixados</strong> com data e hora — assim você sabe o que ainda falta baixar.
         </p>
       </div>
@@ -165,9 +165,9 @@ export function StickersView({ stickers, products, lots, appUrl, onOpenLabels }:
       </div>
 
       {/* Barra de ações */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-300">
-          <span className="font-semibold text-sky-300">{selectedProducts.length}</span> selecionado(s)
+          <span className="font-semibold text-neon-300">{selectedProducts.length}</span> selecionado(s)
           <span className="ml-2 text-xs text-zinc-500">{list.length} na lista atual</span>
         </p>
         <div className="flex flex-wrap gap-2">
@@ -195,7 +195,7 @@ export function StickersView({ stickers, products, lots, appUrl, onOpenLabels }:
             </button>
           )}
           <button onClick={() => download(selectedProducts, 'adesivos-selecionados')} disabled={selectedProducts.length === 0 || busy}
-            className="flex items-center gap-2 rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50">
+            className="flex items-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:cursor-not-allowed disabled:opacity-50 min-h-[48px]">
             <Download className="h-4 w-4" />
             {busy ? 'Gerando…' : selectedProducts.length === 1 ? 'Baixar QR (PNG)' : `Baixar ${selectedProducts.length} (ZIP)`}
           </button>
@@ -221,12 +221,12 @@ export function StickersView({ stickers, products, lots, appUrl, onOpenLabels }:
               return (
                 <div key={p.id}
                   className={cn('group relative rounded-2xl border bg-zinc-900 p-3 text-center transition',
-                    on ? 'border-sky-400 ring-2 ring-sky-400/60' : 'border-zinc-800 hover:border-zinc-700')}>
+                    on ? 'border-neon-400 ring-2 ring-neon-400/60' : 'border-zinc-800 hover:border-zinc-700')}>
                   <label className="absolute left-2 top-2 cursor-pointer">
-                    <input type="checkbox" checked={on} onChange={() => toggle(p.id)} className="h-4 w-4 accent-sky-500" aria-label={`Selecionar ${p.internalCode}`} />
+                    <input type="checkbox" checked={on} onChange={() => toggle(p.id)} className="h-4 w-4 accent-neon-500" aria-label={`Selecionar ${p.internalCode}`} />
                   </label>
                   <span className={cn('absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1',
-                    done ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30' : 'bg-amber-500/10 text-amber-300 ring-amber-500/30')}>
+                    done ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30' : 'bg-orange-500/10 text-orange-300 ring-orange-500/30')}>
                     {done ? 'Baixado' : 'Falta'}
                   </span>
                   <div className="mx-auto mt-6 w-fit rounded-lg bg-white p-1.5">

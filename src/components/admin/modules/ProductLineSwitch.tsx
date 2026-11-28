@@ -39,7 +39,7 @@ export function ProductLineSwitch({ value, onChange, stdLabel, googleLabel, onCr
       </div>
       <button
         onClick={onCreateGoogleLot}
-        className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-600"
+        className="inline-flex items-center justify-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-neon-600 min-h-[48px]"
       >
         <Plus className="h-4 w-4" /> Gerar lote Google
       </button>

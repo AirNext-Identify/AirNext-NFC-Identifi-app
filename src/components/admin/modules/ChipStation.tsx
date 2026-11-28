@@ -24,6 +24,7 @@ import { Badge } from '@/components/admin/ui/Badge';
 import { cn, formatDateTime } from '@/lib/adminUtils';
 import { QrScanner } from '@/components/QrScanner';
 import { findProductByScan, productQrUrl, sortForLabels } from '@/lib/labels';
+import { WriteReceipt, type WriteReceiptData } from '@/components/admin/modules/WriteReceipt';
 import { describeNFCError, formatNFCTag, isWebNFCSupported, programNFCTag, readNFCTag } from '@/lib/nfc';
 import type { Lot, Product } from '@/types/admin';
 
@@ -37,8 +38,8 @@ export const isRecorded = (p: Product) => !!p.programmedAt && p.status !== 'Não
 const ACTIVATED = new Set(['Ativado', 'Expirando', 'Expirado', 'Renovado']);
 
 function statusColor(status: string): string {
-  if (status === 'Não programado') return 'bg-amber-500/10 text-amber-300';
-  if (status === 'Disponível para ativação' || status === 'Programado') return 'bg-sky-500/10 text-sky-300';
+  if (status === 'Não programado') return 'bg-orange-500/10 text-orange-300';
+  if (status === 'Disponível para ativação' || status === 'Programado') return 'bg-white/[0.07] text-neon-300';
   if (ACTIVATED.has(status)) return 'bg-emerald-500/10 text-emerald-300';
   return 'bg-red-500/10 text-red-300';
 }
@@ -158,6 +159,7 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
   const [session, setSession] = useState<SessionItem[]>([]);
   const [copied, setCopied] = useState('');
   const [fullOpen, setFullOpen] = useState(false);
+  const [receipt, setReceipt] = useState<WriteReceiptData | null>(null);
   const [reading, setReading] = useState(false);
   const [chipInfo, setChipInfo] = useState<{ serial: string; content: string[]; ok: boolean; text: string } | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -262,6 +264,16 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
         await onProgram(target.id, true, { serialNumber: result.serialNumber });
 
         if (!mountedRef.current) return;
+        setReceipt({
+          activationCode: target.activationCode,
+          internalCode: target.internalCode,
+          uuid: target.uuid,
+          lotCode: lots.find((l) => l.id === target.lotId)?.code,
+          url: result.url,
+          serialNumber: result.serialNumber,
+          writtenAt: new Date().toISOString(),
+          strategy: result.strategy,
+        });
         setPhase('success');
         setMessage('Chip gravado com sucesso. Pode afastar o chip.');
         setSession((prev) => [
@@ -287,7 +299,7 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
         busyRef.current = false;
       }
     },
-    [supported, onProgram, prefs.autoNext]
+    [supported, onProgram, prefs.autoNext, lots]
   );
 
   const prepareOnly = async () => {
@@ -388,11 +400,11 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
     'inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-950/70 px-3 py-2 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40';
 
   return (
-    <section ref={panelRef} className="overflow-hidden rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-900 to-indigo-950/40 shadow-xl shadow-black/20">
+    <section ref={panelRef} className="overflow-hidden rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-900 to-neon-950/40 shadow-xl shadow-black/20">
       {/* Cabeçalho */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3 sm:px-5">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/30">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/[0.07] text-zinc-300 ring-1 ring-white/15">
             <Nfc className="h-5 w-5" />
           </span>
           <div>
@@ -403,11 +415,11 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
         <span
           className={cn(
             'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium',
-            supported ? 'bg-emerald-500/10 text-emerald-300' : 'bg-yellow-500/10 text-yellow-300'
+            supported ? 'bg-emerald-500/10 text-emerald-300' : 'bg-orange-500/10 text-orange-300'
           )}
           title={supported ? undefined : 'A Web NFC só funciona no Chrome para Android, com NFC ligado e em HTTPS.'}
         >
-          <span className={cn('h-1.5 w-1.5 rounded-full', supported ? 'bg-emerald-400' : 'bg-yellow-400')} />
+          <span className={cn('h-1.5 w-1.5 rounded-full', supported ? 'bg-emerald-400' : 'bg-orange-400')} />
           {supported ? 'NFC pronto neste aparelho' : 'Gravação NFC indisponível aqui'}
         </span>
       </header>
@@ -422,7 +434,7 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
               onChange={(e) => setLookup(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') runLookup(lookup); }}
               placeholder="Cole o link do QR, UUID, código de ativação ou interno..."
-              className="h-11 w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-9 pr-3 text-sm text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-indigo-500"
+              className="h-11 w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-9 pr-3 text-sm text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-neon-500"
             />
           </div>
           <div className="flex gap-2">
@@ -433,11 +445,11 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
               onClick={readChip}
               disabled={busy || reading}
               title="Encoste um chip para ver a qual produto ele pertence — não altera nada"
-              className="flex h-11 items-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 text-sm font-semibold text-sky-200 hover:bg-sky-500/20 disabled:opacity-40"
+              className="flex h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 text-sm font-semibold text-neon-200 hover:bg-neon-500/20 disabled:opacity-40"
             >
               {reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radio className="h-4 w-4" />} {reading ? 'Aproxime...' : 'Ler chip'}
             </button>
-            <button onClick={() => setScannerOpen(true)} disabled={busy || reading} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 hover:bg-indigo-600 disabled:opacity-40 sm:flex-none">
+            <button onClick={() => setScannerOpen(true)} disabled={busy || reading} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-neon-500 px-5 text-sm font-semibold text-white shadow-lg shadow-neon-500/20 hover:bg-neon-600 disabled:opacity-40 sm:flex-none">
               <ScanLine className="h-4 w-4" /> Escanear QR
             </button>
             <button
@@ -447,12 +459,12 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
               className="flex h-11 items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-sm font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-40"
             >
               <SkipForward className="h-4 w-4" /> <span className="hidden sm:inline">Próximo pendente</span>
-              <span className="rounded-md bg-amber-500/15 px-1.5 text-[11px] text-amber-300">{pending.length}</span>
+              <span className="rounded-md bg-orange-500/15 px-1.5 text-[11px] text-orange-300">{pending.length}</span>
             </button>
           </div>
         </div>
         {chipInfo && (
-          <div className={cn('flex items-start gap-3 rounded-xl border p-3 text-xs', chipInfo.ok ? 'border-sky-500/30 bg-sky-500/5 text-sky-200' : 'border-zinc-800 bg-zinc-950 text-zinc-300')}>
+          <div className={cn('flex items-start gap-3 rounded-xl border p-3 text-xs', chipInfo.ok ? 'border-white/15 bg-white/[0.07] text-neon-200' : 'border-zinc-800 bg-zinc-950 text-zinc-300')}>
             <Radio className="mt-0.5 h-4 w-4 shrink-0" />
             <div className="min-w-0 flex-1 space-y-1">
               <p className="font-medium">{chipInfo.text}</p>
@@ -482,7 +494,7 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
                 onClick={() => setPref({ [t.key]: !on })}
                 className={cn(
                   'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                  on ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200' : 'border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:text-zinc-200'
+                  on ? 'border-neon-500/50 bg-white/[0.07] text-neon-200' : 'border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:text-zinc-200'
                 )}
               >
                 <t.icon className="h-3.5 w-3.5" /> {t.label}
@@ -538,8 +550,8 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <Badge colorClass={statusColor(product.status)}>{product.status}</Badge>
                   {lotCode && <Badge colorClass="bg-zinc-500/10 text-zinc-400">{lotCode}</Badge>}
-                  {product.productLine === 'GOOGLE' && <Badge colorClass="bg-amber-500/10 text-amber-400">Google</Badge>}
-                  {recorded ? <Badge colorClass="bg-emerald-500/10 text-emerald-300">Chip gravado</Badge> : <Badge colorClass="bg-amber-500/10 text-amber-300">Chip pendente</Badge>}
+                  {product.productLine === 'GOOGLE' && <Badge colorClass="bg-orange-500/10 text-orange-400">Google</Badge>}
+                  {recorded ? <Badge colorClass="bg-emerald-500/10 text-emerald-300">Chip gravado</Badge> : <Badge colorClass="bg-orange-500/10 text-orange-300">Chip pendente</Badge>}
                 </div>
 
                 <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
@@ -549,7 +561,7 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
 
                 <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-950 p-2.5">
                   <p className="text-[10px] uppercase tracking-widest text-zinc-600">URL que será gravada no chip</p>
-                  <p className="mt-0.5 break-all font-mono text-[11px] text-indigo-300">{product.nfcUrl || '— sem URL (confira a URL base em Configurações)'}</p>
+                  <p className="mt-0.5 break-all font-mono text-[11px] text-neon-300">{product.nfcUrl || '— sem URL (confira a URL base em Configurações)'}</p>
                 </div>
               </div>
             </div>
@@ -558,13 +570,13 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
             <div className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-950/70 p-3 sm:p-4">
               <div className="flex items-center gap-3">
                 <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
-                  {(phase === 'waiting' || phase === 'writing') && <span className="absolute inset-0 animate-ping rounded-full bg-indigo-500/30" />}
+                  {(phase === 'waiting' || phase === 'writing') && <span className="absolute inset-0 animate-ping rounded-full bg-neon-500/30" />}
                   <span
                     className={cn(
                       'relative flex h-11 w-11 items-center justify-center rounded-full ring-1',
                       phase === 'success' ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/40'
                         : phase === 'error' ? 'bg-red-500/15 text-red-300 ring-red-500/40'
-                        : busy ? 'bg-indigo-500/15 text-indigo-300 ring-indigo-500/40'
+                        : busy ? 'bg-white/[0.07] text-neon-300 ring-white/15'
                         : 'bg-zinc-900 text-zinc-500 ring-zinc-800'
                     )}
                   >
@@ -613,9 +625,11 @@ export function ChipStation({ products, lots, appUrl, lotId, selectedId, onSelec
                 </button>
               </div>
 
+              {phase === 'success' && receipt && receipt.uuid === product.uuid && <WriteReceipt data={receipt} className="mt-3" />}
+
               {phase === 'success' && (
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button onClick={() => setScannerOpen(true)} className="flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-600">
+                  <button onClick={() => setScannerOpen(true)} className="flex items-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
                     <ScanLine className="h-4 w-4" /> Escanear próxima
                   </button>
                   <button onClick={goNextPending} className={ghost}><SkipForward className="h-4 w-4" /> Próximo pendente</button>

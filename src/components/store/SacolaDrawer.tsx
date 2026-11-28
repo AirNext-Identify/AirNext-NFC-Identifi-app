@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Check, MessageCircle, Minus, Plus, ShoppingBag, Trash2, Truck, X, Zap } from 'lucide-react';
 import CheckoutForm, { validateCheckout } from '../landing/CheckoutForm';
@@ -27,7 +27,6 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
   } = useStore();
   const feedback = useFeedback();
   const nav = useNavigate();
-  const { pathname } = useLocation();
   const scroller = useRef<HTMLDivElement>(null);
 
   // Esc fecha; em páginas sem trava própria, trava a rolagem enquanto aberta.
@@ -52,11 +51,7 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
   const browse = () => {
     closeCart();
     if (onBrowse) return onBrowse();
-    if (pathname === '/') {
-      window.setTimeout(() => document.getElementById('produtos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
-    } else {
-      nav('/loja');
-    }
+    nav('/loja');
   };
 
   const finalize = () => {
@@ -99,7 +94,7 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
                 {step === 'form' && (
                   <button type="button" onClick={() => setStep('cart')} aria-label="Voltar para a sacola" className={`-ml-1.5 rounded-full p-1.5 transition ${t.hover}`}><ArrowLeft size={16} /></button>
                 )}
-                <ShoppingBag className="shrink-0 text-[#0071e3]" size={20} />
+                <ShoppingBag className="shrink-0 text-[var(--accent-text)]" size={20} />
                 <h2 className="truncate text-lg font-bold">{title}</h2>
                 {step === 'cart' && count > 0 && <span className={`text-sm ${t.muted}`}>· {count} {count === 1 ? 'item' : 'itens'}</span>}
               </div>
@@ -119,7 +114,7 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
                     <p className={`text-[11px] ${t.muted}`}>Leva 10 segundos.</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
-                    <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#0071e3] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#0077ed]">Google</a>
+                    <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="rounded-full bg-ap-btn px-3 py-3 text-[11px] font-semibold text-ap-btn-fg transition hover:bg-ap-btn-hover min-h-[48px]">Google</a>
                     <FeedbackLink source="sacola · pedido enviado" className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${isDark ? 'bg-white/10 hover:bg-white/15' : 'bg-black/5 hover:bg-black/10'}`}>Feedback</FeedbackLink>
                   </div>
                 </div>
@@ -133,7 +128,7 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
                 <div className={`mb-4 flex h-16 w-16 items-center justify-center rounded-full ${isDark ? 'bg-white/5' : 'bg-[#f5f5f7]'}`}><ShoppingBag size={26} className={t.muted} /></div>
                 <p className="mb-1 text-base font-semibold">Sua sacola está vazia</p>
                 <p className={`mb-6 text-xs ${t.muted}`}>Escolha um produto AirNext para começar.</p>
-                <button type="button" onClick={browse} className="h-11 rounded-full bg-[#0071e3] px-6 text-sm font-semibold text-white transition hover:bg-[#0077ed] active:scale-95">Ver coleção</button>
+                <button type="button" onClick={browse} className="h-11 rounded-full bg-ap-btn px-6 text-sm font-semibold text-ap-btn-fg transition hover:bg-ap-btn-hover active:scale-95">Ver coleção</button>
               </div>
             ) : step === 'form' ? (
               <div className="flex min-h-0 flex-1 flex-col">
@@ -163,10 +158,10 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
                 <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain py-4 pr-1">
                   <div className={`rounded-2xl border p-3.5 ${t.card}`}>
                     <div className="flex items-center gap-2 text-[13px] font-medium">
-                      <Truck size={16} className="text-[#0071e3]" />
+                      <Truck size={16} className="text-[var(--accent-text)]" />
                       {missing > 0 ? <span>Faltam <strong>R$ {fmtPrice(missing)}</strong> para frete grátis</span> : <span className="text-green-600">Você ganhou frete grátis!</span>}
                     </div>
-                    <div className={`mt-2 h-1.5 overflow-hidden rounded-full ${isDark ? 'bg-white/10' : 'bg-black/10'}`}><div className="h-full rounded-full bg-[#0071e3] transition-all duration-500" style={{ width: `${pct}%` }} /></div>
+                    <div className={`mt-2 h-1.5 overflow-hidden rounded-full ${isDark ? 'bg-white/10' : 'bg-black/10'}`}><div className="h-full rounded-full bg-ap-btn transition-all duration-500" style={{ width: `${pct}%` }} /></div>
                   </div>
 
                   {lines.map((l) => (
@@ -193,9 +188,9 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
 
                 <div className={`space-y-4 border-t pt-4 ${t.line}`}>
                   <div className="flex justify-between text-sm font-bold"><span>Subtotal</span><span>R$ {fmtPrice(subtotal)}</span></div>
-                  <div className={`flex gap-3 rounded-2xl border p-4 ${isDark ? 'border-blue-900/50 bg-blue-900/20 text-blue-200/80' : 'border-blue-100 bg-blue-50 text-blue-800'}`}>
-                    <Zap size={18} className={`shrink-0 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
-                    <p className="text-[11px] font-semibold leading-relaxed">Frete e prazo são confirmados com você no WhatsApp antes de pagar.</p>
+                  <div className={`flex gap-3 rounded-2xl border p-4 ${isDark ? 'border-white/10 bg-white/5 text-zinc-200' : 'border-zinc-200 bg-zinc-50 text-zinc-700'}`}>
+                    <Zap size={18} className={`shrink-0 ${isDark ? 'text-zinc-300' : 'text-zinc-600'}`} />
+                    <p className="text-[11px] font-semibold leading-relaxed">Frete e prazo são confirmados com você no WhatsApp antes de pagar. Você tem 7 dias para desistir, sem custo. <a href="/politica-de-trocas-e-entregas" className="underline">Entrega e devoluções</a></p>
                   </div>
                   <button type="button" onClick={() => setStep('form')} className={`h-12 w-full rounded-full text-sm font-bold shadow-lg transition active:scale-[0.98] ${t.primary}`}>Finalizar compra</button>
                 </div>

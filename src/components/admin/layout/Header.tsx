@@ -105,12 +105,12 @@ export function Header({
           <div className="relative" ref={notifRef}>
             <button
               onClick={() => setNotifOpen(!notifOpen)}
-              className="relative rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-200"
+              className={`relative rounded-xl border p-2 transition-colors ${unreadNotifications.length > 0 ? 'bell-lit' : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'}`}
               title="Central de notificações rápidas"
             >
-              <Bell className="h-4 w-4" />
+              <Bell className={`h-4 w-4 ${unreadNotifications.length > 0 ? 'bell-ring' : ''}`} />
               {unreadNotifications.length > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-indigo-500 px-1 text-[10px] font-bold text-white shadow-sm shadow-indigo-500/50">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-neon-500 px-1 text-[10px] font-bold text-white shadow-sm shadow-neon-500/50">
                   {unreadNotifications.length}
                 </span>
               )}
@@ -120,10 +120,10 @@ export function Header({
               <div className="absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-zinc-800 bg-zinc-900 p-4 shadow-2xl backdrop-blur-xl sm:w-96">
                 <div className="mb-3 flex items-center justify-between border-b border-zinc-800 pb-3">
                   <div className="flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-indigo-400" />
+                    <Zap className="h-4 w-4 text-zinc-300" />
                     <h4 className="text-sm font-semibold text-zinc-100">Notificações Recentes</h4>
                   </div>
-                  <Badge colorClass="bg-indigo-500/10 text-indigo-400">{unreadNotifications.length} pendentes</Badge>
+                  <Badge colorClass="bg-white/[0.07] text-neon-400">{unreadNotifications.length} pendentes</Badge>
                 </div>
 
                 <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
@@ -140,7 +140,7 @@ export function Header({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <p className="truncate text-xs font-semibold text-zinc-200">{n.title}</p>
-                          {n.status !== 'Resolvido' && <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />}
+                          {n.status !== 'Resolvido' && <span className="h-1.5 w-1.5 rounded-full bg-neon-400" />}
                         </div>
                         <p className="mt-1 line-clamp-2 text-xs text-zinc-400">{n.message}</p>
                         <div className="mt-2 flex items-center gap-2 text-[10px] text-zinc-500">

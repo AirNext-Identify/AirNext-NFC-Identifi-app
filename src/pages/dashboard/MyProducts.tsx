@@ -46,7 +46,7 @@ export default function MyProducts() {
 
             return (
               <div key={p.id} className="glass rounded-xl overflow-hidden hover:bg-white/[0.04] transition-all">
-                <div className="bg-gradient-to-r from-brand-600/30 to-purple-600/30 p-4 flex items-center gap-3">
+                <div className="bg-gradient-to-r from-brand-600/30 to-neon-600/30 p-4 flex items-center gap-3">
                   <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center overflow-hidden shrink-0">
                     {p.profileData?.foto ? (
                       <img src={p.profileData.foto} alt={getName(p)} className="h-full w-full object-cover" />
@@ -88,7 +88,7 @@ export default function MyProducts() {
                   {url && (
                     <div className="flex items-center gap-3 pt-1">
                       <div className="bg-white p-1.5 rounded-lg">
-                        <QRCodeSVG value={`${url}?via=qr`} size={48} bgColor="#fff" fgColor="#4f46e5" level="L" />
+                        <QRCodeSVG value={`${url}?via=qr`} size={48} bgColor="#fff" fgColor="#4DB5FF" level="L" />
                       </div>
                       <div className="flex-1 space-y-1.5">
                         <Link to={`/u/${p.slug}`} target="_blank" className="flex items-center gap-1.5 text-[11px] text-brand-400 font-medium hover:text-brand-300">

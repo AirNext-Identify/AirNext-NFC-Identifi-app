@@ -87,7 +87,7 @@ const PRESETS = {
     bookingCta: 'Agendar horário',
     bookingFieldLabel: 'Link de agendamento de horário',
     detailsTitle: 'Nossa equipe',
-    blockPriority: [...BASE_PRIORITY, 'atracoes', 'horarios', 'promocoes', 'catalogo', 'depoimentos'],
+    blockPriority: [...BASE_PRIORITY, 'agendamento', 'atracoes', 'horarios', 'promocoes', 'catalogo', 'depoimentos'],
     fields: [
       { key: 'profissionais', label: 'Profissionais da equipe', type: 'textarea', placeholder: 'Ex: Ana (colorista), João (barbeiro)' },
     ],
@@ -101,7 +101,7 @@ const PRESETS = {
     bookingCta: 'Agendar consulta',
     bookingFieldLabel: 'Link de agendamento de consulta',
     detailsTitle: 'Atendimento',
-    blockPriority: [...BASE_PRIORITY, 'atracoes', 'horarios', 'depoimentos', 'sobreEmpresa'],
+    blockPriority: [...BASE_PRIORITY, 'agendamento', 'atracoes', 'horarios', 'depoimentos', 'sobreEmpresa'],
     fields: [
       { key: 'registroProfissional', label: 'Registro profissional', placeholder: 'Ex: CRM 12345/SP · CRO · CRP' },
       { key: 'profissionais', label: 'Corpo clínico / profissionais', type: 'textarea', placeholder: 'Nome e especialidade de cada profissional' },

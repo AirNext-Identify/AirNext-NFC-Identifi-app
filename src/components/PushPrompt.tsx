@@ -57,15 +57,15 @@ export default function PushPrompt() {
         <X className="h-4 w-4" />
       </button>
       <div className="flex gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-500/10">
-          <BellRing className="h-4 w-4 text-blue-400" />
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neon-500/10">
+          <BellRing className="h-4 w-4 text-neon-400" />
         </div>
         <div className="min-w-0">
           <p className="text-sm font-semibold text-white">Receber avisos no seu aparelho?</p>
           <p className="mt-0.5 text-xs text-zinc-400">Saiba na hora quando alguém acessar seu perfil, mesmo com o painel fechado.</p>
           <div className="mt-3 flex gap-2">
             <button onClick={accept} disabled={busy}
-              className="rounded-full bg-blue-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-400 disabled:opacity-60">
+              className="rounded-full bg-neon-500 px-4 py-3 text-sm font-semibold text-black hover:bg-neon-400 disabled:opacity-60 min-h-[48px]">
               {busy ? 'Ativando…' : 'Ativar avisos'}
             </button>
             <button onClick={dismiss} className="rounded-full px-3 py-1.5 text-xs font-medium text-zinc-400 hover:bg-white/5">

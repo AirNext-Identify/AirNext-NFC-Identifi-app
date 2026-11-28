@@ -73,7 +73,7 @@ export default function AboutPage() {
 
       <LegalSectionBlock id="empresa" title="A empresa">
         <p>
-          {LEGAL_CONFIG.legalName}, operando como {LEGAL_CONFIG.companyName}. {LEGAL_CONFIG.tagline}
+          {LEGAL_CONFIG.legalName}. {LEGAL_CONFIG.tagline}
           {LEGAL_CONFIG.cnpj ? ` CNPJ ${LEGAL_CONFIG.cnpj}.` : ''}
           {LEGAL_CONFIG.address ? ` ${LEGAL_CONFIG.address}.` : ''}
         </p>

@@ -91,6 +91,8 @@ export interface ProfileData {
   __buttonStyle?: string;
   __buttonColor?: string;
   __appsColor?: string;
+  /** Tema automático: com `auto`, fundo/botões/apps derivam de primária+secundária+estilo (lib/profileTheme). */
+  __palette?: { auto?: boolean; mode?: 'dark' | 'light' | 'brand'; colors?: string[]; source?: 'logo' | 'preset' | 'manual' };
   __wallpaper?: string;
   __linkStyle?: string;
   __verified?: boolean;
@@ -122,11 +124,25 @@ export interface ProfileData {
   /** Tema do "material" do card (vidro, neon, aurora…). Ver lib/cardThemes.ts. */
   __cardTheme?: 'glass' | 'frosted' | 'solid' | 'outline' | 'gradient' | 'neon' | 'aurora' | 'minimal';
   /** Links livres (Profissional e Business): título + URL + emoji opcional. Ver lib/freeLinks.ts. */
-  linksLivres?: { id: string; titulo: string; url: string; icone?: string; destaque?: boolean }[];
+  linksLivres?: { id: string; titulo: string; url: string; icone?: string; destaque?: boolean; look?: import('../lib/iconStudio').IconLook }[];
+  /** Estúdio de Ícones: estilo geral dos ícones de redes/contato + ajustes por rede. Ver lib/iconStudio.ts. */
+  __iconStudio?: Partial<import('../lib/iconStudio').IconStudioConfig>;
+  /** Título editável da seção do Catálogo Profissional (padrão "Cardápio"). */
+  __catalogoTitulo?: string;
+  /** Texto editável do botão do link do catálogo (padrão vem do ramo, ex.: "Ver cardápio"). */
+  __catalogoBotao?: string;
+  /** Pedido do catálogo: entrega/retirada, taxa, pagamentos aceitos… Ver lib/catalogoPro.ts. */
+  __catalogoConfig?: Partial<import('../lib/catalogoPro').CatalogConfig>;
+  /** Agendamento inteligente (clínicas, salões, barbearias). Ver lib/agendamentoPro.ts. */
+  __agendamento?: Partial<import('../lib/agendamentoPro').AgendaConfig>;
+  /** Redes de contato rápido (ícones): Ligar, E-mail, SMS, Blog, Portfólio, Loja, Agenda, Currículo, Newsletter. */
+  ligar?: string; emailRede?: string; sms?: string; blog?: string; portfolio?: string;
+  loja?: string; agenda?: string; curriculo?: string; newsletter?: string;
   __fontFamily?: string;
   __wifiSsid?: string;
   __wifiPassword?: string;
   __wifiQrImage?: string;
+  __wifiColor?: string;
   __pixQrImage?: string;
   __horarios?: { day: number; open: string; close: string; closed: boolean }[];
   /** Quando true, ignora os horários por dia e mostra sempre "Aberto agora" (24h/7 dias). */
@@ -135,7 +151,10 @@ export interface ProfileData {
   __horariosDisplayMode?: 'tabela' | 'descricao';
   __horariosDescricao?: string;
   __formasPagamento?: string[];
-  mediaCarousel2?: { id: string; type: 'image' | 'video'; url: string; caption?: string }[];
+  __catalogoPro?: import('../lib/catalogoPro').CatalogItem[];
+  mediaCarousel2?: { id: string; type: 'image' | 'video'; url: string; caption?: string; poster?: string }[];
+  mediaVitrine?: { id: string; type: 'image' | 'video'; url: string; caption?: string; poster?: string }[];
+  __vitrineTitulo?: string;
   /** Cartões grandes e clicáveis de destaques/atrações do negócio (ex.: um novo espaço, serviço-carro-chefe, diferencial). */
   atracoes?: { id: string; titulo: string; subtitulo?: string; imagem?: string; link?: string; tag?: string }[];
   /** Carrossel de promoções/ofertas com preço De/Por e validade. */
@@ -165,6 +184,6 @@ export interface Product {
   productLine?: 'STANDARD' | 'GOOGLE';
   /** Destino do QR (somente linha GOOGLE): link de avaliações do Google. */
   redirectUrl?: string | null;
-  mediaCarousel?: { id: string; type: 'image' | 'video'; url: string; caption?: string }[];
+  mediaCarousel?: { id: string; type: 'image' | 'video'; url: string; caption?: string; poster?: string }[];
   mediaCarousel2?: { id: string; type: 'image' | 'video'; url: string; caption?: string }[];
 }

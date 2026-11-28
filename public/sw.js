@@ -10,8 +10,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'AirNext';
   const options = {
     body: data.body || '',
-    icon: '/logo-airnext.png',
-    badge: '/logo-airnext.png',
+    icon: '/favicon-192x192.png',
+    badge: '/favicon-192x192.png',
     // Mesma "tag" que o painel usa (id do alerta): se a aba estiver aberta, uma notificação substitui a outra
     tag: data.tag || undefined,
     renotify: !!data.tag,

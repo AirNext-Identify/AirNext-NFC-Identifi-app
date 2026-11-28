@@ -101,7 +101,62 @@ const LIGHT_VALUES = new Set<string>([
   DEFAULT_BACKGROUND_BY_CATEGORY.TEA,
 ]);
 
-function hexLuminance(hex: string): number | null {
+/* ─── Fundos personalizados (qualquer cor / degradê) ───────────────────────
+ * Além das classes prontas do Tailwind, o fundo pode ser um hex ('#1a2b3c') ou um degradê CSS estrito
+ * ('linear-gradient(135deg, #112233 0%, #445566 100%)'). Só esses formatos são aceitos (sanitizeCssBackground),
+ * porque o valor vai para um estilo inline no perfil público.
+ */
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+const GRADIENT_RE = /^linear-gradient\(\s*\d{1,3}deg\s*,\s*#[0-9a-fA-F]{6}(?:\s+\d{1,3}%)?(?:\s*,\s*#[0-9a-fA-F]{6}(?:\s+\d{1,3}%)?){1,3}\s*\)$/;
+
+/** Devolve o CSS seguro (hex ou degradê estrito) ou null se o valor não for um fundo personalizado válido. */
+export function sanitizeCssBackground(value?: string | null): string | null {
+  if (!value) return null;
+  const v = String(value).trim();
+  if (HEX6.test(v)) return v.toLowerCase();
+  if (GRADIENT_RE.test(v)) return v;
+  return null;
+}
+
+export const isCssBackground = (value?: string | null): boolean => sanitizeCssBackground(value) !== null;
+
+export function makeGradient(a: string, b: string, angle = 135): string {
+  return `linear-gradient(${Math.round(angle)}deg, ${a.toLowerCase()} 0%, ${b.toLowerCase()} 100%)`;
+}
+
+/* Aproximação das cores do Tailwind (só para decidir claro/escuro e checar contraste). */
+const TW_FAMILY: Record<string, [number, number]> = {
+  blue: [217, 0.91], indigo: [239, 0.84], violet: [258, 0.9], purple: [271, 0.91], fuchsia: [292, 0.84],
+  pink: [330, 0.81], rose: [350, 0.89], red: [0, 0.84], orange: [25, 0.95], amber: [38, 0.92], yellow: [48, 0.96],
+  lime: [84, 0.81], green: [142, 0.71], emerald: [160, 0.84], teal: [173, 0.8], cyan: [188, 0.86], sky: [199, 0.89],
+  slate: [215, 0.16], gray: [220, 0.09], zinc: [240, 0.04], neutral: [0, 0], stone: [25, 0.05],
+};
+const TW_LIGHTNESS: Record<string, number> = {
+  '50': 0.97, '100': 0.94, '200': 0.86, '300': 0.77, '400': 0.66, '500': 0.55,
+  '600': 0.46, '700': 0.38, '800': 0.3, '900': 0.23, '950': 0.12,
+};
+
+function hslToHexLocal(h: number, s: number, l: number): string {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  const to = (n: number) => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+  return `#${to(r)}${to(g)}${to(b)}`;
+}
+
+function tailwindToken(token: string): string | null {
+  if (token === 'black') return '#000000';
+  if (token === 'white') return '#ffffff';
+  const m = token.match(/^([a-z]+)-(\d{2,3})$/);
+  if (!m) return null;
+  const fam = TW_FAMILY[m[1]];
+  const l = TW_LIGHTNESS[m[2]];
+  if (!fam || l === undefined) return null;
+  return hslToHexLocal(fam[0], fam[1], l);
+}
+
+function hexLuminanceLocal(hex: string): number | null {
   const raw = hex.replace('#', '').trim();
   if (![3, 6].includes(raw.length)) return null;
   const full = raw.length === 3 ? raw.split('').map(c => c + c).join('') : raw;
@@ -112,16 +167,51 @@ function hexLuminance(hex: string): number | null {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
+/**
+ * Cores representativas do fundo (para checar contraste de texto/botões).
+ *  - hex / degradê personalizado: as próprias cores;
+ *  - classes do Tailwind: cores aproximadas das pontas;
+ *  - imagem: tom escuro (o perfil aplica overlay escuro).
+ */
+export function backgroundSamples(value: string): string[] {
+  const css = sanitizeCssBackground(value);
+  if (css) {
+    const hexes = css.match(/#[0-9a-fA-F]{6}/g);
+    if (hexes && hexes.length) return hexes.map(h => h.toLowerCase());
+  }
+  if (value && !value.startsWith('http') && !value.startsWith('data:')) {
+    const tokens = [...value.matchAll(/(?:from|via|to|bg)-([a-z]+(?:-\d{2,3})?)/g)].map(m => m[1]);
+    const hexes = tokens.map(tailwindToken).filter((h): h is string => !!h);
+    if (hexes.length) return hexes;
+  }
+  return [isLightBackground(value) ? '#f4f4f5' : '#101014'];
+}
+
 /** Decide se o fundo é claro (para usar texto escuro por cima) ou escuro (texto claro). */
 export function isLightBackground(value: string): boolean {
   if (!value) return false;
   if (value.startsWith('http') || value.startsWith('data:')) return false; // imagens usam overlay escuro p/ legibilidade
   if (value.startsWith('#')) {
-    const lum = hexLuminance(value);
+    const lum = hexLuminanceLocal(value);
     return lum !== null && lum > 0.6;
+  }
+  const css = sanitizeCssBackground(value);
+  if (css) {
+    const lums = (css.match(/#[0-9a-fA-F]{6}/g) || []).map(h => hexLuminanceLocal(h)).filter((n): n is number => n !== null);
+    if (!lums.length) return false;
+    return lums.reduce((a, b) => a + b, 0) / lums.length > 0.6;
   }
   return LIGHT_VALUES.has(value);
 }
+
+/** Mais cores sólidas (hex) — escuros, vibrantes, pastéis e neutros — além das classes prontas. */
+export const EXTRA_SOLID_HEX: BgOption[] = [
+  '#0b0f19', '#111827', '#1f2937', '#0f172a', '#1e1b4b', '#312e81', '#3b0764', '#4a044e', '#500724', '#7f1d1d',
+  '#7c2d12', '#713f12', '#14532d', '#064e3b', '#134e4a', '#164e63', '#0c4a6e', '#1e3a8a', '#1d4ed8', '#0ea5e9',
+  '#06b6d4', '#14b8a6', '#10b981', '#22c55e', '#84cc16', '#eab308', '#f59e0b', '#f97316', '#ef4444', '#ec4899',
+  '#d946ef', '#a855f7', '#8b5cf6', '#6366f1', '#fecaca', '#fed7aa', '#fef08a', '#bbf7d0', '#a5f3fc', '#bfdbfe',
+  '#ddd6fe', '#fbcfe8', '#f5f5f4', '#e7e5e4', '#d6d3d1', '#fafaf9', '#fff7ed', '#f0fdf4', '#eff6ff', '#fdf4ff',
+].map((hex, i) => ({ id: `hx-${i}`, label: hex, value: hex, light: (hexLuminanceLocal(hex) ?? 0) > 0.6 }));
 
 export function getDefaultBackground(cat?: string): string {
   return (cat && DEFAULT_BACKGROUND_BY_CATEGORY[cat]) || GRADIENT_OPTIONS[0].value;

@@ -13,6 +13,7 @@ import {
   Smartphone,
   Globe,
   Image as ImageIcon,
+  Film,
   Link2,
   Download,
   Camera,
@@ -45,19 +46,44 @@ import {
   Signal,
   Megaphone,
   Newspaper
-, PawPrint, Plus } from 'lucide-react';
+, PawPrint, Plus, CalendarCheck } from 'lucide-react';
 
 import { useToast } from '../../components/Toast';
 import { SegmentPicker } from '../../components/business/SegmentPicker';
 import { getSegment, getSegmentPreset, getSegmentDisplayName, suggestBlockOrder } from '../../config/businessSegments';
 import { BrandIcon } from '../../components/Icons';
 import { QRCodeSVG } from 'qrcode.react';
+import { PixEditor, WifiEditor } from '../../components/profile/PixWifiEditors';
+import { VideoAddSheet } from '../../components/profile/VideoAddSheet';
+import { MediaListEditor } from '../../components/profile/MediaListEditor';
+import { videoPosterOf, type ProfileMediaItem } from '../../lib/profileMedia';
+import { WIFI_DEFAULT_COLOR, normalizeWifiColor } from '../../lib/wifi';
+import type { WifiSecurity } from '../../lib/wifi';
 import ImageUploadEditor from '../../components/upload/ImageUploadEditor';
+import CatalogoProEditor from '../../components/profile/CatalogoProEditor';
+import AgendamentoProEditor from '../../components/profile/AgendamentoProEditor';
+import { parseAgenda, fmtDuracao } from '../../lib/agendamentoPro';
+import { CatalogItem, parseCatalogo, formatBRL, parseCatalogConfig, pickWhatsapp } from '../../lib/catalogoPro';
 import { LAYOUT_OPTIONS, ProfileLayout } from '../../lib/layout';
 import { CARD_THEMES, CardTheme, isCardTheme, cardThemeClass, getCardThemeStyle } from '../../lib/cardThemes';
-import { FreeLink, FREE_LINK_CATEGORIES, MAX_FREE_LINKS, newFreeLink, visibleFreeLinks } from '../../lib/freeLinks';
+import { FreeLink, FREE_LINK_CATEGORIES, MAX_FREE_LINKS, newFreeLink } from '../../lib/freeLinks';
+import { IconStudioPanel, SocialRow, IconLookEditor } from '../../components/profile/IconStudioPanel';
+import { StudioTile } from '../../components/profile/StudioTile';
+import {
+  EXTRA_NETWORKS, EXTRA_BY_ID, DEFAULT_STUDIO, parseStudio, resolveLook, sortByStudioOrder,
+  visibleFreeLinksPro, featuredButtonStyle,
+  type IconLook, type IconStudioConfig,
+} from '../../lib/iconStudio';
+
+/** Link livre + ajustes do Estúdio de Ícones (salvos junto, em link.look). */
+type FreeLinkEx = FreeLink & { look?: IconLook };
 import { FONT_OPTIONS, loadGoogleFont, getFontOption } from '../../lib/fonts';
-import { GRADIENT_OPTIONS as GRADIENTS, SOLID_COLOR_OPTIONS as SOLID_COLORS, isLightBackground, getDefaultBackground } from '../../lib/background';
+import { GRADIENT_OPTIONS as GRADIENTS, SOLID_COLOR_OPTIONS as SOLID_COLORS, EXTRA_SOLID_HEX, isLightBackground, getDefaultBackground, sanitizeCssBackground, isCssBackground, backgroundSamples } from '../../lib/background';
+import { ColorPicker } from '../../components/profile/ColorPicker';
+import { PaletteStudio, type IdentityChange } from '../../components/profile/PaletteStudio';
+import { resolveProfileColors, cardSurface, isThemeMode, type PaletteMeta } from '../../lib/profileTheme';
+import { BackgroundStudio } from '../../components/profile/BackgroundStudio';
+import { normHex as normHexColor, readableText, worstContrast, ensureContrast } from '../../lib/palette';
 
 const BUTTON_STYLES = [
   { id: 'rounded-full', label: 'Pílula' },
@@ -67,6 +93,7 @@ const BUTTON_STYLES = [
 ];
 
 const SOCIAL_NETWORKS = [
+  ...EXTRA_NETWORKS.map(n => ({ id: n.id, label: n.label })),
   { id: 'whatsapp', label: 'WhatsApp' },
   { id: 'instagram', label: 'Instagram' },
   { id: 'facebook', label: 'Facebook' },
@@ -101,6 +128,7 @@ const SOCIAL_NETWORKS = [
   { id: 'shopee', label: 'Shopee' },
   { id: 'amazon', label: 'Amazon' },
   { id: 'ifood', label: 'iFood' },
+  { id: 'cardapioSite', label: 'Cardápio online' },
   { id: 'slack', label: 'Slack' },
   { id: 'signal', label: 'Signal' },
 ];
@@ -118,9 +146,9 @@ const FIELDS: Record<string, { key: string; label: string; type?: string; placeh
     { key: 'chavePix', label: 'Chave Pix', placeholder: 'CPF, e-mail ou chave' },
   ],
   BUSINESS: [
-    { key: 'nome', label: 'Nome / Responsável', placeholder: 'Seu nome' },
-    { key: 'cargo', label: 'Cargo', placeholder: 'CEO, Diretor...' },
-    { key: 'nomeEmpresa', label: 'Nome da Empresa', placeholder: 'Empresa Ltda.' },
+    { key: 'nomeEmpresa', label: 'Nome do Negócio / Empresa', placeholder: 'Ex: Barbearia Alpha' },
+    { key: 'nome', label: 'Nome do Responsável', placeholder: 'Quem atende ou administra' },
+    { key: 'cargo', label: 'Cargo do Responsável', placeholder: 'Proprietário, Gerente, CEO...' },
     { key: 'dataFundacao', label: 'Data de Fundação', placeholder: 'Ex: 2019 ou 03/2019' },
     { key: 'bio', label: 'Bio Curta (aparece abaixo do nome)', type: 'textarea', placeholder: 'Frase curta de destaque, slogan...' },
     { key: 'descricao', label: 'Descrição / Sobre a Empresa', type: 'textarea', placeholder: 'O que a empresa faz, história, diferenciais...' },
@@ -295,12 +323,15 @@ const BLOCK_DEFS: BlockDef[] = [
   { id: 'social', label: 'Redes & Contato', icon: Link2 },
   { id: 'linksLivres', label: 'Links livres', icon: Link2, catFilter: c => FREE_LINK_CATEGORIES.includes(c) },
   { id: 'contato', label: 'Informações de Contato', icon: Phone },
+  { id: 'vitrine', label: 'Galeria em Destaque', icon: Film },
   { id: 'maisInfo', label: 'Mais Informações', icon: Info },
   { id: 'sobreEmpresa', label: 'Sobre a Empresa', icon: ShoppingBag, catFilter: c => c === 'BUSINESS' },
   { id: 'atracoes', label: 'Destaques', icon: Sparkles, catFilter: c => c === 'BUSINESS' },
   { id: 'promocoes', label: 'Promoções', icon: Megaphone, catFilter: c => c === 'BUSINESS' },
   { id: 'noticias', label: 'Novidades', icon: Newspaper, catFilter: c => c === 'BUSINESS' },
   { id: 'catalogo', label: 'Catálogo', icon: ShoppingBag, catFilter: c => c === 'BUSINESS' },
+  { id: 'catalogoPro', label: 'Catálogo Profissional', icon: ShoppingBag, catFilter: c => c === 'BUSINESS' },
+  { id: 'agendamento', label: 'Agendamento Inteligente', icon: CalendarCheck, catFilter: c => c === 'BUSINESS' || c === 'PERSONAL' },
   { id: 'segmentoInfo', label: 'Detalhes do ramo', icon: Info, catFilter: c => c === 'BUSINESS' },
   { id: 'avaliacaoGoogle', label: 'Avaliação Google', icon: Star, catFilter: c => c === 'BUSINESS' },
   { id: 'depoimentos', label: 'Depoimentos', icon: MessageCircle, catFilter: c => HAS_TESTIMONIALS.includes(c) },
@@ -314,29 +345,47 @@ const DEFAULT_BLOCK_ORDER = BLOCK_DEFS.map(b => b.id);
 
 /* ─── PHONE PREVIEW ─────────────────────────────────────── */
 function PhonePreview({
-  form, mediaItems, mediaItems2, depoimentos, atracoes, promocoes, noticias, wifiSsid, pixQrImage,
-  blockOrder, hiddenBlocks, primaryColor, secondaryColor, borderRadius, buttonStyle,
+  form, mediaItems, mediaItems2, mediaVitrine, vitrineTitulo, depoimentos, atracoes, promocoes, noticias, wifiSsid, pixQrImage, catalogoPro = [],
+  blockOrder, hiddenBlocks, hiddenFields, primaryColor, secondaryColor, borderRadius, buttonStyle,
   wallpaper, nameColor, bioColor, buttonColor, appsColor, fontFamily, linkStyle,
   verified, sosMode, cat, cardTheme,
 }: any) {
   const wallpaperValue: string = wallpaper || '';
   const isImageWallpaper = wallpaperValue.startsWith('http') || wallpaperValue.startsWith('data:');
-  const bgClass = isImageWallpaper ? '' : (wallpaperValue || getDefaultBackground(cat));
+  const customBg = isImageWallpaper ? null : sanitizeCssBackground(wallpaperValue);
+  const bgClass = isImageWallpaper || customBg ? '' : (wallpaperValue || getDefaultBackground(cat));
   const isLight = isLightBackground(wallpaperValue || getDefaultBackground(cat));
+  const btnFg = readableText(normHexColor(buttonColor || primaryColor) || '#4DB5FF');
+  // Cor da marca como texto: ajustada para ler bem sobre o fundo (igual ao perfil público).
+  const accentText = ensureContrast(normHexColor(primaryColor) || '#4DB5FF', backgroundSamples(wallpaperValue || getDefaultBackground(cat)), 4.5);
   const t = isLight
     ? { text: 'text-zinc-900', sub: 'text-zinc-500' }
     : { text: 'text-white', sub: 'text-zinc-400' };
-  const bgStyle: { backgroundImage?: string; backgroundSize?: string; backgroundPosition?: string } = isImageWallpaper
+  const bgStyle: { backgroundImage?: string; backgroundSize?: string; backgroundPosition?: string; background?: string } = isImageWallpaper
     ? { backgroundImage: `url(${wallpaperValue})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-    : {};
+    : customBg ? { background: customBg } : {};
   const nameStyle = nameColor ? { color: nameColor } : undefined;
   const bioStyle = bioColor ? { color: bioColor } : undefined;
   const cardBg = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.07)';
   const br = `${borderRadius || 16}px`;
-  const name = form.nome || form.nomeEmpresa || 'Seu Nome';
-  const bio = form.bio || form.descricao || '';
-  const cargo = form.cargo || '';
-  const socials = SOCIAL_NETWORKS.map(s => s.id).filter(k => form[k] || form[k + 'Tutor']);
+  // Mesma regra do perfil público: nome do negócio, responsável e cargo são independentes e ocultáveis.
+  const hid = (k: string) => Array.isArray(hiddenFields) && hiddenFields.includes(k);
+  const isBiz = cat === 'BUSINESS';
+  const showNome = !!form.nome && !hid('nome');
+  const showEmpresa = !!form.nomeEmpresa && !hid('nomeEmpresa');
+  const title = isBiz
+    ? (showEmpresa ? form.nomeEmpresa : showNome ? form.nome : '')
+    : (showNome ? form.nome : showEmpresa ? form.nomeEmpresa : '');
+  const name = title || 'Seu Nome';
+  const person = isBiz && showEmpresa && showNome ? form.nome : '';
+  const bio = (form.bio && !hid('bio') ? form.bio : '') || (form.descricao && !hid('descricao') ? form.descricao : '');
+  const cargo = form.cargo && !hid('cargo') ? form.cargo : '';
+  const studio = parseStudio(form.__iconStudio);
+  const socials = sortByStudioOrder(
+    SOCIAL_NETWORKS.map(s => s.id).filter(k => (form[k] || form[k + 'Tutor']) && !hid(k)),
+    studio?.ordem,
+  );
+  const tilePx = studio ? ({ sm: [16, 8], md: [19, 10], lg: [24, 13] } as const)[studio.tamanho] : ([19, 10] as const);
 
   const fontStack = getFontOption(fontFamily).family;
 
@@ -360,7 +409,7 @@ function PhonePreview({
         <div className="relative mb-2 z-10">
           <div
             className="w-20 h-20 border-[3px] shadow-2xl flex items-center justify-center overflow-hidden"
-            style={{ borderRadius: br, borderColor: isLight ? '#fff' : 'rgba(255,255,255,0.2)', background: `linear-gradient(135deg, ${primaryColor || '#3b82f6'}, ${secondaryColor || '#8b5cf6'})` }}
+            style={{ borderRadius: br, borderColor: isLight ? '#fff' : 'rgba(255,255,255,0.2)', background: `linear-gradient(135deg, ${primaryColor || '#4DB5FF'}, ${secondaryColor || '#4DB5FF'})` }}
           >
             {form.foto
               ? <img src={form.foto} className="w-full h-full object-cover" />
@@ -368,7 +417,7 @@ function PhonePreview({
             }
           </div>
           {verified && (
-            <div className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-blue-500 border-2 flex items-center justify-center shadow"
+            <div className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-neon-500 border-2 flex items-center justify-center shadow"
               style={{ borderColor: isLight ? '#fff' : '#09090b' }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="4" className="w-2.5 h-2.5"><polyline points="20 6 9 17 4 12" /></svg>
             </div>
@@ -376,13 +425,13 @@ function PhonePreview({
         </div>
 
         <p className="text-sm font-black leading-tight" style={nameStyle}>{name}</p>
-        {(cargo || (cat === 'PET' && form.raca) || (cat === 'TEA' && form.grauSuporte)) && (
-          <p className="text-[8px] font-semibold uppercase tracking-wider mt-0.5" style={{ color: primaryColor || '#3b82f6' }}>
-            {cargo || (cat === 'PET' ? [form.raca, form.idade].filter(Boolean).join(' · ') : form.grauSuporte)}
+        {(person || cargo || (cat === 'PET' && form.raca) || (cat === 'TEA' && form.grauSuporte)) && (
+          <p className="text-[8px] font-semibold uppercase tracking-wider mt-0.5" style={{ color: accentText }}>
+            {[person, cargo].filter(Boolean).join(' · ') || (cat === 'PET' ? [form.raca, form.idade].filter(Boolean).join(' · ') : form.grauSuporte)}
           </p>
         )}
         {cat === 'BUSINESS' && getSegmentDisplayName(getSegment(form.__segment), form.__segmentOutro) && (
-          <p className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full text-[7px] font-bold" style={{ color: primaryColor || '#3b82f6', backgroundColor: `${primaryColor || '#3b82f6'}22` }}>
+          <p className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full text-[7px] font-bold" style={{ color: accentText, backgroundColor: `${primaryColor || '#4DB5FF'}22` }}>
             {getSegmentDisplayName(getSegment(form.__segment), form.__segmentOutro)}
           </p>
         )}
@@ -398,7 +447,7 @@ function PhonePreview({
         className={`flex flex-col gap-3 px-3 pt-4 pb-6 mx-2 w-[calc(100%-1rem)] ${cardThemeClass(cardTheme)}`}
         style={{
           borderRadius: `${(borderRadius || 16) + 4}px`,
-          ...getCardThemeStyle(cardTheme, { primary: primaryColor || '#3b82f6', secondary: secondaryColor || '#8b5cf6', light: isLight }),
+          ...getCardThemeStyle(cardTheme, { primary: primaryColor || '#4DB5FF', secondary: secondaryColor || '#4DB5FF', light: isLight, surface: cardSurface(wallpaperValue || getDefaultBackground(cat), isLight) }),
         }}
       >
         {(() => {
@@ -414,13 +463,61 @@ function PhonePreview({
               {mediaItems.slice(0, 3).map((m: any) => (
                 <div key={m.id} className="shrink-0 w-20 aspect-video bg-zinc-800 overflow-hidden" style={{ borderRadius: `${(borderRadius || 16) / 3}px` }}>
                   {m.type === 'image' && <img src={m.url} className="w-full h-full object-cover" />}
-                  {m.type === 'video' && <div className="w-full h-full flex items-center justify-center bg-zinc-900 text-[8px] text-zinc-400">▶</div>}
+                  {m.type === 'video' && (
+                    <div className="relative w-full h-full flex items-center justify-center bg-zinc-900 text-[8px] text-zinc-300">
+                      {videoPosterOf(m) && <img src={videoPosterOf(m)} className="absolute inset-0 w-full h-full object-cover" />}
+                      <span className="relative">▶</span>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           ) : null;
 
-          const socialBlock = socials.length > 0 ? (
+          const vitrineArr: any[] = Array.isArray(mediaVitrine) ? mediaVitrine.filter((m: any) => m?.url) : [];
+          const vitrineBlock = vitrineArr.length > 0 ? (
+            <div className="w-full">
+              <p className="text-[9px] font-bold mb-1.5 tracking-tight">{(vitrineTitulo || '').trim() || 'Galeria'}</p>
+              <div className="flex gap-1.5 overflow-hidden">
+                {vitrineArr.slice(0, 2).map((m: any, i: number) => (
+                  <div key={m.id} className="relative shrink-0 w-[78%] aspect-[4/5] bg-zinc-800 overflow-hidden" style={{ borderRadius: `${Math.min(borderRadius || 16, 24) / 1.4}px`, opacity: i === 0 ? 1 : 0.55 }}>
+                    {m.type === 'image'
+                      ? <img src={m.url} className="w-full h-full object-cover" />
+                      : <>
+                          {videoPosterOf(m) && <img src={videoPosterOf(m)} className="absolute inset-0 w-full h-full object-cover" />}
+                          <span className="absolute inset-0 flex items-center justify-center"><span className="h-5 w-5 rounded-full bg-white/30 text-[8px] flex items-center justify-center text-white">▶</span></span>
+                        </>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null;
+
+          const socialBlock = socials.length > 0 && studio ? (
+            <div
+              className={linkStyle === 'grid' ? (studio.mostrarNomes ? 'grid gap-1' : 'flex flex-wrap justify-center gap-1.5') : 'space-y-1'}
+              style={linkStyle === 'grid' && studio.mostrarNomes ? { gridTemplateColumns: `repeat(${studio.colunas}, minmax(0, 1fr))` } : undefined}
+            >
+              {socials.slice(0, linkStyle === 'grid' ? 10 : 4).map(s => {
+                const own = studio.redes[s];
+                const tile = (
+                  <StudioTile netKey={s} look={resolveLook(studio, own)} primary={primaryColor || '#4DB5FF'} secondary={secondaryColor || '#4DB5FF'} light={isLight} size={studio.tamanho} boxPx={tilePx[0]} iconPx={tilePx[1]} />
+                );
+                const name = own?.rotulo || SOCIAL_NETWORKS.find(n => n.id === s)?.label || s;
+                if (!studio.mostrarNomes && linkStyle === 'grid') return <span key={s}>{tile}</span>;
+                return (
+                  <div
+                    key={s}
+                    className={`flex items-center border ${linkStyle === 'list' ? 'gap-2 px-2 py-1.5' : 'flex-col justify-center gap-0.5 py-1'}`}
+                    style={{ backgroundColor: appsColor ? `${appsColor}26` : cardBg, borderColor: 'rgba(255,255,255,0.05)', borderRadius: br }}
+                  >
+                    {tile}
+                    <span className="text-[6px] font-bold truncate max-w-full px-0.5">{name}</span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : socials.length > 0 ? (
             <div className={linkStyle === 'grid' ? 'grid grid-cols-4 gap-1' : 'space-y-1'}>
               {socials.slice(0, linkStyle === 'grid' ? 8 : 4).map(s => (
                 <div
@@ -428,26 +525,33 @@ function PhonePreview({
                   className={`flex items-center ${linkStyle === 'list' ? 'gap-2 px-2 py-1.5' : 'aspect-square justify-center'} border`}
                   style={{ backgroundColor: appsColor ? `${appsColor}26` : cardBg, borderColor: 'rgba(255,255,255,0.05)', borderRadius: br }}
                 >
-                  <BrandIcon name={s} className="w-3 h-3" />
+                  {EXTRA_BY_ID[s]
+                    ? <StudioTile netKey={s} look={resolveLook(null)} primary={primaryColor || '#4DB5FF'} secondary={secondaryColor || '#4DB5FF'} light={isLight} size="sm" boxPx={14} iconPx={9} />
+                    : <BrandIcon name={s} className="w-3 h-3" />}
                   {linkStyle === 'list' && <span className="text-[7px] font-bold capitalize truncate">{s}</span>}
                 </div>
               ))}
             </div>
           ) : null;
 
-          const freeLinksPrev = FREE_LINK_CATEGORIES.includes(cat) ? visibleFreeLinks(form.linksLivres) : [];
+          const freeLinksPrev = FREE_LINK_CATEGORIES.includes(cat) ? visibleFreeLinksPro(form.linksLivres) : [];
           const linksLivresBlock = freeLinksPrev.length > 0 ? (
             <div className="space-y-1">
-              {freeLinksPrev.slice(0, 5).map(l => (
-                <div
-                  key={l.id}
-                  className="pp-social-chip flex items-center gap-2 px-2 py-1.5"
-                  style={{ backgroundColor: l.destaque ? (buttonColor || primaryColor || '#3b82f6') : (appsColor ? `${appsColor}26` : cardBg), borderRadius: br }}
-                >
-                  <span className="text-[8px]">{l.icone?.trim() || '🔗'}</span>
-                  <span className={`text-[7px] font-bold truncate ${l.destaque ? 'text-white' : ''}`}>{l.titulo}</span>
-                </div>
-              ))}
+              {freeLinksPrev.slice(0, 5).map(l => {
+                const fb = featuredButtonStyle(l.look, buttonColor || primaryColor || '#4DB5FF');
+                return (
+                  <div
+                    key={l.id}
+                    className="pp-social-chip flex items-center gap-2 px-2 py-1.5"
+                    style={l.destaque
+                      ? { background: fb.background, color: fb.color, borderRadius: br }
+                      : { backgroundColor: appsColor ? `${appsColor}26` : cardBg, borderRadius: br }}
+                  >
+                    <StudioTile look={resolveLook(studio, l.look)} primary={primaryColor || '#4DB5FF'} secondary={secondaryColor || '#4DB5FF'} light={isLight} size="sm" boxPx={15} iconPx={8} legacyEmoji={l.icone} />
+                    <span className="text-[7px] font-bold truncate">{l.titulo}</span>
+                  </div>
+                );
+              })}
             </div>
           ) : null;
 
@@ -458,7 +562,7 @@ function PhonePreview({
               { key: 'raca', label: 'Raça' },
               { key: 'sexo', label: 'Sexo' },
               { key: 'cor', label: 'Pelagem' },
-            ].filter(s => form[s.key]);
+            ].filter(s => form[s.key] && !hid(s.key));
             if (stats.length === 0 && !form.tutor) return null;
             return (
               <div className="space-y-1.5">
@@ -466,7 +570,7 @@ function PhonePreview({
                 {stats.length > 0 && (
                   <div className="grid grid-cols-2 gap-1">
                     {stats.map(s => (
-                      <div key={s.key} className="px-2 py-1.5 text-center" style={{ backgroundColor: cardBgSoft, borderRadius: br, border: `1px solid ${primaryColor || '#3b82f6'}28` }}>
+                      <div key={s.key} className="px-2 py-1.5 text-center" style={{ backgroundColor: cardBgSoft, borderRadius: br, border: `1px solid ${primaryColor || '#4DB5FF'}28` }}>
                         <p className="text-[6px] font-bold uppercase opacity-60">{s.label}</p>
                         <p className="text-[8px] font-black mt-0.5">{form[s.key]}</p>
                       </div>
@@ -483,7 +587,8 @@ function PhonePreview({
             );
           })() : null;
 
-          const contatoBlock = (form.telefone || form.email || form.site || form.endereco || form.whatsappTutor || form.telefoneResponsavel || form.telefoneResp1) ? (
+          const contatoKeys = ['telefone', 'whatsappTutor', 'telefoneResponsavel', 'telefoneResp1', 'email', 'site', 'endereco'];
+          const contatoBlock = contatoKeys.some(k => form[k] && !hid(k)) ? (
             <div className="space-y-1">
               <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>Contato</p>
               {[
@@ -494,9 +599,9 @@ function PhonePreview({
                 { key: 'email', label: 'E-mail' },
                 { key: 'site', label: 'Website' },
                 { key: 'endereco', label: 'Localização' },
-              ].filter(f => form[f.key]).map(f => (
+              ].filter(f => form[f.key] && !hid(f.key)).map(f => (
                 <div key={f.key} className="flex items-center gap-1.5 px-2 py-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                  <span className="text-[7px] font-bold uppercase tracking-wide" style={{ color: primaryColor || '#3b82f6' }}>{f.label}:</span>
+                  <span className="text-[7px] font-bold uppercase tracking-wide" style={{ color: accentText }}>{f.label}:</span>
                   <span className="text-[7px] truncate flex-1">{form[f.key]}</span>
                 </div>
               ))}
@@ -515,7 +620,7 @@ function PhonePreview({
               ...(cat === 'PET' ? ['idade', 'peso', 'raca', 'sexo', 'cor'] : []),
               ...SOCIAL_NETWORKS.map(s => s.id),
             ]);
-            const extra = (FIELDS[cat] || []).filter(f => form[f.key] && !skip.has(f.key));
+            const extra = (FIELDS[cat] || []).filter(f => form[f.key] && !skip.has(f.key) && !hid(f.key));
             if (extra.length === 0) return null;
             return (
               <div className="space-y-1">
@@ -525,7 +630,7 @@ function PhonePreview({
                 <div className={extra.length > 2 ? 'grid grid-cols-2 gap-1' : 'space-y-1'}>
                   {extra.map(f => (
                     <div key={f.key} className="flex flex-col gap-0.5 px-2 py-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                      <span className="text-[6px] font-bold uppercase tracking-wide" style={{ color: primaryColor || '#3b82f6' }}>{f.label}</span>
+                      <span className="text-[6px] font-bold uppercase tracking-wide" style={{ color: accentText }}>{f.label}</span>
                       <span className="text-[7px] font-semibold line-clamp-2 leading-snug">{String(form[f.key])}</span>
                     </div>
                   ))}
@@ -537,17 +642,17 @@ function PhonePreview({
           const sobreEmpresaBlock = (cat === 'BUSINESS' && (form.descricao || form.dataFundacao || parseServicos(form.servicos).length > 0 || galeria2.length > 0)) ? (
             <div
               className="relative overflow-hidden px-3 py-3.5"
-              style={{ borderRadius: br, background: isLight ? `linear-gradient(155deg, ${primaryColor || '#3b82f6'}12, ${secondaryColor || '#8b5cf6'}12)` : `linear-gradient(155deg, ${primaryColor || '#3b82f6'}22, ${secondaryColor || '#8b5cf6'}18)`, border: `1px solid ${primaryColor || '#3b82f6'}30` }}
+              style={{ borderRadius: br, background: isLight ? `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}12, ${secondaryColor || '#4DB5FF'}12)` : `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}22, ${secondaryColor || '#4DB5FF'}18)`, border: `1px solid ${primaryColor || '#4DB5FF'}30` }}
             >
               <p className={`text-[7px] font-bold uppercase tracking-widest ${t.sub}`}>Sobre a Empresa</p>
-              {form.dataFundacao && <p className="text-[7px] font-semibold mt-0.5" style={{ color: primaryColor || '#3b82f6' }}>Desde {form.dataFundacao}</p>}
+              {form.dataFundacao && <p className="text-[7px] font-semibold mt-0.5" style={{ color: accentText }}>Desde {form.dataFundacao}</p>}
               {form.descricao && (
-                <p className="text-[7px] mt-1.5 leading-relaxed line-clamp-4 pl-1.5" style={{ borderLeft: `2px solid ${primaryColor || '#3b82f6'}50` }}>{form.descricao}</p>
+                <p className="text-[7px] mt-1.5 leading-relaxed line-clamp-4 pl-1.5" style={{ borderLeft: `2px solid ${primaryColor || '#4DB5FF'}50` }}>{form.descricao}</p>
               )}
               {parseServicos(form.servicos).length > 0 && (
                 <div className="flex flex-wrap gap-0.5 mt-1.5">
                   {parseServicos(form.servicos).slice(0, 6).map(sv => (
-                    <span key={sv} className="px-1 py-[1px] rounded-full text-[6px] font-semibold" style={{ background: `${primaryColor || '#3b82f6'}22`, color: primaryColor || '#3b82f6' }}>{sv}</span>
+                    <span key={sv} className="px-1 py-[1px] rounded-full text-[6px] font-semibold" style={{ background: `${primaryColor || '#4DB5FF'}22`, color: accentText }}>{sv}</span>
                   ))}
                 </div>
               )}
@@ -576,7 +681,7 @@ function PhonePreview({
               <div className="flex gap-1.5 overflow-hidden">
                 {atracoesArr.slice(0, 2).map(a => (
                   <div key={a.id} className="relative shrink-0 w-16 aspect-[4/5] overflow-hidden" style={{ borderRadius: `${(borderRadius || 16) / 3}px` }}>
-                    {a.imagem ? <img src={a.imagem} className="w-full h-full object-cover" /> : <div className="w-full h-full" style={{ background: `linear-gradient(155deg, ${primaryColor || '#3b82f6'}, ${secondaryColor || '#8b5cf6'})` }} />}
+                    {a.imagem ? <img src={a.imagem} className="w-full h-full object-cover" /> : <div className="w-full h-full" style={{ background: `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}, ${secondaryColor || '#4DB5FF'})` }} />}
                     <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.75), transparent 55%)' }} />
                     <p className="absolute bottom-1 left-1 right-1 text-white text-[6px] font-bold leading-tight line-clamp-2">{a.titulo}</p>
                   </div>
@@ -597,7 +702,7 @@ function PhonePreview({
                     {(p.precoDe || p.precoPor) && (
                       <div className="flex items-baseline gap-1 mt-0.5">
                         {p.precoDe && <span className="text-[6px] line-through opacity-60">{p.precoDe}</span>}
-                        {p.precoPor && <span className="text-[8px] font-black" style={{ color: primaryColor || '#3b82f6' }}>{p.precoPor}</span>}
+                        {p.precoPor && <span className="text-[8px] font-black" style={{ color: accentText }}>{p.precoPor}</span>}
                       </div>
                     )}
                   </div>
@@ -625,8 +730,39 @@ function PhonePreview({
           })() : null;
 
           const catalogoBlock = (cat === 'BUSINESS' && form.catalogo) ? (
-            <div className="w-full py-2 flex items-center justify-center gap-1.5" style={{ backgroundColor: buttonColor || primaryColor || '#3b82f6', borderRadius: br }}>
-              <span className="text-[8px] font-bold text-white">Ver Catálogo</span>
+            <div className="w-full py-2 flex items-center justify-center gap-1.5" style={{ backgroundColor: buttonColor || primaryColor || '#4DB5FF', borderRadius: br }}>
+              <span className="text-[8px] font-bold" style={{ color: btnFg }}>{(form.__catalogoBotao || '').trim() || 'Ver Catálogo'}</span>
+            </div>
+          ) : null;
+
+          const agendaPrev = parseAgenda(form.__agendamento);
+          const agendaPrevItems = agendaPrev.servicos.filter(s => s.nome.trim());
+          const agendamentoBlock = ((cat === 'BUSINESS' || cat === 'PERSONAL') && agendaPrevItems.length > 0) ? (
+            <div className="space-y-1">
+              <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>{agendaPrev.titulo}</p>
+              {agendaPrevItems.slice(0, 2).map(s => (
+                <div key={s.id} className="flex items-center justify-between gap-2 p-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
+                  <span className="text-[7px] font-bold line-clamp-1">{s.nome}</span>
+                  <span className="text-[7px] opacity-70 shrink-0">{fmtDuracao(s.duracao)}</span>
+                </div>
+              ))}
+              <div className="w-full py-1.5 text-center" style={{ backgroundColor: buttonColor || primaryColor || '#4DB5FF', borderRadius: br }}>
+                <span className="text-[7px] font-bold" style={{ color: btnFg }}>Agendar horário</span>
+              </div>
+            </div>
+          ) : null;
+
+          const catalogoProItems = (catalogoPro as CatalogItem[]).filter(i => i.nome.trim());
+          const catalogoProBlock = (cat === 'BUSINESS' && catalogoProItems.length > 0) ? (
+            <div className="space-y-1">
+              <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>{(form.__catalogoTitulo || '').trim() || 'Cardápio'}</p>
+              {catalogoProItems.slice(0, 3).map(i => (
+                <div key={i.id} className="flex items-center justify-between gap-2 p-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
+                  <span className="text-[7px] font-bold line-clamp-1">{i.nome}</span>
+                  <span className="text-[7px] opacity-70 shrink-0">{formatBRL(i.precoPromo ?? i.preco)}</span>
+                </div>
+              ))}
+              {catalogoProItems.length > 3 && <p className={`text-[6px] ${t.sub}`}>+{catalogoProItems.length - 3} itens</p>}
             </div>
           ) : null;
 
@@ -644,13 +780,13 @@ function PhonePreview({
                 {!!deps[0].estrelas && (
                   <div className="flex gap-0.5 mb-1">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <span key={i} className={`text-[7px] ${i < deps[0].estrelas ? 'text-amber-400' : 'text-zinc-600'}`}>★</span>
+                      <span key={i} className={`text-[7px] ${i < deps[0].estrelas ? 'text-orange-400' : 'text-zinc-600'}`}>★</span>
                     ))}
                   </div>
                 )}
                 <p className="text-[7px] italic line-clamp-3">&ldquo;{deps[0].texto}&rdquo;</p>
                 <div className="flex items-center gap-1.5 mt-1.5">
-                  <div className="w-5 h-5 rounded-full overflow-hidden flex items-center justify-center text-[6px] font-bold text-white shrink-0" style={{ background: `linear-gradient(135deg, ${primaryColor || '#3b82f6'}, ${secondaryColor || '#8b5cf6'})` }}>
+                  <div className="w-5 h-5 rounded-full overflow-hidden flex items-center justify-center text-[6px] font-bold text-white shrink-0" style={{ background: `linear-gradient(135deg, ${primaryColor || '#4DB5FF'}, ${secondaryColor || '#4DB5FF'})` }}>
                     {deps[0].foto ? <img src={deps[0].foto} className="w-full h-full object-cover" alt="" /> : (deps[0].nome?.[0]?.toUpperCase() || '?')}
                   </div>
                   <p className="text-[6px] font-bold opacity-70 truncate">{deps[0].nome}{deps[0].cargo ? ` · ${deps[0].cargo}` : ''}</p>
@@ -676,10 +812,10 @@ function PhonePreview({
           const apoioTEABlock = (cat === 'TEA' && (form.grauSuporte || form.comoAjudar || form.gatilhos || form.estrategiasAcalmar || form.sensibilidades || form.nivelComunicacao)) ? (
             <div
               className="relative overflow-hidden px-3 py-3 space-y-1.5"
-              style={{ borderRadius: br, background: isLight ? `linear-gradient(155deg, ${primaryColor || '#3b82f6'}10, ${secondaryColor || '#8b5cf6'}10)` : `linear-gradient(155deg, ${primaryColor || '#3b82f6'}20, ${secondaryColor || '#8b5cf6'}16)`, border: `1px solid ${primaryColor || '#3b82f6'}30` }}
+              style={{ borderRadius: br, background: isLight ? `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}10, ${secondaryColor || '#4DB5FF'}10)` : `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}20, ${secondaryColor || '#4DB5FF'}16)`, border: `1px solid ${primaryColor || '#4DB5FF'}30` }}
             >
               <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>🧩 Cartão de Apoio · TEA</p>
-              {form.grauSuporte && <p className="text-[8px] font-black" style={{ color: primaryColor || '#3b82f6' }}>{form.grauSuporte}</p>}
+              {form.grauSuporte && <p className="text-[8px] font-black" style={{ color: accentText }}>{form.grauSuporte}</p>}
               {form.nivelComunicacao && <p className="text-[7px] opacity-80">Comunicação: {form.nivelComunicacao}</p>}
               {form.comoAjudar && <p className="text-[7px] leading-relaxed line-clamp-2">{form.comoAjudar}</p>}
               {form.gatilhos && <p className="text-[6px] opacity-70 line-clamp-1">Gatilhos: {form.gatilhos}</p>}
@@ -690,9 +826,9 @@ function PhonePreview({
           const whatsappBlock = (form.whatsapp || form.whatsappTutor || form.telefone || form.telefoneResponsavel || form.telefoneResp1) ? (
             <div
               className={`w-full py-2 flex items-center justify-center gap-1.5 shadow ${buttonStyle || 'rounded-2xl'}`}
-              style={{ backgroundColor: buttonColor || primaryColor || '#3b82f6', borderRadius: br }}
+              style={{ backgroundColor: buttonColor || primaryColor || '#4DB5FF', borderRadius: br }}
             >
-              <span className="text-[8px] font-bold text-white">
+              <span className="text-[8px] font-bold" style={{ color: btnFg }}>
                 {cat === 'PET' ? 'Falar com o tutor' : cat === 'TEA' || cat === 'KIDS' ? 'Contatar responsável' : 'Botão de Contato'}
               </span>
             </div>
@@ -707,7 +843,7 @@ function PhonePreview({
               <div className="space-y-1">
                 {segRows.map(f => (
                   <div key={f.key} className="flex flex-col gap-0.5 px-2 py-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                    <span className="text-[6px] font-bold uppercase tracking-wide" style={{ color: primaryColor || '#3b82f6' }}>{f.label}</span>
+                    <span className="text-[6px] font-bold uppercase tracking-wide" style={{ color: accentText }}>{f.label}</span>
                     <span className="text-[7px] font-semibold line-clamp-2 leading-snug">{String(form[f.key])}</span>
                   </div>
                 ))}
@@ -718,6 +854,7 @@ function PhonePreview({
           const BLOCK_MAP: Record<string, any> = {
             segmentoInfo: segmentoInfoBlock,
             midia: midiaBlock,
+            vitrine: vitrineBlock,
             petStats: petStatsBlock,
             social: socialBlock,
             linksLivres: linksLivresBlock,
@@ -728,6 +865,8 @@ function PhonePreview({
             promocoes: promocoesBlockPreview,
             noticias: noticiasBlockPreview,
             catalogo: catalogoBlock,
+            catalogoPro: catalogoProBlock,
+            agendamento: agendamentoBlock,
             avaliacaoGoogle: avaliacaoGoogleBlock,
             depoimentos: depoimentosBlock,
             wifi: wifiBlock,
@@ -762,7 +901,7 @@ function PhonePreview({
 function FormField({ label, hint, icon: Icon, children }: { label: string; hint?: string; icon?: any; children: React.ReactNode }) {
   return (
     <div className="group/field">
-      <label className="flex items-center gap-1.5 text-[11.5px] font-bold text-zinc-500 uppercase tracking-wider mb-2.5 transition-colors group-focus-within/field:text-blue-400">
+      <label className="flex items-center gap-1.5 text-[11.5px] font-bold text-zinc-500 uppercase tracking-wider mb-2.5 transition-colors group-focus-within/field:text-neon-400">
         {Icon && <Icon className="h-3.5 w-3.5" />}
         {label}
       </label>
@@ -772,7 +911,7 @@ function FormField({ label, hint, icon: Icon, children }: { label: string; hint?
   );
 }
 
-const inputCls = "w-full bg-white/[0.04] border border-white/10 rounded-2xl px-[18px] py-3.5 text-white text-[15px] placeholder:text-zinc-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-white/20 hover:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500/50 focus:bg-white/[0.06] transition-all duration-200";
+const inputCls = "w-full bg-white/[0.04] border border-white/10 rounded-2xl px-[18px] py-3.5 text-white text-[15px] placeholder:text-zinc-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-white/20 hover:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-neon-500/15 focus:border-neon-500/50 focus:bg-white/[0.06] transition-all duration-200";
 const textareaCls = `${inputCls} resize-none min-h-[110px] leading-relaxed`;
 
 /* ─── CARTÃO DE SEÇÃO PREMIUM (agrupa campos relacionados) ───
@@ -784,12 +923,12 @@ export function SectionCard({
 }: { title?: string; description?: string; icon?: any; tone?: 'neutral' | 'blue' | 'emerald' | 'violet' | 'amber' | 'sky' | 'pink' | 'red'; children: React.ReactNode }) {
   const tones: Record<string, { ring: string; bg: string; icon: string }> = {
     neutral: { ring: 'border-white/8', bg: 'bg-white/[0.025]', icon: 'bg-white/8 text-zinc-300' },
-    blue: { ring: 'border-blue-500/15', bg: 'bg-gradient-to-b from-blue-500/[0.06] to-transparent', icon: 'bg-blue-500/15 text-blue-400' },
+    blue: { ring: 'border-white/15', bg: 'bg-gradient-to-b from-white/[0.05] to-transparent', icon: 'bg-white/[0.07] text-neon-400' },
     emerald: { ring: 'border-emerald-500/15', bg: 'bg-gradient-to-b from-emerald-500/[0.06] to-transparent', icon: 'bg-emerald-500/15 text-emerald-400' },
-    violet: { ring: 'border-violet-500/15', bg: 'bg-gradient-to-b from-violet-500/[0.06] to-transparent', icon: 'bg-violet-500/15 text-violet-400' },
-    amber: { ring: 'border-amber-500/15', bg: 'bg-gradient-to-b from-amber-500/[0.06] to-transparent', icon: 'bg-amber-500/15 text-amber-400' },
-    sky: { ring: 'border-sky-500/15', bg: 'bg-gradient-to-b from-sky-500/[0.06] to-transparent', icon: 'bg-sky-500/15 text-sky-400' },
-    pink: { ring: 'border-pink-500/15', bg: 'bg-gradient-to-b from-pink-500/[0.06] to-transparent', icon: 'bg-pink-500/15 text-pink-400' },
+    violet: { ring: 'border-white/15', bg: 'bg-gradient-to-b from-white/[0.05] to-transparent', icon: 'bg-white/[0.07] text-neon-400' },
+    amber: { ring: 'border-orange-500/15', bg: 'bg-gradient-to-b from-orange-500/[0.06] to-transparent', icon: 'bg-orange-500/15 text-orange-400' },
+    sky: { ring: 'border-white/15', bg: 'bg-gradient-to-b from-white/[0.05] to-transparent', icon: 'bg-white/[0.07] text-neon-400' },
+    pink: { ring: 'border-red-500/15', bg: 'bg-gradient-to-b from-red-500/[0.06] to-transparent', icon: 'bg-red-500/15 text-red-400' },
     red: { ring: 'border-red-500/20', bg: 'bg-gradient-to-b from-red-500/[0.06] to-transparent', icon: 'bg-red-500/15 text-red-400' },
   };
   const t = tones[tone] || tones.neutral;
@@ -814,32 +953,17 @@ export function SectionCard({
 }
 
 /* ─── COLOR SWATCH FIELD (nome / bio / texto / botões / apps) ───────── */
-const SWATCHES = ['#ffffff', '#0a0a0a', '#3b82f6', '#f59e0b', '#ec4899', '#10b981', '#ef4444'];
-function ColorField({ label, hint, value, onChange, autoLabel = 'Automática' }: { label: string; hint?: string; value: string; onChange: (v: string) => void; autoLabel?: string }) {
+function ColorField({
+  label, hint, value, onChange, autoLabel = 'Automática', allowAuto = true, against, minContrast, autoPreview, suggestions,
+}: {
+  label: string; hint?: string; value: string; onChange: (v: string) => void; autoLabel?: string; allowAuto?: boolean;
+  against?: { hexes: string[]; label: string }; minContrast?: number; autoPreview?: string; suggestions?: string[];
+}) {
   return (
-    <div>
-      <p className="text-[11.5px] font-bold text-zinc-500 uppercase tracking-wider mb-3">{label}</p>
-      <div className="flex items-center gap-2.5 flex-wrap">
-        <button
-          onClick={() => onChange('')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-bold border-2 transition-all duration-200 ${!value ? 'border-blue-500 bg-blue-500/10 text-white shadow-sm shadow-blue-500/20' : 'border-white/8 bg-white/[0.02] text-zinc-500 hover:border-white/20 hover:text-zinc-300'}`}
-        >
-          {autoLabel}
-        </button>
-        {SWATCHES.map(c => (
-          <button
-            key={c}
-            onClick={() => onChange(c)}
-            className={`w-10 h-10 rounded-full border-2 transition-all duration-200 hover:scale-110 ${value === c ? 'border-blue-500 scale-110 shadow-lg shadow-blue-500/30 ring-2 ring-blue-500/20' : 'border-white/10 hover:border-white/30'}`}
-            style={{ backgroundColor: c }}
-          />
-        ))}
-        <div className="flex items-center gap-2 bg-white/[0.03] border border-white/10 rounded-xl p-1.5 hover:border-white/20 transition-colors">
-          <input type="color" value={value || '#ffffff'} onChange={e => onChange(e.target.value)} className="w-10 h-10 rounded-lg cursor-pointer bg-transparent border-0 outline-none" />
-        </div>
-      </div>
-      {hint && <p className="text-[11px] text-zinc-600 mt-2 leading-relaxed">{hint}</p>}
-    </div>
+    <ColorPicker
+      label={label} hint={hint} value={value} onChange={onChange} autoLabel={autoLabel} allowAuto={allowAuto}
+      against={against} minContrast={minContrast} autoPreview={autoPreview} suggestions={suggestions}
+    />
   );
 }
 
@@ -847,8 +971,11 @@ function ColorField({ label, hint, value, onChange, autoLabel = 'Automática' }:
 function Toggle({ value, onChange, danger }: { value: boolean; onChange: (v: boolean) => void; danger?: boolean }) {
   return (
     <button
+      type="button"
+      role="switch"
+      aria-checked={value}
       onClick={() => onChange(!value)}
-      className={`relative w-12 h-6 rounded-full shadow-inner transition-all duration-300 ${value ? (danger ? 'bg-gradient-to-r from-red-500 to-rose-500 shadow-red-500/25' : 'bg-gradient-to-r from-blue-500 to-violet-500 shadow-blue-500/25') : 'bg-zinc-700/70'}`}
+      className={`relative w-12 h-6 shrink-0 rounded-full shadow-inner transition-all duration-300 ${value ? (danger ? 'bg-gradient-to-r from-red-500 to-red-500 shadow-red-500/25' : 'bg-gradient-to-r from-neon-500 to-neon-500 shadow-neon-500/25') : 'bg-zinc-700/70'}`}
     >
       <div className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow-md transition-transform duration-300 ease-out ${value ? 'translate-x-7' : 'translate-x-1'}`} />
     </button>
@@ -864,10 +991,10 @@ function CollapsibleSection({
 }: { title: string; subtitle?: string; preview?: React.ReactNode; defaultOpen?: boolean; icon?: any; children: React.ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={`rounded-2xl border transition-all duration-300 ${open ? 'border-blue-500/40 bg-gradient-to-b from-blue-500/[0.06] to-white/[0.02] shadow-lg shadow-blue-500/5' : 'border-white/8 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.03]'} overflow-hidden`}>
+    <div className={`rounded-2xl border transition-all duration-300 ${open ? 'border-white/15 bg-gradient-to-b from-white/[0.05] to-white/[0.02] shadow-lg shadow-neon-500/5' : 'border-white/8 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.03]'} overflow-hidden`}>
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center gap-3 p-4 text-left active:scale-[0.99] transition-transform">
         {Icon && (
-          <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-300 ${open ? 'bg-blue-500/15 text-blue-400' : 'bg-white/6 text-zinc-500'}`}>
+          <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-300 ${open ? 'bg-white/[0.07] text-zinc-300' : 'bg-white/6 text-zinc-500'}`}>
             <Icon className="h-4 w-4" />
           </div>
         )}
@@ -876,7 +1003,7 @@ function CollapsibleSection({
           {subtitle && <p className="text-[10.5px] text-zinc-500 mt-0.5 truncate">{subtitle}</p>}
         </div>
         {preview && <div className="shrink-0 flex items-center gap-1">{preview}</div>}
-        <ChevronRight className={`h-4 w-4 text-zinc-500 shrink-0 transition-transform duration-300 ${open ? 'rotate-90 text-blue-400' : ''}`} />
+        <ChevronRight className={`h-4 w-4 text-zinc-500 shrink-0 transition-transform duration-300 ${open ? 'rotate-90 text-zinc-300' : ''}`} />
       </button>
       {open && <div className="p-4 pt-1 space-y-4 border-t border-white/5 scale-in">{children}</div>}
     </div>
@@ -886,7 +1013,7 @@ function CollapsibleSection({
 /* ─── MAIN COMPONENT ─────────────────────────────────────── */
 export default function Perfil() {
   const { productId } = useParams<{ productId: string }>();
-  const { products, updateProfile, updateTheme, updateVisibility } = useAuth();
+  const { user, products, updateProfile, updateTheme, updateVisibility } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -901,14 +1028,18 @@ export default function Perfil() {
 
   // Form
   const [form, setForm] = useState<Record<string, any>>({});
-  const [mediaItems, setMediaItems] = useState<{ id: string; type: 'image' | 'video'; url: string; caption?: string }[]>([]);
-  const [mediaItems2, setMediaItems2] = useState<{ id: string; type: 'image' | 'video'; url: string; caption?: string }[]>([]);
+  const [mediaItems, setMediaItems] = useState<ProfileMediaItem[]>([]);
+  const [mediaItems2, setMediaItems2] = useState<ProfileMediaItem[]>([]);
+  const [mediaVitrine, setMediaVitrine] = useState<ProfileMediaItem[]>([]);
+  const [vitrineTitulo, setVitrineTitulo] = useState('');
+  const [videoSheet, setVideoSheet] = useState<null | 'main' | 'vitrine'>(null);
+  const [openLinkId, setOpenLinkId] = useState<string | null>(null);
 
   // Visual
   const [theme, setTheme] = useState<ProfileTheme>('escuro');
   const [wallpaper, setWallpaper] = useState('');
-  const [primaryColor, setPrimaryColor] = useState('#3b82f6');
-  const [secondaryColor, setSecondaryColor] = useState('#8b5cf6');
+  const [primaryColor, setPrimaryColor] = useState('#4DB5FF');
+  const [secondaryColor, setSecondaryColor] = useState('#4DB5FF');
   const [blurAmount, setBlurAmount] = useState(0);
   const [opacity, setOpacity] = useState(90);
   const [borderRadius, setBorderRadius] = useState(20);
@@ -916,7 +1047,9 @@ export default function Perfil() {
   const [linkStyle, setLinkStyle] = useState<'grid' | 'list'>('grid');
   const [sosMode, setSosMode] = useState(false);
   const [verified, setVerified] = useState(false);
-  const [wallpaperTab, setWallpaperTab] = useState<'gradient' | 'solid' | 'imagem'>('gradient');
+  const [wallpaperTab, setWallpaperTab] = useState<'gradient' | 'solid' | 'custom' | 'imagem'>('gradient');
+  const [showAdvancedColors, setShowAdvancedColors] = useState(false);
+  const [bgOpen, setBgOpen] = useState(false);
   const [, setTextColor] = useState('');
   const [nameColor, setNameColor] = useState('');
   const [bioColor, setBioColor] = useState('');
@@ -939,12 +1072,16 @@ export default function Perfil() {
   const [wifiSsid, setWifiSsid] = useState('');
   const [wifiPassword, setWifiPassword] = useState('');
   const [wifiQrImage, setWifiQrImage] = useState('');
+  const [wifiSecurity, setWifiSecurity] = useState<WifiSecurity>('WPA');
+  const [wifiHidden, setWifiHidden] = useState(false);
+  const [wifiColor, setWifiColor] = useState(WIFI_DEFAULT_COLOR);
   const [pixQrImage, setPixQrImage] = useState('');
   const [businessHours, setBusinessHours] = useState<{ day: number; open: string; close: string; closed: boolean }[]>(DEFAULT_BUSINESS_HOURS);
   const [horariosAlwaysOpen, setHorariosAlwaysOpen] = useState(false);
   const [horariosDisplayMode, setHorariosDisplayMode] = useState<'tabela' | 'descricao'>('tabela');
   const [horariosDescricao, setHorariosDescricao] = useState('');
   const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
+  const [catalogoPro, setCatalogoPro] = useState<CatalogItem[]>([]);
   const [blockOrder, setBlockOrder] = useState<string[]>(DEFAULT_BLOCK_ORDER);
   const [hiddenBlocks, setHiddenBlocks] = useState<string[]>([]);
   const [hiddenFields, setHiddenFields] = useState<string[]>([]);
@@ -958,12 +1095,30 @@ export default function Perfil() {
     FONT_OPTIONS.forEach(f => loadGoogleFont(f.id));
   }, []);
 
+  // Abre direto na aba pedida em ?tab=... (ex.: depois de ativar, a ActivationPage manda ?tab=visual).
+  const tabAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!product || tabAppliedRef.current) return;
+    tabAppliedRef.current = true;
+    const wanted = new URLSearchParams(window.location.search).get('tab');
+    if (!wanted) return;
+    const c = product.category || 'PERSONAL';
+    const steps = STEPS.filter(st => (st.id !== 'sos' || HAS_SOS.includes(c)) && (st.id !== 'depoimentos' || HAS_TESTIMONIALS.includes(c)) && (st.id !== 'novidades' || c === 'BUSINESS'));
+    const idx = steps.findIndex(st => st.id === wanted);
+    if (idx >= 0) setStep(idx);
+  }, [product]);
+
   useEffect(() => {
     if (product) {
       const data: any = product.profileData ? { ...(product.profileData as any) } : {};
       setForm(data);
       setTheme((product.theme as ProfileTheme) || 'escuro');
       setWallpaper(data.__wallpaper || '');
+      {
+        const wv = String(data.__wallpaper || '');
+        if (wv.startsWith('http') || wv.startsWith('data:')) setWallpaperTab('imagem');
+        else if (isCssBackground(wv)) setWallpaperTab('custom');
+      }
       setTextColor(data.__textColor || '');
       setNameColor(data.__nameColor || data.__textColor || '');
       setBioColor(data.__bioColor || data.__textColor || '');
@@ -986,14 +1141,18 @@ export default function Perfil() {
       setWifiSsid(data.__wifiSsid || '');
       setWifiPassword(data.__wifiPassword || '');
       setWifiQrImage(data.__wifiQrImage || '');
+      setWifiSecurity(data.__wifiSecurity === 'WEP' || data.__wifiSecurity === 'nopass' ? data.__wifiSecurity : 'WPA');
+      setWifiHidden(!!data.__wifiHidden);
+      setWifiColor(normalizeWifiColor(data.__wifiColor));
       setPixQrImage(data.__pixQrImage || '');
       setBusinessHours(Array.isArray(data.__horarios) && data.__horarios.length === 7 ? data.__horarios : DEFAULT_BUSINESS_HOURS);
       setHorariosAlwaysOpen(!!data.__horariosAlwaysOpen);
       setHorariosDisplayMode(data.__horariosDisplayMode === 'descricao' ? 'descricao' : 'tabela');
       setHorariosDescricao(data.__horariosDescricao || '');
       setPaymentMethods(Array.isArray(data.__formasPagamento) ? data.__formasPagamento : []);
-      setPrimaryColor(data.__primaryColor || '#3b82f6');
-      setSecondaryColor(data.__secondaryColor || '#8b5cf6');
+      setCatalogoPro(parseCatalogo(data.__catalogoPro));
+      setPrimaryColor(data.__primaryColor || '#4DB5FF');
+      setSecondaryColor(data.__secondaryColor || '#4DB5FF');
       setBlurAmount(data.__blurAmount ?? 0);
       setOpacity(data.__opacity ?? 90);
       setBorderRadius(data.__borderRadius ?? 20);
@@ -1008,6 +1167,8 @@ export default function Perfil() {
       // product.mediaCarousel2, então ao recarregar a página o array voltava
       // sempre vazio e as fotos "somiam" mesmo tendo sido salvas corretamente.
       setMediaItems2(Array.isArray(data.mediaCarousel2) ? data.mediaCarousel2 : []);
+      setMediaVitrine(Array.isArray(data.mediaVitrine) ? data.mediaVitrine : []);
+      setVitrineTitulo(typeof data.__vitrineTitulo === 'string' ? data.__vitrineTitulo : '');
       const cat0 = product.category || 'PERSONAL';
       const allowedIds = BLOCK_DEFS.filter(b => !b.catFilter || b.catFilter(cat0)).map(b => b.id);
       const savedOrder: string[] = Array.isArray(data.__blockOrder) ? data.__blockOrder.filter((id: string) => allowedIds.includes(id)) : [];
@@ -1024,7 +1185,7 @@ export default function Perfil() {
   if (!product) return (
     <div className="min-h-screen flex items-center justify-center bg-surface">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 rounded-full border-2 border-blue-500/30 border-t-blue-500 animate-spin" />
+        <div className="w-10 h-10 rounded-full border-2 border-white/15 border-t-neon-500 animate-spin" />
         <p className="text-zinc-500 text-sm">Carregando perfil...</p>
       </div>
     </div>
@@ -1090,10 +1251,78 @@ export default function Perfil() {
   const updateAtracao = (id: string, patch: any) => setField('atracoes', atracoes.map(a => a.id === id ? { ...a, ...patch } : a));
   const removeAtracao = (id: string) => setField('atracoes', atracoes.filter(a => a.id !== id));
 
+  // Estúdio de Ícones — tudo fica em form.__iconStudio e é salvo junto com o perfil (handleSave faz ...form).
+  const studio: IconStudioConfig = parseStudio(form.__iconStudio) ?? DEFAULT_STUDIO;
+  const setStudio = (next: IconStudioConfig) => setField('__iconStudio', next);
+  const setNetLook = (id: string, patch: Partial<IconLook> | null) => {
+    const redes = { ...studio.redes };
+    if (patch === null) delete redes[id];
+    else redes[id] = { ...(redes[id] || {}), ...patch };
+    setStudio({ ...studio, redes });
+  };
+  /* ── Cores: fonte única (marca + estilo) → tudo derivado, sem conflito ─────────────────── */
+  const palette: PaletteMeta = form.__palette && typeof form.__palette === 'object' ? form.__palette : {};
+  const resolved = resolveProfileColors({ primary: primaryColor, secondary: secondaryColor, wallpaper, buttonColor, appsColor, palette });
+  const studioLight = isLightBackground(resolved.wallpaper || getDefaultBackground(cat));
+  const bgSamples = backgroundSamples(resolved.wallpaper || getDefaultBackground(cat));
+  const bgAgainst = { hexes: bgSamples, label: 'fundo' };
+  const autoTextHex = studioLight ? '#18181b' : '#ffffff';
+  const logoColors: string[] = (Array.isArray(palette.colors) ? palette.colors : []).map((c: unknown) => normHexColor(String(c))).filter(Boolean).slice(0, 8);
+  const brandColors: string[] = Array.from(new Set([primaryColor, secondaryColor, ...logoColors].map(c => normHexColor(String(c))).filter(Boolean))).slice(0, 8) as string[];
+  const buttonBaseHex = normHexColor(resolved.buttonColor) || '#4DB5FF';
+  const hasImageBg = wallpaper.startsWith('http') || wallpaper.startsWith('data:');
+  const manualOverrides = [nameColor, bioColor, mainTextColor, labelColor, buttonColor, appsColor].filter(Boolean).length + (wallpaper && !hasImageBg ? 1 : 0);
+
+  /** Troca o fundo e corrige sozinho as cores de texto/botão que ficariam ilegíveis sobre o novo fundo. */
+  const changeWallpaper = (value: string) => {
+    setWallpaper(value);
+    const samples = backgroundSamples(value || resolved.theme?.wallpaper || getDefaultBackground(cat));
+    let fixed = 0;
+    const fix = (cur: string, set: (v: string) => void) => {
+      const c = normHexColor(cur);
+      if (c && worstContrast(c, samples) < 3) { set(''); fixed++; }
+    };
+    fix(nameColor, setNameColor);
+    fix(bioColor, setBioColor);
+    fix(mainTextColor, setMainTextColor);
+    fix(labelColor, setLabelColor);
+    const btn = normHexColor(buttonColor);
+    if (btn && worstContrast(btn, samples) < 1.6) { setButtonColor(''); fixed++; }
+    if (fixed > 0) toast.show(`${fixed} cor(es) voltaram para automático para manter a leitura sobre o novo fundo.`, 'success');
+  };
+
+  /**
+   * Identidade (cores da marca + estilo). Trocar paleta/logo/estilo é um "re-tema": limpa os ajustes manuais de
+   * cor para tudo voltar a derivar da marca. Só ajustar uma cor da marca mantém seus ajustes manuais.
+   */
+  const applyIdentity = (next: IdentityChange) => {
+    const retheme = next.source !== 'manual' || next.mode !== (palette.auto && isThemeMode(palette.mode) ? palette.mode : null);
+    setPrimaryColor(next.primary);
+    setSecondaryColor(next.secondary);
+    if (retheme) {
+      setNameColor(''); setBioColor(''); setMainTextColor(''); setLabelColor('');
+      setButtonColor(''); setAppsColor('');
+      if (!hasImageBg) { setWallpaper(''); setBgOpen(false); }
+    }
+    setField('__palette', { auto: true, mode: next.mode, colors: next.colors, source: next.source });
+  };
+
+  const resetToAuto = () => applyIdentity({
+    primary: primaryColor,
+    secondary: secondaryColor,
+    mode: isThemeMode(palette.mode) ? palette.mode : (studioLight ? 'light' : 'dark'),
+    colors: logoColors,
+    source: 'preset',
+  });
+  const catalogCfg = parseCatalogConfig(form.__catalogoConfig);
+  const agenda = parseAgenda(form.__agendamento);
+  const socialLabels: Record<string, string> = Object.fromEntries(SOCIAL_NETWORKS.map(n => [n.id, n.label]));
+  const filledSocialKeys = SOCIAL_NETWORKS.map(n => n.id).filter(k => !!form[k]);
+
   // Links livres (Profissional / Business)
-  const linksLivres: FreeLink[] = Array.isArray(form.linksLivres) ? form.linksLivres : [];
+  const linksLivres: FreeLinkEx[] = Array.isArray(form.linksLivres) ? form.linksLivres : [];
   const addFreeLink = () => { if (linksLivres.length < MAX_FREE_LINKS) setField('linksLivres', [...linksLivres, newFreeLink()]); };
-  const updateFreeLink = (id: string, patch: Partial<FreeLink>) => setField('linksLivres', linksLivres.map(l => l.id === id ? { ...l, ...patch } : l));
+  const updateFreeLink = (id: string, patch: Partial<FreeLinkEx>) => setField('linksLivres', linksLivres.map(l => l.id === id ? { ...l, ...patch } : l));
   const removeFreeLink = (id: string) => setField('linksLivres', linksLivres.filter(l => l.id !== id));
   const moveFreeLink = (id: string, dir: -1 | 1) => {
     const i = linksLivres.findIndex(l => l.id === id);
@@ -1151,12 +1380,16 @@ export default function Perfil() {
       __wifiSsid: wifiSsid,
       __wifiPassword: wifiPassword,
       __wifiQrImage: wifiQrImage,
+      __wifiSecurity: wifiSecurity,
+      __wifiHidden: wifiHidden,
+      __wifiColor: wifiColor,
       __pixQrImage: pixQrImage,
       __horarios: businessHours,
       __horariosAlwaysOpen: horariosAlwaysOpen,
       __horariosDisplayMode: horariosDisplayMode,
       __horariosDescricao: horariosDescricao,
       __formasPagamento: paymentMethods,
+      __catalogoPro: catalogoPro,
       __primaryColor: primaryColor,
       __secondaryColor: secondaryColor,
       __blurAmount: blurAmount,
@@ -1171,6 +1404,8 @@ export default function Perfil() {
       __hiddenFields: hiddenFields,
       mediaCarousel: mediaItems,
       mediaCarousel2: mediaItems2,
+      mediaVitrine,
+      __vitrineTitulo: vitrineTitulo.trim(),
     });
     await updateTheme(product.id, theme);
     setIsSaving(false);
@@ -1189,6 +1424,8 @@ export default function Perfil() {
   const handleImageSave = (url: string) => {
     if (imageEditorKey === '__galeria') {
       setMediaItems(prev => [...prev, { id: `m${Date.now()}`, type: 'image', url }]);
+    } else if (imageEditorKey === '__vitrine') {
+      setMediaVitrine(prev => [...prev, { id: `mv${Date.now()}`, type: 'image', url }]);
     } else if (imageEditorKey === '__galeria2') {
       setMediaItems2(prev => [...prev, { id: `m2${Date.now()}`, type: 'image', url }]);
     } else if (imageEditorKey === '__wallpaperImage') {
@@ -1203,6 +1440,12 @@ export default function Perfil() {
       updatePromocao(imageEditorKey.replace('__promocaoImg__', ''), { imagem: url });
     } else if (imageEditorKey.startsWith('__noticiaImg__')) {
       updateNoticia(imageEditorKey.replace('__noticiaImg__', ''), { imagem: url });
+    } else if (imageEditorKey.startsWith('__catalogoFoto__')) {
+      const pid = imageEditorKey.replace('__catalogoFoto__', '');
+      setCatalogoPro(prev => prev.map(i => (i.id === pid ? { ...i, fotos: [...i.fotos, url].slice(0, 8) } : i)));
+    } else if (imageEditorKey.startsWith('__catalogoImg__')) {
+      const pid = imageEditorKey.replace('__catalogoImg__', '');
+      setCatalogoPro(prev => prev.map(i => (i.id === pid ? { ...i, imagem: url } : i)));
     } else {
       setField(imageEditorKey, url);
     }
@@ -1212,7 +1455,8 @@ export default function Perfil() {
   const IMAGE_EDITOR_CONFIG: Record<string, { aspect: number; title: string; helperText: string }> = {
     foto: { aspect: 1, title: 'Foto de Perfil', helperText: 'Formato quadrado · recomendado 1080×1080px' },
     capa: { aspect: 3, title: 'Foto de Capa', helperText: 'Formato largo (3:1) · recomendado 1200×400px' },
-    __galeria: { aspect: 4 / 3, title: 'Foto da Galeria', helperText: 'Formato 4:3 · recomendado 1200×900px' },
+    __galeria: { aspect: 1, title: 'Foto da Galeria', helperText: 'Formato quadrado · recomendado 1200×1200px' },
+    __vitrine: { aspect: 4 / 5, title: 'Foto da Galeria em Destaque', helperText: 'Retrato (4:5) · recomendado 1200×1500px' },
     __galeria2: { aspect: 1, title: 'Foto — Sobre a Empresa', helperText: 'Formato quadrado · recomendado 900×900px' },
     __wallpaperImage: { aspect: 9 / 16, title: 'Imagem de Fundo', helperText: 'Retrato (9:16) · recomendado 1080×1920px' },
     __pixQr: { aspect: 1, title: 'QR Code do Pix', helperText: 'Envie o print/foto do QR gerado pelo seu banco' },
@@ -1221,13 +1465,10 @@ export default function Perfil() {
   const getImageEditorConfig = (key: string) => {
     if (key.startsWith('__atracaoImg__')) return { aspect: 4 / 5, title: 'Foto do Destaque', helperText: 'Retrato (4:5) · recomendado 1000×1250px' };
     if (key.startsWith('__promocaoImg__')) return { aspect: 16 / 9, title: 'Foto da Promoção', helperText: 'Formato largo (16:9) · recomendado 1200×675px' };
+    if (key.startsWith('__catalogoFoto__')) return { aspect: 1, title: 'Foto extra do Produto', helperText: 'Quadrada (1:1) · aparece na aba de detalhes' };
+    if (key.startsWith('__catalogoImg__')) return { aspect: 1, title: 'Foto do Produto', helperText: 'Quadrada (1:1) · recomendado 800×800px' };
     if (key.startsWith('__noticiaImg__')) return { aspect: 4 / 3, title: 'Foto da Notícia', helperText: 'Formato 4:3 · recomendado 1000×750px' };
     return IMAGE_EDITOR_CONFIG[key] || { aspect: 1, title: 'Imagem', helperText: '' };
-  };
-
-  const addVideoMedia = () => {
-    const url = prompt('Cole a URL do vídeo (YouTube, Vimeo):');
-    if (url) setMediaItems(prev => [...prev, { id: `m${Date.now()}`, type: 'video', url }]);
   };
 
   const isLastStep = step === activeSteps.length - 1;
@@ -1246,7 +1487,7 @@ export default function Perfil() {
           <div className="flex items-center gap-4">
             <button
               onClick={() => openImageEditor('foto')}
-              className="relative group w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white/[0.03] border-2 border-dashed border-white/10 flex flex-col items-center justify-center overflow-hidden hover:border-blue-500/50 transition-all shrink-0"
+              className="relative group w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white/[0.03] border-2 border-dashed border-white/10 flex flex-col items-center justify-center overflow-hidden hover:border-neon-500/50 transition-all shrink-0"
             >
               {form.foto
                 ? (<><img src={form.foto} className="w-full h-full object-cover" /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-6 w-6 text-white" /></div></>)
@@ -1270,7 +1511,7 @@ export default function Perfil() {
           <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Foto de Capa</p>
           <button
             onClick={() => openImageEditor('capa')}
-            className="relative group w-full aspect-[3/1] rounded-2xl bg-white/[0.03] border-2 border-dashed border-white/10 flex flex-col items-center justify-center overflow-hidden hover:border-blue-500/50 transition-all"
+            className="relative group w-full aspect-[3/1] rounded-2xl bg-white/[0.03] border-2 border-dashed border-white/10 flex flex-col items-center justify-center overflow-hidden hover:border-neon-500/50 transition-all"
           >
             {form.capa
               ? (<><img src={form.capa} className="w-full h-full object-cover" /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-6 w-6 text-white" /></div></>)
@@ -1283,8 +1524,8 @@ export default function Perfil() {
         {/* Verified badge */}
         <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.02] border border-white/5">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-blue-500/15 flex items-center justify-center">
-              <CheckCircle2 className="h-5 w-5 text-blue-400" />
+            <div className="h-9 w-9 rounded-xl bg-white/[0.07] flex items-center justify-center">
+              <CheckCircle2 className="h-5 w-5 text-zinc-300" />
             </div>
             <div>
               <p className="text-sm font-bold text-white">Emblema Verificado</p>
@@ -1301,24 +1542,25 @@ export default function Perfil() {
       const FIELD_GROUPS: Record<string, { title: string; hint: string; keys: string[]; accent: string }[]> = {
         PET: [
           { title: 'Identidade do pet', hint: 'Nome, raça e características básicas.', keys: ['nome', 'raca', 'idade', 'peso', 'sexo', 'cor', 'microchip'], accent: 'from-emerald-500/[0.1] to-emerald-500/[0.02] border-emerald-500/20' },
-          { title: 'Tutor e contato', hint: 'Quem cuida e como falar com você.', keys: ['tutor', 'whatsappTutor', 'enderecoTutor', 'contatoAlternativo'], accent: 'from-blue-500/[0.1] to-blue-500/[0.02] border-blue-500/20' },
-          { title: 'Saúde', hint: 'Vacinas, alergias e veterinário.', keys: ['veterinario', 'clinica', 'vacinas', 'alergias', 'medicamentos'], accent: 'from-rose-500/[0.1] to-rose-500/[0.02] border-rose-500/20' },
-          { title: 'Se perder', hint: 'Ajuda quem encontrar o pet a agir rápido.', keys: ['recompensa', 'valorRecompensa', 'ultimoLocalVisto', 'caracteristicasMarcantes', 'observacoes'], accent: 'from-amber-500/[0.1] to-amber-500/[0.02] border-amber-500/20' },
+          { title: 'Tutor e contato', hint: 'Quem cuida e como falar com você.', keys: ['tutor', 'whatsappTutor', 'enderecoTutor', 'contatoAlternativo'], accent: 'from-neon-500/[0.1] to-white/[0.02] border-white/15' },
+          { title: 'Saúde', hint: 'Vacinas, alergias e veterinário.', keys: ['veterinario', 'clinica', 'vacinas', 'alergias', 'medicamentos'], accent: 'from-red-500/[0.1] to-red-500/[0.02] border-red-500/20' },
+          { title: 'Se perder', hint: 'Ajuda quem encontrar o pet a agir rápido.', keys: ['recompensa', 'valorRecompensa', 'ultimoLocalVisto', 'caracteristicasMarcantes', 'observacoes'], accent: 'from-orange-500/[0.1] to-orange-500/[0.02] border-orange-500/20' },
         ],
         TEA: [
-          { title: 'Identificação', hint: 'Dados principais e comunicação.', keys: ['nome', 'grauSuporte', 'tipoTEA', 'cid', 'nivelComunicacao'], accent: 'from-violet-500/[0.1] to-violet-500/[0.02] border-violet-500/20' },
-          { title: 'Responsáveis', hint: 'Contatos prioritários em qualquer situação.', keys: ['responsavel', 'telefoneResponsavel', 'contatoEmergencia', 'telefoneEmergencia'], accent: 'from-blue-500/[0.1] to-blue-500/[0.02] border-blue-500/20' },
-          { title: 'Como ajudar', hint: 'Orientações práticas para quem está por perto.', keys: ['preferenciaComunicacao', 'comoAjudar', 'sensibilidades', 'gatilhos', 'estrategiasAcalmar', 'itemConforto', 'riscoFuga', 'localHabitual'], accent: 'from-fuchsia-500/[0.1] to-fuchsia-500/[0.02] border-fuchsia-500/20' },
-          { title: 'Saúde e terapias', hint: 'Acompanhamento clínico e medicamentos.', keys: ['comorbidades', 'medicamentos', 'terapias', 'medicoResponsavel', 'observacoes'], accent: 'from-rose-500/[0.1] to-rose-500/[0.02] border-rose-500/20' },
+          { title: 'Identificação', hint: 'Dados principais e comunicação.', keys: ['nome', 'grauSuporte', 'tipoTEA', 'cid', 'nivelComunicacao'], accent: 'from-neon-500/[0.1] to-white/[0.02] border-white/15' },
+          { title: 'Responsáveis', hint: 'Contatos prioritários em qualquer situação.', keys: ['responsavel', 'telefoneResponsavel', 'contatoEmergencia', 'telefoneEmergencia'], accent: 'from-neon-500/[0.1] to-white/[0.02] border-white/15' },
+          { title: 'Como ajudar', hint: 'Orientações práticas para quem está por perto.', keys: ['preferenciaComunicacao', 'comoAjudar', 'sensibilidades', 'gatilhos', 'estrategiasAcalmar', 'itemConforto', 'riscoFuga', 'localHabitual'], accent: 'from-neon-500/[0.1] to-white/[0.02] border-white/15' },
+          { title: 'Saúde e terapias', hint: 'Acompanhamento clínico e medicamentos.', keys: ['comorbidades', 'medicamentos', 'terapias', 'medicoResponsavel', 'observacoes'], accent: 'from-red-500/[0.1] to-red-500/[0.02] border-red-500/20' },
         ],
         KIDS: [
-          { title: 'Criança', hint: 'Identificação e escola.', keys: ['nome', 'escola'], accent: 'from-pink-500/[0.1] to-pink-500/[0.02] border-pink-500/20' },
-          { title: 'Responsáveis', hint: 'Quem acionar em emergência.', keys: ['responsavel1', 'telefoneResp1', 'responsavel2', 'telefoneResp2'], accent: 'from-blue-500/[0.1] to-blue-500/[0.02] border-blue-500/20' },
-          { title: 'Saúde', hint: 'Alergias, sangue e plano.', keys: ['alergias', 'tipoSanguineo', 'medicoResponsavel', 'planoSaude', 'observacoes'], accent: 'from-rose-500/[0.1] to-rose-500/[0.02] border-rose-500/20' },
+          { title: 'Criança', hint: 'Identificação e escola.', keys: ['nome', 'escola'], accent: 'from-red-500/[0.1] to-red-500/[0.02] border-red-500/20' },
+          { title: 'Responsáveis', hint: 'Quem acionar em emergência.', keys: ['responsavel1', 'telefoneResp1', 'responsavel2', 'telefoneResp2'], accent: 'from-neon-500/[0.1] to-white/[0.02] border-white/15' },
+          { title: 'Saúde', hint: 'Alergias, sangue e plano.', keys: ['alergias', 'tipoSanguineo', 'medicoResponsavel', 'planoSaude', 'observacoes'], accent: 'from-red-500/[0.1] to-red-500/[0.02] border-red-500/20' },
         ],
       };
       const groups = FIELD_GROUPS[cat];
-      const renderField = (f: (typeof fields)[number]) => (
+      // A chave Pix tem editor próprio (PixEditor), mais abaixo.
+      const renderField = (f: (typeof fields)[number]) => f.key === 'chavePix' ? null : (
         <FormField key={f.key} label={f.label}>
           {f.type === 'textarea'
             ? <textarea value={form[f.key] || ''} onChange={e => setField(f.key, e.target.value)} placeholder={f.placeholder} className={textareaCls} rows={3} />
@@ -1328,7 +1570,7 @@ export default function Perfil() {
       );
       return (
       <div className="space-y-3">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#2563EB]/[0.12] to-[#0071e3]/[0.04] border border-[#3B82F6]/25 shadow-sm shadow-blue-500/10">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#4DB5FF]/[0.12] to-[#4DB5FF]/[0.04] border border-[#4DB5FF]/25 shadow-sm shadow-neon-500/10">
           <p className="text-xs font-bold text-white mb-0.5">Informações · {catLabel}</p>
           <p className="text-[11px] text-zinc-400">
             {cat === 'PET' ? 'Organize os dados do pet em blocos claros — identidade, tutor, saúde e busca.'
@@ -1338,7 +1580,7 @@ export default function Perfil() {
           </p>
         </div>
         {cat === 'BUSINESS' && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/[0.08] to-amber-500/[0.02] border border-amber-500/20 space-y-3">
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-orange-500/[0.08] to-orange-500/[0.02] border border-orange-500/20 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-bold text-white mb-0.5">Ramo de atividade</p>
@@ -1353,7 +1595,7 @@ export default function Perfil() {
                   type="button"
                   onClick={() => setSegmentOpen(o => !o)}
                   aria-expanded={segmentOpen}
-                  className="shrink-0 min-h-[44px] px-3 rounded-xl border border-white/10 bg-white/[0.04] text-[11px] font-bold text-zinc-200 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
+                  className="shrink-0 min-h-[44px] px-3 rounded-xl border border-white/10 bg-white/[0.04] text-[11px] font-bold text-zinc-200 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF]"
                 >
                   {segmentOpen ? 'Fechar' : 'Alterar'}
                 </button>
@@ -1372,7 +1614,7 @@ export default function Perfil() {
                 <button
                   type="button"
                   onClick={() => { setBlockOrder(prev => suggestBlockOrder(segment, prev)); setSegmentOrderApplied(true); }}
-                  className="min-h-[44px] px-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-[11px] font-bold text-amber-200 hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
+                  className="min-h-[44px] px-3 rounded-xl border border-orange-500/30 bg-orange-500/10 text-[11px] font-bold text-orange-200 hover:bg-orange-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF]"
                 >
                   Aplicar ordem sugerida para o ramo
                 </button>
@@ -1385,7 +1627,7 @@ export default function Perfil() {
         )}
 
         {cat === 'BUSINESS' && segment && segmentPreset.fields.length > 0 && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-sky-500/[0.07] to-sky-500/[0.02] border border-sky-500/15 space-y-3">
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 space-y-3">
             <div>
               <p className="text-xs font-bold text-white mb-0.5">{segmentPreset.detailsTitle}</p>
               <p className="text-[11px] text-zinc-500">Campos opcionais específicos de {getSegmentDisplayName(segment, form.__segmentOutro) || segment.label.toLowerCase()}. Aparecem no perfil só quando preenchidos.</p>
@@ -1412,74 +1654,61 @@ export default function Perfil() {
               {groupFields.map(renderField)}
             </div>
           );
-        }) : fields.map(renderField)}
+        }) : cat === 'BUSINESS' ? (
+          <>
+            {/* O negócio é o título principal; o responsável e o cargo ficam em seção própria — nenhum substitui o outro. */}
+            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-neon-500/[0.1] to-white/[0.02] border border-white/15 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold text-white">Negócio</p>
+                  <p className="text-[11px] text-zinc-500 mt-0.5">Aparece como título principal do perfil.</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-white/[0.07] border border-white/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-neon-300">Principal</span>
+              </div>
+              {fields.filter(f => ['nomeEmpresa', 'dataFundacao'].includes(f.key)).map(renderField)}
+            </div>
+            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-neon-500/[0.1] to-white/[0.02] border border-white/15 space-y-3">
+              <div>
+                <p className="text-xs font-bold text-white">Responsável</p>
+                <p className="text-[11px] text-zinc-500 mt-0.5">Aparece logo abaixo do nome do negócio. Você pode ocultar em Organizar → Campos individuais.</p>
+              </div>
+              {fields.filter(f => ['nome', 'cargo'].includes(f.key)).map(renderField)}
+            </div>
+            {fields.filter(f => !['nomeEmpresa', 'dataFundacao', 'nome', 'cargo'].includes(f.key)).map(renderField)}
+          </>
+        ) : fields.map(renderField)}
 
         {fields.some(f => f.key === 'chavePix') && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/[0.07] to-emerald-500/[0.02] border border-emerald-500/15 shadow-sm shadow-emerald-500/5 space-y-3">
-            <div>
-              <p className="text-xs font-bold text-white mb-0.5">💰 QR Code do Pix (opcional)</p>
-              <p className="text-[11px] text-zinc-500">Por padrão o QR é gerado automaticamente a partir da chave. Se preferir, envie o print do QR gerado pelo seu banco.</p>
-            </div>
-            {pixQrImage ? (
-              <div className="flex items-center gap-3">
-                <img src={pixQrImage} className="w-16 h-16 rounded-xl object-contain bg-white p-1" />
-                <button onClick={() => setPixQrImage('')} className="text-[11px] font-bold text-red-400 hover:text-red-300 transition-colors">Remover e usar QR automático</button>
-              </div>
-            ) : (
-              <button
-                onClick={() => openImageEditor('__pixQr')}
-                className="w-full p-3 rounded-xl border-2 border-dashed border-white/10 hover:border-emerald-500/40 bg-white/[0.02] flex items-center justify-center gap-2 transition-all active:scale-95"
-              >
-                <ImageIcon className="h-4 w-4 text-zinc-600" />
-                <span className="text-xs text-zinc-500 font-bold">Enviar QR Code do Pix</span>
-              </button>
-            )}
-          </div>
+          <PixEditor
+            value={form.chavePix || ''}
+            onChange={v => setField('chavePix', v)}
+            city={form.__pixCity || ''}
+            onCityChange={v => setField('__pixCity', v)}
+            receiverName={form.nomeEmpresa || form.nome || ''}
+            qrImage={pixQrImage}
+            onUploadQr={() => openImageEditor('__pixQr')}
+            onRemoveQr={() => setPixQrImage('')}
+          />
         )}
 
         {cat === 'BUSINESS' && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-sky-500/[0.07] to-sky-500/[0.02] border border-sky-500/15 shadow-sm shadow-sky-500/5 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-sky-500/15 flex items-center justify-center shrink-0">
-                <Signal className="h-4 w-4 text-sky-400" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white mb-0.5">Wi-Fi do Estabelecimento (opcional)</p>
-                <p className="text-[11px] text-zinc-500">Exibe um bloco com a senha da rede e um QR Code para os clientes se conectarem automaticamente.</p>
-              </div>
-            </div>
-            <FormField label="Nome da Rede (SSID)">
-              <input value={wifiSsid} onChange={e => setWifiSsid(e.target.value)} placeholder="Ex: Loja_5G" className={inputCls} />
-            </FormField>
-            <FormField label="Senha da Rede">
-              <input value={wifiPassword} onChange={e => setWifiPassword(e.target.value)} placeholder="Senha do Wi-Fi" className={inputCls} />
-            </FormField>
-            <div>
-              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">QR Code do Wi-Fi</p>
-              {wifiQrImage ? (
-                <div className="flex items-center gap-3">
-                  <img src={wifiQrImage} className="w-16 h-16 rounded-xl object-contain bg-white p-1" />
-                  <button onClick={() => setWifiQrImage('')} className="text-[11px] font-bold text-red-400 hover:text-red-300 transition-colors">Remover e usar QR automático</button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => openImageEditor('__wifiQr')}
-                  className="w-full p-3 rounded-xl border-2 border-dashed border-white/10 hover:border-sky-500/40 bg-white/[0.02] flex items-center justify-center gap-2 transition-all active:scale-95"
-                >
-                  <ImageIcon className="h-4 w-4 text-zinc-600" />
-                  <span className="text-xs text-zinc-500 font-bold">Enviar QR Code do roteador (opcional)</span>
-                </button>
-              )}
-              <p className="text-[10px] text-zinc-600 mt-1.5">Se não enviar, geramos automaticamente a partir do nome e senha da rede.</p>
-            </div>
-          </div>
+          <WifiEditor
+            ssid={wifiSsid} onSsid={setWifiSsid}
+            password={wifiPassword} onPassword={setWifiPassword}
+            security={wifiSecurity} onSecurity={setWifiSecurity}
+            hidden={wifiHidden} onHidden={setWifiHidden}
+            color={wifiColor} onColor={setWifiColor}
+            qrImage={wifiQrImage}
+            onUploadQr={() => openImageEditor('__wifiQr')}
+            onRemoveQr={() => setWifiQrImage('')}
+          />
         )}
 
         {cat === 'BUSINESS' && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/[0.07] to-amber-500/[0.02] border border-amber-500/15 shadow-sm shadow-amber-500/5 space-y-3">
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-orange-500/[0.07] to-orange-500/[0.02] border border-orange-500/15 shadow-sm shadow-orange-500/5 space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0">
-                <Clock className="h-4 w-4 text-amber-400" />
+              <div className="w-8 h-8 rounded-xl bg-orange-500/15 flex items-center justify-center shrink-0">
+                <Clock className="h-4 w-4 text-orange-400" />
               </div>
               <div>
                 <p className="text-xs font-bold text-white mb-0.5">Horário de Funcionamento</p>
@@ -1502,13 +1731,13 @@ export default function Perfil() {
               <div className="flex gap-0.5 bg-white/5 p-0.5 rounded-lg border border-white/5 w-fit">
                 <button
                   onClick={() => setHorariosDisplayMode('tabela')}
-                  className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all ${horariosDisplayMode === 'tabela' ? 'bg-amber-500 text-black' : 'text-zinc-500 hover:text-zinc-300'}`}
+                  className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all ${horariosDisplayMode === 'tabela' ? 'bg-orange-500 text-black' : 'text-zinc-500 hover:text-zinc-300'}`}
                 >
                   Tabela completa
                 </button>
                 <button
                   onClick={() => setHorariosDisplayMode('descricao')}
-                  className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all ${horariosDisplayMode === 'descricao' ? 'bg-amber-500 text-black' : 'text-zinc-500 hover:text-zinc-300'}`}
+                  className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all ${horariosDisplayMode === 'descricao' ? 'bg-orange-500 text-black' : 'text-zinc-500 hover:text-zinc-300'}`}
                 >
                   Somente descrição
                 </button>
@@ -1540,14 +1769,14 @@ export default function Perfil() {
                         type="time"
                         value={h.open}
                         onChange={e => updateBusinessHour(h.day, { open: e.target.value })}
-                        className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-[11px] focus:outline-none focus:border-amber-500/40"
+                        className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-[11px] focus:outline-none focus:border-orange-500/40"
                       />
                       <span className="text-zinc-600 text-[11px]">–</span>
                       <input
                         type="time"
                         value={h.close}
                         onChange={e => updateBusinessHour(h.day, { close: e.target.value })}
-                        className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-[11px] focus:outline-none focus:border-amber-500/40"
+                        className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-[11px] focus:outline-none focus:border-orange-500/40"
                       />
                     </>
                   )}
@@ -1585,6 +1814,78 @@ export default function Perfil() {
             </div>
           </div>
         )}
+
+        {cat === 'BUSINESS' && (
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-red-500/[0.07] to-red-500/[0.02] border border-red-500/15 shadow-sm shadow-red-500/5 space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-red-500/15 flex items-center justify-center shrink-0">
+                <ShoppingBag className="h-4 w-4 text-red-400" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-white mb-0.5">Catálogo Profissional</p>
+                <p className="text-[11px] text-zinc-500">Cardápio ou vitrine com fotos, preços e pedido pelo WhatsApp (usa o WhatsApp comercial do perfil).</p>
+              </div>
+            </div>
+            <FormField label="Título da seção" hint='Nome que aparece acima dos itens no seu perfil. Deixe vazio para usar "Cardápio".'>
+              <input
+                type="text"
+                maxLength={30}
+                value={form.__catalogoTitulo ?? ''}
+                onChange={e => setField('__catalogoTitulo', e.target.value)}
+                placeholder="Cardápio"
+                className={inputCls}
+              />
+              <div className="flex flex-wrap gap-1.5 mt-2.5">
+                {['Cardápio', 'Catálogo', 'Produtos', 'Serviços', 'Vitrine', 'Menu'].map(n => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setField('__catalogoTitulo', n)}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${(form.__catalogoTitulo || 'Cardápio') === n ? 'border-neon-500 bg-white/[0.07] text-white' : 'border-white/10 text-zinc-500 hover:text-white hover:border-white/25'}`}
+                  >{n}</button>
+                ))}
+              </div>
+            </FormField>
+            <FormField label="Texto do botão do link do catálogo" hint={`Aparece no botão do campo "${segmentPreset.catalogFieldLabel}". Vazio = "${segmentPreset.catalogTitle}".`}>
+              <input
+                type="text"
+                maxLength={40}
+                value={form.__catalogoBotao ?? ''}
+                onChange={e => setField('__catalogoBotao', e.target.value)}
+                placeholder={segmentPreset.catalogTitle}
+                className={inputCls}
+              />
+            </FormField>
+            <CatalogoProEditor
+              items={catalogoPro}
+              onChange={setCatalogoPro}
+              config={catalogCfg}
+              onConfigChange={c => setField('__catalogoConfig', c)}
+              onPickImage={id => openImageEditor(`__catalogoImg__${id}`)}
+              onPickExtraImage={id => openImageEditor(`__catalogoFoto__${id}`)}
+            />
+          </div>
+        )}
+
+        {(cat === 'BUSINESS' || cat === 'PERSONAL') && (
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5 space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-white/[0.07] flex items-center justify-center shrink-0">
+                <CalendarCheck className="h-4 w-4 text-zinc-300" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-white mb-0.5">Agendamento Inteligente</p>
+                <p className="text-[11px] text-zinc-500">Para qualquer atendimento: escolha a categoria, personalize os textos e o cliente marca o horário e confirma pelo WhatsApp.</p>
+              </div>
+            </div>
+            <AgendamentoProEditor
+              config={agenda}
+              onChange={c => setField('__agendamento', c)}
+              segmentId={form.__segment}
+              perfilWhatsapp={pickWhatsapp(form.whatsapp, form.telefone, vcardTelefone, vcardTelefone2)}
+            />
+          </div>
+        )}
       </div>
     );
     }
@@ -1592,10 +1893,48 @@ export default function Perfil() {
     /* VISUAL */
     if (sid === 'visual') return (
       <div className="space-y-3">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-pink-500/[0.07] to-pink-500/[0.02] border border-pink-500/15 shadow-sm shadow-pink-500/5">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-red-500/[0.07] to-red-500/[0.02] border border-red-500/15 shadow-sm shadow-red-500/5">
           <p className="text-xs font-bold text-white mb-0.5">🎨 Aparência</p>
           <p className="text-[11px] text-zinc-500">Toque em cada seção para abrir e personalizar. Fica mais compacto e fácil de navegar.</p>
         </div>
+
+        {/* Identidade & Paleta — tema inteligente */}
+        <CollapsibleSection
+          title="Identidade & Paleta"
+          subtitle="Cores da marca + estilo: o resto se ajusta sozinho"
+          defaultOpen
+          preview={
+            <div className="flex -space-x-1.5">
+              <div className="w-6 h-6 rounded-full border-2 border-[#141416]" style={{ backgroundColor: primaryColor }} />
+              <div className="w-6 h-6 rounded-full border-2 border-[#141416]" style={{ backgroundColor: secondaryColor }} />
+            </div>
+          }
+        >
+          <PaletteStudio
+            logoUrl={form.foto || ''}
+            primary={primaryColor}
+            secondary={secondaryColor}
+            mode={resolved.mode}
+            fallbackMode={studioLight ? 'light' : 'dark'}
+            brand={logoColors}
+            onChange={applyIdentity}
+          />
+
+          {/* Estado + ajustes avançados */}
+          <div className={`mt-4 flex items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-[11.5px] ${manualOverrides ? 'bg-orange-500/10 text-orange-300' : 'bg-white/[0.03] text-zinc-400'}`}>
+            <span>{manualOverrides ? `${manualOverrides} ajuste(s) manual(is) de cor ativo(s).` : 'Nenhum ajuste manual: tudo automático e combinando.'}</span>
+            {manualOverrides > 0 && (
+              <button type="button" onClick={resetToAuto} className="shrink-0 rounded-lg bg-orange-500/20 px-2.5 py-1 font-bold text-orange-200 hover:bg-orange-500/30">Voltar ao automático</button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAdvancedColors(v => !v)}
+            className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-3 text-left text-[11.5px] font-bold text-zinc-300 hover:border-white/25"
+          >
+            {showAdvancedColors ? '▲ Ocultar ajustes avançados de cor' : '▼ Ajustes avançados de cor (textos, botões e apps)'}
+          </button>
+        </CollapsibleSection>
 
         {/* Tema do card */}
         <CollapsibleSection
@@ -1608,12 +1947,12 @@ export default function Perfil() {
                 key={t.id}
                 type="button"
                 onClick={() => setCardTheme(t.id)}
-                className={`p-2.5 rounded-2xl border-2 text-left transition-all ${cardTheme === t.id ? 'border-blue-500 bg-blue-500/10' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
+                className={`p-2.5 rounded-2xl border-2 text-left transition-all ${cardTheme === t.id ? 'border-neon-500 bg-white/[0.07]' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
               >
                 <div
                   className="h-10 w-full rounded-xl mb-2"
                   style={{
-                    ...getCardThemeStyle(t.id, { primary: primaryColor || '#3b82f6', secondary: secondaryColor || '#8b5cf6', light: false }),
+                    ...getCardThemeStyle(t.id, { primary: primaryColor || '#4DB5FF', secondary: secondaryColor || '#4DB5FF', light: false }),
                     ...(t.id === 'glass' ? { background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' } : {}),
                     ...(t.id === 'minimal' ? { background: 'transparent' } : {}),
                     ...(t.id === 'outline' ? { background: 'transparent' } : {}),
@@ -1639,7 +1978,7 @@ export default function Perfil() {
               <button
                 key={f.id}
                 onClick={() => setFontFamily(f.id)}
-                className={`p-3 rounded-2xl border-2 text-left transition-all ${fontFamily === f.id ? 'border-blue-500 bg-blue-500/10' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
+                className={`p-3 rounded-2xl border-2 text-left transition-all ${fontFamily === f.id ? 'border-neon-500 bg-white/[0.07]' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
                 style={{ fontFamily: f.family }}
               >
                 <p className="text-base font-bold text-white leading-none">Aa</p>
@@ -1652,33 +1991,39 @@ export default function Perfil() {
 
         {/* Custom Background */}
         <CollapsibleSection
-          title="Fundo Customizado"
-          subtitle={wallpaper ? 'Personalizado' : 'Automático (padrão da categoria)'}
+          title="Fundo"
+          defaultOpen
+          subtitle={hasImageBg ? 'Imagem' : wallpaper ? 'Cor ou degradê personalizado' : resolved.auto ? 'Automático (da sua marca)' : 'Automático (padrão da categoria)'}
           preview={
             wallpaper
               ? (wallpaper.startsWith('http') || wallpaper.startsWith('data:')
                   ? <div className="w-7 h-7 rounded-full border border-white/20 bg-cover bg-center" style={{ backgroundImage: `url(${wallpaper})` }} />
-                  : <div className={`w-7 h-7 rounded-full border border-white/20 ${wallpaper}`} />)
+                  : <div className={`w-7 h-7 rounded-full border border-white/20 ${isCssBackground(wallpaper) ? '' : wallpaper}`} style={isCssBackground(wallpaper) ? { background: sanitizeCssBackground(wallpaper) || undefined } : undefined} />)
               : <div className="w-7 h-7 rounded-full border border-white/20 bg-zinc-800" />
           }
         >
+          {wallpaper && (
+            <button type="button" onClick={() => changeWallpaper('')} className="mb-3 text-[11px] font-bold text-neon-400 hover:text-neon-300">↺ Usar o fundo automático</button>
+          )}
           <div className="flex gap-1 bg-white/[0.03] p-1 rounded-xl mb-3 border border-white/5">
-            {(['gradient', 'solid', 'imagem'] as const).map(t => (
+            {(['gradient', 'solid', 'custom', 'imagem'] as const).map(t => (
               <button
                 key={t}
                 onClick={() => setWallpaperTab(t)}
                 className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-all ${wallpaperTab === t ? 'bg-white/10 text-white' : 'text-zinc-600 hover:text-zinc-400'}`}
               >
-                {t === 'gradient' ? 'Gradientes' : t === 'solid' ? 'Cores Sólidas' : 'Imagem'}
+                {t === 'gradient' ? 'Gradientes' : t === 'solid' ? 'Cores' : t === 'custom' ? 'Personalizar' : 'Imagem'}
               </button>
             ))}
           </div>
 
-          {wallpaperTab === 'imagem' ? (
+          {wallpaperTab === 'custom' ? (
+            <BackgroundStudio value={wallpaper || resolved.wallpaper} onChange={changeWallpaper} suggestions={brandColors} />
+          ) : wallpaperTab === 'imagem' ? (
             <div>
               <button
                 onClick={() => openImageEditor('__wallpaperImage')}
-                className="relative group w-full h-32 rounded-2xl bg-white/[0.03] border-2 border-dashed border-white/10 flex flex-col items-center justify-center overflow-hidden hover:border-blue-500/50 transition-all"
+                className="relative group w-full h-32 rounded-2xl bg-white/[0.03] border-2 border-dashed border-white/10 flex flex-col items-center justify-center overflow-hidden hover:border-neon-500/50 transition-all"
               >
                 {wallpaper && (wallpaper.startsWith('http') || wallpaper.startsWith('data:'))
                   ? (<><img src={wallpaper} className="w-full h-full object-cover" /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-6 w-6 text-white" /></div></>)
@@ -1686,24 +2031,24 @@ export default function Perfil() {
                 }
               </button>
               {wallpaper && (wallpaper.startsWith('http') || wallpaper.startsWith('data:')) && (
-                <button onClick={() => setWallpaper('')} className="mt-1.5 text-[11px] text-red-400 hover:text-red-300 transition-colors">Remover imagem de fundo</button>
+                <button onClick={() => changeWallpaper('')} className="mt-1.5 text-[11px] text-red-400 hover:text-red-300 transition-colors">Remover imagem de fundo</button>
               )}
             </div>
           ) : (
             <div className="grid grid-cols-5 gap-1.5">
               <button
-                onClick={() => setWallpaper('')}
-                className={`aspect-square rounded-xl flex items-center justify-center bg-zinc-900 border-2 transition-all ${!wallpaper ? 'border-blue-500' : 'border-white/5 hover:border-white/15'}`}
+                onClick={() => changeWallpaper('')}
+                className={`aspect-square rounded-xl flex items-center justify-center bg-zinc-900 border-2 transition-all ${!wallpaper ? 'border-neon-500' : 'border-white/5 hover:border-white/15'}`}
               >
                 <span className="text-[8px] text-zinc-500 font-bold">Auto</span>
               </button>
-              {(wallpaperTab === 'gradient' ? GRADIENTS : SOLID_COLORS).map(w => (
+              {(wallpaperTab === 'gradient' ? GRADIENTS : [...SOLID_COLORS, ...EXTRA_SOLID_HEX]).map(w => (
                 <button
                   key={w.id}
-                  onClick={() => setWallpaper(w.value)}
-                  className={`aspect-square rounded-xl overflow-hidden border-2 relative transition-all ${wallpaper === w.value ? 'border-blue-500 scale-[1.05]' : 'border-white/5 hover:border-white/15'}`}
+                  onClick={() => changeWallpaper(w.value)}
+                  className={`aspect-square rounded-xl overflow-hidden border-2 relative transition-all ${wallpaper === w.value ? 'border-neon-500 scale-[1.05]' : 'border-white/5 hover:border-white/15'}`}
                 >
-                  <div className={`absolute inset-0 ${w.value}`} />
+                  <div className={`absolute inset-0 ${isCssBackground(w.value) ? '' : w.value}`} style={isCssBackground(w.value) ? { background: w.value } : undefined} />
                   {wallpaper === w.value && (
                     <div className="absolute inset-0 flex items-center justify-center">
                       <Check className="h-3.5 w-3.5 text-white drop-shadow" />
@@ -1716,9 +2061,10 @@ export default function Perfil() {
         </CollapsibleSection>
 
         {/* Colors */}
+        {showAdvancedColors && (
         <CollapsibleSection
           title="Cores & Textos"
-          subtitle="Cor principal, secundária, nome, bio e texto"
+          subtitle="Avançado: nome, bio, textos e títulos"
           preview={
             <div className="flex -space-x-1.5">
               <div className="w-6 h-6 rounded-full border-2 border-[#141416]" style={{ backgroundColor: primaryColor }} />
@@ -1726,29 +2072,15 @@ export default function Perfil() {
             </div>
           }
         >
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Cor Principal">
-              <div className="flex items-center gap-2 bg-white/[0.03] border border-white/8 rounded-xl p-2.5">
-                <div className="w-8 h-8 rounded-lg border border-white/10 shrink-0" style={{ backgroundColor: primaryColor }} />
-                <input type="color" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)} className="flex-1 h-8 rounded-lg cursor-pointer bg-transparent border-0 outline-none" />
-              </div>
-            </FormField>
-            <FormField label="Cor Secundária">
-              <div className="flex items-center gap-2 bg-white/[0.03] border border-white/8 rounded-xl p-2.5">
-                <div className="w-8 h-8 rounded-lg border border-white/10 shrink-0" style={{ backgroundColor: secondaryColor }} />
-                <input type="color" value={secondaryColor} onChange={e => setSecondaryColor(e.target.value)} className="flex-1 h-8 rounded-lg cursor-pointer bg-transparent border-0 outline-none" />
-              </div>
-            </FormField>
-          </div>
-
           <div className="space-y-5 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
             <p className="text-xs font-bold text-white -mb-1">🎨 Cores do Texto</p>
-            <ColorField label="Cor do Nome" value={nameColor} onChange={setNameColor} hint="Aplica-se ao nome / nome da empresa exibido no topo do perfil." />
-            <ColorField label="Cor da Bio" value={bioColor} onChange={setBioColor} hint="Aplica-se à bio curta e à descrição abaixo do nome." />
-            <ColorField label="Cor do Texto Principal" value={mainTextColor} onChange={setMainTextColor} hint="Aplica-se aos textos de contato, mais informações e depoimentos." />
-            <ColorField label="Cor dos Títulos de Seção" value={labelColor} onChange={setLabelColor} hint='Aplica-se apenas aos títulos das seções (ex.: "Telefone", "Redes & Contato", "Mais Informações"), separado da cor dos valores preenchidos.' />
+            <ColorField label="Cor do Nome" against={bgAgainst} autoPreview={autoTextHex} suggestions={brandColors} value={nameColor} onChange={setNameColor} hint="Aplica-se ao nome / nome da empresa exibido no topo do perfil." />
+            <ColorField label="Cor da Bio" against={bgAgainst} autoPreview={autoTextHex} suggestions={brandColors} value={bioColor} onChange={setBioColor} hint="Aplica-se à bio curta e à descrição abaixo do nome." />
+            <ColorField label="Cor do Texto Principal" against={bgAgainst} autoPreview={autoTextHex} suggestions={brandColors} value={mainTextColor} onChange={setMainTextColor} hint="Aplica-se aos textos de contato, mais informações e depoimentos." />
+            <ColorField label="Cor dos Títulos de Seção" against={bgAgainst} autoPreview={autoTextHex} suggestions={brandColors} value={labelColor} onChange={setLabelColor} hint='Aplica-se apenas aos títulos das seções (ex.: "Telefone", "Redes & Contato", "Mais Informações"), separado da cor dos valores preenchidos.' />
           </div>
         </CollapsibleSection>
+        )}
 
         {/* Opacity & Blur */}
         <CollapsibleSection
@@ -1761,14 +2093,14 @@ export default function Perfil() {
                 <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Opacidade do Fundo dos Cartões</p>
                 <span className="text-[11px] text-zinc-400 font-mono">{opacity}%</span>
               </div>
-              <input type="range" min={10} max={100} value={opacity} onChange={e => setOpacity(Number(e.target.value))} className="w-full accent-blue-500" />
+              <input type="range" min={10} max={100} value={opacity} onChange={e => setOpacity(Number(e.target.value))} className="w-full accent-neon-500" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
                 <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Desfoque do Fundo</p>
                 <span className="text-[11px] text-zinc-400 font-mono">{blurAmount}px</span>
               </div>
-              <input type="range" min={0} max={40} value={blurAmount} onChange={e => setBlurAmount(Number(e.target.value))} className="w-full accent-blue-500" />
+              <input type="range" min={0} max={40} value={blurAmount} onChange={e => setBlurAmount(Number(e.target.value))} className="w-full accent-neon-500" />
             </div>
           </div>
         </CollapsibleSection>
@@ -1786,7 +2118,7 @@ export default function Perfil() {
                 <button
                   key={b.id}
                   onClick={() => setButtonStyle(b.id)}
-                  className={`p-2.5 border-2 transition-all ${b.id} ${buttonStyle === b.id ? 'border-blue-500 bg-blue-500/10' : 'border-white/5 bg-white/[0.02] hover:border-white/10'}`}
+                  className={`p-2.5 border-2 transition-all ${b.id} ${buttonStyle === b.id ? 'border-neon-500 bg-white/[0.07]' : 'border-white/5 bg-white/[0.02] hover:border-white/10'}`}
                 >
                   <div className={`h-3 w-full bg-white/20 ${b.id} mb-1`} />
                   <p className="text-[8px] text-zinc-500 font-bold">{b.label}</p>
@@ -1797,8 +2129,12 @@ export default function Perfil() {
 
           <div className="space-y-5 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
             <p className="text-xs font-bold text-white -mb-1">🔘 Cores dos Botões &amp; Apps</p>
-            <ColorField label="Cor dos Botões" value={buttonColor} onChange={setButtonColor} autoLabel="Usar Cor Principal" hint="Aplica-se aos botões de ação (salvar contato, catálogo, avaliações etc). Se não escolher, usa a Cor Principal." />
-            <ColorField label="Cor dos Apps" value={appsColor} onChange={setAppsColor} hint="Aplica-se aos ícones de redes sociais (grade de aplicativos) do perfil." />
+            <ColorField label="Cor dos Botões" value={buttonColor} onChange={setButtonColor} autoLabel="Automática (combina com o tema)" against={bgAgainst} minContrast={3} autoPreview={resolved.theme?.buttonColor || primaryColor} suggestions={brandColors} hint="Aplica-se aos botões de ação (salvar contato, catálogo, avaliações etc). Se não escolher, usa a Cor Principal." />
+            <ColorField label="Cor dos Apps" value={appsColor} onChange={setAppsColor} suggestions={brandColors} hint="Aplica-se aos ícones de redes sociais (grade de aplicativos) do perfil." />
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
+              <span className="text-[11px] leading-snug text-zinc-400">Texto do botão: automático, sempre legível sobre a cor escolhida.</span>
+              <span className="shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-bold" style={{ backgroundColor: buttonBaseHex, color: readableText(buttonBaseHex) }}>Salvar contato</span>
+            </div>
           </div>
         </CollapsibleSection>
 
@@ -1812,7 +2148,7 @@ export default function Perfil() {
               <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Arredondamento</p>
               <span className="text-[11px] text-zinc-400 font-mono">{borderRadius}px</span>
             </div>
-            <input type="range" min={0} max={40} value={borderRadius} onChange={e => setBorderRadius(Number(e.target.value))} className="w-full accent-blue-500" />
+            <input type="range" min={0} max={40} value={borderRadius} onChange={e => setBorderRadius(Number(e.target.value))} className="w-full accent-neon-500" />
           </div>
 
           <div className="p-4 bg-white/[0.02] border border-white/5 rounded-2xl flex items-center justify-between">
@@ -1821,8 +2157,8 @@ export default function Perfil() {
               <p className="text-[10px] text-zinc-600">Grade ou listagem vertical</p>
             </div>
             <div className="flex gap-0.5 bg-white/5 p-0.5 rounded-lg border border-white/5">
-              <button onClick={() => setLinkStyle('grid')} className={`px-3 py-1 rounded-md text-[10px] font-bold transition-all ${linkStyle === 'grid' ? 'bg-blue-600 text-white' : 'text-zinc-600 hover:text-zinc-400'}`}>Grade</button>
-              <button onClick={() => setLinkStyle('list')} className={`px-3 py-1 rounded-md text-[10px] font-bold transition-all ${linkStyle === 'list' ? 'bg-blue-600 text-white' : 'text-zinc-600 hover:text-zinc-400'}`}>Lista</button>
+              <button onClick={() => setLinkStyle('grid')} className={`px-3 py-1 rounded-md text-[10px] font-bold transition-all ${linkStyle === 'grid' ? 'bg-neon-600 text-white' : 'text-zinc-600 hover:text-zinc-400'}`}>Grade</button>
+              <button onClick={() => setLinkStyle('list')} className={`px-3 py-1 rounded-md text-[10px] font-bold transition-all ${linkStyle === 'list' ? 'bg-neon-600 text-white' : 'text-zinc-600 hover:text-zinc-400'}`}>Lista</button>
             </div>
           </div>
         </CollapsibleSection>
@@ -1832,7 +2168,7 @@ export default function Perfil() {
           title="Botão Salvar Contato"
           subtitle={vcardNome || vcardTelefone ? 'Personalizado' : 'Usando dados padrão do perfil'}
         >
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-500/[0.07] to-blue-500/[0.02] border border-blue-500/15 shadow-sm shadow-blue-500/5">
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
             <p className="text-xs font-bold text-white mb-0.5">📇 Dados do Cartão de Contato</p>
             <p className="text-[11px] text-zinc-500">
               Preencha aqui o que deve ir no arquivo .vcf gerado quando o visitante toca em "Salvar Contato".
@@ -1877,86 +2213,138 @@ export default function Perfil() {
     );
     if (sid === 'social') return (
       <div className="space-y-3">
+        <IconStudioPanel
+          studio={studio}
+          onChange={setStudio}
+          linkStyle={linkStyle}
+          onLinkStyleChange={setLinkStyle}
+          filledKeys={filledSocialKeys}
+          labels={socialLabels}
+          primary={primaryColor}
+          secondary={secondaryColor}
+          light={studioLight}
+        />
+
         <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/[0.07] to-emerald-500/[0.02] border border-emerald-500/15 shadow-sm shadow-emerald-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">🔗 Redes Sociais</p>
-          <p className="text-[11px] text-zinc-500">Cole o link ou username de cada rede.</p>
+          <p className="text-xs font-bold text-white mb-0.5">⚡ Contato rápido</p>
+          <p className="text-[11px] text-zinc-500">Ligar, e-mail, SMS, blog, loja, agenda… vira um ícone — o visitante toca e pronto, sem ver o link.</p>
         </div>
-        {SOCIAL_NETWORKS.map(s => (
-          <FormField key={s.id} label={s.label}>
-            <div className="relative">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2">
-                <BrandIcon name={s.id} className="h-4 w-4" />
-              </div>
-              <input
-                type="text"
-                value={form[s.id] || ''}
-                onChange={e => setField(s.id, e.target.value)}
-                placeholder={`Link ou @ do ${s.label}`}
-                className={`${inputCls} pl-9`}
-              />
-            </div>
-          </FormField>
+        {EXTRA_NETWORKS.map(n => (
+          <SocialRow
+            key={n.id}
+            id={n.id}
+            label={n.label}
+            placeholder={n.placeholder}
+            value={form[n.id] || ''}
+            onValue={v => setField(n.id, v)}
+            look={studio.redes[n.id]}
+            onLook={patch => setNetLook(n.id, patch)}
+            studio={studio}
+            primary={primaryColor}
+            secondary={secondaryColor}
+            light={studioLight}
+            inputCls={inputCls}
+          />
+        ))}
+
+        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
+          <p className="text-xs font-bold text-white mb-0.5">🔗 Redes Sociais</p>
+          <p className="text-[11px] text-zinc-500">Cole o link ou @ de cada rede. Toque em <span className="text-zinc-300">⚙</span> para trocar ícone, cor, fundo, estilo e nome.</p>
+        </div>
+        {SOCIAL_NETWORKS.filter(n => !EXTRA_BY_ID[n.id]).map(s => (
+          <SocialRow
+            key={s.id}
+            id={s.id}
+            label={s.label}
+            placeholder={`Link ou @ do ${s.label}`}
+            value={form[s.id] || ''}
+            onValue={v => setField(s.id, v)}
+            look={studio.redes[s.id]}
+            onLook={patch => setNetLook(s.id, patch)}
+            studio={studio}
+            primary={primaryColor}
+            secondary={secondaryColor}
+            light={studioLight}
+            inputCls={inputCls}
+          />
         ))}
         {FREE_LINK_CATEGORIES.includes(cat) && (
           <div className="pt-2 space-y-3">
-            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-violet-500/[0.09] to-violet-500/[0.02] border border-violet-500/20">
+            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15">
               <p className="text-xs font-bold text-white mb-0.5">✨ Links livres</p>
               <p className="text-[11px] text-zinc-500">
-                Adicione quantos links quiser (até {MAX_FREE_LINKS}): agenda, portfólio, loja, cardápio, grupo, PDF, e-mail… Escolha o título, um emoji e, se quiser, destaque como botão cheio.
+                Adicione quantos links quiser (até {MAX_FREE_LINKS}): agenda, portfólio, loja, cardápio, grupo, PDF, e-mail… Escolha o título, o ícone (toque nele para personalizar cor, fundo e estilo) e, se quiser, destaque como botão cheio.
               </p>
             </div>
 
-            {linksLivres.map((l, i) => (
-              <div key={l.id} className="p-3 rounded-2xl bg-white/[0.03] border border-white/8 space-y-2.5">
-                <div className="flex items-center gap-2">
+            {linksLivres.map((l, i) => {
+              const open = openLinkId === l.id;
+              return (
+                <div key={l.id} className="p-3 rounded-2xl bg-white/[0.03] border border-white/8 space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOpenLinkId(open ? null : l.id)}
+                      aria-expanded={open}
+                      aria-label="Personalizar ícone do link"
+                      className={`shrink-0 rounded-xl border p-1.5 transition-all ${open ? 'border-neon-500/60' : 'border-white/10 hover:border-white/25'}`}
+                      style={{ background: studioLight ? '#f4f4f5' : '#0b0b0f' }}
+                    >
+                      <StudioTile look={resolveLook(studio, l.look)} primary={primaryColor} secondary={secondaryColor} light={studioLight} size="sm" boxPx={38} iconPx={19} legacyEmoji={l.icone} />
+                    </button>
+                    <input
+                      type="text"
+                      value={l.titulo}
+                      onChange={e => updateFreeLink(l.id, { titulo: e.target.value })}
+                      placeholder="Título (ex.: Agende uma conversa)"
+                      maxLength={60}
+                      className={inputCls}
+                    />
+                  </div>
                   <input
                     type="text"
-                    value={l.icone || ''}
-                    onChange={e => updateFreeLink(l.id, { icone: e.target.value })}
-                    placeholder="🔗"
-                    maxLength={4}
-                    aria-label="Emoji do link"
-                    className={`${inputCls} !w-14 !px-0 text-center shrink-0`}
-                  />
-                  <input
-                    type="text"
-                    value={l.titulo}
-                    onChange={e => updateFreeLink(l.id, { titulo: e.target.value })}
-                    placeholder="Título (ex.: Agende uma conversa)"
-                    maxLength={60}
+                    inputMode="url"
+                    value={l.url}
+                    onChange={e => updateFreeLink(l.id, { url: e.target.value })}
+                    placeholder="https://… ou e-mail ou telefone"
                     className={inputCls}
                   />
-                </div>
-                <input
-                  type="text"
-                  inputMode="url"
-                  value={l.url}
-                  onChange={e => updateFreeLink(l.id, { url: e.target.value })}
-                  placeholder="https://… ou e-mail ou telefone"
-                  className={inputCls}
-                />
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => updateFreeLink(l.id, { destaque: !l.destaque })}
-                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${l.destaque ? 'bg-blue-600 border-blue-500 text-white' : 'border-white/10 text-zinc-400 hover:text-white'}`}
-                  >
-                    {l.destaque ? '★ Botão em destaque' : '☆ Destacar'}
-                  </button>
-                  <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => moveFreeLink(l.id, -1)} disabled={i === 0} aria-label="Subir" className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => moveFreeLink(l.id, 1)} disabled={i === linksLivres.length - 1} aria-label="Descer" className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => removeFreeLink(l.id)} aria-label="Remover link" className="p-2 rounded-lg text-red-400 hover:bg-red-500/10"><Trash2 className="h-4 w-4" /></button>
+                  {open && (
+                    <IconLookEditor
+                      look={l.look || {}}
+                      onChange={patch => updateFreeLink(l.id, { look: { ...(l.look || {}), ...patch } })}
+                      onReset={() => updateFreeLink(l.id, { look: undefined, icone: '' })}
+                      studio={studio}
+                      primary={primaryColor}
+                      secondary={secondaryColor}
+                      light={studioLight}
+                      showButton={!!l.destaque}
+                      legacyEmoji={l.icone}
+                    />
+                  )}
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateFreeLink(l.id, { destaque: !l.destaque })}
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${l.destaque ? 'bg-neon-600 border-neon-500 text-white' : 'border-white/10 text-zinc-400 hover:text-white'}`}
+                    >
+                      {l.destaque ? '★ Botão em destaque' : '☆ Destacar'}
+                    </button>
+                    <div className="flex items-center gap-1">
+                      <button type="button" onClick={() => moveFreeLink(l.id, -1)} disabled={i === 0} aria-label="Subir" className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => moveFreeLink(l.id, 1)} disabled={i === linksLivres.length - 1} aria-label="Descer" className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => removeFreeLink(l.id)} aria-label="Remover link" className="p-2 rounded-lg text-red-400 hover:bg-red-500/10"><Trash2 className="h-4 w-4" /></button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             <button
               type="button"
               onClick={addFreeLink}
               disabled={linksLivres.length >= MAX_FREE_LINKS}
-              className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-violet-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-40"
+              className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-40"
             >
               <Plus className="h-4 w-4" /> Adicionar link
             </button>
@@ -2003,28 +2391,28 @@ export default function Perfil() {
     /* MIDIA */
     if (sid === 'midia') return (
       <div className="space-y-4">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/[0.07] to-amber-500/[0.02] border border-amber-500/15 shadow-sm shadow-amber-500/5">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-orange-500/[0.07] to-orange-500/[0.02] border border-orange-500/15 shadow-sm shadow-orange-500/5">
           <p className="text-xs font-bold text-white mb-0.5">🖼 Galeria de Mídia</p>
           <p className="text-[11px] text-zinc-500">
             {cat === 'BUSINESS'
-              ? 'Fotos e vídeos dos seus produtos/ambiente. No perfil de negócios este bloco aparece maior e você pode adicionar uma descrição para cada item.'
-              : 'Fotos e vídeos exibidos no perfil.'}
+              ? 'Fotos e vídeos dos seus produtos/ambiente. Este slide fica parado: o cliente desliza com o dedo. Você pode descrever cada item.'
+              : 'Slide principal de fotos e vídeos. Fica parado: o cliente desliza com o dedo.'}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => openImageEditor('__galeria')}
-            className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-blue-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
+            className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
           >
             <ImageIcon className="h-6 w-6 text-zinc-600" />
             <span className="text-xs text-zinc-500 font-bold">+ Foto</span>
           </button>
           <button
-            onClick={addVideoMedia}
-            className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-blue-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
+            onClick={() => setVideoSheet('main')}
+            className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
           >
-            <span className="text-2xl">▶</span>
-            <span className="text-xs text-zinc-500 font-bold">+ Vídeo URL</span>
+            <Film className="h-6 w-6 text-zinc-600" />
+            <span className="text-xs text-zinc-500 font-bold">+ Vídeo</span>
           </button>
         </div>
         {mediaItems.length === 0 && (
@@ -2033,40 +2421,54 @@ export default function Perfil() {
             <p className="text-xs">Nenhuma mídia adicionada</p>
           </div>
         )}
-        <div className="space-y-3">
-          {mediaItems.map((m, i) => (
-            <div key={m.id} className="flex gap-3 p-2.5 rounded-2xl bg-white/[0.02] border border-white/5">
-              <div className="relative w-24 aspect-[4/3] rounded-xl overflow-hidden bg-zinc-900 shrink-0 group">
-                {m.type === 'image' && <img src={m.url} className="w-full h-full object-cover" />}
-                {m.type === 'video' && <div className="w-full h-full flex items-center justify-center text-zinc-500 text-xs">▶ Vídeo</div>}
-                <button
-                  onClick={() => setMediaItems(prev => prev.filter(x => x.id !== m.id))}
-                  aria-label="Remover foto"
-                  className="absolute top-1 right-1 h-6 w-6 bg-black/70 rounded-full flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-red-500/80 active:scale-90"
-                >
-                  <X className="h-3.5 w-3.5 text-white" />
-                </button>
-                <div className="absolute bottom-1 left-1 text-[9px] text-white/40 font-bold">{i + 1}</div>
-              </div>
-              <input
-                value={m.caption || ''}
-                onChange={e => setMediaItems(prev => prev.map(x => x.id === m.id ? { ...x, caption: e.target.value } : x))}
-                placeholder={cat === 'BUSINESS' ? 'Descrição do produto/serviço (opcional)' : 'Legenda (opcional)'}
-                className={`${inputCls} flex-1 self-center`}
-              />
-            </div>
-          ))}
+        <MediaListEditor
+          items={mediaItems}
+          onChange={setMediaItems}
+          captionPlaceholder={cat === 'BUSINESS' ? 'Descrição do produto/serviço (opcional)' : 'Legenda (opcional)'}
+        />
+
+        {/* Galeria grande, em bloco separado */}
+        <div className="pt-5 mt-2 border-t border-white/5 space-y-4">
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15">
+            <p className="text-xs font-bold text-white mb-0.5">🎞 Galeria em Destaque</p>
+            <p className="text-[11px] text-zinc-500">Cartões grandes (retrato 4:5) em um bloco só dela, com fotos e vídeos. Em Organizar você escolhe onde ela aparece.</p>
+          </div>
+          <FormField label="Título do bloco" hint="Deixe vazio para usar “Galeria”.">
+            <input value={vitrineTitulo} onChange={e => setVitrineTitulo(e.target.value)} maxLength={40} placeholder="Galeria" className={inputCls} />
+          </FormField>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => openImageEditor('__vitrine')}
+              className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
+            >
+              <ImageIcon className="h-6 w-6 text-zinc-600" />
+              <span className="text-xs text-zinc-500 font-bold">+ Foto</span>
+            </button>
+            <button
+              onClick={() => setVideoSheet('vitrine')}
+              className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
+            >
+              <Film className="h-6 w-6 text-zinc-600" />
+              <span className="text-xs text-zinc-500 font-bold">+ Vídeo</span>
+            </button>
+          </div>
+          <MediaListEditor
+            items={mediaVitrine}
+            onChange={setMediaVitrine}
+            captionPlaceholder="Legenda (opcional)"
+            thumbAspect="aspect-[4/5]"
+          />
         </div>
 
         {cat === 'BUSINESS' && (
           <div className="pt-5 mt-2 border-t border-white/5 space-y-4">
-            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-500/[0.07] to-blue-500/[0.02] border border-blue-500/15 shadow-sm shadow-blue-500/5">
+            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
               <p className="text-xs font-bold text-white mb-0.5">🏢 Galeria — Sobre a Empresa</p>
               <p className="text-[11px] text-zinc-500">Fotos extras (ambiente, equipe, bastidores) exibidas em grade dentro do bloco "Sobre a Empresa", no perfil público.</p>
             </div>
             <button
               onClick={() => openImageEditor('__galeria2')}
-              className="w-full p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-blue-500/40 bg-white/[0.02] flex items-center justify-center gap-2 transition-all active:scale-95"
+              className="w-full p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               <ImageIcon className="h-5 w-5 text-zinc-600" />
               <span className="text-xs text-zinc-500 font-bold">+ Adicionar Foto</span>
@@ -2103,7 +2505,7 @@ export default function Perfil() {
     /* NOVIDADES (Destaques / Promoções / Notícias — só BUSINESS) */
     if (sid === 'novidades') return (
       <div className="space-y-8">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/[0.07] to-amber-500/[0.02] border border-amber-500/15 shadow-sm shadow-amber-500/5">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-orange-500/[0.07] to-orange-500/[0.02] border border-orange-500/15 shadow-sm shadow-orange-500/5">
           <p className="text-xs font-bold text-white mb-0.5">✨ Destaques do Negócio</p>
           <p className="text-[11px] text-zinc-500">Cartões grandes e clicáveis, em carrossel, para chamar atenção para atrações, promoções e novidades. Aparecem no perfil público como blocos que você pode reordenar em "Organizar".</p>
         </div>
@@ -2111,7 +2513,7 @@ export default function Perfil() {
         {/* ATRAÇÕES / DESTAQUES */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-amber-400" />
+            <Sparkles className="h-4 w-4 text-orange-400" />
             <p className="text-xs font-bold text-white">Atrações / Destaques</p>
           </div>
           <p className="text-[11px] text-zinc-500 -mt-1">Ex.: novo espaço, serviço-carro-chefe, diferencial da empresa.</p>
@@ -2133,7 +2535,7 @@ export default function Perfil() {
                   <div className="flex gap-3">
                     <button
                       onClick={() => openImageEditor(`__atracaoImg__${a.id}`)}
-                      className="relative shrink-0 w-20 aspect-[4/5] rounded-xl overflow-hidden bg-white/[0.03] border-2 border-dashed border-white/10 hover:border-blue-500/40 flex items-center justify-center transition-all active:scale-95"
+                      className="relative shrink-0 w-20 aspect-[4/5] rounded-xl overflow-hidden bg-white/[0.03] border-2 border-dashed border-white/10 hover:border-neon-500/40 flex items-center justify-center transition-all active:scale-95"
                     >
                       {a.imagem ? <img src={a.imagem} className="w-full h-full object-cover" /> : <ImageIcon className="h-5 w-5 text-zinc-600" />}
                     </button>
@@ -2156,7 +2558,7 @@ export default function Perfil() {
 
           <button
             onClick={addAtracao}
-            className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-blue-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
           >
             <Sparkles className="h-4 w-4" /> Adicionar Destaque
           </button>
@@ -2165,7 +2567,7 @@ export default function Perfil() {
         {/* PROMOÇÕES */}
         <div className="space-y-3 pt-6 border-t border-white/5">
           <div className="flex items-center gap-2">
-            <Megaphone className="h-4 w-4 text-amber-400" />
+            <Megaphone className="h-4 w-4 text-orange-400" />
             <p className="text-xs font-bold text-white">Promoções</p>
           </div>
           <p className="text-[11px] text-zinc-500 -mt-1">Ofertas com preço De/Por e validade, ótimo para gerar conversão.</p>
@@ -2187,7 +2589,7 @@ export default function Perfil() {
                   <div className="flex gap-3">
                     <button
                       onClick={() => openImageEditor(`__promocaoImg__${p.id}`)}
-                      className="relative shrink-0 w-24 aspect-video rounded-xl overflow-hidden bg-white/[0.03] border-2 border-dashed border-white/10 hover:border-blue-500/40 flex items-center justify-center transition-all active:scale-95"
+                      className="relative shrink-0 w-24 aspect-video rounded-xl overflow-hidden bg-white/[0.03] border-2 border-dashed border-white/10 hover:border-neon-500/40 flex items-center justify-center transition-all active:scale-95"
                     >
                       {p.imagem ? <img src={p.imagem} className="w-full h-full object-cover" /> : <ImageIcon className="h-5 w-5 text-zinc-600" />}
                     </button>
@@ -2215,7 +2617,7 @@ export default function Perfil() {
 
           <button
             onClick={addPromocao}
-            className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-blue-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
           >
             <Megaphone className="h-4 w-4" /> Adicionar Promoção
           </button>
@@ -2224,7 +2626,7 @@ export default function Perfil() {
         {/* NOTÍCIAS */}
         <div className="space-y-3 pt-6 border-t border-white/5">
           <div className="flex items-center gap-2">
-            <Newspaper className="h-4 w-4 text-amber-400" />
+            <Newspaper className="h-4 w-4 text-orange-400" />
             <p className="text-xs font-bold text-white">Notícias / Novidades</p>
           </div>
           <p className="text-[11px] text-zinc-500 -mt-1">Atualizações da empresa: lançamentos, eventos, conquistas.</p>
@@ -2246,7 +2648,7 @@ export default function Perfil() {
                   <div className="flex gap-3">
                     <button
                       onClick={() => openImageEditor(`__noticiaImg__${n.id}`)}
-                      className="relative shrink-0 w-20 aspect-[4/3] rounded-xl overflow-hidden bg-white/[0.03] border-2 border-dashed border-white/10 hover:border-blue-500/40 flex items-center justify-center transition-all active:scale-95"
+                      className="relative shrink-0 w-20 aspect-[4/3] rounded-xl overflow-hidden bg-white/[0.03] border-2 border-dashed border-white/10 hover:border-neon-500/40 flex items-center justify-center transition-all active:scale-95"
                     >
                       {n.imagem ? <img src={n.imagem} className="w-full h-full object-cover" /> : <ImageIcon className="h-5 w-5 text-zinc-600" />}
                     </button>
@@ -2269,7 +2671,7 @@ export default function Perfil() {
 
           <button
             onClick={addNoticia}
-            className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-blue-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
           >
             <Newspaper className="h-4 w-4" /> Adicionar Notícia
           </button>
@@ -2280,7 +2682,7 @@ export default function Perfil() {
     /* DEPOIMENTOS */
     if (sid === 'depoimentos') return (
       <div className="space-y-4">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/[0.07] to-amber-500/[0.02] border border-amber-500/15 shadow-sm shadow-amber-500/5">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-orange-500/[0.07] to-orange-500/[0.02] border border-orange-500/15 shadow-sm shadow-orange-500/5">
           <p className="text-xs font-bold text-white mb-0.5">💬 O que dizem de nós</p>
           <p className="text-[11px] text-zinc-500">Adicione avaliações e depoimentos de clientes. Aparecem como cartões no perfil público.</p>
         </div>
@@ -2299,7 +2701,7 @@ export default function Perfil() {
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map(n => (
                     <button key={n} onClick={() => updateDepoimento(t.id, { estrelas: n })}>
-                      <Star className={`h-4 w-4 ${(t.estrelas || 0) >= n ? 'text-amber-400 fill-amber-400' : 'text-zinc-700'}`} />
+                      <Star className={`h-4 w-4 ${(t.estrelas || 0) >= n ? 'text-orange-400 fill-orange-400' : 'text-zinc-700'}`} />
                     </button>
                   ))}
                 </div>
@@ -2308,7 +2710,7 @@ export default function Perfil() {
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <label className="relative w-12 h-12 rounded-full overflow-hidden bg-white/5 border border-white/10 flex items-center justify-center shrink-0 cursor-pointer hover:border-blue-500/40 transition-colors">
+                <label className="relative w-12 h-12 rounded-full overflow-hidden bg-white/5 border border-white/10 flex items-center justify-center shrink-0 cursor-pointer hover:border-neon-500/40 transition-colors">
                   {t.foto ? (
                     <img src={t.foto} alt="" className="w-full h-full object-cover" />
                   ) : (
@@ -2342,7 +2744,7 @@ export default function Perfil() {
 
         <button
           onClick={addDepoimento}
-          className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-blue-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
+          className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
         >
           <Quote className="h-4 w-4" /> Adicionar Depoimento
         </button>
@@ -2352,7 +2754,7 @@ export default function Perfil() {
     /* ORGANIZAR (grid arrastável, estilo Apple) */
     if (sid === 'organizar') return (
       <div className="space-y-3">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-500/[0.07] to-blue-500/[0.02] border border-blue-500/15 shadow-sm shadow-blue-500/5">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
           <p className="text-xs font-bold text-white mb-0.5">🧩 Organize seu perfil</p>
           <p className="text-[11px] text-zinc-500">Arraste os blocos para reordenar e use o interruptor para mostrar ou ocultar cada seção. A foto, nome e bio ficam sempre no topo.</p>
         </div>
@@ -2365,7 +2767,7 @@ export default function Perfil() {
               <button
                 key={opt.id}
                 onClick={() => setLayout(opt.id)}
-                className={`p-3 rounded-2xl border-2 text-left transition-all ${layout === opt.id ? 'border-blue-500 bg-blue-500/10' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
+                className={`p-3 rounded-2xl border-2 text-left transition-all ${layout === opt.id ? 'border-neon-500 bg-white/[0.07]' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
               >
                 <p className="text-xs font-bold text-white">{opt.label}</p>
                 <p className="text-[10px] text-zinc-500 mt-0.5">{opt.desc}</p>
@@ -2395,14 +2797,14 @@ export default function Perfil() {
               </div>
               <span className="text-sm font-bold text-white flex-1 min-w-0 truncate">{def.label}</span>
               <div className="flex shrink-0">
-                <button type="button" onClick={() => moveBlock(id, -1)} aria-label={`Mover ${def.label} para cima`} className="h-11 w-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]">
+                <button type="button" onClick={() => moveBlock(id, -1)} aria-label={`Mover ${def.label} para cima`} className="h-11 w-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF]">
                   <ChevronUp className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => moveBlock(id, 1)} aria-label={`Mover ${def.label} para baixo`} className="h-11 w-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]">
+                <button type="button" onClick={() => moveBlock(id, 1)} aria-label={`Mover ${def.label} para baixo`} className="h-11 w-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF]">
                   <ChevronDown className="h-4 w-4" />
                 </button>
               </div>
-              <button role="switch" aria-checked={!isHidden} aria-label={`Mostrar ${def.label} no perfil`} onClick={() => toggleBlockHidden(id)} className={`relative w-11 h-6 rounded-full transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] ${isHidden ? 'bg-zinc-700' : 'bg-blue-500'}`}>
+              <button role="switch" aria-checked={!isHidden} aria-label={`Mostrar ${def.label} no perfil`} onClick={() => toggleBlockHidden(id)} className={`relative w-11 h-6 rounded-full transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF] ${isHidden ? 'bg-zinc-700' : 'bg-neon-500'}`}>
                 <div className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${isHidden ? 'translate-x-1' : 'translate-x-6'}`} />
               </button>
             </div>
@@ -2411,28 +2813,52 @@ export default function Perfil() {
 
         {/* Campos individuais — mostrar/ocultar cada informação preenchida, para qualquer categoria */}
         {(() => {
-          const alwaysCore = new Set(['nome', 'nomeEmpresa', 'foto', 'capa', 'bio', 'cargo']);
-          const individualFields = fields.filter(f => !alwaysCore.has(f.key) && form[f.key]);
-          if (individualFields.length === 0) return null;
+          // Só foto e capa ficam de fora: todo o resto (inclusive nome, cargo, empresa e redes) pode ser ocultado.
+          const skipKeys = new Set(['foto', 'capa', 'emailContato']);
+          const socialLabel = (id: string) => SOCIAL_NETWORKS.find(n => n.id === id)?.label || id;
+          const seen = new Set<string>();
+          const all: { key: string; label: string }[] = [];
+          const push = (key: string, label: string) => {
+            if (seen.has(key) || skipKeys.has(key) || !form[key]) return;
+            seen.add(key); all.push({ key, label });
+          };
+          fields.forEach(f => push(f.key, f.label));
+          SOCIAL_NETWORKS.forEach(n => push(n.id, n.label));
+          if (all.length === 0) return null;
+
+          const headKeys = cat === 'BUSINESS' ? ['nomeEmpresa', 'nome', 'cargo'] : ['nome', 'cargo', 'nomeEmpresa'];
+          const contactKeys = new Set(['telefone', 'email', 'site', 'endereco', 'whatsapp', 'chavePix', ...SOCIAL_NETWORKS.map(n => n.id)]);
+          const groups = [
+            { title: 'Cabeçalho do perfil', items: headKeys.map(k => all.find(x => x.key === k)).filter(Boolean) as { key: string; label: string }[] },
+            { title: 'Contato e redes', items: all.filter(x => contactKeys.has(x.key) && !headKeys.includes(x.key)) },
+            { title: 'Demais informações', items: all.filter(x => !contactKeys.has(x.key) && !headKeys.includes(x.key)) },
+          ].filter(g => g.items.length > 0);
+
           return (
             <div className="mt-2">
               <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">Campos Individuais · {catLabel}</p>
-              <p className="text-[11px] text-zinc-600 mb-2.5">Oculte campos específicos preenchidos sem precisar apagar o conteúdo — útil para manter dados privados guardados, mas fora do perfil público.</p>
-              <div className="space-y-2">
-                {individualFields.map(f => {
-                  const isHidden = hiddenFields.includes(f.key);
-                  return (
-                    <div
-                      key={f.key}
-                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${isHidden ? 'bg-transparent border-white/5 opacity-40' : 'bg-white/[0.03] border-white/8'}`}
-                    >
-                      <span className="text-xs font-bold text-white flex-1 min-w-0 truncate">{f.label}</span>
-                      <button onClick={() => toggleFieldHidden(f.key)} className={`relative w-10 h-5.5 rounded-full transition-colors shrink-0 ${isHidden ? 'bg-zinc-700' : 'bg-blue-500'}`}>
-                        <div className={`absolute top-1 h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${isHidden ? 'translate-x-1' : 'translate-x-5'}`} />
-                      </button>
+              <p className="text-[11px] text-zinc-600 mb-3">Desligue o interruptor para tirar um campo do perfil público sem apagar o conteúdo. A prévia ao lado atualiza na hora — lembre de salvar.</p>
+              <div className="space-y-4">
+                {groups.map(g => (
+                  <div key={g.title}>
+                    <p className="text-[10px] font-semibold text-zinc-400 mb-1.5 px-1">{g.title}</p>
+                    <div className="rounded-2xl border border-white/8 bg-white/[0.03] divide-y divide-white/5 overflow-hidden">
+                      {g.items.map(f => {
+                        const isHidden = hiddenFields.includes(f.key);
+                        return (
+                          <div key={f.key} className="flex items-center gap-3 px-4 py-3 min-h-[52px]">
+                            <div className={`min-w-0 flex-1 transition-opacity ${isHidden ? 'opacity-40' : ''}`}>
+                              <p className="text-xs font-bold text-white truncate">{f.label}</p>
+                              <p className="text-[11px] text-zinc-500 truncate">{String(form[f.key]).slice(0, 48)}</p>
+                            </div>
+                            <span className="text-[10px] font-semibold text-zinc-500 shrink-0">{isHidden ? 'Oculto' : 'Visível'}</span>
+                            <Toggle value={!isHidden} onChange={() => toggleFieldHidden(f.key)} />
+                          </div>
+                        );
+                      })}
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             </div>
           );
@@ -2473,7 +2899,7 @@ export default function Perfil() {
                     value={form[f.key] || ''}
                     onChange={e => setField(f.key, e.target.value)}
                     placeholder={fieldData?.placeholder || ''}
-                    className={inputCls.replace('focus:ring-blue-500/40', 'focus:ring-red-500/40').replace('focus:border-blue-500/30', 'focus:border-red-500/30')}
+                    className={inputCls.replace('focus:ring-neon-500/40', 'focus:ring-red-500/40').replace('focus:border-neon-500/30', 'focus:border-red-500/30')}
                   />
                 </FormField>
               );
@@ -2507,18 +2933,18 @@ export default function Perfil() {
       onClick={() => updateVisibility(product.id, v.id as any)}
       className={`w-full p-3.5 rounded-2xl border-2 text-left flex items-center gap-3 transition-all ${
         visibility === v.id
-          ? 'border-blue-500 bg-blue-500/8'
+          ? 'border-neon-500 bg-neon-500/8'
           : 'border-white/5 bg-white/[0.02] hover:border-white/10'
       }`}
     >
       <div
         className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-          visibility === v.id ? 'bg-blue-500/20' : 'bg-white/5'
+          visibility === v.id ? 'bg-white/[0.07]' : 'bg-white/5'
         }`}
       >
         <v.icon
           className={`h-4 w-4 ${
-            visibility === v.id ? 'text-blue-400' : 'text-zinc-600'
+            visibility === v.id ? 'text-neon-400' : 'text-zinc-600'
           }`}
         />
       </div>
@@ -2529,7 +2955,7 @@ export default function Perfil() {
       </div>
 
       {visibility === v.id && (
-        <CheckCircle2 className="h-4 w-4 text-blue-400 shrink-0" />
+        <CheckCircle2 className="h-4 w-4 text-zinc-300 shrink-0" />
       )}
     </button>
   ))}
@@ -2539,7 +2965,7 @@ export default function Perfil() {
           <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">URL Pública</p>
           <div className="flex items-center gap-2 bg-white/5 rounded-xl px-3 py-2.5 border border-white/5">
             <Globe className="h-3.5 w-3.5 text-zinc-600 shrink-0" />
-            <span className="text-xs text-blue-400 font-mono flex-1 truncate">airnext.com.br/u/{product.slug || '...'}</span>
+            <span className="text-xs text-neon-400 font-mono flex-1 truncate">airnext.com.br/u/{product.slug || '...'}</span>
             <button
               onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/u/${product.slug}`); toast.show('Link copiado!', 'success'); }}
               className="text-[10px] text-zinc-500 hover:text-white transition-colors font-bold shrink-0"
@@ -2558,7 +2984,7 @@ export default function Perfil() {
               <p className="text-[11px] text-zinc-600 mt-0.5">Compartilhe ou imprima</p>
               <button
                 onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/u/${product.slug}`); toast.show('Link copiado!', 'success'); }}
-                className="mt-2 flex items-center gap-1.5 text-[11px] text-blue-400 hover:text-blue-300 font-bold transition-colors"
+                className="mt-2 flex items-center gap-1.5 text-[11px] text-neon-400 hover:text-neon-300 font-bold transition-colors"
               >
                 <Download className="h-3 w-3" /> Copiar Link
               </button>
@@ -2570,7 +2996,7 @@ export default function Perfil() {
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="w-full bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 disabled:opacity-50 text-white py-4 rounded-2xl text-sm font-black flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-lg shadow-blue-500/20"
+          className="w-full bg-gradient-to-r from-neon-600 to-neon-600 hover:from-neon-500 hover:to-neon-500 disabled:opacity-50 text-black py-4 rounded-2xl text-sm font-black flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-lg shadow-neon-500/20"
         >
           {isSaving ? <><Loader2 className="h-4 w-4 animate-spin" /> Salvando...</> : <><Save className="h-4 w-4" /> Salvar &amp; Publicar</>}
         </button>
@@ -2585,14 +3011,28 @@ export default function Perfil() {
       {/* Image Editor */}
       {imageEditorOpen && (
         <ImageUploadEditor
-          initialImage={imageEditorKey === '__wallpaperImage' ? (wallpaper.startsWith('http') || wallpaper.startsWith('data:') ? wallpaper : '') : (['__galeria', '__galeria2', '__pixQr', '__wifiQr'].includes(imageEditorKey) || imageEditorKey.startsWith('__atracaoImg__') || imageEditorKey.startsWith('__promocaoImg__') || imageEditorKey.startsWith('__noticiaImg__') ? '' : form[imageEditorKey] || '')}
+          initialImage={imageEditorKey === '__wallpaperImage' ? (wallpaper.startsWith('http') || wallpaper.startsWith('data:') ? wallpaper : '') : (['__galeria', '__galeria2', '__vitrine', '__pixQr', '__wifiQr'].includes(imageEditorKey) || imageEditorKey.startsWith('__atracaoImg__') || imageEditorKey.startsWith('__promocaoImg__') || imageEditorKey.startsWith('__noticiaImg__') || imageEditorKey.startsWith('__catalogoImg__') || imageEditorKey.startsWith('__catalogoFoto__') ? '' : form[imageEditorKey] || '')}
           onUploaded={handleImageSave}
           onCancel={() => setImageEditorOpen(false)}
+          outputLongEdge={imageEditorKey === '__wallpaperImage' ? 2400 : undefined}
+          outputQuality={imageEditorKey === '__wallpaperImage' ? 0.9 : undefined}
           aspect={getImageEditorConfig(imageEditorKey).aspect}
           title={getImageEditorConfig(imageEditorKey).title}
           helperText={getImageEditorConfig(imageEditorKey).helperText}
         />
       )}
+
+      <VideoAddSheet
+        open={videoSheet !== null}
+        userId={user?.id || ''}
+        onClose={() => setVideoSheet(null)}
+        onAdd={({ url, poster }) => {
+          const item: ProfileMediaItem = { id: `v${Date.now()}`, type: 'video', url, ...(poster ? { poster } : {}) };
+          if (videoSheet === 'vitrine') setMediaVitrine(prev => [...prev, item]);
+          else setMediaItems(prev => [...prev, item]);
+          toast.show('Vídeo adicionado! Lembre de salvar.', 'success');
+        }}
+      />
 
       {/* ── MOBILE HEADER ── */}
       <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-white/5 bg-surface/95 backdrop-blur-xl sticky top-0 z-40 shrink-0">
@@ -2605,8 +3045,8 @@ export default function Perfil() {
         </div>
         <div className="flex items-center gap-1">
           {saveState === 'saved' && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
-          {saveState === 'saving' && <Loader2 className="h-4 w-4 text-blue-400 animate-spin" />}
-          <button onClick={handleSave} disabled={isSaving} className="bg-blue-600 disabled:opacity-50 text-white px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition-all">
+          {saveState === 'saving' && <Loader2 className="h-4 w-4 text-zinc-300 animate-spin" />}
+          <button onClick={handleSave} disabled={isSaving} className="bg-neon-600 disabled:opacity-50 text-white px-3.5 py-3 rounded-full text-sm font-bold flex items-center gap-1 transition-all min-h-[48px]">
             <Save className="h-3 w-3" />
           </button>
         </div>
@@ -2627,11 +3067,11 @@ export default function Perfil() {
           </div>
           <div className="flex items-center gap-3">
             {saveState === 'saved' && <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Salvo</span>}
-            {saveState === 'saving' && <span className="text-xs text-blue-400 font-semibold flex items-center gap-1"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Salvando</span>}
+            {saveState === 'saving' && <span className="text-xs text-neon-400 font-semibold flex items-center gap-1"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Salvando</span>}
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="group relative overflow-hidden bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 disabled:opacity-50 text-white px-5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-lg shadow-blue-600/25"
+              className="group relative overflow-hidden bg-gradient-to-r from-neon-600 to-neon-600 hover:from-neon-500 hover:to-neon-500 disabled:opacity-50 text-black px-5 py-3 rounded-full text-sm font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-lg shadow-neon-600/25 min-h-[48px]"
             >
               <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
               <span className="relative flex items-center gap-1.5"><Save className="h-3.5 w-3.5" /> Salvar</span>
@@ -2651,7 +3091,7 @@ export default function Perfil() {
                   key={s.id}
                   onClick={() => setStep(i)}
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[10px] font-bold whitespace-nowrap transition-all duration-200 shrink-0 ${
-                    isActive ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-md shadow-blue-600/25 scale-[1.03]' :
+                    isActive ? 'bg-gradient-to-r from-neon-600 to-neon-600 text-black shadow-md shadow-neon-600/25 scale-[1.03]' :
                     isDone ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/15' :
                     'text-zinc-600 hover:text-zinc-300 hover:bg-white/5'
                   }`}
@@ -2684,12 +3124,12 @@ export default function Perfil() {
                 key={i}
                 onClick={() => setStep(i)}
                 className="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
-                style={{ width: step === i ? 20 : 6, backgroundColor: step === i ? '#3b82f6' : 'rgba(255,255,255,0.15)' }}
+                style={{ width: step === i ? 20 : 6, backgroundColor: step === i ? '#4DB5FF' : 'rgba(255,255,255,0.15)' }}
               />
             ))}
           </div>
           {isLastStep
-            ? <button onClick={handleSave} disabled={isSaving} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-xs font-bold text-white disabled:opacity-50 transition-all active:scale-95 shadow-md shadow-blue-600/20">
+            ? <button onClick={handleSave} disabled={isSaving} className="flex items-center gap-1.5 px-4 py-3 rounded-xl bg-gradient-to-r from-neon-600 to-neon-600 hover:from-neon-500 hover:to-neon-500 text-sm font-bold text-black disabled:opacity-50 transition-all active:scale-95 shadow-md shadow-neon-600/20 min-h-[48px]">
                 {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Publicar
               </button>
             : <button onClick={() => setStep(s => Math.min(activeSteps.length - 1, s + 1))} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/8 text-xs font-bold text-white transition-all">
@@ -2703,8 +3143,8 @@ export default function Perfil() {
       <div className={`${mobileMode === 'edit' ? 'hidden' : 'flex'} lg:flex flex-1 items-center justify-center bg-zinc-950 p-4 sm:p-8 overflow-y-auto min-h-0 relative`}>
         {/* Ambient glow */}
         <div className="absolute inset-0 opacity-30 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-blue-600/20 blur-3xl" />
-          <div className="absolute top-1/3 left-1/3 w-56 h-56 rounded-full bg-violet-600/10 blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-neon-600/20 blur-3xl" />
+          <div className="absolute top-1/3 left-1/3 w-56 h-56 rounded-full bg-neon-600/10 blur-3xl" />
         </div>
 
         <div className="relative flex flex-col items-center gap-5 z-10">
@@ -2724,10 +3164,13 @@ export default function Perfil() {
             </div>
             <div className="h-full overflow-y-auto hide-scrollbar pt-9">
               <PhonePreview
+              catalogoPro={catalogoPro}
                 form={form}
                 theme={theme}
                 mediaItems={mediaItems}
                 mediaItems2={mediaItems2}
+                mediaVitrine={mediaVitrine}
+                vitrineTitulo={vitrineTitulo}
                 depoimentos={depoimentos}
                 atracoes={atracoes}
                 promocoes={promocoes}
@@ -2736,15 +3179,16 @@ export default function Perfil() {
                 pixQrImage={pixQrImage}
                 blockOrder={blockOrder}
                 hiddenBlocks={hiddenBlocks}
+                hiddenFields={hiddenFields}
                 primaryColor={primaryColor}
                 secondaryColor={secondaryColor}
                 borderRadius={borderRadius}
                 buttonStyle={buttonStyle}
-                wallpaper={wallpaper}
+                wallpaper={resolved.wallpaper}
                 nameColor={nameColor}
                 bioColor={bioColor}
-                buttonColor={buttonColor}
-                appsColor={appsColor}
+                buttonColor={resolved.buttonColor}
+                appsColor={resolved.appsColor}
                 fontFamily={fontFamily}
                 linkStyle={linkStyle}
                 cardTheme={cardTheme}

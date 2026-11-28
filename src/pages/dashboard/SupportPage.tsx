@@ -95,7 +95,7 @@ export default function SupportPage() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-600" />
         <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-          className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-sm"
+          className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-neon-500/50 text-sm"
           placeholder="Buscar dúvida..." />
       </div>
       <div className="space-y-2">
@@ -106,8 +106,8 @@ export default function SupportPage() {
             <div key={i} className="glass rounded-xl overflow-hidden">
               <button onClick={() => setOpenIdx(isOpen ? null : i)}
                 className="w-full flex items-center gap-3 p-4 text-left hover:bg-white/[0.02] transition-colors">
-                <div className="h-8 w-8 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0">
-                  <Icon className="h-4 w-4 text-blue-400" />
+                <div className="h-8 w-8 rounded-lg bg-white/[0.07] flex items-center justify-center shrink-0">
+                  <Icon className="h-4 w-4 text-zinc-300" />
                 </div>
                 <span className="flex-1 text-sm font-medium text-white">{f.q}</span>
                 {isOpen ? <ChevronUp className="h-4 w-4 text-zinc-500 shrink-0" /> : <ChevronDown className="h-4 w-4 text-zinc-600 shrink-0" />}
@@ -161,17 +161,17 @@ export default function SupportPage() {
         <h1 className="text-lg font-bold text-white">Enviar Sugestão</h1>
       </div>
       <div className="glass rounded-2xl p-5 space-y-4">
-        <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl">
-          <p className="text-xs text-blue-300">Sua opinião nos ajuda a melhorar o produto. Obrigado por contribuir!</p>
+        <div className="p-3 bg-white/[0.07] border border-white/15 rounded-xl">
+          <p className="text-xs text-neon-300">Sua opinião nos ajuda a melhorar o produto. Obrigado por contribuir!</p>
         </div>
         <div>
           <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5 block">Sua sugestão *</label>
           <textarea value={suggestionText} onChange={e => setSuggestionText(e.target.value)}
             placeholder="Descreva sua ideia ou melhoria..."
-            className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-blue-500/40 resize-none min-h-[120px]" />
+            className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-neon-500/40 resize-none min-h-[120px]" />
         </div>
         <button onClick={handleSendSuggestion} disabled={sending || !suggestionText.trim()}
-          className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all">
+          className="w-full bg-neon-600 hover:bg-neon-500 disabled:opacity-50 text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all">
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Enviar Sugestão
         </button>
       </div>
@@ -276,24 +276,24 @@ export default function SupportPage() {
 
       {/* Vídeo: como ativar */}
       <button onClick={() => nav('/suporte?video=ativar')}
-        className="glass rounded-2xl p-5 flex items-center gap-4 hover:bg-blue-500/10 hover:border-blue-500/20 border border-white/5 transition-all group w-full text-left">
-        <div className="h-12 w-12 rounded-2xl bg-blue-500/20 flex items-center justify-center shrink-0 group-hover:bg-blue-500/30 transition-colors">
-          <PlayCircle className="h-6 w-6 text-blue-400" />
+        className="glass rounded-2xl p-5 flex items-center gap-4 hover:bg-neon-500/10 hover:border-neon-500/20 border border-white/5 transition-all group w-full text-left">
+        <div className="h-12 w-12 rounded-2xl bg-white/[0.07] flex items-center justify-center shrink-0 group-hover:bg-neon-500/30 transition-colors">
+          <PlayCircle className="h-6 w-6 text-zinc-300" />
         </div>
         <div className="flex-1">
           <p className="font-bold text-white text-sm">Vídeo: como ativar seu AirNext</p>
           <p className="text-xs text-zinc-500 mt-0.5">Passo a passo em 42 segundos</p>
         </div>
-        <ExternalLink className="h-4 w-4 text-zinc-600 group-hover:text-blue-400 transition-colors" />
+        <ExternalLink className="h-4 w-4 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
       </button>
 
       {/* Options grid */}
       <div className="grid grid-cols-2 gap-3">
         {[
-          { label: 'Perguntas Frequentes', icon: HelpCircle, desc: 'Respostas rápidas', color: 'text-blue-400', bg: 'bg-blue-500/10', action: () => setView('faq') },
+          { label: 'Perguntas Frequentes', icon: HelpCircle, desc: 'Respostas rápidas', color: 'text-neon-400', bg: 'bg-white/[0.07]', action: () => setView('faq') },
           { label: 'Reportar Problema', icon: AlertTriangle, desc: 'Algo não está certo', color: 'text-red-400', bg: 'bg-red-500/10', action: () => setView('report') },
-          { label: 'Enviar Sugestão', icon: Lightbulb, desc: 'Compartilhe ideias', color: 'text-amber-400', bg: 'bg-amber-500/10', action: () => setView('suggestion') },
-          { label: 'Excluir Conta', icon: Trash2, desc: 'Remover permanentemente', color: 'text-rose-400', bg: 'bg-rose-500/10', action: () => setView('delete') },
+          { label: 'Enviar Sugestão', icon: Lightbulb, desc: 'Compartilhe ideias', color: 'text-orange-400', bg: 'bg-orange-500/10', action: () => setView('suggestion') },
+          { label: 'Excluir Conta', icon: Trash2, desc: 'Remover permanentemente', color: 'text-red-400', bg: 'bg-red-500/10', action: () => setView('delete') },
         ].map(opt => (
           <button key={opt.label} onClick={opt.action}
             className="glass rounded-2xl p-4 flex flex-col gap-3 text-left hover:bg-white/[0.03] transition-all active:scale-98 border border-white/5">
@@ -311,14 +311,14 @@ export default function SupportPage() {
       {/* User info */}
       {user && (
         <div className="glass rounded-2xl p-4 flex items-center gap-3 border border-white/5">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center text-white font-black text-sm">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-neon-500 to-neon-500 flex items-center justify-center text-black font-black text-sm">
             {user.name?.[0]?.toUpperCase() || '?'}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white truncate">{user.name}</p>
             <p className="text-xs text-zinc-500 truncate">{user.email}</p>
           </div>
-          <span className="text-[9px] font-bold px-2 py-1 bg-blue-500/10 text-blue-400 rounded-full border border-blue-500/20">
+          <span className="text-[9px] font-bold px-2 py-1 bg-white/[0.07] text-neon-400 rounded-full border border-white/15">
             {user.role}
           </span>
         </div>

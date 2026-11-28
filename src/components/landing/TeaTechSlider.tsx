@@ -6,9 +6,9 @@ import { ChevronLeft, ChevronRight, Ear, HeartPulse, MessageCircle, PhoneCall, S
  * Rolagem com snap (deslizar com o dedo), setas e indicadores.
  */
 const SLIDES = [
-  { tone: 'from-[#4da3ff] to-[#0a6cf0]', icon: <Smartphone size={22} />, title: 'Um toque, sem app', text: 'O chip NFC é passivo: não tem bateria e não precisa de aplicativo. Basta aproximar um smartphone compatível para abrir o perfil na hora.' },
+  { tone: 'from-zinc-600 to-zinc-900', icon: <Smartphone size={22} />, title: 'Um toque, sem app', text: 'O chip NFC é passivo: não tem bateria e não precisa de aplicativo. Basta aproximar um smartphone compatível para abrir o perfil na hora.' },
   { tone: 'from-[#3ed6c4] to-[#12a190]', icon: <MessageCircle size={22} />, title: 'Comunicação assistida', text: 'Explique como a pessoa se comunica, o que ajuda a acalmar e o que evitar, para que quem for ajudar saiba como agir.' },
-  { tone: 'from-[#ffb340] to-[#ff7a00]', icon: <Ear size={22} />, title: 'Sensibilidades sensoriais', text: 'Registre incômodos com barulho, luz ou toque, para que as pessoas ao redor ajustem o ambiente com mais cuidado.' },
+  { tone: 'from-[#FF8A1F] to-[#ff7a00]', icon: <Ear size={22} />, title: 'Sensibilidades sensoriais', text: 'Registre incômodos com barulho, luz ou toque, para que as pessoas ao redor ajustem o ambiente com mais cuidado.' },
   { tone: 'from-[#ff6b6b] to-[#e0342f]', icon: <PhoneCall size={22} />, title: 'Contatos de emergência', text: 'Quem encontrar a pessoa em um momento de crise liga para a família ou o responsável com um único toque.' },
   { tone: 'from-[#4cd964] to-[#27ae4a]', icon: <HeartPulse size={22} />, title: 'Dados médicos vitais', text: 'Alergias, medicamentos e informações importantes ficam acessíveis, e você escolhe exatamente o que deseja mostrar.' },
   { tone: 'from-[#8e9aaf] to-[#5b6578]', icon: <SlidersHorizontal size={22} />, title: 'Você no controle', text: 'Atualize ou oculte informações quando quiser, direto no painel, sem precisar trocar o produto.' },
@@ -47,7 +47,7 @@ export default function TeaTechSlider({ isDark = false }: { isDark?: boolean }) 
     <div className={`border-t ${isDark ? 'border-white/10' : 'border-gray-100'} px-5 pb-8 pt-8 md:px-12 md:pb-12 md:pt-10`}>
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#0071e3]">Como funciona</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-ap-link">Como funciona</p>
           <h4 className={`mt-1 text-xl font-bold tracking-tight md:text-2xl ${isDark ? 'text-white' : 'text-[#1d1d1f]'}`}>A tecnologia por trás do AirNext TEA</h4>
         </div>
         <div className="hidden gap-2 sm:flex">
@@ -85,7 +85,7 @@ export default function TeaTechSlider({ isDark = false }: { isDark?: boolean }) 
             aria-selected={active === i}
             aria-label={`Ir para ${s.title}`}
             onClick={() => goTo(i)}
-            className={`h-1.5 rounded-full transition-all duration-300 ${active === i ? 'w-6 bg-[#0071e3]' : `w-1.5 ${isDark ? 'bg-white/25' : 'bg-black/20'}`}`}
+            className={`h-1.5 rounded-full transition-all duration-300 ${active === i ? 'w-6 bg-ap-btn' : `w-1.5 ${isDark ? 'bg-white/25' : 'bg-black/20'}`}`}
           />
         ))}
       </div>

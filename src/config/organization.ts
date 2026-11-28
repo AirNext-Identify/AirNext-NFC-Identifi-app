@@ -4,7 +4,7 @@
  * Todos os dados vêm de LEGAL_CONFIG: nada é inventado aqui.
  */
 import { LEGAL_CONFIG } from './legal';
-import { SITE_DESCRIPTION, SITE_NAME, absoluteUrl } from './seo';
+import { SITE_DESCRIPTION, SITE_NAME, SERVICE_AREAS, absoluteUrl } from './seo';
 
 export function buildOrganizationJsonLd() {
   const a = LEGAL_CONFIG.addressDetails;
@@ -16,19 +16,23 @@ export function buildOrganizationJsonLd() {
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    '@type': ['Organization', 'LocalBusiness'],
     '@id': absoluteUrl('/') + '#org',
     name: SITE_NAME,
     legalName: LEGAL_CONFIG.legalName,
     url: absoluteUrl('/'),
-    logo: absoluteUrl('/favicon.png'),
+    logo: absoluteUrl('/favicon-512x512.png?v=4'),
     description: SITE_DESCRIPTION,
     slogan: LEGAL_CONFIG.tagline,
     email: LEGAL_CONFIG.supportEmail,
     telephone: LEGAL_CONFIG.phoneE164,
     address,
     ...(LEGAL_CONFIG.cnpj ? { taxID: LEGAL_CONFIG.cnpj } : {}),
-    areaServed: { '@type': 'Country', name: 'Brasil' },
+    areaServed: [
+      ...SERVICE_AREAS.map((name) => ({ '@type': 'City', name })),
+      { '@type': 'Country', name: 'Brasil' },
+    ],
+    knowsAbout: ['placa de avaliação NFC Google', 'cartão de visita NFC', 'tag NFC para pet', 'pulseira NFC de identificação', 'avaliações no Google'],
     knowsLanguage: 'pt-BR',
     contactPoint: [
       {

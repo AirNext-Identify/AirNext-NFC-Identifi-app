@@ -41,7 +41,7 @@ export default function ContactPage() {
           </LegalCard>
           <LegalCard title="Instagram" icon={<Camera size={18} />}>
             <a href={LEGAL_CONFIG.instagramUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
-              @airnext.com.br
+              {LEGAL_CONFIG.instagramHandle}
             </a>
           </LegalCard>
         </div>

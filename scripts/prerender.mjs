@@ -4,19 +4,19 @@ import path from 'node:path';
 
 const SITE = 'https://airnext.com.br';
 const WA = 'https://wa.me/5547996287761';
-const IG = 'https://www.instagram.com/airnext.com.br/';
+const IG = 'https://www.instagram.com/airnext.nfc/';
 const EMAIL = 'contato@airnext.com.br';
 const LOCAL = ''; // Ex.: 'Itajaí, SC' — se preenchido, aparece nas páginas de produto.
 const OUT = path.resolve('dist');
 
 const PAGES = [
   { slug: 'cartao-nfc', title: 'Cartão NFC Digital: cartão de visita com um toque | AirNext',
-    desc: 'Cartão de visita NFC AirNext: aproxime do celular e compartilhe contatos, redes sociais e WhatsApp, sem app e sem imprimir cartão novo.',
+    desc: 'Cartão de visita digital NFC com QR Code: compartilhe contato, Instagram, WhatsApp, Pix e links com um toque, sem app e sem imprimir cartão novo.',
     h1: 'Cartão NFC: seu cartão de visita digital', kind: 'Produto',
     body: [['Como funciona', 'O cartão AirNext tem um chip NFC e um QR Code. Ao aproximar do celular, a pessoa abre o seu perfil digital com contatos, redes sociais, WhatsApp e localização. Você atualiza as informações quando quiser, sem reimprimir nada.'],
-      ['Para quem é', 'Profissionais liberais, vendedores, clínicas, lojas e quem faz networking. Um único cartão substitui pilhas de cartões de papel e nunca fica desatualizado.']],
+      ['Para quem é', 'Profissionais, empresas, consultores, vendedores e empreendedores. Funciona como cartão NFC para restaurante, bar, barbearia, cafeteria, salão de beleza e clínica, com tudo integrado em um perfil digital. Um único cartão substitui pilhas de cartões de papel e nunca fica desatualizado.']],
     faq: [['O cartão NFC precisa de aplicativo?', 'Não. O visitante só aproxima o celular ou escaneia o QR Code, e o perfil abre no navegador.'], ['Posso mudar meus dados depois?', 'Sim. O perfil é editável a qualquer momento pelo painel, e o cartão continua o mesmo.']],
-    links: ['tag-nfc-pet', 'blog/como-funciona-cartao-nfc'] },
+    links: ['o-que-e-nfc', 'tag-nfc-pet', 'blog/como-funciona-cartao-nfc'] },
   { slug: 'tag-nfc-pet', title: 'Pet NFC AirNext: tag NFC para pet na coleira | AirNext',
     desc: 'Tag NFC para pet AirNext: quem encontrar seu animal aproxima o celular e vê seu contato na hora. Sem bateria e sem aplicativo.',
     h1: 'Tag NFC para pet: seu animal de volta para casa', kind: 'Produto',
@@ -44,14 +44,14 @@ const PAGES = [
     body: [['O que é NFC', 'NFC (Near Field Communication) é uma tecnologia de comunicação por aproximação, a mesma do pagamento por aproximação. Um chip passivo guarda um endereço (link) e não precisa de bateria.'],
       ['O que acontece ao encostar', 'O celular emite um campo de curta distância que alimenta o chip e lê o link gravado nele. O navegador abre esse link, que no AirNext é o seu perfil digital.'],
       ['Compatibilidade', 'A maioria dos smartphones modernos, Android e iPhone, lê NFC. Para quem não tem, o QR Code do produto abre o mesmo perfil.']],
-    links: ['cartao-nfc', 'blog/nfc-ou-qr-code'] },
+    links: ['o-que-e-nfc', 'cartao-nfc', 'blog/nfc-ou-qr-code'] },
   { slug: 'blog/nfc-ou-qr-code', title: 'NFC ou QR Code: qual escolher? | AirNext',
     desc: 'NFC ou QR Code? Veja as diferenças, vantagens de cada um e por que os produtos AirNext trazem os dois juntos.',
     h1: 'NFC ou QR Code: qual é melhor?', kind: 'Guia',
     body: [['NFC', 'Leitura por aproximação, rápida e sem abrir a câmera. Exige celular com NFC e o chip precisa estar à vista do usuário.'],
       ['QR Code', 'Funciona em qualquer celular com câmera e pode ser impresso em qualquer lugar, mas exige abrir a câmera e enquadrar o código.'],
       ['Por que os dois', 'Os produtos AirNext trazem chip NFC e QR Code juntos: quem tem NFC encosta, e quem não tem escaneia. O destino é o mesmo perfil digital.']],
-    links: ['cartao-nfc', 'blog/como-funciona-cartao-nfc'] },
+    links: ['o-que-e-nfc', 'cartao-nfc', 'blog/como-funciona-cartao-nfc'] },
   { slug: 'coleira-inteligente-airnext', title: 'Coleira Inteligente AirNext: coleira com tag NFC para pet',
     desc: 'Coleira inteligente AirNext com tag NFC e QR Code: quem encontrar seu pet aproxima o celular e vê seus contatos, sem bateria e sem aplicativo.',
     h1: 'Coleira inteligente AirNext para o seu pet', kind: 'Produto',
@@ -60,20 +60,21 @@ const PAGES = [
     faq: [['Como funciona a coleira inteligente AirNext?', 'Uma tag NFC com QR Code abre o perfil do pet quando alguém aproxima o celular ou escaneia o código.'], ['Precisa carregar a coleira?', 'Não. O chip NFC é passivo e não usa bateria.']],
     links: ['tag-nfc-pet', 'stand-nfc-airnext'] },
   { slug: 'stand-nfc-airnext', title: 'Stand AirNext: stand NFC com QR Code para balcão e mesa',
-    desc: 'Stand AirNext com NFC e QR Code: exponha seu perfil, contato ou página de avaliação e deixe o cliente acessar com um toque.',
+    desc: 'Suporte NFC e QR Code que reúne Instagram, Pix, Wi-Fi, WhatsApp, localização, cardápio e catálogo em um único ponto de acesso para o seu negócio.',
     h1: 'Stand AirNext: seu perfil digital sempre à vista', kind: 'Produto',
-    body: [['Para que serve o stand', 'O stand fica no balcão ou na mesa com chip NFC e QR Code. O cliente aproxima o celular e abre seu perfil, WhatsApp, redes sociais ou a página que você definir.'],
-      ['Onde usar', 'Lojas, clínicas, restaurantes, salões e eventos, em qualquer lugar onde você queira ser encontrado com um toque.']],
+    body: [['Para que serve o stand', 'O stand NFC fica no balcão ou na mesa com chip NFC e QR Code. O cliente aproxima o celular ou escaneia o código e encontra Instagram, Pix, Wi-Fi, WhatsApp, localização, cardápio digital e catálogo sem procurar vários links.'],
+      ['Onde usar', 'Suporte NFC para restaurante, bar e cafeteria, além de hotéis, clínicas, lojas, recepções e eventos, em qualquer lugar onde você queira ser encontrado com um toque.']],
     faq: [['O stand AirNext tem NFC e QR Code?', 'Sim. Os produtos AirNext trazem chip NFC e QR Code juntos.'], ['Posso mudar o destino depois?', 'Sim. O perfil é editável pelo painel, e o stand continua o mesmo.']],
-    links: ['placa-google-avaliacao-nfc', 'cartao-nfc'] },
+    links: ['o-que-e-nfc', 'placa-google-avaliacao-nfc', 'cartao-nfc'] },
   { slug: 'sobre-a-airnext', title: 'AirNext: o que é, produtos e contato',
     desc: 'AirNext cria cartões, coleira inteligente, pet NFC, stand, pulseiras e placas NFC com QR Code ligados a perfis digitais. Conheça e fale com a gente.',
     h1: 'AirNext: conectando o físico ao digital', kind: 'Guia',
     body: [['Quem é a AirNext', 'A AirNext transforma objetos do dia a dia em perfis digitais com NFC e QR Code: cartões de visita, coleira inteligente para pets, stand, pulseiras e placas de avaliação.'],
-      ['Contato', `Fale pelo WhatsApp, por e-mail em ${EMAIL} ou pelo Instagram @airnext.com.br.`]],
+      ['Contato', `Fale pelo WhatsApp, por e-mail em ${EMAIL} ou pelo Instagram @airnext.nfc.`]],
     links: ['cartao-nfc', 'coleira-inteligente-airnext'] },
 ];
-const T = Object.fromEntries(PAGES.map(p => [p.slug, p.h1]));
+// 'o-que-e-nfc' é uma página React (src/pages/NfcInfoPage.tsx), não gerada aqui; entra só para os links "Leia também".
+const T = { ...Object.fromEntries(PAGES.map(p => [p.slug, p.h1])), 'o-que-e-nfc': 'O que é NFC e como essa tecnologia funciona' };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 const IMGS = {
@@ -123,12 +124,12 @@ function render(p) {
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><style>${css}</style>
 <script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>
 <header class="top"><div><a class="logo" href="/">Air<b>Next</b></a><a class="btn sm" href="${WA}">WhatsApp</a></div></header>
-<main><section class="hero"><div><span class="eyebrow">${esc(p.kind)}</span><h1>${esc(p.h1)}</h1><p class="lead">${esc(p.desc)}</p><div class="acts"><a class="btn" href="${WA}">Falar no WhatsApp</a><a class="btn alt" href="/#produtos">Ver produtos</a></div></div>${visual}</section>
+<main><section class="hero"><div><span class="eyebrow">${esc(p.kind)}</span><h1>${esc(p.h1)}</h1><p class="lead">${esc(p.desc)}</p><div class="acts"><a class="btn" href="${WA}">Falar no WhatsApp</a><a class="btn alt" href="/loja">Ver coleção completa</a></div></div>${visual}</section>
 <div class="grid">${p.body.map(([h, t]) => `<article class="card"><h2>${esc(h)}</h2><p>${esc(t)}</p></article>`).join('')}</div>${gallery}
 ${p.faq ? '<h2 class="s">Perguntas frequentes</h2>' + p.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('') : ''}
 ${loc}<section class="cta"><h2>Fale com a AirNext</h2><p>Tire dúvidas e peça o seu em poucos minutos.</p><a class="btn" href="${WA}">Chamar no WhatsApp</a></section>
 <h2 class="s">Leia também</h2><div class="rel">${p.links.map(l => `<a href="/${l}/">${THUMB[l] ? img(THUMB[l], 'loading="lazy" decoding="async"') : ''}${esc(T[l])}<span>Ler agora</span></a>`).join('')}</div></main>
-<footer>© AirNext — Cartões, coleira inteligente, pet NFC, stand e pulseiras NFC. <a href="/">Página inicial</a> · <a href="mailto:${EMAIL}">${EMAIL}</a> · <a href="${IG}">Instagram @airnext.com.br</a></footer>
+<footer>© AirNext — Cartões, coleira inteligente, pet NFC, stand e pulseiras NFC. <a href="/">Página inicial</a> · <a href="mailto:${EMAIL}">${EMAIL}</a> · <a href="${IG}">Instagram @airnext.nfc</a></footer>
 <div class="sticky"><a class="btn" href="${WA}">Falar no WhatsApp</a></div></body></html>`;
 }
 
@@ -139,6 +140,6 @@ for (const p of PAGES) {
 }
 const smPath = path.join(OUT, 'sitemap.xml');
 let sm = fs.readFileSync(smPath, 'utf8');
-const entries = PAGES.map(p => `  <url>\n    <loc>${SITE}/${p.slug}/</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${p.kind === 'Produto' ? '0.8' : '0.6'}</priority>\n  </url>\n`).join('');
+const entries = PAGES.map(p => `  <url>\n    <loc>${SITE}/${p.slug}/</loc>\n    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${p.kind === 'Produto' ? '0.8' : '0.6'}</priority>\n  </url>\n`).join('');
 fs.writeFileSync(smPath, sm.replace('</urlset>', entries + '</urlset>'));
 console.log(`prerender: ${PAGES.length} páginas geradas`);

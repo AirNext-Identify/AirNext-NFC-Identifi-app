@@ -111,7 +111,7 @@ export function MoveProductModal({ product, lots, customers, onClose, onMove }: 
               </optgroup>
             )}
           </select>
-          {lots.length < 2 && <p className="mt-1 text-xs text-amber-400">Só existe um lote. Crie outro em Lotes para poder mover.</p>}
+          {lots.length < 2 && <p className="mt-1 text-xs text-orange-400">Só existe um lote. Crie outro em Lotes para poder mover.</p>}
         </div>
 
         <div>
@@ -140,14 +140,14 @@ export function MoveProductModal({ product, lots, customers, onClose, onMove }: 
               placeholder="https://g.page/r/…/review"
               className={cn(fieldCls, 'mt-1')}
             />
-            {url.trim() && !urlOk && <p className="mt-1 text-xs text-amber-400">{GOOGLE_URL_HELP}</p>}
+            {url.trim() && !urlOk && <p className="mt-1 text-xs text-orange-400">{GOOGLE_URL_HELP}</p>}
             {!url.trim() && <p className="mt-1 text-xs text-zinc-500">Plaquinha Google com cliente precisa de um destino para o QR redirecionar.</p>}
           </div>
         )}
 
         {canChooseIdentity && (
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-zinc-800 p-3 hover:bg-zinc-800/40">
-            <input type="checkbox" checked={newIdentity} onChange={(e) => setNewIdentity(e.target.checked)} className="mt-0.5 h-4 w-4 accent-blue-500" />
+            <input type="checkbox" checked={newIdentity} onChange={(e) => setNewIdentity(e.target.checked)} className="mt-0.5 h-4 w-4 accent-neon-500" />
             <span className="text-sm text-zinc-300">
               Gerar novo QR Code e novo código no formato do lote de destino
               <span className="mt-0.5 block text-xs text-zinc-500">
@@ -174,14 +174,14 @@ export function MoveProductModal({ product, lots, customers, onClose, onMove }: 
             </>
           )}
           {customerChanged && hasOwner && <li>• Será ativado em nome do cliente escolhido.</li>}
-          {customerChanged && !hasOwner && <li className="text-amber-300">• Sem cliente, o produto volta para “Disponível” e a validade é removida.</li>}
-          {canChooseIdentity && newIdentity && <li className="text-amber-300">• O código e o QR antigos deixam de funcionar.{hadChip ? ' A gravação do chip é zerada (volta para “Não programado”).' : ''}</li>}
+          {customerChanged && !hasOwner && <li className="text-orange-300">• Sem cliente, o produto volta para “Disponível” e a validade é removida.</li>}
+          {canChooseIdentity && newIdentity && <li className="text-orange-300">• O código e o QR antigos deixam de funcionar.{hadChip ? ' A gravação do chip é zerada (volta para “Não programado”).' : ''}</li>}
         </ul>
 
         {lineChanged && hasOwner && !toGoogle && isGoogleNow && (
-          <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-            <p className="text-xs text-amber-200">Este cliente já usa a plaquinha como link de avaliações. Depois de mover, ela abrirá o perfil dele (ou o onboarding, se ainda não houver perfil).</p>
+          <div className="flex items-start gap-3 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" />
+            <p className="text-xs text-orange-200">Este cliente já usa a plaquinha como link de avaliações. Depois de mover, ela abrirá o perfil dele (ou o onboarding, se ainda não houver perfil).</p>
           </div>
         )}
 
@@ -190,7 +190,7 @@ export function MoveProductModal({ product, lots, customers, onClose, onMove }: 
           <button
             onClick={submit}
             disabled={!canSave}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-600 disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-xl bg-neon-500 px-5 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:opacity-40 min-h-[48px]"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRightLeft className="h-4 w-4" />} {busy ? 'Movendo…' : 'Mover'}
           </button>

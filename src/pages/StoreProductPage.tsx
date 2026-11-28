@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, CreditCard, MessageCircle, PackageCheck, QrCode, ShieldCheck, Smartphone, Truck, Wifi,
+  ArrowRight, Check, RotateCcw, ChevronDown, ChevronLeft, ChevronRight, CreditCard, MessageCircle, PackageCheck, QrCode, ShieldCheck, Smartphone, Truck, Wifi,
 } from 'lucide-react';
 import { Seo } from '../components/Seo';
+import { productSeo, buildProductPageJsonLd } from '../config/productSeo';
 import { FORMATS, PRODUCTS } from './LandingPage';
+import { DEFECT_DAYS, HANDLING_DAYS, POLICY_PATH, RETURN_DAYS, TRANSIT_DAYS } from '../config/policy';
 import { fmtPrice } from '../lib/price';
 import { PaymentBadges } from '../store/PaymentBadges';
 import { FREE_SHIPPING_FROM, WHATSAPP, useStore } from '../store/StoreContext';
@@ -14,6 +16,7 @@ const FAQ: [string, string][] = [
   ['Existe mensalidade?', 'Não. Você paga uma vez pelo produto e edita o seu perfil quando quiser, sem custo recorrente.'],
   ['Posso mudar as informações depois?', 'Sim. O perfil é digital: você atualiza no painel e a mudança vale na hora, sem trocar o produto.'],
   ['E se o celular não tiver NFC?', 'Todo produto tem QR Code de reserva. É só escanear com a câmera.'],
+  ['Posso devolver?', `Sim. Você tem ${RETURN_DAYS} dias após o recebimento para desistir, sem custo de devolução, desde que o produto não tenha sido ativado. Itens personalizados não têm desistência depois da aprovação da arte. Detalhes na política de entrega e devoluções.`],
   ['Como funciona o pagamento?', 'Você escolhe Pix ou cartão no pedido. A nossa equipe confirma frete, prazo e pagamento com você no WhatsApp.'],
 ];
 
@@ -36,7 +39,7 @@ export default function StoreProductPage() {
       <section className="mx-auto max-w-xl px-4 py-32 text-center">
         <h1 className="text-[32px] font-bold tracking-tight">Produto não encontrado</h1>
         <p className="mt-2 text-[#6e6e73]">Ele pode ter saído da loja ou o endereço está incorreto.</p>
-        <Link to="/loja" className="mt-8 inline-flex h-12 items-center rounded-full bg-[#0071e3] px-7 text-[16px] font-semibold text-white hover:bg-[#0077ed]">Voltar para a loja</Link>
+        <Link to="/loja" className="mt-8 inline-flex h-12 items-center rounded-full px-7 text-[16px] font-semibold text-ap-btn-fg bg-ap-btn hover:bg-ap-btn-hover">Voltar para a loja</Link>
       </section>
     );
   }
@@ -50,11 +53,11 @@ export default function StoreProductPage() {
 
   return (
     <>
-      <Seo title={`${product.name} — ${product.tag}`} description={product.desc} path={`/loja/${product.id}`} />
+      <Seo title={`Comprar ${productSeo(product.id, product).title}`} description={productSeo(product.id, product).description} path={`/loja/${product.id}`} jsonLd={buildProductPageJsonLd(product.id, images[0])} />
 
       <div className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:pb-10">
         <nav className="mb-6 flex items-center gap-1.5 text-[13px] text-[#6e6e73]" aria-label="Você está em">
-          <Link to="/loja" className="hover:text-[#0066cc] hover:underline">Loja</Link><ChevronRight size={13} />
+          <Link to="/loja" className="hover:text-ap-link hover:underline">Loja</Link><ChevronRight size={13} />
           <span className="truncate text-[#1d1d1f]">{product.name}</span>
         </nav>
 
@@ -88,7 +91,7 @@ export default function StoreProductPage() {
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Formato">
                   {fmts.map((f) => (
                     <button key={f.id} type="button" role="radio" aria-checked={currentFormat === f.id} onClick={() => setFormatId(f.id)}
-                      className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-[14px] font-medium transition active:scale-95 ${currentFormat === f.id ? 'bg-white text-[#1d1d1f] ring-2 ring-[#0071e3]' : 'bg-white text-[#424245] ring-1 ring-black/15 hover:ring-black/30'}`}>
+                      className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-[14px] font-medium transition active:scale-95 ${currentFormat === f.id ? 'bg-white text-[#1d1d1f] ring-2 ring-ap-btn' : 'bg-white text-[#424245] ring-1 ring-black/15 hover:ring-black/30'}`}>
                       {f.icon}{f.label}
                     </button>
                   ))}
@@ -99,7 +102,7 @@ export default function StoreProductPage() {
             {product.combo && product.comboItems && (
               <div className="mt-6 rounded-2xl bg-[#f5f5f7] p-4">
                 <p className="mb-2 text-[14px] font-semibold">No kit</p>
-                <ul className="space-y-1.5 text-[14px] text-[#424245]">{product.comboItems.map((it) => <li key={it} className="flex items-center gap-2"><Check size={15} className="text-[#0071e3]" />{it}</li>)}</ul>
+                <ul className="space-y-1.5 text-[14px] text-[#424245]">{product.comboItems.map((it) => <li key={it} className="flex items-center gap-2"><Check size={15} className="text-ap-link" />{it}</li>)}</ul>
               </div>
             )}
 
@@ -110,9 +113,10 @@ export default function StoreProductPage() {
             </div>
 
             <ul className="mt-7 space-y-3 border-t border-black/10 pt-6 text-[14px]">
-              <li className="flex items-start gap-3"><Truck size={18} className="mt-0.5 shrink-0 text-[#0071e3]" /><span><strong>{freeShip ? 'Frete grátis neste pedido' : `Frete grátis acima de R$ ${FREE_SHIPPING_FROM}`}</strong><br /><span className="text-[#6e6e73]">Entrega para todo o Brasil. Prazo confirmado antes do pagamento.</span></span></li>
-              <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#0071e3]" /><span><strong>Sem app e sem mensalidade</strong><br /><span className="text-[#6e6e73]">Você paga uma vez e edita o perfil quando quiser.</span></span></li>
-              <li className="flex items-start gap-3"><QrCode size={18} className="mt-0.5 shrink-0 text-[#0071e3]" /><span><strong>NFC + QR Code</strong><br /><span className="text-[#6e6e73]">Se o celular não tiver NFC, o QR Code abre o mesmo perfil.</span></span></li>
+              <li className="flex items-start gap-3"><Truck size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>{freeShip ? 'Frete grátis neste pedido' : `Frete grátis acima de R$ ${FREE_SHIPPING_FROM}`}</strong><br /><span className="text-[#6e6e73]">Postagem em {HANDLING_DAYS.min} a {HANDLING_DAYS.max} dias úteis e entrega em {TRANSIT_DAYS.min} a {TRANSIT_DAYS.max} dias úteis. Abaixo do mínimo, o frete é confirmado com você antes do pagamento.</span></span></li>
+              <li className="flex items-start gap-3"><RotateCcw size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>{RETURN_DAYS} dias para desistir, sem custo</strong><br /><span className="text-[#6e6e73]">Devolução grátis e garantia de {DEFECT_DAYS} dias contra defeito. Itens personalizados têm regra própria. <Link to={POLICY_PATH} className="font-medium text-ap-link hover:underline">Ver política completa</Link></span></span></li>
+              <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>Sem app e sem mensalidade</strong><br /><span className="text-[#6e6e73]">Você paga uma vez e edita o perfil quando quiser.</span></span></li>
+              <li className="flex items-start gap-3"><QrCode size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>NFC + QR Code fixo</strong><br /><span className="text-[#6e6e73]">Os dois abrem o mesmo perfil. O QR Code tem endereço fixo; você atualiza o conteúdo online, sem trocar o produto.</span></span></li>
             </ul>
             <div className="mt-6"><p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[#86868b]">Formas de pagamento</p><PaymentBadges /></div>
           </div>
@@ -127,7 +131,7 @@ export default function StoreProductPage() {
           <div>
             <h2 className="text-[28px] font-bold tracking-tight">O que tem nele</h2>
             <ul className="mt-3 space-y-2.5">
-              {product.specs.map((s) => <li key={s} className="flex items-start gap-3 text-[15px] text-[#424245]"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0071e3]/10"><Check size={12} className="text-[#0071e3]" strokeWidth={3} /></span>{s}</li>)}
+              {product.specs.map((s) => <li key={s} className="flex items-start gap-3 text-[15px] text-[#424245]"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ap-btn/10"><Check size={12} className="text-ap-link" strokeWidth={3} /></span>{s}</li>)}
             </ul>
           </div>
         </section>
@@ -138,7 +142,7 @@ export default function StoreProductPage() {
           <ol className="mt-5 grid gap-4 md:grid-cols-3">
             {STEPS.map(({ i: Icon, t, s }, n) => (
               <li key={t} className="rounded-3xl bg-white p-6 ring-1 ring-black/[0.06]">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0071e3]/10"><Icon size={20} className="text-[#0071e3]" /></span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ap-btn/10"><Icon size={20} className="text-ap-link" /></span>
                 <p className="mt-4 text-[12px] font-semibold uppercase tracking-wider text-[#86868b]">Passo {n + 1}</p>
                 <p className="text-[18px] font-semibold">{t}</p>
                 <p className="mt-1 text-[14px] leading-relaxed text-[#6e6e73]">{s}</p>
@@ -160,7 +164,7 @@ export default function StoreProductPage() {
               </div>
             ))}
           </div>
-          <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Tenho uma dúvida sobre o ${product.name}.`)}`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-[15px] font-medium text-[#0066cc] hover:underline"><MessageCircle size={16} />Ainda tem dúvida? Fale com a gente</a>
+          <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Tenho uma dúvida sobre o ${product.name}.`)}`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-[15px] font-medium text-ap-link hover:underline"><MessageCircle size={16} />Ainda tem dúvida? Fale com a gente</a>
         </section>
 
         {/* Relacionados */}
@@ -176,7 +180,7 @@ export default function StoreProductPage() {
               </li>
             ))}
           </ul>
-          <Link to="/loja" className="mt-6 inline-flex items-center gap-1 text-[15px] font-medium text-[#0066cc] hover:underline">Ver todos os produtos <ArrowRight size={15} /></Link>
+          <Link to="/loja" className="mt-6 inline-flex items-center gap-1 text-[15px] font-medium text-ap-link hover:underline">Ver todos os produtos <ArrowRight size={15} /></Link>
         </section>
       </div>
 
@@ -204,7 +208,7 @@ function Qty({ qty, setQty, compact }: { qty: number; setQty: (n: number) => voi
 }
 
 function BuyButton({ quote, name, onBuy, compact }: { quote: boolean; name: string; onBuy: () => void; compact?: boolean }) {
-  const cls = `${compact ? 'h-10 px-6 text-[15px]' : 'h-12 flex-1 text-[16px]'} inline-flex items-center justify-center gap-2 rounded-full bg-[#0071e3] font-semibold text-white transition hover:bg-[#0077ed] active:scale-95`;
+  const cls = `${compact ? 'h-10 px-6 text-[15px]' : 'h-12 flex-1 text-[16px]'} inline-flex items-center justify-center gap-2 rounded-full font-semibold text-ap-btn-fg transition active:scale-95 bg-ap-btn hover:bg-ap-btn-hover`;
   return quote ? (
     <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Quero um orçamento do ${name}.`)}`} target="_blank" rel="noopener noreferrer" className={cls}><MessageCircle size={17} />Pedir orçamento</a>
   ) : (
@@ -237,8 +241,8 @@ function Gallery({ images, alt }: { images: string[]; alt: string }) {
         ))}
         {n > 1 && (
           <>
-            <button type="button" onClick={() => go(-1)} aria-label="Foto anterior" className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#1d1d1f] opacity-100 shadow-md backdrop-blur transition hover:bg-white active:scale-95 sm:opacity-0 sm:group-hover:opacity-100"><ChevronLeft size={20} /></button>
-            <button type="button" onClick={() => go(1)} aria-label="Próxima foto" className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#1d1d1f] opacity-100 shadow-md backdrop-blur transition hover:bg-white active:scale-95 sm:opacity-0 sm:group-hover:opacity-100"><ChevronRight size={20} /></button>
+            <button type="button" onClick={() => go(-1)} aria-label="Foto anterior" className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#1d1d1f]/90 text-lime opacity-100 shadow-md backdrop-blur transition hover:bg-black active:scale-95 sm:opacity-0 sm:group-hover:opacity-100"><ChevronLeft size={20} /></button>
+            <button type="button" onClick={() => go(1)} aria-label="Próxima foto" className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#1d1d1f]/90 text-lime opacity-100 shadow-md backdrop-blur transition hover:bg-black active:scale-95 sm:opacity-0 sm:group-hover:opacity-100"><ChevronRight size={20} /></button>
             <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden>
               {images.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-[#1d1d1f]' : 'w-1.5 bg-black/25'}`} />)}
             </div>
@@ -250,7 +254,7 @@ function Gallery({ images, alt }: { images: string[]; alt: string }) {
           {thumbs.map((src, k) => (
             <li key={src + k}>
               <button type="button" onClick={() => setI(k)} aria-label={`Ver foto ${k + 1}`} aria-current={k === i}
-                className={`h-16 w-16 overflow-hidden rounded-xl bg-[#f5f5f7] transition sm:h-20 sm:w-20 ${k === i ? 'ring-2 ring-[#0071e3]' : 'opacity-70 ring-1 ring-black/10 hover:opacity-100'}`}>
+                className={`h-16 w-16 overflow-hidden rounded-xl bg-[#f5f5f7] transition sm:h-20 sm:w-20 ${k === i ? 'ring-2 ring-ap-btn' : 'opacity-70 ring-1 ring-black/10 hover:opacity-100'}`}>
                 <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
               </button>
             </li>

@@ -14,8 +14,8 @@ Site em português do Brasil (pt-BR). Preços em reais (R$). Versão em HTML: ht
 
 | Produto | Para quem | Preço | O que é |
 |---|---|---|---|
-| [AirNext Pro](https://airnext.com.br/produto/pro) | Profissionais | R$ 89,90 | Perfil digital para profissionais, autônomos e empreendedores. |
-| [AirNext Stand](https://airnext.com.br/produto/stand) | Estabelecimentos | R$ 129,90 | Centralizador de informações para estabelecimentos. |
+| [AirNext Pro](https://airnext.com.br/produto/pro) | Profissionais | R$ 89,90 | Cartão de visita digital NFC para compartilhar contato, Instagram, WhatsApp, Pix e links profissionais. |
+| [AirNext Stand](https://airnext.com.br/produto/stand) | Estabelecimentos | R$ 129,90 | Suporte NFC e QR Code que reúne Instagram, Pix, Wi-Fi, WhatsApp, localização, cardápio e catálogo. |
 | [AirNext Pet](https://airnext.com.br/produto/pet) | Pets | R$ 79,90 | Identificação inteligente para pets. |
 | [AirNext Kids](https://airnext.com.br/produto/kids) | Crianças | R$ 99,90 | Identificação digital para crianças. |
 | [AirNext Senior](https://airnext.com.br/produto/senior) | Idosos | R$ 99,90 | Identificação para idosos. |
@@ -91,7 +91,7 @@ Sim. A AirNext oferece soluções B2B com logo, cores da marca, gravação em lo
 - WhatsApp e telefone: [+55 47 99628-7761](https://wa.me/5547996287761)
 - E-mail de suporte: contato@airnext.com.br
 - E-mail de privacidade (LGPD): airnext.oficial@gmail.com
-- Instagram: [@airnext.com.br](https://www.instagram.com/airnext.com.br/)
+- Instagram: [@airnext.nfc](https://www.instagram.com/airnext.nfc/)
 
 ## Para agentes
 

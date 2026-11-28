@@ -46,7 +46,7 @@ export function prefetchPublicProfile(slug: string): void {
   p.then((prod) => {
     if (!prod || typeof window === 'undefined') return;
     const d: any = prod.profileData || {};
-    [d.foto, d.capa].filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u)).forEach((u) => {
+    [d.foto, d.capa, d.__wallpaper].filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u)).forEach((u) => {
       const img = new Image();
       img.decoding = 'async';
       img.src = u;

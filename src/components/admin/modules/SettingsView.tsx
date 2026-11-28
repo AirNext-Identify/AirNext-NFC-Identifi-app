@@ -146,7 +146,7 @@ function ToggleRow({ label, description, defaultChecked }: { label: string; desc
       </div>
       <label className="relative inline-flex cursor-pointer items-center">
         <input type="checkbox" defaultChecked={defaultChecked} className="peer sr-only" />
-        <div className="h-6 w-11 rounded-full bg-zinc-800 transition-colors peer-checked:bg-indigo-500" />
+        <div className="h-6 w-11 rounded-full bg-zinc-800 transition-colors peer-checked:bg-neon-500" />
         <div className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5" />
       </label>
     </div>
@@ -210,7 +210,7 @@ function DomainSettingCard({ appUrl, onUpdate }: { appUrl: string; onUpdate: (ur
         <button
           onClick={handleSave}
           disabled={!isValid || !isDirty || saving}
-          className="flex items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:cursor-not-allowed disabled:opacity-50 min-h-[48px]"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           {saving ? 'Salvando...' : 'Salvar'}
@@ -228,7 +228,7 @@ function DomainSettingCard({ appUrl, onUpdate }: { appUrl: string; onUpdate: (ur
         </p>
       )}
 
-      <p className="mt-3 rounded-xl border border-yellow-500/20 bg-yellow-500/10 p-3 text-xs text-yellow-300/90">
+      <p className="mt-3 rounded-xl border border-orange-500/20 bg-orange-500/10 p-3 text-xs text-orange-300/90">
         Trocar essa URL só afeta chips gravados <strong>a partir de agora</strong>. Chips já gravados fisicamente continuam
         apontando pro domínio antigo — regrave-os no Programador NFC se precisar migrar.
       </p>

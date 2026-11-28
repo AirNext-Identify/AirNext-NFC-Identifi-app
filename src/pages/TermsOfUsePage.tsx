@@ -9,12 +9,16 @@ import { DOCUMENT_META, DOCUMENT_VERSIONS, LEGAL_CONFIG } from '../config/legal'
 
 const SECTIONS = [
   { id: 'sobre', label: 'Sobre a AirNext' },
+  { id: 'empresa-nova', label: 'Somos uma empresa nova' },
   { id: 'conta', label: 'Sua conta' },
   { id: 'perfis', label: 'Seus perfis' },
+  { id: 'qrcode', label: 'QR Codes e NFC' },
   { id: 'produtos', label: 'Produtos e serviços' },
+  { id: 'pedidos', label: 'Pedidos e agendamentos' },
   { id: 'uso', label: 'Uso aceitável' },
   { id: 'conteudo', label: 'Conteúdo do usuário' },
   { id: 'pagamentos', label: 'Compras e pagamentos' },
+  { id: 'dados-infra', label: 'Dados e hospedagem' },
   { id: 'encerramento', label: 'Suspensão e encerramento' },
   { id: 'ip', label: 'Propriedade intelectual' },
   { id: 'limitacoes', label: 'Limitações' },
@@ -60,6 +64,24 @@ export default function TermsOfUsePage() {
           </a>
           .
         </p>
+        <p>
+          A plataforma é gerida por <strong className="text-zinc-800">{LEGAL_CONFIG.dataControllerName}</strong>,{' '}
+          {LEGAL_CONFIG.dataControllerRole}.
+        </p>
+      </LegalSectionBlock>
+
+      <LegalSectionBlock
+        id="empresa-nova"
+        title="Somos uma empresa nova"
+        lead="A AirNext é uma empresa nova no mercado, e queremos que você saiba o que isso significa na prática."
+      >
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Estamos em fase de crescimento: recursos, telas, planos e regras podem mudar, ser aprimorados ou, em alguns casos, ser descontinuados.</li>
+          <li>Apesar do cuidado, podem ocorrer instabilidades, erros ou indisponibilidades temporárias. Não garantimos funcionamento ininterrupto nem livre de falhas.</li>
+          <li>Mudanças relevantes serão comunicadas por esta página, pelo painel ou pelos canais de contato, com antecedência razoável sempre que possível.</li>
+          <li>Sua opinião nos ajuda a melhorar. Dúvidas, problemas e sugestões podem ser enviados para {LEGAL_CONFIG.supportEmail}.</li>
+          <li>Não deixe como único registro, em um perfil AirNext, informações de que você não possa abrir mão. Mantenha cópia das informações importantes.</li>
+        </ul>
       </LegalSectionBlock>
 
       <LegalSectionBlock id="conta" title="Sua conta">
@@ -131,12 +153,46 @@ export default function TermsOfUsePage() {
         </p>
       </LegalSectionBlock>
 
+      <LegalSectionBlock
+        id="qrcode"
+        title="QR Codes e NFC"
+        lead="O QR Code e a tag NFC levam as pessoas ao endereço do seu perfil."
+      >
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Qualquer pessoa que ler o QR Code ou aproximar o celular da tag NFC consegue abrir o seu perfil e ver o que você marcou como público. Pense em onde e para quem você o exibe.</li>
+          <li>Você pode atualizar o conteúdo do perfil sem precisar trocar o QR Code ou a tag.</li>
+          <li>Ao imprimir, compartilhar ou publicar seu QR Code (cartões, adesivos, vitrines, redes sociais), você é responsável por esse uso. Em perfis Pet, Kids, Senior e TEA, avalie com cuidado onde o código fica visível.</li>
+          <li>A leitura depende de fatores fora do nosso controle: câmera e compatibilidade NFC do aparelho, capas metálicas, iluminação, qualidade da impressão e desgaste do material. Não garantimos a leitura em todos os dispositivos e situações.</li>
+          <li>Se perder, tiver o produto roubado ou suspeitar de uso indevido, avise-nos pelos canais oficiais para que possamos orientar a desativação ou a substituição.</li>
+          <li>É proibido usar QR Codes ou tags da AirNext para enganar pessoas, aplicar golpes (como phishing) ou direcionar para conteúdo ilegal. Podemos desativar códigos e perfis que violem estas regras.</li>
+          <li>QR Codes impressos por terceiros ou gerados fora dos nossos canais são de responsabilidade de quem os produz. Teste sempre o código antes de usá-lo.</li>
+        </ul>
+      </LegalSectionBlock>
+
       <LegalSectionBlock id="produtos" title="Produtos e serviços">
         <p>
           Produtos físicos e digitais podem ser ativados com códigos fornecidos pela AirNext. O
           dispositivo NFC/QR frequentemente funciona como acesso ao perfil online, não como banco
           completo de dados. Podemos atualizar software, URLs e funcionalidades para melhorar o
           serviço.
+        </p>
+      </LegalSectionBlock>
+
+      <LegalSectionBlock
+        id="pedidos"
+        title="Pedidos e agendamentos pelos perfis"
+        lead="Catálogos e agendamentos são ferramentas; a venda e o atendimento são do estabelecimento."
+      >
+        <p>
+          Perfis empresariais podem oferecer catálogo com pedido e agendamento de horário. Nesses casos, o
+          estabelecimento é o único responsável por preços, estoque, prazos, entrega, cobrança, atendimento e
+          confirmação de horários. A AirNext não é parte da compra nem do atendimento, não recebe pagamentos
+          dessas transações e não garante a disponibilidade informada.
+        </p>
+        <p>
+          O pedido ou agendamento é montado no perfil e enviado para o WhatsApp do estabelecimento, onde ele deve
+          ser confirmado. Para agilizar próximos pedidos, nome, telefone e endereço informados podem ficar salvos
+          apenas no navegador do próprio aparelho, e você pode apagá-los limpando os dados do navegador.
         </p>
       </LegalSectionBlock>
 
@@ -167,6 +223,27 @@ export default function TermsOfUsePage() {
           Valores, planos e condições de renovação serão informados no momento da compra ou no
           painel. Pagamentos podem ser processados por parceiros. Reembolsos seguem a política
           comercial e a legislação aplicável (incluindo CDC, quando couber).
+        </p>
+      </LegalSectionBlock>
+
+      <LegalSectionBlock
+        id="dados-infra"
+        title="Dados, hospedagem e responsável"
+        lead="Quem guarda e quem responde pelas suas informações."
+      >
+        <p>
+          Os dados das contas e dos perfis são armazenados na infraestrutura do{' '}
+          <strong className="text-zinc-800">{LEGAL_CONFIG.dataHost}</strong> e o site é hospedado na{' '}
+          <strong className="text-zinc-800">{LEGAL_CONFIG.siteHost}</strong>. A gestão da plataforma é de{' '}
+          <strong className="text-zinc-800">{LEGAL_CONFIG.dataControllerName}</strong>, {LEGAL_CONFIG.dataControllerRole}, e
+          a {LEGAL_CONFIG.legalName} responde perante você pelo tratamento dos dados. Os detalhes estão na{' '}
+          <Link
+            to="/politica-de-privacidade"
+            className="font-medium text-zinc-900 underline-offset-2 hover:underline"
+          >
+            Política de Privacidade
+          </Link>
+          .
         </p>
       </LegalSectionBlock>
 

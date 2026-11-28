@@ -1,20 +1,40 @@
 # AirNext
 
-> AirNext é uma plataforma brasileira de cartões, tags e pulseiras NFC que abrem um perfil digital personalizável com um toque no celular, sem instalar aplicativo. Todo produto também tem um QR Code de reserva, para celulares sem NFC.
+> AirNext é uma plataforma brasileira de cartões, tags, pulseiras e placas NFC que abrem um perfil digital personalizável com um toque no celular, sem instalar aplicativo. Todo produto também tem um QR Code de reserva, para celulares sem NFC.
 
-O site público é uma landing page em português do Brasil (pt-BR). Os preços são em reais (R$). O perfil de cada cliente é editado em um painel online; o produto físico continua o mesmo.
+O site público é uma landing page em português do Brasil (pt-BR). Os preços são em reais (R$) e estão em https://airnext.com.br/index.md. O perfil de cada cliente é editado em um painel online; o produto físico continua o mesmo. O plano básico não tem mensalidade.
 
 ## Site e produtos
 
 - [Página inicial](https://airnext.com.br/): visão geral da AirNext, linhas de produtos, galeria e perguntas frequentes.
-- [Produtos](https://airnext.com.br/#produtos): cartões, tags, pulseiras e kits NFC com preço.
-- [Funcionalidades](https://airnext.com.br/#funcionalidades): o que o perfil digital faz (links, contatos, WhatsApp, pet, kids, TEA, negócios).
+- [Produtos](https://airnext.com.br/#produtos): cartões, tags, pulseiras, placas e kits NFC com preço.
+- [O que é NFC](https://airnext.com.br/o-que-e-nfc/): o que é NFC, como funciona no celular, NFC ou QR Code, para que serve e se precisa de aplicativo ou mensalidade.
+- [Funcionalidades](https://airnext.com.br/#funcionalidades): o que o perfil digital faz (links, contatos, WhatsApp, pet, kids, idosos, TEA, negócios).
 - [Perguntas frequentes](https://airnext.com.br/#faq): respostas curtas sobre NFC, QR Code, compatibilidade com iPhone e Android e mensalidade.
+
+## Produtos para pessoas e profissionais
+
+- [AirNext Pro](https://airnext.com.br/produto/pro): cartão de visita digital NFC para compartilhar contato, Instagram, WhatsApp, Pix e links profissionais; para restaurantes, bares, barbearias, cafeterias, salões de beleza e empresas.
+- [AirNext Tag](https://airnext.com.br/produto/tag): tag NFC universal para bagagens, mochilas, chaves e objetos.
+- [AirNext Kids](https://airnext.com.br/produto/kids): pulseira NFC de identificação para crianças.
+- [AirNext Senior](https://airnext.com.br/produto/senior): identificação para idosos.
+- [AirNext TEA](https://airnext.com.br/produto/tea): identificação para pessoas com Transtorno do Espectro Autista, com cartão de apoio e contatos de emergência.
+- [AirNext Pet](https://airnext.com.br/produto/pet): identificação para pets; quem encontra o animal vê o contato do tutor.
+- [Combo AirNext Completo](https://airnext.com.br/produto/combo): Tag + Card Pro + Pulseira NFC.
+
+## Produtos para negócios
+
+- [AirNext Hub Google Avaliação](https://airnext.com.br/produto/hubgoogle): plaquinha NFC que leva o cliente direto para avaliar o negócio no Google.
+- [AirNext Stand](https://airnext.com.br/produto/stand): suporte NFC e QR Code que reúne Instagram, Pix, Wi-Fi, WhatsApp, localização, cardápio e catálogo em um único ponto de acesso.
+- [AirNext Service](https://airnext.com.br/produto/service): placa NFC para hotéis, restaurantes, clínicas, salões e lojas.
+- [AirNext Corporate](https://airnext.com.br/produto/corporate): crachás e cartões NFC para equipes.
+- [AirNext Evento](https://airnext.com.br/produto/evento): crachás inteligentes para congressos, feiras e eventos (sob consulta).
 
 ## Empresa e contato
 
-- [Sobre a AirNext](https://airnext.com.br/sobre): o que é a AirNext, como funciona e quem está por trás (AirNext Tecnologia LTDA).
-- [Contato](https://airnext.com.br/contato): WhatsApp e telefone +55 47 99628-7761, e-mail contato@airnext.com.br, Instagram @airnext.com.br.
+- [Sobre a AirNext](https://airnext.com.br/sobre): o que é a AirNext, como funciona e quem está por trás (AirNext Tecnologia LTDA, Balneário Camboriú - SC).
+- [Contato](https://airnext.com.br/contato): WhatsApp e telefone +55 47 99628-7761, e-mail contato@airnext.com.br.
+- [Instagram](https://www.instagram.com/airnext.nfc/): @airnext.nfc.
 
 ## Suporte
 
@@ -29,6 +49,7 @@ O site público é uma landing page em português do Brasil (pt-BR). Os preços 
 ## Para agentes
 
 - [Página inicial em Markdown](https://airnext.com.br/index.md): produtos, preços e perguntas frequentes (também em `/` com `Accept: text/markdown`).
+- [Catálogo de IA](https://airnext.com.br/.well-known/ai-catalog.json): índice dos recursos para agentes.
 - [MCP Server Card](https://airnext.com.br/.well-known/mcp/server-card.json): servidor MCP somente leitura em https://airnext.com.br/mcp.
 
 ## Opcional

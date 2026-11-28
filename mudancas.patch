@@ -1,0 +1,290 @@
+diff --git a/src/components/Seo.tsx b/src/components/Seo.tsx
+index 68fc221..c9e9f0e 100644
+--- a/src/components/Seo.tsx
++++ b/src/components/Seo.tsx
+@@ -77,9 +77,12 @@ export function Seo({
+   keywords = SITE_KEYWORDS,
+   brandless = false,
+   siteName,
++  jsonLd,
+ }: SeoProps) {
+   const location = useLocation();
+-  const pagePath = path ?? location.pathname;
++  // Sem barra final: /produto/pro e /produto/pro/ têm o mesmo canonical.
++  const pagePath = (path ?? location.pathname).replace(/\/+$/, '') || '/';
++  const ldKey = jsonLd ? JSON.stringify(jsonLd) : '';
+   const url = absoluteUrl(pagePath);
+   const pageTitle = brandless && title ? title : fullTitle(title);
+ 
+@@ -119,9 +122,9 @@ export function Seo({
+       // Remove as dimensões fixas da imagem do site (a foto do perfil tem tamanho próprio).
+       removeMeta('property', 'og:image:width');
+       removeMeta('property', 'og:image:height');
+-      ['airnext-ld-org', 'airnext-ld-website', 'airnext-ld-faq', 'airnext-ld-howto', 'airnext-ld-product', 'airnext-ld-speakable'].forEach(removeById);
++      ['airnext-ld-org', 'airnext-ld-website', 'airnext-ld-faq', 'airnext-ld-howto', 'airnext-ld-product', 'airnext-ld-speakable', 'airnext-ld-page-0', 'airnext-ld-page-1'].forEach(removeById);
+       upsertLink('canonical', url);
+-      return;
++      return undefined;
+     }
+ 
+     upsertMeta('name', 'description', description);
+@@ -162,11 +165,6 @@ export function Seo({
+       url: absoluteUrl('/'),
+       description: SITE_DESCRIPTION,
+       inLanguage: 'pt-BR',
+-      potentialAction: {
+-        '@type': 'SearchAction',
+-        target: `${absoluteUrl('/')}?q={search_term_string}`,
+-        'query-input': 'required name=search_term_string',
+-      },
+     });
+ 
+     // Schemas para AI Overviews / AI Mode (FAQ, HowTo, Product, Speakable)
+@@ -176,8 +174,16 @@ export function Seo({
+       upsertJsonLd('airnext-ld-howto', buildHowToJsonLd());
+       upsertJsonLd('airnext-ld-product', buildProductJsonLd());
+       upsertJsonLd('airnext-ld-speakable', buildSpeakableJsonLd());
++    } else {
++      // O JSON-LD da home (FAQ, HowTo, SoftwareApplication) não pode "vazar" para outras rotas na navegação SPA.
++      ['airnext-ld-faq', 'airnext-ld-howto', 'airnext-ld-product', 'airnext-ld-speakable'].forEach(removeById);
+     }
+-  }, [pageTitle, description, url, image, type, noIndex, keywords, pagePath, brandless, siteName]);
++
++    // JSON-LD próprio da página (ex.: Product + BreadcrumbList nas páginas de produto).
++    const list = ldKey ? (Array.isArray(JSON.parse(ldKey)) ? (JSON.parse(ldKey) as object[]) : [JSON.parse(ldKey) as object]) : [];
++    list.slice(0, 2).forEach((obj, i) => upsertJsonLd(`airnext-ld-page-${i}`, obj));
++    return () => ['airnext-ld-page-0', 'airnext-ld-page-1'].forEach(removeById);
++  }, [pageTitle, description, url, image, type, noIndex, keywords, pagePath, brandless, siteName, ldKey]);
+ 
+   return null;
+ }
+diff --git a/src/config/legal.ts b/src/config/legal.ts
+index ed89155..ebd7c00 100644
+--- a/src/config/legal.ts
++++ b/src/config/legal.ts
+@@ -23,7 +23,9 @@ export const LEGAL_CONFIG = {
+   phone: '+55 47 99628-7761',
+   phoneE164: '+5547996287761',
+   whatsappNumber: '5547996287761',
+-  instagramUrl: 'https://www.instagram.com/airnext.com.br/',  privacyEmail: 'airnext.oficial@gmail.com',
++  instagramUrl: 'https://www.instagram.com/airnext.nfc/',
++  instagramHandle: '@airnext.nfc',
++  privacyEmail: 'airnext.oficial@gmail.com',
+   supportEmail: 'contato@airnext.com.br',
+   dataControllerName: 'Gabriel Veloso',
+   dataControllerRole: 'fundador da AirNext',
+diff --git a/src/config/productSeo.ts b/src/config/productSeo.ts
+new file mode 100644
+index 0000000..dd80875
+--- /dev/null
++++ b/src/config/productSeo.ts
+@@ -0,0 +1,75 @@
++/**
++ * SEO por produto (título, descrição e JSON-LD) — usado por ProductDetailPage.
++ *
++ * ⚠️ api/og.mjs tem uma cópia destes títulos/descrições (roda na Vercel, fora do
++ * bundle do Vite). Ao mudar aqui, mude lá. Preços vêm de catalog.ts.
++ */
++import { CATALOG_PRODUCTS, formatBRL, productUrl } from './catalog';
++import { SITE_NAME, absoluteUrl } from './seo';
++
++export const PRODUCT_SEO: Record<string, { title: string; description: string }> = {
++  pro: { title: 'Cartão de Visita NFC Digital | AirNext Pro', description: 'Compartilhe contato, WhatsApp e redes com um toque. Perfil editável, sem app e sem mensalidade.' },
++  hubgoogle: { title: 'Placa NFC de Avaliação Google | AirNext', description: 'O cliente encosta o celular e avalia seu negócio no Google em segundos. Placa NFC + QR Code, sem app.' },
++  stand: { title: 'Stand NFC para Negócios | AirNext Stand', description: 'Centralize WhatsApp, Instagram, localização, catálogo e avaliação do Google numa página só. Stand NFC + QR Code.' },
++  service: { title: 'Placa NFC para Restaurantes, Hotéis e Lojas | AirNext Service', description: 'Placa NFC com cardápio, catálogo, Wi-Fi, horários e contato. O cliente encosta o celular e acessa tudo.' },
++  pet: { title: 'Tag NFC para Pet: identificação digital | AirNext Pet', description: 'Quem achar seu pet encosta o celular e vê o contato do tutor, sem app e sem cadastro. Tag NFC + QR Code.' },
++  kids: { title: 'Pulseira NFC de Identificação para Crianças | AirNext Kids', description: 'Identificação digital para crianças com pulseira NFC e QR Code de reserva. Sem app.' },
++  senior: { title: 'Identificação NFC para Idosos | AirNext Senior', description: 'Identificação digital para idosos com NFC e QR Code de reserva. Sem app.' },
++  tea: { title: 'Identificação NFC para pessoas com TEA | AirNext TEA', description: 'Cartão de apoio com orientações e contatos de emergência, acessível com um toque. Sem app.' },
++  tag: { title: 'Tag NFC Inteligente Universal | AirNext Tag', description: 'Tag NFC para bagagens, mochilas, chaves e objetos do dia a dia. Sem app.' },
++  combo: { title: 'Combo AirNext Completo: Tag + Card Pro + Pulseira NFC', description: 'Tag, Card Pro e Pulseira NFC juntos por um preço especial, com um único perfil digital.' },
++  corporate: { title: 'Crachás e Cartões NFC para Equipes | AirNext Corporate', description: 'Crachás e cartões NFC inteligentes para equipes e colaboradores, com a identidade da sua empresa.' },
++  evento: { title: 'Crachás Inteligentes para Eventos | AirNext Evento', description: 'Crachás NFC para congressos, feiras e eventos. Valor sob consulta.' },
++};
++
++/** Título e descrição de um produto, com o preço (quando houver) no fim da descrição. */
++export function productSeo(id: string, fallback: { name: string; tag: string; desc: string }) {
++  const base = PRODUCT_SEO[id];
++  const price = CATALOG_PRODUCTS.find((p) => p.id === id)?.price ?? 0;
++  const title = base?.title ?? `${fallback.name} — ${fallback.tag}`;
++  const desc = base?.description ?? fallback.desc;
++  return { title, description: price > 0 ? `${desc} ${formatBRL(price)}.` : desc };
++}
++
++/** Product + BreadcrumbList (só envia `offers` quando há preço publicado). */
++export function buildProductPageJsonLd(id: string, image?: string): object[] {
++  const p = CATALOG_PRODUCTS.find((x) => x.id === id);
++  if (!p) return [];
++  const url = productUrl(id);
++  const seo = PRODUCT_SEO[id];
++  const img = image && (image.startsWith('http') || image.startsWith('/')) ? (image.startsWith('/') ? absoluteUrl(image) : image) : undefined;
++  return [
++    {
++      '@context': 'https://schema.org',
++      '@type': 'Product',
++      '@id': `${url}#product`,
++      name: p.name,
++      description: seo?.description ?? p.desc,
++      url,
++      sku: p.id,
++      category: p.tag,
++      brand: { '@type': 'Brand', name: SITE_NAME },
++      ...(img ? { image: img } : {}),
++      ...(p.price > 0
++        ? {
++            offers: {
++              '@type': 'Offer',
++              url,
++              price: p.price.toFixed(2),
++              priceCurrency: 'BRL',
++              availability: 'https://schema.org/InStock',
++              seller: { '@id': absoluteUrl('/') + '#org' },
++            },
++          }
++        : {}),
++    },
++    {
++      '@context': 'https://schema.org',
++      '@type': 'BreadcrumbList',
++      itemListElement: [
++        { '@type': 'ListItem', position: 1, name: SITE_NAME, item: absoluteUrl('/') },
++        { '@type': 'ListItem', position: 2, name: p.name, item: url },
++      ],
++    },
++  ];
++}
+diff --git a/src/config/seo.ts b/src/config/seo.ts
+index e2648e8..39216bc 100644
+--- a/src/config/seo.ts
++++ b/src/config/seo.ts
+@@ -21,18 +21,17 @@ export const SITE_DESCRIPTION =
+ 
+ export const SITE_KEYWORDS = [
+   'AirNext',
+-  'cartão NFC',
+-  'cartão digital',
+-  'tag NFC',
+-  'QR Code',
+-  'perfil digital',
+-  'networking',
+-  'pet perdido',
+-  'pulseira NFC',
++  'cartão de visita NFC',
+   'cartão de visita digital',
++  'placa NFC',
++  'placa de avaliação Google',
++  'cardápio digital NFC',
++  'QR Code para restaurante',
++  'tag NFC pet',
++  'identificação pet NFC',
++  'pulseira NFC',
++  'perfil digital',
+   'NFC Brasil',
+-  'AirNext Card',
+-  'Google Preferred Sources',
+ ].join(', ');
+ 
+ export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-airnext-logo.jpg`;
+@@ -50,6 +49,8 @@ export type SeoProps = {
+   brandless?: boolean;
+   /** Nome exibido como "site" na prévia (perfis públicos usam o nome do próprio perfil). */
+   siteName?: string;
++  /** JSON-LD específico da página (Product, BreadcrumbList...). Um objeto ou uma lista. */
++  jsonLd?: object | object[];
+ };
+ 
+ export function absoluteUrl(path = '/'): string {
+diff --git a/src/pages/ContactPage.tsx b/src/pages/ContactPage.tsx
+index c1191bc..6803e6f 100644
+--- a/src/pages/ContactPage.tsx
++++ b/src/pages/ContactPage.tsx
+@@ -41,7 +41,7 @@ export default function ContactPage() {
+           </LegalCard>
+           <LegalCard title="Instagram" icon={<Camera size={18} />}>
+             <a href={LEGAL_CONFIG.instagramUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
+-              @airnext.com.br
++              {LEGAL_CONFIG.instagramHandle}
+             </a>
+           </LegalCard>
+         </div>
+diff --git a/src/pages/LandingPage.tsx b/src/pages/LandingPage.tsx
+index 435b5ed..bb533e3 100644
+--- a/src/pages/LandingPage.tsx
++++ b/src/pages/LandingPage.tsx
+@@ -2024,7 +2024,7 @@ export default function LandingPage() {
+                 <div className="flex gap-2">
+                   {[
+                     { Icon: MessageCircle, href: 'https://wa.me/5547996287761', label: 'WhatsApp', external: true },
+-                    { Icon: Camera, href: 'https://www.instagram.com/airnext.com.br/', label: 'Instagram', external: true },
++                    { Icon: Camera, href: 'https://www.instagram.com/airnext.nfc/', label: 'Instagram', external: true },
+                     { Icon: AtSign, href: 'mailto:contato@airnext.com.br', label: 'E-mail', external: false },
+                     { Icon: Globe, href: 'https://airnext.com.br', label: 'Site AirNext', external: false },
+                   ].map(({ Icon, href, label, external }) => (
+@@ -2058,7 +2058,7 @@ export default function LandingPage() {
+                 { label: 'Manuais', href: '#ajuda' }, { label: 'Suporte e tutoriais', href: '/suporte' }, { label: 'FAQ', href: '#faq' },
+                 { label: 'Contato', href: '/contato' }, { label: 'WhatsApp', href: 'https://wa.me/5547996287761' },
+                 { label: 'contato@airnext.com.br', href: 'mailto:contato@airnext.com.br' },
+-                { label: 'Instagram @airnext.com.br', href: 'https://www.instagram.com/airnext.com.br/' },
++                { label: 'Instagram @airnext.nfc', href: 'https://www.instagram.com/airnext.nfc/' },
+                 { label: 'Avaliar a AirNext no Google', href: GOOGLE_REVIEW_URL },
+               ] },
+             ].map(col => (
+diff --git a/src/pages/ProductDetailPage.tsx b/src/pages/ProductDetailPage.tsx
+index 674d605..6cebdf0 100644
+--- a/src/pages/ProductDetailPage.tsx
++++ b/src/pages/ProductDetailPage.tsx
+@@ -6,6 +6,7 @@ import { Check, ChevronLeft, ChevronRight, LayoutGrid, MessageCircle, Nfc, Penci
+ import { Seo } from '../components/Seo';
+ import { useSiteImages } from '../hooks/useSiteImages';
+ import { AIRNEXT_HOW_IT_WORKS } from '../config/aiContent';
++import { buildProductPageJsonLd, productSeo } from '../config/productSeo';
+ import { fmtPrice, priceLabel } from '../lib/price';
+ import { FORMATS, ORIGINAL_LINE_IDS, PRODUCTS } from './LandingPage';
+ import { productImage, shortName } from '../lib/productShowcase';
+@@ -38,6 +39,7 @@ export default function ProductDetailPage() {
+   if (!product) {
+     return (
+       <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-6 px-6 text-center">
++        <Seo title="Produto não encontrado" noIndex />
+         <BrandLogo dark size="lg" priority />
+         <p className="text-lg text-white/70">Produto não encontrado.</p>
+         <Link to="/#produtos" className="px-6 py-3 rounded-full bg-ap-btn text-ap-btn-fg font-medium min-h-[48px]">Ver todos os produtos</Link>
+@@ -52,10 +54,11 @@ export default function ProductDetailPage() {
+   const buy = () => navigate(`/?comprar=${product.id}`);
+   const waLink = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Quero saber mais sobre o ${product.name}.`)}`;
+   const label = shortName(product.name);
++  const seo = productSeo(product.id, product);
+ 
+   return (
+     <div className="min-h-screen bg-black text-white antialiased">
+-      <Seo title={`${product.name} — ${product.tag}`} description={product.desc} />
++      <Seo title={seo.title} description={seo.description} jsonLd={buildProductPageJsonLd(product.id, images[0])} />
+ 
+       {/* Barra fixa, escura e translúcida */}
+       <header className="fixed top-0 inset-x-0 z-50 bg-black/90 backdrop-blur-xl border-b border-white/10 pt-[env(safe-area-inset-top)]">
+diff --git a/src/pages/PublicProfile.tsx b/src/pages/PublicProfile.tsx
+index 88b1b19..3953a32 100644
+--- a/src/pages/PublicProfile.tsx
++++ b/src/pages/PublicProfile.tsx
+@@ -2077,6 +2077,7 @@ export default function PublicProfile() {
+         image={profileSeoImage}
+         type="profile"
+         brandless
++        noIndex={['KIDS', 'SENIOR', 'TEA', 'PET'].includes(cat)}
+         siteName={name || undefined}
+         path={typeof window !== 'undefined' ? window.location.pathname : undefined}
+       />
+diff --git a/src/pages/StoreProductPage.tsx b/src/pages/StoreProductPage.tsx
+index 5c74196..3d0200e 100644
+--- a/src/pages/StoreProductPage.tsx
++++ b/src/pages/StoreProductPage.tsx
+@@ -50,7 +50,7 @@ export default function StoreProductPage() {
+ 
+   return (
+     <>
+-      <Seo title={`${product.name} — ${product.tag}`} description={product.desc} path={`/loja/${product.id}`} />
++      <Seo title={`Comprar ${product.name} | AirNext`} description={`${product.desc} Compre com Pix ou cartão, sem mensalidade.`} path={`/loja/${product.id}`} />
+ 
+       <div className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:pb-10">
+         <nav className="mb-6 flex items-center gap-1.5 text-[13px] text-[#6e6e73]" aria-label="Você está em">

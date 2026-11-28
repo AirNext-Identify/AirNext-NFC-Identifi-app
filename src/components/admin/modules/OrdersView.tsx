@@ -138,8 +138,8 @@ export function OrdersView({ orders, loading, error, onSetStatus, onMarkSeen, on
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { label: 'Novos (sem resposta)', value: stats.novos, tone: 'text-indigo-300' },
-          { label: 'Em aberto', value: stats.abertos, tone: 'text-amber-300' },
+          { label: 'Novos (sem resposta)', value: stats.novos, tone: 'text-neon-300' },
+          { label: 'Em aberto', value: stats.abertos, tone: 'text-orange-300' },
           { label: 'Finalizados', value: stats.finalizados, tone: 'text-emerald-300' },
           { label: 'Vendido (finalizados)', value: brl(stats.vendido), tone: 'text-zinc-100' },
         ].map(c => (
@@ -153,7 +153,7 @@ export function OrdersView({ orders, loading, error, onSetStatus, onMarkSeen, on
       {perm !== 'unsupported' && perm !== 'granted' && (
         <button
           onClick={askPermission}
-          className="flex w-full items-center gap-3 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-4 text-left text-sm text-indigo-200 transition hover:bg-indigo-500/15"
+          className="flex w-full items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-4 text-left text-sm text-neon-200 transition hover:bg-neon-500/15"
         >
           <BellRing className="h-5 w-5 shrink-0" />
           <span>
@@ -177,10 +177,10 @@ export function OrdersView({ orders, loading, error, onSetStatus, onMarkSeen, on
             onClick={() => setTab(t.id)}
             className={cn(
               'rounded-full px-4 py-2 text-sm font-medium transition',
-              tab === t.id ? 'bg-indigo-500 text-white' : 'bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+              tab === t.id ? 'bg-neon-500 text-white' : 'bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
             )}
           >
-            {t.label} <span className={cn('ml-1 text-xs', tab === t.id ? 'text-indigo-100' : 'text-zinc-600')}>{t.count}</span>
+            {t.label} <span className={cn('ml-1 text-xs', tab === t.id ? 'text-neon-100' : 'text-zinc-600')}>{t.count}</span>
           </button>
         ))}
       </div>
@@ -193,14 +193,14 @@ export function OrdersView({ orders, loading, error, onSetStatus, onMarkSeen, on
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Buscar por nº do pedido, nome ou telefone"
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-neon-500 focus:outline-none"
           />
         </div>
         {tab === 'finalizados' && (
           <select
             value={month}
             onChange={e => setMonth(e.target.value)}
-            className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm capitalize text-zinc-100 focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm capitalize text-zinc-100 focus:border-neon-500 focus:outline-none"
           >
             <option value="todos">Todos os meses</option>
             {months.map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
@@ -209,7 +209,7 @@ export function OrdersView({ orders, loading, error, onSetStatus, onMarkSeen, on
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
-          className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+          className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 focus:border-neon-500 focus:outline-none"
         >
           <option value="todos">Todos os status</option>
           {ORDER_STATUSES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
@@ -256,14 +256,14 @@ export function OrdersView({ orders, loading, error, onSetStatus, onMarkSeen, on
                       key={o.id}
                       className={cn(
                         'overflow-hidden rounded-2xl border bg-zinc-900/60 transition',
-                        o.seen ? 'border-zinc-800' : 'border-indigo-500/50 shadow-[0_0_0_1px_rgba(99,102,241,.25)]'
+                        o.seen ? 'border-zinc-800' : 'border-neon-500/50 shadow-[0_0_0_1px_rgba(99,102,241,.25)]'
                       )}
                     >
                       <button onClick={() => toggle(o)} className="flex w-full items-center gap-3 p-4 text-left">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold text-zinc-100">{o.order_number}</span>
-                            {!o.seen && <span className="rounded-full bg-indigo-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Novo</span>}
+                            {!o.seen && <span className="rounded-full bg-neon-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Novo</span>}
                             <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', st.badge)}>{st.label}</span>
                             {o.source === 'personalizador' && (
                               <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-400">Personalizado</span>
@@ -345,7 +345,7 @@ export function OrdersView({ orders, loading, error, onSetStatus, onMarkSeen, on
                               <select
                                 value={o.status}
                                 onChange={e => onSetStatus(o.id, e.target.value as OrderStatus)}
-                                className="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                                className="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 focus:border-neon-500 focus:outline-none"
                               >
                                 {ORDER_STATUSES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
                               </select>
@@ -357,7 +357,7 @@ export function OrdersView({ orders, loading, error, onSetStatus, onMarkSeen, on
                                 onBlur={e => { if (e.target.value !== (o.admin_notes ?? '')) onSaveNotes(o.id, e.target.value); }}
                                 rows={2}
                                 placeholder="Ex.: pago via Pix · rastreio BR123456789BR"
-                                className="mt-1 w-full resize-none rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none"
+                                className="mt-1 w-full resize-none rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-neon-500 focus:outline-none"
                               />
                             </label>
                           </div>
@@ -386,7 +386,7 @@ export function OrdersView({ orders, loading, error, onSetStatus, onMarkSeen, on
                             <button
                               onClick={() => run(`png-${o.id}`, () => downloadReceiptPng(o))}
                               disabled={busy === `png-${o.id}`}
-                              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:opacity-60"
+                              className="inline-flex items-center gap-2 rounded-xl bg-neon-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-neon-500 disabled:opacity-60 min-h-[48px]"
                             >
                               <FileDown className="h-4 w-4" /> {busy === `png-${o.id}` ? 'Gerando…' : 'Baixar nota'}
                             </button>

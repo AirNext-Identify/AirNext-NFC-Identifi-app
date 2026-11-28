@@ -144,7 +144,7 @@ export default function RegisterPage() {
 
   const pwStrength = pw.length === 0 ? 0 : pw.length < 6 ? 1 : pw.length < 10 ? 2 : 3;
   const strengthLabel = ['', 'Fraca', 'Boa', 'Forte'][pwStrength];
-  const strengthColor = ['', 'bg-[#ff453a]', 'bg-[#ff9f0a]', 'bg-[#30d158]'][pwStrength];
+  const strengthColor = ['', 'bg-[#ff453a]', 'bg-[#FF8A1F]', 'bg-[#30d158]'][pwStrength];
 
   const resend = async () => {
     if (cooldown > 0 || resending) return;
@@ -169,8 +169,8 @@ export default function RegisterPage() {
     return (
       <AuthShell title="Confirme seu e-mail" subtitle="Falta só um passo para ativar sua conta">
         <div className="space-y-6 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#0071e3]/15 ring-1 ring-[#0071e3]/40">
-            <Mail className="h-8 w-8 text-[#4aa3ff]" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-ap-btn/15 ring-1 ring-ap-btn/40">
+            <Mail className="h-8 w-8 text-ap-link" />
           </div>
           <p className="text-[15px] leading-relaxed text-[#d1d1d6]">
             Enviamos um link de confirmação para<br />
@@ -184,7 +184,7 @@ export default function RegisterPage() {
           {resendMsg && <p role="status" className="text-[13px] text-[#a1a1a6]">{resendMsg}</p>}
           <div className="space-y-3">
             <Link to={loginHref} className="apple-btn">Já confirmei, entrar <ArrowRight className="h-4 w-4" /></Link>
-            <button type="button" onClick={resend} disabled={cooldown > 0 || resending} className="w-full text-sm text-[#4aa3ff] disabled:text-[#636366]">
+            <button type="button" onClick={resend} disabled={cooldown > 0 || resending} className="w-full text-sm text-ap-link disabled:text-[#636366]">
               {resending ? 'Reenviando...' : cooldown > 0 ? `Reenviar e-mail (${cooldown}s)` : 'Não recebi, reenviar e-mail'}
             </button>
             <button type="button" onClick={() => { setSentTo(''); setResendMsg(''); }} className="w-full text-sm text-[#a1a1a6]">
@@ -236,13 +236,13 @@ export default function RegisterPage() {
 
         {/* Menor de idade */}
         {minor && (
-          <div className="rounded-2xl border border-[#0071e3]/40 bg-[#0071e3]/10 p-4">
-            <p className="flex items-start gap-2 text-[13px] text-[#9ccbff]">
+          <div className="rounded-2xl border border-ap-btn/40 bg-ap-btn/10 p-4">
+            <p className="flex items-start gap-2 text-[13px] text-ap-link">
               <Info className="h-4 w-4 mt-0.5 shrink-0" />
               Para menores de 18 anos, a conta deve ser criada e administrada por um responsável legal.
             </p>
             <label className="mt-3 flex items-start gap-3 cursor-pointer">
-              <input type="checkbox" checked={guardianOk} onChange={e => setGuardianOk(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0071e3]" />
+              <input type="checkbox" checked={guardianOk} onChange={e => setGuardianOk(e.target.checked)} className="mt-0.5 h-4 w-4 accent-ap-btn" />
               <span className="text-[13px] text-white">Tenho autorização do meu responsável legal para criar esta conta.</span>
             </label>
           </div>

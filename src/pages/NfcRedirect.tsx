@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 import { Loader2, PackageSearch, Lock, Clock, Zap, KeyRound } from "lucide-react";
 import { getPendingActivationHint, setPendingActivationHint } from "../lib/pendingActivation";
 import { isValidGoogleReviewUrl } from "../lib/googleReview";
-import { takeScanLookup } from "../lib/scanPrefetch";
+import { takeScanLookup, resolveProductRpc } from "../lib/scanPrefetch";
 import { prefetchPublicProfile } from "../lib/publicApi";
 import ScanLoader from "../components/ScanLoader";
 
@@ -70,7 +70,7 @@ export default function NfcRedirect() {
       // A consulta já pode ter sido iniciada no carregamento do app (ver lib/scanPrefetch.ts).
       const early = takeScanLookup(uuid ? "n" : "a", lookupValue);
       const { data, error } = await (early ??
-        supabase.rpc("resolve_product", uuid ? { p_uuid: uuid } : { p_code: code }));
+        resolveProductRpc(uuid ? { p_uuid: uuid } : { p_code: code }));
 
       if (cancelled) return;
 
@@ -189,7 +189,7 @@ export default function NfcRedirect() {
       <div className="w-full max-w-sm text-center">
         {(state.kind === "loading" || state.kind === "redirecting") && (
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-brand-400" />
+            <Loader2 className="h-8 w-8 animate-spin text-zinc-300" />
             <p className="text-sm text-zinc-500">{googleLine ? "Abrindo avaliações..." : "Abrindo perfil..."}</p>
           </div>
         )}
@@ -206,7 +206,7 @@ export default function NfcRedirect() {
 
         {state.kind === "available" && (
           <div className="glass rounded-2xl p-8 space-y-4">
-            <Zap className="h-10 w-10 text-brand-400 mx-auto" />
+            <Zap className="h-10 w-10 text-zinc-300 mx-auto" />
             <h1 className="text-lg font-bold text-white">
               Este produto ainda não foi ativado.
             </h1>
@@ -216,7 +216,7 @@ export default function NfcRedirect() {
                 : "Ative seu produto AirNext para criar o seu perfil digital."}
             </p>
             <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 p-3 text-left">
-              <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
+              <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-zinc-300" />
               <p className="text-xs text-zinc-400">
                 Para ativar, você precisa do <span className="font-semibold text-zinc-200">código de ativação</span> que
                 acompanha o produto. Só aproximar ou escanear a placa não ativa.
@@ -224,7 +224,7 @@ export default function NfcRedirect() {
             </div>
             <Link
               to={`/login?next=${encodeURIComponent("/ativar")}`}
-              className="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 px-5 rounded-xl transition-colors text-sm"
+              className="inline-flex items-center justify-center gap-2 text-ap-btn-fg font-semibold py-3 px-5 rounded-xl transition-colors text-sm bg-ap-btn hover:bg-ap-btn-hover min-h-[48px]"
             >
               Ativar agora
             </Link>
@@ -253,7 +253,7 @@ export default function NfcRedirect() {
 
         {state.kind === "expired" && (
           <div className="glass rounded-2xl p-8 space-y-3">
-            <Clock className="h-10 w-10 text-amber-400 mx-auto" />
+            <Clock className="h-10 w-10 text-orange-400 mx-auto" />
             <h1 className="text-lg font-bold text-white">Produto expirado.</h1>
             <p className="text-sm text-zinc-500">
               Este produto não está mais ativo no momento.

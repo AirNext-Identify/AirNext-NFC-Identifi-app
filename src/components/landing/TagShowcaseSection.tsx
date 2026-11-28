@@ -18,7 +18,7 @@ export default function TagShowcaseSection({ whatsapp, onBuy }: Props) {
   const slide = SLIDES[active];
 
   return (
-    <section id="airnext-tag" className="relative bg-[#f5f5f7] text-[#1d1d1f] pb-20 pt-16 sm:pb-28 sm:pt-24">
+    <section id="airnext-tag" className="acc-coral on-light relative bg-[#f5f5f7] text-[#1d1d1f] pb-20 pt-16 sm:pb-28 sm:pt-24">
       <div className="mx-auto max-w-5xl px-5">
         {/* Barra flutuante de produto (como no apple.com) */}
         <div className="sticky top-16 z-20 mx-auto mb-10 flex max-w-xl items-center justify-between rounded-[22px] border border-black/5 bg-white/80 py-2 pl-5 pr-2 shadow-[0_2px_12px_rgba(0,0,0,0.06)] backdrop-blur-xl md:top-28">
@@ -29,7 +29,7 @@ export default function TagShowcaseSection({ whatsapp, onBuy }: Props) {
               <MessageCircle size={13} /> Explorar
             </a>
             <button onClick={onBuy}
-              className="rounded-full bg-[#0071e3] px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#0077ed]">
+              className="rounded-full bg-ap-btn px-4 py-3 text-[13px] font-medium text-ap-btn-fg transition-colors hover:bg-ap-btn-hover min-h-[48px]">
               Comprar
             </button>
           </div>
@@ -95,11 +95,11 @@ export default function TagShowcaseSection({ whatsapp, onBuy }: Props) {
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <button onClick={onBuy}
-            className="rounded-full bg-[#0071e3] px-7 py-3 text-[17px] font-medium text-white transition-colors hover:bg-[#0077ed]">
+            className="rounded-full bg-ap-btn px-7 py-3 text-[17px] font-medium text-ap-btn-fg transition-colors hover:bg-ap-btn-hover min-h-[48px]">
             Comprar
           </button>
           <a href={whatsapp} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-full px-5 py-3 text-[17px] font-medium text-[#0066cc] hover:underline">
+            className="inline-flex items-center gap-1 rounded-full px-5 py-3 text-[17px] font-medium text-[var(--accent-text)] hover:underline">
             Falar no WhatsApp <ChevronRight size={18} />
           </a>
         </div>

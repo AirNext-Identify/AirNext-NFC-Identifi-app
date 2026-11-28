@@ -29,7 +29,7 @@ function puzzlePiece(x: number, y: number, size: number, color: string, rotate: 
 
 function buildPuzzlePatternSvg(opacity = 0.16) {
   const size = 46;
-  const colors = ['#60a5fa', '#34d399', '#a78bfa', '#fbbf24'];
+  const colors = ['#60a5fa', '#34d399', '#a78bfa', '#FF8A1F'];
   const pieces = [
     puzzlePiece(6, 6, size, colors[0], 0),
     puzzlePiece(66, 10, size, colors[1], 90),
@@ -44,7 +44,7 @@ function buildPuzzlePatternSvg(opacity = 0.16) {
 export const PUZZLE_PATTERN_BG = buildPuzzlePatternSvg();
 
 /** Peça de quebra-cabeça única (usada como selo/ícone decorativo). */
-export function puzzleBadgeSvg(color = '#3b82f6') {
+export function puzzleBadgeSvg(color = '#4DB5FF') {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">${puzzlePiece(0, 0, 40, color, 0)}</svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

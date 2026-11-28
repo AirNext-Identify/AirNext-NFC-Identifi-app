@@ -53,7 +53,7 @@ function ScanStats({ stat }: { stat?: ScanStat }) {
         <div className="mt-2 flex items-end gap-[3px] h-10" aria-label="Escaneamentos nos últimos 14 dias">
           {daily.map(x => (
             <div key={x.d} title={`${new Date(x.d + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}: ${x.n}`}
-              className="flex-1 rounded-sm bg-amber-400/70" style={{ height: `${Math.max(x.n > 0 ? 12 : 4, (x.n / max) * 100)}%`, opacity: x.n > 0 ? 1 : 0.25 }} />
+              className="flex-1 rounded-sm bg-orange-400/70" style={{ height: `${Math.max(x.n > 0 ? 12 : 4, (x.n / max) * 100)}%`, opacity: x.n > 0 ? 1 : 0.25 }} />
           ))}
         </div>
       )}
@@ -89,9 +89,9 @@ function GoogleCard({ p, stat }: { p: Product; stat?: ScanStat }) {
 
   return (
     <div className="glass rounded-2xl overflow-hidden">
-      <div className="bg-gradient-to-r from-amber-500/20 to-orange-500/10 p-4 flex items-center gap-3">
+      <div className="bg-gradient-to-r from-orange-500/20 to-orange-500/10 p-4 flex items-center gap-3">
         <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-          <Star className="h-5 w-5 text-amber-300" />
+          <Star className="h-5 w-5 text-orange-300" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-white text-sm">Plaquinha AirNext Google</p>
@@ -113,14 +113,14 @@ function GoogleCard({ p, stat }: { p: Product; stat?: ScanStat }) {
                   type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus
                   value={value} onChange={e => { setValue(e.target.value); if (error) setError(''); }}
                   placeholder="https://g.page/r/..../review"
-                  className="w-full bg-white/10 border border-white/15 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full bg-white/10 border border-white/15 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-white/30"
                 />
               </div>
-              {value.trim() && !valid && <p className="text-[11px] text-amber-300">{GOOGLE_URL_HELP}</p>}
+              {value.trim() && !valid && <p className="text-[11px] text-orange-300">{GOOGLE_URL_HELP}</p>}
               {error && <p className="text-[12px] text-red-400">{error}</p>}
               <div className="flex gap-2">
                 <button onClick={save} disabled={!valid || busy}
-                  className="flex-1 flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors">
+                  className="flex-1 flex items-center justify-center gap-1.5 disabled:opacity-40 text-ap-btn-fg text-sm font-semibold py-3 rounded-xl transition-colors bg-ap-btn hover:bg-ap-btn-hover">
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Salvar
                 </button>
                 <button onClick={() => { setEditing(false); setValue(p.redirectUrl || ''); setError(''); }} disabled={busy}
@@ -130,7 +130,7 @@ function GoogleCard({ p, stat }: { p: Product; stat?: ScanStat }) {
               </div>
             </div>
           ) : (
-            <p className="font-mono text-xs text-blue-400 break-all">{p.redirectUrl || 'Link não configurado'}</p>
+            <p className="font-mono text-xs text-zinc-300 break-all">{p.redirectUrl || 'Link não configurado'}</p>
           )}
         </div>
 
@@ -144,7 +144,7 @@ function GoogleCard({ p, stat }: { p: Product; stat?: ScanStat }) {
         </div>
 
         {blocked ? (
-          <div className="flex items-start gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-[12px] text-amber-300">
+          <div className="flex items-start gap-2 rounded-xl bg-orange-500/10 border border-orange-500/20 p-3 text-[12px] text-orange-300">
             <Lock className="h-4 w-4 shrink-0 mt-0.5" />
             <span>Esta plaquinha está bloqueada e não redireciona. Fale com o suporte AirNext.</span>
           </div>
@@ -191,7 +191,7 @@ export default function GoogleProducts() {
           <h1 className="text-xl font-bold text-white">AirNext Google</h1>
           <p className="text-zinc-500 text-sm mt-0.5">Suas plaquinhas de avaliação — o QR Code leva direto para o seu link.</p>
         </div>
-        <Link to="/ativar" className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors">
+        <Link to="/ativar" className="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-semibold text-ap-btn-fg transition-colors bg-ap-btn hover:bg-ap-btn-hover min-h-[48px]">
           <Plus className="h-4 w-4" /> Ativar nova plaquinha
         </Link>
       </div>

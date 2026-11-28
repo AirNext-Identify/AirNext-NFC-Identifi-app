@@ -1,21 +1,21 @@
 import { useState, useEffect, useMemo, useRef, lazy } from 'react';
 import LazyOnView from '../components/landing/LazyOnView';
+import { useScrollFX } from '../components/landing/useScrollFX';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { createPortal } from 'react-dom';
 import { AIRNEXT_FAQ, AIRNEXT_DEFINITION, AIRNEXT_HOW_IT_WORKS } from '../config/aiContent';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';
 import { useSiteImages } from '../hooks/useSiteImages';
-import { isVideoUrl } from '../lib/media';
 import { setAnalyticsConsent } from '../lib/analytics';
-import { COMBO_KIT_IMG, HUB_GALLERY, STAND_GALLERY, PET_GALLERY, PET_THOR_IMG, NFC_TAG_IMG, PET_CAVALIER_SENTADO_IMG, PET_THOR_PERFIL_IMG, PET_FILHOTE_CHUVA_IMG, EVENTO_PARTICIPANTE_IMG } from '../lib/productImages';
+import { COMBO_KIT_IMG, HUB_GALLERY, STAND_GALLERY, PET_GALLERY, PET_THOR_IMG, NFC_TAG_IMG } from '../lib/productImages';
 import { fmtPrice, priceLabel } from '../lib/price';
 import ProductHero from '../components/landing/ProductHero';
 import HeroScroll3D from '../components/landing/HeroScroll3D';
 import TeaTechSlider from '../components/landing/TeaTechSlider';
 import { productImage } from '../lib/productShowcase';
 import { LOGO_ON_DARK, LOGO_ON_LIGHT } from '../components/BrandLogo';
+import BrandText from '../components/BrandText';
 import SacolaDrawer from '../components/store/SacolaDrawer';
 import { useStore } from '../store/StoreContext';
 import { usePublicFeedbacks } from '../hooks/usePublicFeedbacks';
@@ -24,14 +24,16 @@ const ProductShowcase = lazy(() => import('../components/landing/ProductShowcase
 const GooglePlaquesSection = lazy(() => import('../components/landing/GooglePlaquesSection'));
 const PrivacyShowcaseSection = lazy(() => import('../components/landing/PrivacyShowcaseSection'));
 const AirNextHighlightsSection = lazy(() => import('../components/landing/AirNextHighlightsSection'));
-const StandStorySection = lazy(() => import('../components/landing/StandStorySection'));
+const ServicosSection = lazy(() => import('../components/landing/ServicosSection'));
 const PetStorySection = lazy(() => import('../components/landing/PetStorySection'));
 const TagShowcaseSection = lazy(() => import('../components/landing/TagShowcaseSection'));
+import FloatingProfileCta from '../components/landing/FloatingProfileCta';
+const InsightsSection = lazy(() => import('../components/landing/InsightsSection'));
 import {
   ChevronRight, ShoppingBag, Nfc, QrCode,
   Shield, Check, ArrowRight, ArrowLeft,
   Globe, MessageCircle, Camera, AtSign, Zap,
-  Smartphone, Users, Send, X, Play,
+  Smartphone, Users, X, Play,
   Leaf, Recycle, TreePine, Droplets, Heart,
   BookOpen, HelpCircle, LifeBuoy,
   Rocket, Eye, Target, Plus, Minus, Trash2, Search,
@@ -76,96 +78,13 @@ import {
 
 // --- Type definitions ---
 // --- Reusable Swipe Indicator ---
-/** Mídia do lightbox: carrega na hora (sem lazy), mostra um indicador e cai para a imagem padrão se a trocada falhar. */
-function DemoLightboxMedia({ src, fallback, alt }: { src: string; fallback: string; alt: string }) {
-  const [current, setCurrent] = useState(src);
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => { setCurrent(src); setLoaded(false); }, [src]);
-
-  if (isVideoUrl(current)) {
-    return <video src={current} className="absolute inset-0 w-full h-full object-cover" autoPlay loop controls playsInline />;
-  }
-  return (
-    <>
-      {!loaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/5">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-        </div>
-      )}
-      <img
-        key={current}
-        ref={(el) => { if (el && el.complete && el.naturalWidth > 0) setLoaded(true); }}
-        src={current}
-        alt={alt}
-        loading="eager"
-        decoding="async"
-        onLoad={() => setLoaded(true)}
-        onError={() => { if (current !== fallback) setCurrent(fallback); else setLoaded(true); }}
-        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
-      />
-    </>
-  );
-}
-
-/** Lightbox da seção "Veja o AirNext em ação". Vai para o <body> (portal) para nunca ficar preso atrás de outra seção. */
-function DemoLightbox({ product, resolveImg, onClose }: { product: Product | null; resolveImg: (id: string, fallback: string) => string; onClose: () => void }) {
-  useEffect(() => {
-    if (!product) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [product, onClose]);
-
-  if (typeof document === 'undefined') return null;
-  return createPortal(
-    <AnimatePresence>
-      {product && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          role="dialog"
-          aria-modal="true"
-          aria-label={product.name}
-          className="fixed inset-0 z-[300] bg-black/90 backdrop-blur-sm flex items-center justify-center p-6"
-        >
-          <button onClick={onClose} aria-label="Fechar" className="fixed top-6 right-6 z-[310] w-12 h-12 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center transition text-white">
-            <X size={20} />
-          </button>
-          <motion.div
-            initial={{ scale: 0.92, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.92, opacity: 0 }}
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl aspect-[4/5] sm:aspect-video max-h-[85dvh] rounded-[28px] overflow-hidden bg-zinc-900 shadow-2xl"
-          >
-            <DemoLightboxMedia src={resolveImg(`demo-${product.id}`, product.img)} fallback={product.img} alt={product.name} />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/10 pointer-events-none" />
-            <div className="absolute bottom-0 inset-x-0 p-6 flex items-center gap-3 pointer-events-none">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${product.color}30`, color: product.color }}>
-                {product.icon}
-              </div>
-              <div>
-                <p className="text-white font-bold text-lg leading-tight">{product.name}</p>
-                <p className="text-white/70 text-xs mt-0.5">{product.desc}</p>
-              </div>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body,
-  );
-}
-
 function SwipeIndicator({ isDark }: { isDark: boolean }) {
   return (
     <div className={`flex items-center justify-center gap-2.5 mt-2 py-4 text-xs font-semibold select-none ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
       <motion.div
         animate={{ x: [-8, 8, -8] }}
         transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-        className="text-[#0071e3]"
+        className="text-[var(--accent-text)]"
       >
         <ArrowLeft size={14} />
       </motion.div>
@@ -173,7 +92,7 @@ function SwipeIndicator({ isDark }: { isDark: boolean }) {
       <motion.div
         animate={{ x: [8, -8, 8] }}
         transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-        className="text-[#0071e3]"
+        className="text-[var(--accent-text)]"
       >
         <ArrowRight size={14} />
       </motion.div>
@@ -183,14 +102,14 @@ function SwipeIndicator({ isDark }: { isDark: boolean }) {
 
 // --- Logo (imagem) --- `dark` = fundo escuro → "Air" branco; senão "Air" escuro.
 function Logo({ dark = false, size = 'md' }: { dark?: boolean; size?: 'sm' | 'md' | 'lg' }) {
-  const h = size === 'lg' ? 'h-8' : size === 'sm' ? 'h-6' : 'h-7';
+  const h = size === 'lg' ? 'h-11' : size === 'sm' ? 'h-8' : 'h-9';
   return (
     <a href="#top" aria-label="AirNext" className="inline-flex items-center transition-opacity hover:opacity-80">
       <img
         src={dark ? LOGO_ON_DARK : LOGO_ON_LIGHT}
         alt="AirNext"
-        width={884}
-        height={367}
+        width={373}
+        height={520}
         decoding="async"
         draggable={false}
         className={`${h} w-auto select-none`}
@@ -296,41 +215,41 @@ export interface Product {
 export const PRODUCTS: Product[] = [
   {
     id: 'pro', name: 'AirNext Pro', tag: 'Profissionais', price: 89.9,
-    desc: 'Perfil digital para profissionais, autônomos e empreendedores.',
-    longDesc: 'Compartilhe seu perfil completo — LinkedIn, portfólio, WhatsApp, Instagram e vCard — com uma simples aproximação. Ideal para quem vive de networking e quer causar impacto em reuniões e eventos.',
+    desc: 'Cartão de visita digital NFC para compartilhar contato, Instagram, WhatsApp, Pix e links profissionais com um toque.',
+    longDesc: 'O AirNext Pro é um cartão de visita digital NFC para profissionais, empresas e negócios que querem trocar contatos com rapidez. Funciona como cartão NFC para restaurantes, bares, barbearias, cafeterias, salões de beleza, clínicas, consultores e vendedores, com tudo integrado em um perfil digital com QR Code. Compartilhe seu perfil completo — LinkedIn, portfólio, WhatsApp, Instagram e vCard — com uma simples aproximação. Ideal para quem vive de networking e quer causar impacto em reuniões e eventos. O perfil é editável a qualquer momento: mudou de cargo ou de contato, você atualiza online e o cartão continua o mesmo.',
     img: NFC_TAG_IMG,
-    color: '#0071e3', icon: <Briefcase size={22} />,
+    color: '#2997ff', icon: <Briefcase size={22} />,
     formats: ['cartao'], // todas as categorias disponíveis
-    specs: ['Chip NFC', 'QR Code Dinâmico', 'PVC Premium Matte', 'IP65 · À Prova d\'Água', 'Edição ilimitada do perfil'],
+    specs: ['Cartão de visita digital NFC + QR Code', 'Contato, WhatsApp, Instagram e Pix num perfil só', 'Para restaurantes, bares, barbearias, cafeterias e salões', 'PVC Premium Matte · IP65 · À Prova d\'Água', 'Perfil editável sem trocar o cartão'],
   },
   
 
   {
     id: 'stand', name: 'AirNext Stand', tag: 'Estabelecimentos', price: 129.9,
-    desc: 'Centralizador de informações para estabelecimentos.',
-    longDesc: 'Recepções, restaurantes e lojas concentram cardápio digital, Wi-Fi, avaliações e formas de pagamento em um único toque. Design minimalista com base antiderrapante para o balcão.',
+    desc: 'Suporte NFC e QR Code que reúne Instagram, Pix, Wi-Fi, WhatsApp, localização, cardápio e catálogo em um único ponto de acesso.',
+    longDesc: 'O AirNext Stand é um suporte NFC e QR Code ideal para restaurantes, bares, cafeterias, hotéis, clínicas, lojas, recepções e eventos. O cliente aproxima o celular ou escaneia o QR Code e encontra Instagram, Pix, Wi-Fi, WhatsApp, localização, cardápio digital, catálogo e avaliações do Google sem procurar vários links. Design minimalista com base antiderrapante para o balcão. O QR Code tem endereço fixo e leva ao perfil do seu estabelecimento, que você edita quando quiser — sem trocar a placa nem reimprimir.',
     img: STAND_GALLERY[0],
     gallery: STAND_GALLERY,
-    color: '#34c759', icon: <Building2 size={22} />,
+    color: '#0B5FA5', icon: <Building2 size={22} />,
     formats: ['display','placa'], // todas as categorias disponíveis
-    specs: ['Base Acrílico Premium', 'Chip NFC', 'QR Code Estático + Dinâmico', 'Avaliações no Google com um toque', 'Dashboard de analytics', 'Personalização com logo'],
+    specs: ['Suporte NFC + QR Code para balcão e mesa', 'Instagram, Pix, Wi-Fi e WhatsApp num único toque', 'Cardápio digital e catálogo com QR Code', 'Base Acrílico Premium', 'QR Code fixo vinculado ao perfil', 'Avaliações no Google com um toque', 'Estatísticas de acessos por NFC e QR Code', 'Personalização com logo'],
   },
   {
     id: 'pet', name: 'AirNext Pet', tag: 'Pets', price: 79.9,
     desc: 'Identificação inteligente para pets.',
-    longDesc: 'Se o seu pet se perder, qualquer pessoa pode ler a tag com o celular e ver contatos de emergência, informações de saúde e veterinário. Sem mensalidade, sem bateria.',
+    longDesc: 'Se o seu pet se perder, qualquer pessoa pode ler a tag com o celular e ver contatos de emergência, informações de saúde e veterinário. O perfil do seu pet pode ser atualizado sempre que algo mudar, sem trocar a tag. Sem mensalidade, sem bateria.',
     img: PET_THOR_IMG,
     gallery: PET_GALLERY,
-    color: '#ff9500', icon: <PawPrint size={22} />,
+    color: '#FF8A1F', icon: <PawPrint size={22} />,
     formats: [ 'tag', 'chaveiro'], // todas as categorias disponíveis
-    specs: ['Acabamento em Resina', 'Chip NFC', 'QR Code Estático + Dinâmico','IP68 · Submersível', 'Argola', 'Dados veterinários e +'],
+    specs: ['Acabamento em Resina', 'Chip NFC', 'QR Code fixo vinculado ao perfil','IP68 · Submersível', 'Argola', 'Dados veterinários e +'],
   },
   {
     id: 'kids', name: 'AirNext Kids', tag: 'Crianças', price: 99.9,
     desc: 'Identificação digital para crianças.',
     longDesc: 'Segurança para crianças em parques, shoppings e eventos. Dados dos pais e contatos de emergência acessíveis por qualquer celular com um simples toque — sem apps.',
     img: 'https://images.pexels.com/photos/5275817/pexels-photo-5275817.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200',
-    color: '#af52de', icon: <Baby size={22} />,
+    color: '#FF8A1F', icon: <Baby size={22} />,
     formats: [ 'pulseira'], // todas as categorias disponíveis
     specs: ['Silicone Hipoalergênico', 'Chip NFC', 'Nome e foto de identificação', 'Resistente à água', 'Contato dos responsáveis'],
   },
@@ -341,73 +260,73 @@ export const PRODUCTS: Product[] = [
     img: 'https://images.pexels.com/photos/7394608/pexels-photo-7394608.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200',
     color: '#ff3b30', icon: <Heart size={22} />,
     formats: [ 'pulseira'], // todas as categorias disponíveis
-    specs: ['Dados do plano de saúde','Chip NFC', 'QR Code Estático + Dinâmico', 'Medicações em uso', 'Contato do médico', 'Endereço residencial', 'Leitura sem aplicativo'],
+    specs: ['Dados do plano de saúde','Chip NFC', 'QR Code fixo vinculado ao perfil', 'Medicações em uso', 'Contato do médico', 'Endereço residencial', 'Leitura sem aplicativo'],
   },
   {
     id: 'tea', name: 'AirNext TEA', tag: 'Espectro Autista', price: 99.9,
     desc: 'Identificação para pessoas com Transtorno do Espectro Autista.',
     longDesc: 'Contém instruções de comunicação, sensibilidades sensoriais, contatos de emergência e dados médicos vitais para auxiliar pessoas no espectro autista em situações de crise.',
     img: 'https://images.pexels.com/photos/8944295/pexels-photo-8944295.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200',
-    color: '#00d2ff', icon: <Puzzle size={22} />,
+    color: '#ff6b57', icon: <Puzzle size={22} />,
     formats: ['pulseira', 'cracha'], // todas as categorias disponíveis
-    specs: ['Instruções de comunicação', 'Chip NFC', 'QR Code Estático + Dinâmico','Sensibilidades sensoriais', 'Contato do cuidador', 'Dados médicos de emergência'],
+    specs: ['Instruções de comunicação', 'Chip NFC', 'QR Code fixo vinculado ao perfil','Sensibilidades sensoriais', 'Contato do cuidador', 'Dados médicos de emergência'],
   },
   {
     id: 'combo', name: 'Combo AirNext Completo', tag: 'Kit · Economize', price: 219.9, oldPrice: 259.7, badge: 'Combo',
     desc: 'Tag + Card Pro + Pulseira NFC juntos por um preço especial.',
     longDesc: 'O kit completo AirNext: o Card Pro para o seu networking, a Tag para chaves, mochila ou bagagem e a Pulseira NFC para ter sua identidade sempre à mão. Três produtos com a mesma identidade digital por um valor muito mais leve do que comprar separado.',
     img: COMBO_KIT_IMG,
-    color: '#ff2d55', icon: <Gift size={22} />,
+    color: '#FF5A4D', icon: <Gift size={22} />,
     formats: ['cartao', 'tag', 'pulseira'],
     combo: true,
     comboItems: ['AirNext Card Pro', 'AirNext Tag', 'Pulseira NFC AirNext'],
     specs: ['Card Pro + Tag + Pulseira NFC', 'Um único perfil digital para os três', 'Economia de R$ 39,80 no kit', 'Chip NFC + QR Code em todas as peças', 'Personalização pelo WhatsApp após o pedido'],
   },
   {
-    id: 'hubgoogle', name: 'AirNext Hub Google Avaliação', tag: 'Google Avaliações', price: 79.9, badge: 'Em alta',
-    desc: 'Plaquinha NFC que leva o cliente direto para avaliar seu negócio no Google.',
-    longDesc: 'Um toque e o cliente cai direto na tela de avaliação do seu negócio no Google — sem buscar, sem digitar. Mais avaliações 5 estrelas, melhor posição no Google Maps e mais clientes chegando. Perfeita para balcões, mesas, recepções e caixas.',
+    id: 'hubgoogle', name: 'Placa de Avaliação NFC Google AirNext', tag: 'Google Avaliações', price: 79.9, badge: 'Em alta',
+    desc: 'Placa de avaliação NFC Google: leva o cliente direto para avaliar seu negócio no Google com um toque.',
+    longDesc: 'A placa de avaliação NFC Google AirNext leva o cliente direto à tela de avaliação do seu negócio no Google com um toque — sem buscar, sem digitar. Facilita a coleta de avaliações e fortalece a reputação do seu negócio. Perfeita para balcões, mesas, recepções e caixas.',
     img: HUB_GALLERY[0],
     gallery: HUB_GALLERY,
     color: '#4285f4', icon: <Star size={22} />,
     formats: ['placa', 'display'],
-    specs: ['Link direto para avaliação no Google', 'Chip NFC + QR Code de backup', 'Acrílico premium resistente', 'Sem app e sem mensalidade', 'Aumenta suas avaliações e sua reputação'],
+    specs: ['Link direto para avaliação no Google', 'Chip NFC + QR Code de apoio', 'Acrílico premium resistente', 'Sem app e sem mensalidade', 'Aumenta suas avaliações e sua reputação'],
   },
   {
     id: 'service', name: 'AirNext Service', tag: 'Estabelecimentos', price: 129.9, badge: 'Novo',
     desc: 'Placa NFC inteligente para hotéis, restaurantes, clínicas, salões, lojas e qualquer negócio.',
-    longDesc: 'Com um simples toque, o cliente acessa Wi-Fi, cardápio, serviços, avaliações, localização, regras, contatos e promoções — tudo atualizado em tempo real, sem precisar imprimir materiais. Ideal para hotéis e pousadas, restaurantes e cafés, clínicas, salões, academias, lojas e prestadores de serviço.',
+    longDesc: 'Com um simples toque, o cliente acessa Wi-Fi, cardápio, serviços, avaliações, localização, regras, contatos e promoções — tudo reunido em um perfil que você atualiza quando quiser, sem trocar a placa nem reimprimir materiais. Ideal para hotéis e pousadas, restaurantes e cafés, clínicas, salões, academias, lojas e prestadores de serviço.',
     img: 'https://files.catbox.moe/cuol4c.jpeg',
-    color: '#00c2a8', icon: <Store size={22} />,
+    color: '#3AA0E8', icon: <Store size={22} />,
     formats: ['placa', 'cartao', 'display'],
-    specs: ['Wi-Fi, cardápio e catálogo de serviços', 'Solicitação de atendimento e reservas', 'Avaliações e feedback dos clientes', 'Localização, horários e redes sociais', 'Para hotéis, restaurantes, clínicas, lojas e mais'],
+    specs: ['Wi-Fi, cardápio, catálogo e serviços', 'Link de agendamento e reservas', 'Avaliações no Google e depoimentos', 'Localização, horários e redes sociais', 'Para hotéis, restaurantes, clínicas, lojas e mais'],
   },
   {
     id: 'tag', name: 'AirNext Tag', tag: 'Multiuso', price: 69.9,
     desc: 'Tag NFC universal para bagagens, mochilas, chaves e objetos do dia a dia.',
     longDesc: 'Compacta e resistente, a AirNext Tag identifica qualquer objeto — malas, mochilas, bicicletas, notebooks e muito mais. Quem encontrar aproxima o celular e acessa seus dados de contato na hora, sem precisar instalar nenhum aplicativo.',
     img: 'https://files.catbox.moe/ucabuc.png',
-    color: '#eab308', icon: <TagIcon size={22} />,
+    color: '#FF8A1F', icon: <TagIcon size={22} />,
     formats: [ 'tag' ],
     specs: ['Base Acrílico Premium','Acabamento em Resina','Chip NFC', 'QR Code de backup', 'Resistente à água e riscos', 'Fácil de fixar em qualquer objeto', 'Ideal para bagagens, celulares e inúmeras possibilidades de uso no dia a dia.'],
   },
   {
     id: 'corporate', name: 'AirNext Corporate', tag: 'Empresas', price: 99.9,
     desc: 'Crachás e cartões NFC inteligentes para equipes e colaboradores.',
-    longDesc: 'Emita identidade digital para toda a equipe: crachá com NFC, perfil corporativo e dados de contato centralizados — tudo com a marca da sua empresa.',
+    longDesc: 'Dê a cada colaborador uma identidade digital: crachá ou cartão com NFC, perfil com os dados de contato e a identidade da sua empresa. Cada perfil pode ser atualizado sem trocar o produto.',
     img: 'https://files.catbox.moe/m8gpmb.png',
     color: '#5e17eb', icon: <Users size={22} />,
     formats: ['cartao', 'tag', 'chaveiro', 'pulseira', 'adesivo', 'cracha'],
-    specs: ['Emissão em lote para equipes', 'Perfil corporativo com marca própria', 'Chip NFC + QR Code', 'Dashboard de gestão'],
+    specs: ['Um perfil digital para cada colaborador', 'Perfil com a identidade da empresa', 'Chip NFC + QR Code', 'Estatísticas de acessos'],
   },
   {
     id: 'evento', name: 'AirNext Evento', tag: 'Eventos', price: 0,
     desc: 'Crachás inteligentes para congressos, feiras e eventos.',
     longDesc: 'Participantes trocam contato, acessam a programação com um toque. Ideal para congressos, feiras e eventos corporativos que querem reduzir a fricção.',
     img: 'https://files.catbox.moe/bp85o5.png',
-    color: '#ff2d55', icon: <Ticket size={22} />,
+    color: '#FF5A4D', icon: <Ticket size={22} />,
     formats: ['cracha', 'display', 'cartao', 'tag', 'chaveiro', 'pulseira', 'adesivo'],
-    specs: [ 'Programação e mapa do evento',  'Acesso por NFC + QR Code', 'Perfil digital personalizado', 'Networking sem troca de papel', 'PVC Premium Matte'],
+    specs: [ 'Links da programação e do evento',  'Acesso por NFC e QR Code', 'Perfil digital personalizado', 'Networking sem troca de papel', 'PVC Premium Matte'],
   },
 ];
 
@@ -474,6 +393,7 @@ export default function LandingPage() {
     };
   }, [isDark]);
   useFeedbackTheme(isDark);
+  useScrollFX('main');
   // Sacola e pedidos: a MESMA da Loja (StoreContext, persistida no navegador) e a mesma gaveta (SacolaDrawer).
   const store = useStore();
   const cartOpen = store.cartOpen;
@@ -482,7 +402,7 @@ export default function LandingPage() {
   const [modalFormatId, setModalFormatId] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   // A navbar do desktop é clara enquanto está sobre o hero branco (topo da página); escura só no tema escuro, depois de rolar.
-  const navDark = isDark && scrolled;
+  const navDark = isDark; // o menu segue o tema (antes só ficava escuro depois do scroll → logo com "Air" preto sobre fundo escuro)
   // Posição vertical da navbar no mobile: começa logo abaixo da faixa de aviso e
   // "gruda" no topo (top: 0) quando a faixa sai da tela — igual ao apple.com.
   const [navTop, setNavTop] = useState(0);
@@ -576,7 +496,6 @@ export default function LandingPage() {
   const [activeUseCase, setActiveUseCase] = useState(0);
 
   // "Veja como funciona na prática" — lightbox de imagem/vídeo, sem levar para produtos
-  const [demoLightbox, setDemoLightbox] = useState<Product | null>(null);
 
   useEffect(() => {
     const h = () => {
@@ -745,6 +664,7 @@ export default function LandingPage() {
   const goToSection = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
     setMobileOpen(false);
+    if (href.startsWith('/')) { navigate(href); return; } // página própria (ex.: /o-que-e-nfc)
     // Dois quadros + folga: o React precisa destravar o <body> e devolver o scroll antes de rolarmos.
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.setTimeout(() => {
       const el = document.getElementById(href.replace('#', ''));
@@ -756,14 +676,8 @@ export default function LandingPage() {
   };
 
   const links = [
-    { label: 'Produtos', href: '#destaques' },
-    { label: 'Funcionalidades', href: '#funcionalidades' },
-    { label: 'Galeria', href: '#galeria' },
-    { label: 'Casos', href: '#casos-uso' },
-    { label: 'Segurança', href: '#seguranca' },
-    { label: 'Inclusão', href: '#para-todos' },
+    { label: 'O que é NFC', href: '/o-que-e-nfc' },
     { label: 'Sobre', href: '#quem-somos' },
-    { label: 'Empresas', href: '#b2b' },
     { label: 'Suporte', href: '#ajuda' },
   ];
 
@@ -832,17 +746,17 @@ export default function LandingPage() {
     {
       title: 'Networking no Evento',
       shortTitle: 'Networking',
-      icon: <Briefcase size={24} className="text-blue-300" />,
+      icon: <Briefcase size={24} className="text-[var(--accent-text)]" />,
       desc: 'Compartilhe seu portfólio, LinkedIn, e-mail e contato direto para a agenda do cliente.',
       screen: {
         bg: 'linear-gradient(135deg, #0f172a, #1e293b)',
-        avatarBg: 'linear-gradient(135deg, #3b82f6, #22c55e)',
+        avatarBg: 'linear-gradient(135deg, #3a3a3c, #1d1d1f)',
         photo: 'https://marketplace.canva.com/R2ujw/MAG5zbR2ujw/1/tl/canva-retrato-de-uma-mulher-elegante-com-blusa-de-gola-alta-preta-MAG5zbR2ujw.jpg',
         title: 'Ana Souza',
         subtitle: 'Product Designer · São Paulo',
         items: [
-          { label: 'WhatsApp', val: '(11) 98765-4321', color: 'bg-green-500/20 text-green-300', icon: <Phone size={14} /> },
-          { label: 'LinkedIn', val: 'linkedin.com/in/anasouza', color: 'bg-blue-500/20 text-blue-300', icon: <Globe size={14} /> },
+          { label: 'WhatsApp', val: '(11) 98765-4321', color: 'bg-sky-500/20 text-sky-300', icon: <Phone size={14} /> },
+          { label: 'LinkedIn', val: 'linkedin.com/in/anasouza', color: 'bg-ap-btn/15 text-[var(--accent-text)]', icon: <Globe size={14} /> },
           { label: 'Instagram', val: '@ana.design', color: 'bg-emerald-500/20 text-emerald-300', icon: <Camera size={14} /> }
         ],
         btn: 'Adicionar aos Contatos'
@@ -851,7 +765,7 @@ export default function LandingPage() {
     {
       title: 'Pet Perdido na Rua',
       shortTitle: 'Segurança Pet',
-      icon: <Heart size={24} className="text-rose-300" />,
+      icon: <Heart size={24} className="text-red-300" />,
       desc: 'Se o seu pet fugir, quem encontrá-lo pode ler a tag e ligar diretamente para você.',
       screen: {
         bg: 'linear-gradient(135deg, #052e16, #14532d)',
@@ -870,17 +784,17 @@ export default function LandingPage() {
     {
       title: 'Mesa de Restaurante',
       shortTitle: 'Cardápio Digital',
-      icon: <QrCode size={24} className="text-amber-300" />,
+      icon: <QrCode size={24} className="text-orange-300" />,
       desc: 'Centraliza cardápio digital, senha do Wi-Fi e demais informações da casa em um único toque — sem precisar chamar o garçom para perguntar.',
       screen: {
         bg: 'linear-gradient(135deg, #7c2d12, #451a03)',
-        avatarBg: 'linear-gradient(135deg, #f59e0b, #b45309)',
+        avatarBg: 'linear-gradient(135deg, #FF8A1F, #C2570C)',
         // Sem foto externa: o avatar do restaurante é o ícone (nunca quebra se um site de imagens sair do ar).
         avatarIcon: <Utensils size={34} className="text-white" />,
         title: 'Bistro Paris',
         subtitle: 'Mesa 14 · Informações da casa',
         items: [
-          { label: 'Wi-Fi da Casa', val: 'Senha: bistropass', color: 'bg-amber-500/20 text-amber-300', icon: <Wifi size={14} /> },
+          { label: 'Wi-Fi da Casa', val: 'Senha: bistropass', color: 'bg-orange-500/20 text-orange-300', icon: <Wifi size={14} /> },
           { label: 'Cardápio Digital', val: 'Ver menu completo', color: 'bg-white/10 text-white', icon: <BookOpen size={14} /> },
           { label: 'Avaliar a Casa', val: 'Deixe sua avaliação', color: 'bg-white/10 text-white', icon: <Star size={14} /> }
         ],
@@ -918,7 +832,7 @@ export default function LandingPage() {
     : PRODUCTS;
 
   return (
-    <div className={`min-h-[100dvh] overflow-x-clip transition-colors duration-500 antialiased ${isDark ? 'bg-[#050505] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
+    <div style={{ '--accent-text': isDark ? '#ffffff' : '#0a0a0a', '--ap-btn': '#0071e3', '--ap-btn-hover': '#0077ed', '--ap-btn-fg': '#ffffff', '--ap-link': isDark ? '#2997ff' : '#0066cc', '--acc-neon-t': isDark ? '#2997ff' : '#0066cc', '--acc-orange-t': isDark ? '#FF8A1F' : '#B45300', '--acc-coral-t': isDark ? '#FF5A4D' : '#C4321E', '--acc-teal-t': isDark ? '#5CC8FF' : '#0B6E63', '--acc-blue-t': isDark ? '#4F8BFF' : '#1D4ED8', '--acc-red-t': isDark ? '#FF5A4D' : '#C4121F' } as React.CSSProperties} className={`ap-landing min-h-[100dvh] overflow-x-clip transition-colors duration-500 antialiased ${isDark ? 'bg-[#050505] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
 
       {/* A fonte da marca (Lobster) é carregada uma única vez, sem bloquear a renderização, em main.tsx. */}
 
@@ -928,11 +842,11 @@ export default function LandingPage() {
         .swiper { padding-bottom: 8px !important; }
         .swiper-pagination { position: static !important; margin-top: 22px; display: flex !important; align-items: center; justify-content: center; gap: 6px; }
         .swiper-pagination-bullet { width: 5px; height: 5px; margin: 0 !important; background: rgba(128,128,136,0.45); opacity: 1; border-radius: 9999px; transition: all .25s ease; }
-        .swiper-pagination-bullet-active { width: 18px; border-radius: 9999px; background: #0071e3; }
+        .swiper-pagination-bullet-active { width: 18px; border-radius: 9999px; background: var(--ap-btn); }
       `}</style>
       
       {/* --- Scroll-driven Progress bar --- */}
-      <div className="fixed top-0 left-0 h-[3px] z-[60] rounded-r-full bg-blue-500 transition-[width] duration-150 ease-out" style={{ width: `${scrollProgress}%` }} />
+      <div className="fixed top-0 left-0 h-[3px] z-[60] rounded-r-full bg-gradient-to-r from-[#2F6BFF] via-[#4F8BFF] to-[#E11D2E] transition-[width] duration-150 ease-out" style={{ width: `${scrollProgress}%` }} />
 
       {/* --- Navbar ---
           Mobile (< md): barra compacta, fixa no topo, escura e translúcida (estilo apple.com) com 4 ações:
@@ -956,7 +870,7 @@ export default function LandingPage() {
           <div className="hidden xl:flex items-center gap-1">
             <Link
               to="/loja"
-              className={`relative mr-1 inline-flex h-9 items-center gap-1.5 rounded-full ${navDark ? 'bg-white text-black hover:bg-gray-200' : 'bg-[#1d1d1f] text-white hover:bg-black'} px-4 text-[12.5px] font-semibold tracking-tight shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)] transition duration-200 hover:-translate-y-px active:translate-y-0 active:scale-95`}
+              className={`relative mr-1 inline-flex h-9 items-center gap-1.5 rounded-full ${'bg-[#0071e3] text-white hover:bg-[#0077ed]'} px-4 text-[12.5px] font-semibold tracking-tight shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)] transition duration-200 hover:-translate-y-px active:translate-y-0 active:scale-95`}
             >
               <ShoppingBag size={14} aria-hidden="true" /> Loja
             </Link>
@@ -979,7 +893,7 @@ export default function LandingPage() {
             <button
               onClick={() => setIsDark(!isDark)}
               className={`hidden md:flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border transition-all flex-shrink-0 ${
-                navDark ? 'bg-white/[0.06] border-white/10 text-yellow-300 hover:bg-white/10' : 'bg-gray-900/[0.04] border-gray-200 text-gray-700 hover:bg-gray-900/[0.08]'
+                navDark ? 'bg-white/[0.06] border-white/10 text-orange-300 hover:bg-white/10' : 'bg-gray-900/[0.04] border-gray-200 text-gray-700 hover:bg-gray-900/[0.08]'
               }`}
               aria-label="Alternar tema"
             >
@@ -989,7 +903,7 @@ export default function LandingPage() {
             {/* Loja — atalho sempre visível a partir do tablet */}
             <Link
               to="/loja"
-              className={`hidden md:inline-flex xl:hidden items-center gap-1.5 h-9 px-4 rounded-full ${navDark ? 'bg-white text-black hover:bg-gray-200' : 'bg-[#1d1d1f] text-white hover:bg-black'} text-xs font-semibold shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)] hover:-translate-y-px active:translate-y-0 active:scale-95 transition duration-200 flex-shrink-0`}
+              className={`hidden md:inline-flex xl:hidden items-center gap-1.5 h-9 px-4 rounded-full ${'bg-[#0071e3] text-white hover:bg-[#0077ed]'} text-xs font-semibold shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)] hover:-translate-y-px active:translate-y-0 active:scale-95 transition duration-200 flex-shrink-0`}
             >
               <ShoppingBag size={14} /> Loja
             </Link>
@@ -1003,7 +917,7 @@ export default function LandingPage() {
             <button onClick={() => setCartOpen(true)} className={`relative flex-shrink-0 p-2.5 rounded-full transition-all text-white/90 active:bg-white/10 ${navDark ? 'md:text-gray-300 md:hover:bg-white/10' : 'md:text-gray-700 md:hover:bg-gray-900/[0.06]'}`} aria-label="Sacola">
               <ShoppingBag size={18} />
               {store.count > 0 && (
-                <span className="absolute top-1 right-1 bg-[#0071e3] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                <span className="absolute top-1 right-1 bg-ap-btn text-ap-btn-fg text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                   {store.count}
                 </span>
               )}
@@ -1072,10 +986,10 @@ export default function LandingPage() {
                 }`}
               >
                 <span className="text-sm font-semibold flex items-center gap-2">
-                  {isDark ? <Sun size={16} className="text-yellow-300" /> : <Moon size={16} />}
+                  {isDark ? <Sun size={16} className="text-orange-300" /> : <Moon size={16} />}
                   Modo {isDark ? 'Claro' : 'Escuro'}
                 </span>
-                <span className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition ${isDark ? 'bg-[#0071e3]' : 'bg-gray-300'}`}>
+                <span className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition ${isDark ? 'bg-ap-btn' : 'bg-gray-300'}`}>
                   <span className={`inline-block h-[18px] w-[18px] transform rounded-full bg-white transition-transform ${isDark ? 'translate-x-[22px]' : 'translate-x-[3px]'}`} />
                 </span>
               </button>
@@ -1083,7 +997,7 @@ export default function LandingPage() {
               <Link
                 to="/loja"
                 onClick={() => setMobileOpen(false)}
-                className="w-full mb-3 py-3.5 rounded-full text-center font-semibold flex items-center justify-center gap-2 bg-[#0071e3] text-white active:scale-[0.98] transition"
+                className="w-full mb-3 py-3.5 rounded-full text-center font-semibold flex items-center justify-center gap-2 bg-ap-btn text-ap-btn-fg active:scale-[0.98] transition"
               >
                 <ShoppingBag size={16} /> Ir para a Loja
               </Link>
@@ -1096,7 +1010,7 @@ export default function LandingPage() {
                 ))}
               </div>
               <div className="px-2 flex flex-col gap-3">
-                <Link to="/loja" onClick={() => setMobileOpen(false)} className={`mt-6 w-full py-4 rounded-full text-center font-semibold flex items-center justify-center gap-2 ${isDark ? 'bg-white text-black' : 'bg-black text-white'}`}>
+                <Link to="/loja" onClick={() => setMobileOpen(false)} className={`mt-6 w-full py-4 rounded-full text-center font-semibold flex items-center justify-center gap-2 bg-[#0071e3] text-white`}>
                   <ShoppingBag size={16} /> Comprar Agora
                 </Link>
                 <Link
@@ -1159,16 +1073,33 @@ export default function LandingPage() {
       {/* Sacola e pedidos — mesma da Loja */}
       <SacolaDrawer isDark={isDark} lockScroll={false} />
 
+      <FloatingProfileCta hidden={cookieBannerVisible || mobileOpen || searchOpen} />
+
       <main>
         {/* --- Hero: palco 3D com scroll (celular se aproxima da tag NFC) --- */}
         <HeroScroll3D isDark={isDark} />
 
+        {/* --- Funcionalidades AirNext: galeria horizontal com barra de scroll --- */}
+        <FuncionalidadesSection isDark={false} />
+
+        {/* --- Estatísticas: veja quantos visitam e onde cada um clica --- */}
+        <LazyOnView id="estatisticas" minHeight={700}><InsightsSection /></LazyOnView>
+
         {/* --- Destaques: slider estilo Apple (imagem do produto + descrição + Saiba mais / Comprar) --- */}
-        <section id="destaques" className="bg-white text-[#1d1d1f] pt-14 md:pt-20 pb-8 md:pb-12">
-          <div className="max-w-[1400px] mx-auto px-5 md:px-6 mb-6 md:mb-8">
-            <h2 className="text-[28px] md:text-5xl font-bold tracking-tight leading-tight">
-              Produtos em destaque. <span className="text-[#6e6e73]">Escolha o seu.</span>
-            </h2>
+        <section id="destaques" className="ap-light bg-[#f5f5f7] text-[#1d1d1f] py-16 md:py-24">
+          <div className="max-w-[1400px] mx-auto px-5 md:px-6 mb-8 md:mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+            <div>
+              <p className="eyebrow text-[#0071e3] mb-3">Coleção AirNext</p>
+              <h2 className="h2-apple">
+                Produtos em destaque. <span className="text-[#6e6e73]">Escolha o seu.</span>
+              </h2>
+            </div>
+            <Link
+              to="/loja"
+              className="inline-flex shrink-0 items-center gap-1.5 text-[17px] font-semibold text-[#0071e3] hover:underline"
+            >
+              Ver coleção completa <ArrowRight size={18} aria-hidden="true" />
+            </Link>
           </div>
           <LazyOnView id="destaques-slide" minHeight={640}>
           <ProductShowcase
@@ -1176,86 +1107,19 @@ export default function LandingPage() {
               .map(id => PRODUCTS.find(x => x.id === id)!)
               .filter(Boolean)}
             getImage={(sp) => productImage(sp, resolveImg, ORIGINAL_LINE_IDS.includes(sp.id))}
-            onBuy={(sp) => {
-              const prod = PRODUCTS.find(x => x.id === sp.id);
-              if (!prod) return;
-              if (prod.price > 0) addToCart(prod); else setSelectedProduct(prod);
-            }}
           />
           </LazyOnView>
-          <div className="mt-8 md:mt-10 flex justify-center px-5">
+          <div className="mt-8 md:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 px-5">
             <Link
-              to="/loja"
-              className="group relative inline-flex h-[52px] items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-black/75 px-8 text-[16px] font-semibold text-white shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl transition duration-300 hover:bg-black/90 hover:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.25)] active:scale-95"
+              to="/o-que-e-nfc"
+              className="group relative inline-flex min-h-[52px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-white/15 bg-black/75 px-7 py-3 text-center text-[15px] md:text-[16px] font-semibold leading-snug text-white shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl transition duration-300 hover:bg-black/90 active:scale-95"
             >
               <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent" />
-              <span className="relative">Descubra mais</span>
-              <svg className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              <span className="relative">Descubra como o NFC conecta o físico ao digital</span>
+              <svg className="relative h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </Link>
           </div>
         </section>
-
-        {/* --- Demo Carousel: AirNext em ação por linha de produto --- */}
-        <LazyOnView id="demos" minHeight={900}>
-        {((isDark: boolean) => (
-        <section id="demos" className={`py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'}`}>
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center mb-12">
-              <p className="eyebrow text-[#0071e3] mb-3">Veja Como Funciona na Prática</p>
-              <h2 className="h2-apple mb-4">Veja o AirNext em ação.</h2>
-              <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'} max-w-2xl mx-auto`}>
-                Um vislumbre real de como cada linha AirNext resolve um problema do dia a dia — foto ou vídeo, sem compromisso.
-              </p>
-            </div>
-
-            <Swiper
-              modules={[Pagination]}
-              spaceBetween={20}
-              slidesPerView={1.15}
-              pagination={{ clickable: true }}
-              breakpoints={{ 640: { slidesPerView: 2.2 }, 1024: { slidesPerView: 3.2 } }}
-              className="pb-10"
-            >
-              {PRODUCTS.filter(p => ORIGINAL_LINE_IDS.includes(p.id)).map(p => {
-                const demoSrc = resolveImg(`demo-${p.id}`, p.img);
-                const demoIsVideo = isVideoUrl(demoSrc);
-                return (
-                <SwiperSlide key={p.id}>
-                  <button
-                    onClick={() => setDemoLightbox(p)}
-                    className="group relative w-full aspect-[4/5] rounded-[28px] overflow-hidden block text-left"
-                  >
-                    {imagesLoading ? (
-                      <div className="absolute inset-0 bg-white/5 animate-pulse" />
-                    ) : demoIsVideo ? (
-                      <video src={demoSrc} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" muted loop playsInline autoPlay />
-                    ) : (
-                      <img loading="lazy" decoding="async" src={demoSrc} alt={p.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/20" />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      
-                    </div>
-                    <div className="absolute bottom-0 inset-x-0 p-6">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center mb-2" style={{ background: `${p.color}30`, color: p.color }}>
-                        {p.icon}
-                      </div>
-                      <p className="text-white font-bold text-base leading-tight">{p.name}</p>
-                      <p className="text-white/70 text-xs mt-1 leading-relaxed">{p.desc}</p>
-                    </div>
-                  </button>
-                </SwiperSlide>
-                );
-              })}
-            </Swiper>
-            <SwipeIndicator isDark={isDark} />
-          </div>
-
-          {/* Lightbox — só imagem/vídeo, sem CTA de compra: esta seção é só demonstração */}
-          <DemoLightbox product={demoLightbox} resolveImg={resolveImg} onClose={() => setDemoLightbox(null)} />
-        </section>
-        ))(false)}
-        </LazyOnView>
 
         {/* --- Plaquinhas de avaliação Google (em alta) --- */}
         <LazyOnView id="plaquinhas-google"><GooglePlaquesSection
@@ -1264,11 +1128,8 @@ export default function LandingPage() {
           onBuy={() => { const hub = PRODUCTS.find(x => x.id === 'hubgoogle'); if (hub) setSelectedProduct(hub); }}
         /></LazyOnView>
 
-        {/* --- AirNext Stand: propósito, avaliações Google e integrações --- */}
-        <LazyOnView id="stand"><StandStorySection
-          whatsapp={AIRNEXT_WHATSAPP}
-          onBuy={() => { const st = PRODUCTS.find(x => x.id === 'stand'); if (st) setSelectedProduct(st); }}
-        /></LazyOnView>
+        {/* --- Serviços: Google Meu Negócio, mapeamento, fotos, vídeos e mídias (slides) --- */}
+        <LazyOnView id="servicos" minHeight={800}><ServicosSection whatsapp={AIRNEXT_WHATSAPP} /></LazyOnView>
 
         {/* --- AirNext Pet: coleira inteligente, identificação digital e Modo SOS --- */}
         <LazyOnView id="coleira-pet"><PetStorySection
@@ -1318,7 +1179,7 @@ export default function LandingPage() {
                       <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${isDark ? 'from-[#050505]' : 'from-white'} via-transparent to-transparent`} />
                       <div className="pointer-events-none absolute top-6 left-6 z-10 flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/45 backdrop-blur-sm text-white">
                         <Nfc size={13} />
-                        <span style={{ fontFamily: "'Lobster', cursive" }} className="text-xs tracking-wide leading-none translate-y-[1px]">AirNext</span>
+                        <BrandText className="text-xs tracking-wide translate-y-[1px]" />
                       </div>
                     </div>
                   )}
@@ -1331,7 +1192,7 @@ export default function LandingPage() {
                       {selectedProduct.oldPrice && (
                         <>
                           <span className={`ml-3 text-lg font-medium line-through ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>R$ {fmtPrice(selectedProduct.oldPrice)}</span>
-                          <span className="ml-3 align-middle text-xs font-bold px-2.5 py-1 rounded-full bg-[#ff2d55] text-white">Economize R$ {fmtPrice(selectedProduct.oldPrice - selectedProduct.price)}</span>
+                          <span className="ml-3 align-middle text-xs font-bold px-2.5 py-1 rounded-full bg-[#FF5A4D] text-white">Economize R$ {fmtPrice(selectedProduct.oldPrice - selectedProduct.price)}</span>
                         </>
                       )}
                     </p>
@@ -1363,7 +1224,7 @@ export default function LandingPage() {
                               key={f.id}
                               onClick={() => setModalFormatId(f.id)}
                               className={`flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-bold transition ${
-                                active ? 'bg-[#0071e3] text-white border-[#0071e3]' : isDark ? 'border-white/15 text-gray-300 hover:border-white/30' : 'border-gray-200 text-gray-700 hover:border-gray-300'
+                                active ? 'bg-ap-btn text-ap-btn-fg border-ap-btn' : isDark ? 'border-white/15 text-gray-300 hover:border-white/30' : 'border-gray-200 text-gray-700 hover:border-gray-300'
                               }`}
                             >
                               {f.icon} {f.label}
@@ -1377,7 +1238,7 @@ export default function LandingPage() {
                     <div className="grid sm:grid-cols-2 gap-4 mb-12">
                       {selectedProduct.specs.map(s => (
                         <div key={s} className={`flex items-center gap-3 p-4 ${isDark ? 'bg-[#121212] border-white/5' : 'bg-gray-50 border-gray-100'} rounded-2xl border`}>
-                          <Check size={18} className="text-green-500 flex-shrink-0" />
+                          <Check size={18} className="text-sky-500 flex-shrink-0" />
                           <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{s}</span>
                         </div>
                       ))}
@@ -1386,7 +1247,7 @@ export default function LandingPage() {
                     <div className="flex flex-wrap gap-3">
                       <button
                         onClick={() => { addToCart(selectedProduct, modalFormatId || selectedProduct.formats[0]); setSelectedProduct(null); setModalFormatId(null); }}
-                        className="bg-[#0071e3] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-[#0077ed] transition flex items-center gap-2"
+                        className="bg-ap-btn text-ap-btn-fg px-6 py-3 rounded-full text-sm font-semibold hover:bg-ap-btn-hover transition flex items-center gap-2 min-h-[48px]"
                       >
                         <ShoppingBag size={16} /> Adicionar à Sacola
                       </button>
@@ -1400,85 +1261,12 @@ export default function LandingPage() {
             )}
         </AnimatePresence>
 
-        {/* --- Funcionalidades AirNext: galeria horizontal com barra de scroll --- */}
-        <FuncionalidadesSection isDark={false} />
-
-        {/* --- NFC vs Papel: por que compartilhar contato por NFC muda tudo --- */}
-        <NfcVsPaperSection isDark={isDark} />
-
-        {/* --- Momentos Reais Gallery Carousel --- */}
-        <LazyOnView id="galeria" minHeight={800}>
-        {((isDark: boolean) => (
-        <section id="galeria" className={`py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-[#f5f5f7] text-gray-900'} overflow-hidden`}>
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center mb-14">
-              <p className="eyebrow text-[#0071e3] mb-3">Vida Real</p>
-              <h2 className="h2-apple mb-4">Momentos AirNext.</h2>
-              <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'} max-w-2xl mx-auto`}>Um toque, uma conexão, uma história. Veja onde o AirNext já está fazendo a diferença.</p>
-            </div>
-
-            <Swiper
-              modules={[Pagination]}
-              spaceBetween={24}
-              slidesPerView={1.15}
-              pagination={{ clickable: true }}
-              breakpoints={{ 640: { slidesPerView: 2.2 }, 1024: { slidesPerView: 3.2 } }}
-              className="pb-10"
-            >
-              {[
-                {
-                  id: 'evento',
-                  img: EVENTO_PARTICIPANTE_IMG,
-                  title: 'Conexões que acontecem na hora',
-                  caption: 'Compartilhe seu perfil profissional em segundos e transforme cada encontro em uma nova oportunidade.'
-                },
-                {
-                  id: 'pet-passeio',
-                  img: PET_CAVALIER_SENTADO_IMG,
-                  title: 'Mais segurança em cada passeio',
-                  caption: 'Informações importantes sempre acessíveis para ajudar seu pet a ser identificado e voltar para casa.'
-                },
-                {
-                  id: 'pet-perfil',
-                  img: PET_THOR_PERFIL_IMG,
-                  title: 'O perfil completo do seu pet',
-                  caption: 'Nome, raça, contato do tutor e muito mais — tudo na tela de quem encontrar, sem instalar nada.'
-                },
-                {
-                  id: 'pet-resgate',
-                  img: PET_FILHOTE_CHUVA_IMG,
-                  title: 'Quem encontra, sabe para quem ligar',
-                  caption: 'Mesmo em dias difíceis, um toque na tag leva direto ao contato de quem cuida dele.'
-                },
-              ].map((item, i) => (
-                <SwiperSlide key={i}>
-                  <div className="relative rounded-[28px] overflow-hidden aspect-[3/4] group">
-                    {imagesLoading ? (
-                      <div className="absolute inset-0 bg-white/5 animate-pulse" />
-                    ) : (
-                      <img loading="lazy" decoding="async" src={resolveImg(`moments-${item.id}`, item.img)} alt={item.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-6">
-                      <h3 className="text-white text-lg font-bold mb-1.5">{item.title}</h3>
-                      <p className="text-white/75 text-sm leading-relaxed">{item.caption}</p>
-                    </div>
-                  </div>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-            <SwipeIndicator isDark={isDark} />
-          </div>
-        </section>
-        ))(false)}
-        </LazyOnView>
-
         {/* --- Interactive Use Cases Simulator Section --- */}
         <LazyOnView id="casos-uso" minHeight={900}>
-        <section id="casos-uso" className={`py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'} border-y`}>
+        <section id="casos-uso" className={`acc-teal py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'} border-y`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-16">
-              <p className="eyebrow text-[#0071e3] mb-3">Casos de Uso</p>
+              <p className="eyebrow text-[var(--accent-text)] mb-3">Casos de Uso</p>
               <h2 className={`h2-apple mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>Para cada momento, uma solução.</h2>
               <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'} max-w-2xl mx-auto`}>
                 Explore o simulador interativo abaixo e veja como a tecnologia AirNext NFC se adapta perfeitamente a diferentes necessidades do dia a dia.
@@ -1494,17 +1282,17 @@ export default function LandingPage() {
                     onClick={() => setActiveUseCase(i)}
                     className={`w-full text-left p-6 rounded-3xl border transition-all duration-300 flex items-center gap-4 ${
                       activeUseCase === i
-                        ? 'bg-blue-50 border-blue-200 shadow-sm ring-1 ring-blue-200'
+                        ? 'bg-white border-zinc-300 shadow-sm ring-1 ring-zinc-300'
                         : isDark
                           ? 'bg-[#121212] border-white/5 hover:bg-[#1a1a1a] hover:border-white/10'
                           : 'bg-[#fbfbfd] border-gray-100 hover:bg-gray-50 hover:border-gray-200'
                     }`}
                   >
-                    <span className="w-12 h-12 rounded-2xl flex items-center justify-center bg-blue-500/10 flex-shrink-0">
+                    <span className="w-12 h-12 rounded-2xl flex items-center justify-center bg-ap-btn/10 flex-shrink-0">
                       {s.icon}
                     </span>
                     <div>
-                      <h3 className={`font-bold text-base mb-1 ${activeUseCase === i ? 'text-[#0071e3]' : isDark ? 'text-white' : 'text-gray-900'}`}>{s.title}</h3>
+                      <h3 className={`font-bold text-base mb-1 ${activeUseCase === i ? 'text-[var(--accent-text)]' : isDark ? 'text-white' : 'text-gray-900'}`}>{s.title}</h3>
                       <p className={`text-xs ${isDark && activeUseCase !== i ? 'text-gray-400' : 'text-gray-500'} leading-relaxed line-clamp-2 min-h-[32px]`}>{s.desc}</p>
                     </div>
                   </button>
@@ -1562,7 +1350,7 @@ export default function LandingPage() {
                         </div>
                       </motion.div>
                       <h3 className="text-xl font-extrabold mb-1">{useCaseScenarios[activeUseCase].screen.title}</h3>
-                      <p className="text-xs text-blue-200/80 font-medium mb-8">{useCaseScenarios[activeUseCase].screen.subtitle}</p>
+                      <p className="text-xs text-[var(--accent-text)]/80 font-medium mb-8">{useCaseScenarios[activeUseCase].screen.subtitle}</p>
 
                       <div className="space-y-3">
                         {useCaseScenarios[activeUseCase].screen.items.map((item, idx) => (
@@ -1589,16 +1377,16 @@ export default function LandingPage() {
         
         {/* --- Quem Usa Recomenda / Feedbacks Section --- */}
         {(fbSettings?.show_section === false || pubFeedbacks.length === 0) ? null : ((isDark: boolean) => (
-        <section id="feedbacks" className={`py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
+        <section id="feedbacks" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
-              <p className="eyebrow text-[#0071e3] mb-3">{fbSettings?.eyebrow || 'Quem Usa Recomenda'}</p>
+              <p className="eyebrow text-[var(--accent-text)] mb-3">{fbSettings?.eyebrow || 'Quem Usa Recomenda'}</p>
               <h2 className={`h2-apple mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>{fbSettings?.title || 'Feedbacks de Clientes.'}</h2>
               {fbSettings?.subtitle && <p className={`mx-auto max-w-xl text-base ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{fbSettings.subtitle}</p>}
               {fbSettings?.show_summary !== false && (
                 <div className="flex items-center justify-center gap-2 mt-3">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={18} className="text-yellow-400" fill={i < Math.round(fbAvg) ? '#facc15' : 'transparent'} />
+                    <Star key={i} size={18} className="text-orange-400" fill={i < Math.round(fbAvg) ? '#FF8A1F' : 'transparent'} />
                   ))}
                   <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'} ml-1`}>
                     {`${fbAvg.toFixed(1).replace('.', ',')}/5 · ${pubFeedbacks.length} avaliaç${pubFeedbacks.length === 1 ? 'ão' : 'ões'}`}
@@ -1620,12 +1408,12 @@ export default function LandingPage() {
                   <div className={`p-8 rounded-[28px] ${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'} border h-[300px] shadow-sm flex flex-col justify-between hover:shadow-lg transition-all`}>
                     <div>
                       <div className="flex mb-3">
-                        {[...Array(t.rating)].map((_, j) => <Star key={j} size={12} className="text-yellow-400" fill="#facc15" />)}
+                        {[...Array(t.rating)].map((_, j) => <Star key={j} size={12} className="text-orange-400" fill="#FF8A1F" />)}
                       </div>
                       <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'} leading-relaxed line-clamp-5`}>"{t.text}"</p>
                     </div>
                     <div className="flex items-center gap-3 border-t pt-4 border-white/5">
-                      <div className="w-11 h-11 rounded-full overflow-hidden bg-blue-500 text-white text-sm font-bold flex items-center justify-center flex-shrink-0 ring-2 ring-white/10">
+                      <div className="w-11 h-11 rounded-full overflow-hidden bg-ap-btn text-ap-btn-fg text-sm font-bold flex items-center justify-center flex-shrink-0 ring-2 ring-white/10">
                         {t.photo ? (
                           <img src={t.photo} alt={t.name} className="w-full h-full object-cover" loading="lazy" />
                         ) : t.avatar}
@@ -1644,7 +1432,7 @@ export default function LandingPage() {
             <div className="mt-6 flex flex-col items-center gap-3 text-center">
               <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Já usa a AirNext? Conte como foi.</p>
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-semibold text-white bg-[#0071e3] hover:bg-[#0077ed] transition active:scale-[.97]">
+                <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full text-sm font-semibold text-ap-btn-fg bg-ap-btn hover:bg-ap-btn-hover transition active:scale-[.97] min-h-[48px]">
                   <Star size={13} fill="currentColor" /> Avaliar no Google
                 </a>
                 <FeedbackLink source="seção feedbacks" className={`px-5 py-2.5 rounded-full text-xs font-semibold transition active:scale-[.97] ${isDark ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-black/5 text-gray-900 hover:bg-black/10'}`}>
@@ -1662,10 +1450,10 @@ export default function LandingPage() {
         {/* --- For Everyone --- */}
         <LazyOnView id="para-todos" minHeight={800}>
         {((isDark: boolean) => (
-        <section id="para-todos" className={`py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
+        <section id="para-todos" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
-              <p className="eyebrow text-[#0071e3] mb-3">Inclusão & Acessibilidade</p>
+              <p className="eyebrow text-[var(--accent-text)] mb-3">Inclusão & Acessibilidade</p>
               <h2 className={`h2-apple mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>AirNext é para todos.</h2>
               <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'} max-w-2xl mx-auto`}>Tecnologia que protege, conecta e empodera — de crianças a idosos, de profissionais a tutores de pets.</p>
             </div>
@@ -1677,7 +1465,7 @@ export default function LandingPage() {
                   onClick={() => setActiveEveryone(i)}
                   className={`flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold transition-all ${
                     activeEveryone === i
-                      ? 'bg-[#0071e3] text-white shadow-lg shadow-blue-500/30'
+                      ? 'bg-ap-btn text-ap-btn-fg shadow-lg shadow-black/30'
                       : isDark
                         ? 'bg-[#050505] text-gray-400 hover:text-white border border-white/10'
                         : 'bg-white text-gray-500 hover:bg-gray-100 border border-gray-200'
@@ -1704,16 +1492,16 @@ export default function LandingPage() {
                       animate={{ x: 0, opacity: 1 }}
                       transition={{ delay: .15, duration: .4 }}
                     >
-                      <span className="eyebrow text-[#0071e3] mb-3 block">{everyoneData[activeEveryone].label}</span>
+                      <span className="eyebrow text-[var(--accent-text)] mb-3 block">{everyoneData[activeEveryone].label}</span>
                       <h3 className={`text-2xl md:text-3xl font-bold mb-6 leading-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>{everyoneData[activeEveryone].title}</h3>
                       <p className={`${isDark ? 'text-gray-400' : 'text-gray-500'} mb-8 leading-relaxed`}>{everyoneData[activeEveryone].text}</p>
 
-                      <div className={`${isDark ? 'bg-[#121212] border-white/10' : 'bg-blue-50 border-blue-100'} rounded-2xl p-6 mb-8 border`}>
-                        <p className="text-xs font-bold text-[#0071e3] uppercase tracking-widest mb-2">Como adquirir e usar</p>
+                      <div className={`${isDark ? 'bg-[#121212] border-white/10' : 'bg-zinc-50 border-zinc-200'} rounded-2xl p-6 mb-8 border`}>
+                        <p className="text-xs font-bold text-[var(--accent-text)] uppercase tracking-widest mb-2">Como adquirir e usar</p>
                         <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'} leading-relaxed`}>{everyoneData[activeEveryone].howTo}</p>
                       </div>
 
-                      <Link to="/loja" className="inline-flex items-center gap-2 bg-[#0071e3] text-white px-8 py-3.5 rounded-full font-semibold hover:bg-[#0077ed] transition shadow-lg shadow-blue-500/20">
+                      <Link to="/loja" className="inline-flex items-center gap-2 bg-ap-btn text-ap-btn-fg px-8 py-3.5 rounded-full font-semibold hover:bg-ap-btn-hover transition shadow-lg shadow-black/20 min-h-[48px]">
                         Ver Produto <ArrowRight size={16} />
                       </Link>
                     </motion.div>
@@ -1745,10 +1533,10 @@ export default function LandingPage() {
 
         {/* --- Quem Somos --- */}
         <LazyOnView id="quem-somos" minHeight={700}>
-        <section id="quem-somos" className={`py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'}`}>
+        <section id="quem-somos" className={`acc-blue py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
-              <p className="eyebrow text-[#0071e3] mb-3">Sobre nós</p>
+              <p className="eyebrow text-[var(--accent-text)] mb-3">Sobre nós</p>
               <h2 className={`h2-apple mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>Quem somos & o que nos move.</h2>
               <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'} max-w-2xl mx-auto`}>Conheça nossa cultura, nossos objetivos e os pilares de nossa marca.</p>
             </div>
@@ -1762,9 +1550,9 @@ export default function LandingPage() {
               className="pb-10"
             >
               {[
-                { title: 'Nossa Missão', text: 'Conectar o mundo físico ao digital de forma invisível, rápida e segura.', icon: <Rocket size={40} />, color: '#0071e3' },
-                { title: 'Nossa Visão', text: 'Ser a ponte universal para troca de informações em tempo real no Brasil.', icon: <Eye size={40} />, color: '#af52de' },
-                { title: 'Nosso Objetivo', text: 'Reduzir o lixo de papel em 90% na indústria de networking até 2030.', icon: <Target size={40} />, color: '#ff9500' },
+                { title: 'Nossa Missão', text: 'Conectar o mundo físico ao digital de forma invisível, rápida e segura.', icon: <Rocket size={40} />, color: '#2F6BFF' },
+                { title: 'Nossa Visão', text: 'Ser a ponte universal para troca de informações em tempo real no Brasil.', icon: <Eye size={40} />, color: '#FF8A1F' },
+                { title: 'Nosso Objetivo', text: 'Reduzir o lixo de papel em 90% na indústria de networking até 2030.', icon: <Target size={40} />, color: '#FF8A1F' },
                 { title: 'Nossos Valores', text: 'Privacidade absoluta, sustentabilidade real e design centrado no ser humano.', icon: <Heart size={40} />, color: '#ff3b30' },
               ].map((s, i) => (
                 <SwiperSlide key={i}>
@@ -1786,11 +1574,11 @@ export default function LandingPage() {
         {/* --- B2B & Wholesale Section --- */}
         <LazyOnView id="b2b" minHeight={800}>
         {((isDark: boolean) => (
-        <section id="b2b" className={`py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
+        <section id="b2b" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               <div>
-                <p className="eyebrow text-[#0071e3] mb-3">Empresas & Revenda</p>
+                <p className="eyebrow text-[var(--accent-text)] mb-3">Empresas & Revenda</p>
                 <h2 className={`h2-apple mb-6 ${isDark ? 'text-white' : 'text-gray-900'}`}>Soluções Corporativas personalizadas.</h2>
                 <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'} mb-8 leading-relaxed`}>
                   Destaque a marca da sua empresa. Fornecemos cartões de visita corporativos digitais em grandes lotes, impressos com a sua identidade visual e logotipo.
@@ -1808,21 +1596,21 @@ export default function LandingPage() {
                 <form onSubmit={handleB2bSubmit} className="space-y-4">
                   <div>
                     <label htmlFor="b2b-name" className={`text-xs font-semibold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Seu nome</label>
-                    <input id="b2b-name" required name="name" type="text" autoComplete="name" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition`} />
+                    <input id="b2b-name" required name="name" type="text" autoComplete="name" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
                   </div>
                   <div>
                     <label htmlFor="b2b-email" className={`text-xs font-semibold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>E-mail corporativo</label>
-                    <input id="b2b-email" required name="email" type="email" autoComplete="email" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition`} />
+                    <input id="b2b-email" required name="email" type="email" autoComplete="email" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
                   </div>
                   <div>
                     <label htmlFor="b2b-message" className={`text-xs font-semibold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Mensagem / Tamanho do lote</label>
-                    <textarea id="b2b-message" required name="message" rows={3} placeholder="Quantos cartões ou produtos você precisa?" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition resize-none`} />
+                    <textarea id="b2b-message" required name="message" rows={3} placeholder="Quantos cartões ou produtos você precisa?" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition resize-none`} />
                   </div>
-                  <button type="submit" disabled={b2bStatus === 'sending'} className="w-full bg-[#0071e3] text-white py-4 rounded-full text-sm font-bold hover:bg-[#0077ed] transition disabled:opacity-60 disabled:cursor-not-allowed">
+                  <button type="submit" disabled={b2bStatus === 'sending'} className="w-full bg-ap-btn text-ap-btn-fg py-4 rounded-full text-sm font-bold hover:bg-ap-btn-hover transition disabled:opacity-60 disabled:cursor-not-allowed">
                     {b2bStatus === 'sending' ? 'Enviando...' : 'Enviar Proposta B2B'}
                   </button>
                   {b2bStatus === 'success' && (
-                    <p className="text-sm text-green-500 font-semibold text-center">Mensagem enviada! Entraremos em contato em até 24h.</p>
+                    <p className="text-sm text-sky-500 font-semibold text-center">Mensagem enviada! Entraremos em contato em até 24h.</p>
                   )}
                   {b2bStatus === 'error' && (
                     <p className="text-sm text-red-500 font-semibold text-center">Não foi possível enviar. Tente novamente ou fale pelo WhatsApp.</p>
@@ -1837,7 +1625,7 @@ export default function LandingPage() {
 
         {/* --- Help & Support --- */}
         <LazyOnView id="ajuda" minHeight={1100}>
-        <section id="ajuda" className={`py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'}`}>
+        <section id="ajuda" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
                 <div className="text-center mb-16">
               <h2 className={`font-lobster text-6xl md:text-8xl leading-none ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -1867,12 +1655,12 @@ export default function LandingPage() {
                     whileHover={{ y: -8, scale: 1.02 }}
                     className={`p-8 rounded-[32px] ${isDark ? 'bg-[#121212] border-white/5' : 'bg-[#fbfbfd] border-gray-100'} border flex flex-col items-center text-center group cursor-pointer hover:shadow-xl transition-all h-full`}
                   >
-                    <div className={`w-20 h-20 rounded-3xl ${isDark ? 'bg-[#050505]' : 'bg-white'} shadow-sm flex items-center justify-center mb-6 text-[#0071e3] group-hover:bg-[#0071e3] group-hover:text-white transition-all duration-300`}>
+                    <div className={`w-20 h-20 rounded-3xl ${isDark ? 'bg-[#050505]' : 'bg-white'} shadow-sm flex items-center justify-center mb-6 text-[var(--accent-text)] group-hover:bg-ap-btn-hover group-hover:text-white transition-all duration-300`}>
                       {s.icon}
                     </div>
                     <h3 className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>{s.title}</h3>
                     <p className={`${isDark ? 'text-gray-400' : 'text-gray-500'} mb-6 leading-relaxed`}>{s.desc}</p>
-                    <span className="text-sm font-bold text-[#0071e3] flex items-center gap-1">
+                    <span className="text-sm font-bold text-[var(--accent-text)] flex items-center gap-1">
                       {s.link} <ArrowRight size={14} />
                     </span>
                   </motion.div>
@@ -1893,14 +1681,14 @@ export default function LandingPage() {
             {/* FAQ + definição — otimizado para AI Overviews (resposta clara + schema FAQPage) */}
             <div className="mt-20 max-w-3xl mx-auto" id="faq">
               <div className={`mb-10 p-6 rounded-3xl border ${isDark ? 'bg-[#121212] border-white/10' : 'bg-[#f5f5f7] border-gray-100'}`}>
-                <p className="eyebrow text-[#0071e3] mb-2">O que é AirNext</p>
+                <p className="eyebrow text-[var(--accent-text)] mb-2">O que é AirNext</p>
                 <p className={`ai-definition text-lg md:text-xl font-semibold leading-relaxed ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {AIRNEXT_DEFINITION}
                 </p>
                 <ol className={`mt-5 space-y-2 text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                   {AIRNEXT_HOW_IT_WORKS.map((step, i) => (
                     <li key={i} className="ai-howto-step flex gap-2">
-                      <span className="font-bold text-[#0071e3] shrink-0">{i + 1}.</span>
+                      <span className="font-bold text-[var(--accent-text)] shrink-0">{i + 1}.</span>
                       <span>{step}</span>
                     </li>
                   ))}
@@ -1909,7 +1697,7 @@ export default function LandingPage() {
 
               <h3 className={`text-2xl font-bold mb-2 text-center ${isDark ? 'text-white' : 'text-gray-900'}`}>Perguntas frequentes</h3>
               <p className={`text-center text-sm mb-8 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                Respostas diretas sobre cartão NFC, perfil digital, mensalidade e compatibilidade.
+                Respostas diretas sobre placa de avaliação NFC Google, cartão NFC, perfil digital, mensalidade e compatibilidade.
               </p>
               <div className="space-y-3" itemScope itemType="https://schema.org/FAQPage">
                 {AIRNEXT_FAQ.map((item, i) => (
@@ -1941,19 +1729,19 @@ export default function LandingPage() {
         </LazyOnView>
 
         {/* --- Final CTA --- */}
-        <section className="py-20 md:py-28 bg-black text-white relative overflow-hidden">
+        <section className="acc-blue py-20 md:py-28 bg-black text-white relative overflow-hidden">
           <div className="absolute inset-0 grid-pattern opacity-20" />
           
           
 
           <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
-            <p className="eyebrow text-blue-400 mb-4">Comece Hoje</p>
+            <p className="eyebrow text-[var(--accent-text)] mb-4">Comece Hoje</p>
             <h2 className="h2-apple mb-6">
               {['Aproxime.', 'Conecte.'].map((w, n) => (
                 <motion.span key={w} className="mr-[0.25em] inline-block text-white" initial={{ opacity: 0, y: 32, filter: 'blur(14px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.9, delay: n * 0.18, ease: [0.22, 1, 0.36, 1] }}>{w}</motion.span>
               ))}
               <br />
-              <motion.span className="inline-block bg-gradient-to-r from-white via-[#8ab8ff] to-[#2997ff] bg-clip-text text-transparent" initial={{ opacity: 0, y: 32, scale: 0.94, filter: 'blur(14px)' }} whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 1.1, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}>Transforme.</motion.span>
+              <motion.span className="inline-block bg-gradient-to-r from-white via-[#8ab8ff] to-zinc-300 bg-clip-text text-transparent" initial={{ opacity: 0, y: 32, scale: 0.94, filter: 'blur(14px)' }} whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 1.1, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}>Transforme.</motion.span>
             </h2>
             <motion.p
               className="text-lg text-gray-400 max-w-2xl mx-auto mb-10"
@@ -1984,7 +1772,7 @@ export default function LandingPage() {
       <footer className={`py-16 md:py-20 border-t relative overflow-hidden transition-colors duration-500 ${
         isDark 
           ? 'bg-[#030712] text-gray-400 border-gray-800' 
-          : 'bg-[#f8faf8] text-gray-600 border-green-200/60'
+          : 'bg-[#f4f8fb] text-gray-600 border-sky-200/60'
       }`}>
         
         
@@ -1994,7 +1782,7 @@ export default function LandingPage() {
               <div className="flex items-center gap-3">
                 <Logo dark={isDark} size="lg" />
                 <div className={`flex items-center gap-2 text-[10px] font-bold px-3 py-1.5 rounded-full border ${
-                  isDark ? 'bg-green-500/10 text-green-400 border-green-500/20' : 'bg-green-50 text-green-700 border-green-200'
+                  isDark ? 'bg-sky-500/10 text-sky-400 border-sky-500/20' : 'bg-sky-50 text-sky-700 border-sky-200'
                 }`}>
                   <Recycle size={12} /> 100% Reciclável
                 </div>
@@ -2007,14 +1795,14 @@ export default function LandingPage() {
                 <div className="flex gap-2">
                   {[
                     { Icon: MessageCircle, href: 'https://wa.me/5547996287761', label: 'WhatsApp', external: true },
-                    { Icon: Camera, href: 'https://www.instagram.com/airnext.com.br/', label: 'Instagram', external: true },
+                    { Icon: Camera, href: 'https://www.instagram.com/airnext.nfc/', label: 'Instagram', external: true },
                     { Icon: AtSign, href: 'mailto:contato@airnext.com.br', label: 'E-mail', external: false },
                     { Icon: Globe, href: 'https://airnext.com.br', label: 'Site AirNext', external: false },
                   ].map(({ Icon, href, label, external }) => (
                     <a key={label} href={href} aria-label={label} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
                       isDark 
-                        ? 'bg-white/5 border border-white/10 text-gray-400 hover:border-green-400 hover:text-green-400' 
-                        : 'bg-white border border-gray-200 text-gray-600 hover:border-green-400 hover:text-green-700'
+                        ? 'bg-white/5 border border-white/10 text-gray-400 hover:border-sky-400 hover:text-sky-400' 
+                        : 'bg-white border border-gray-200 text-gray-600 hover:border-sky-400 hover:text-sky-700'
                     }`}>
                       <Icon size={16} />
                     </a>
@@ -2022,7 +1810,7 @@ export default function LandingPage() {
                 </div>
                 <div className={`h-8 w-px ${isDark ? 'bg-gray-800' : 'bg-gray-200'}`} />
                 <div className={`flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full ${
-                  isDark ? 'bg-green-500/10 text-green-400' : 'bg-green-50 text-green-700'
+                  isDark ? 'bg-sky-500/10 text-sky-400' : 'bg-sky-50 text-sky-700'
                 }`}>
                   <Leaf size={12} /> Carbono Neutro
                 </div>
@@ -2032,7 +1820,7 @@ export default function LandingPage() {
               { title: 'Produtos', items: [
                 { label: 'Cartão NFC', href: '/produto/pro' }, { label: 'Coleira Inteligente', href: '/produto/pet' },
                 { label: 'Tag NFC', href: '/produto/tag' }, { label: 'Stand AirNext', href: '/produto/stand' },
-                { label: 'Pulseira NFC', href: '/produto/kids' }, { label: 'Placa Google', href: '/produto/hubgoogle' },
+                { label: 'O que é NFC', href: '/o-que-e-nfc' }, { label: 'Pulseira NFC', href: '/produto/kids' }, { label: 'Placa de Avaliação NFC Google', href: '/loja/hubgoogle' },
               ] },
               { title: 'Empresa', items: [
                 { label: 'Quem Somos', href: '#quem-somos' }, { label: 'Segurança', href: '#seguranca' }, { label: 'Sobre a AirNext', href: '/sobre' }, { label: 'Carreiras', href: 'mailto:contato@airnext.com.br?subject=Carreiras' },
@@ -2041,7 +1829,7 @@ export default function LandingPage() {
                 { label: 'Manuais', href: '#ajuda' }, { label: 'Suporte e tutoriais', href: '/suporte' }, { label: 'FAQ', href: '#faq' },
                 { label: 'Contato', href: '/contato' }, { label: 'WhatsApp', href: 'https://wa.me/5547996287761' },
                 { label: 'contato@airnext.com.br', href: 'mailto:contato@airnext.com.br' },
-                { label: 'Instagram @airnext.com.br', href: 'https://www.instagram.com/airnext.com.br/' },
+                { label: 'Instagram @airnext.nfc', href: 'https://www.instagram.com/airnext.nfc/' },
                 { label: 'Avaliar a AirNext no Google', href: GOOGLE_REVIEW_URL },
               ] },
             ].map(col => (
@@ -2051,7 +1839,7 @@ export default function LandingPage() {
                   {col.items.map(item => (
                     <li key={item.label}>
                       <a href={item.href} {...(item.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`hover:translate-x-1 transition-all inline-block ${
-                        isDark ? 'text-gray-400 hover:text-green-400' : 'text-gray-600 hover:text-green-700'
+                        isDark ? 'text-gray-400 hover:text-sky-400' : 'text-gray-600 hover:text-sky-700'
                       }`}>
                         {item.label}
                       </a>
@@ -2065,21 +1853,21 @@ export default function LandingPage() {
           {/* Environmental highlight bar */}
           <div className={`border rounded-2xl p-6 mb-10 flex flex-wrap items-center justify-center gap-6 md:gap-12 text-xs transition-colors ${
             isDark 
-              ? 'bg-[#0b1319] border-green-500/20 text-green-400' 
-              : 'bg-green-50 border-green-200/60 text-green-700'
+              ? 'bg-[#0b1319] border-sky-500/20 text-sky-400' 
+              : 'bg-sky-50 border-sky-200/60 text-sky-700'
           }`}>
             <div className="flex items-center gap-2.5 font-semibold">
-              <TreePine size={18} className="text-green-500" />
+              <TreePine size={18} className="text-sky-500" />
               <span>+1.200 árvores plantadas</span>
             </div>
-            <div className={`hidden md:block w-px h-6 ${isDark ? 'bg-green-500/20' : 'bg-green-200'}`} />
+            <div className={`hidden md:block w-px h-6 ${isDark ? 'bg-sky-500/20' : 'bg-sky-200'}`} />
             <div className="flex items-center gap-2.5 font-semibold">
-              <Recycle size={18} className="text-green-500" />
+              <Recycle size={18} className="text-sky-500" />
               <span>2.4 milhões de cartões de papel economizados</span>
             </div>
-            <div className={`hidden md:block w-px h-6 ${isDark ? 'bg-green-500/20' : 'bg-green-200'}`} />
+            <div className={`hidden md:block w-px h-6 ${isDark ? 'bg-sky-500/20' : 'bg-sky-200'}`} />
             <div className="flex items-center gap-2.5 font-semibold">
-              <Leaf size={18} className="text-green-500" />
+              <Leaf size={18} className="text-sky-500" />
               <span>100% embalagens biodegradáveis</span>
             </div>
           </div>
@@ -2087,14 +1875,14 @@ export default function LandingPage() {
           <div className={`border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] ${
             isDark ? 'border-gray-800 text-gray-400' : 'border-gray-200 text-gray-600'
           }`}>
-            <p>© 2026 AirNext Tecnologia LTDA. Todos os direitos reservados.</p>
+            <p>© {new Date().getFullYear()} AirNext NFC Tecnologia. Todos os direitos reservados.</p>
             <div className="flex flex-wrap justify-center gap-6">
-              <Link to="/sobre" className={`${isDark ? 'hover:text-green-400' : 'hover:text-green-700'} transition`}>Sobre</Link>
-              <Link to="/contato" className={`${isDark ? 'hover:text-green-400' : 'hover:text-green-700'} transition`}>Contato</Link>
-              <Link to="/politica-de-privacidade" className={`${isDark ? 'hover:text-green-400' : 'hover:text-green-700'} transition`}>Privacidade</Link>
-              <Link to="/termos-de-uso" className={`${isDark ? 'hover:text-green-400' : 'hover:text-green-700'} transition`}>Termos de Uso</Link>
-              <Link to="/politica-de-cookies" className={`${isDark ? 'hover:text-green-400' : 'hover:text-green-700'} transition`}>Cookies</Link>
-              <button onClick={() => setCookieSettingsOpen(true)} className={`${isDark ? 'hover:text-green-400' : 'hover:text-green-700'} transition`}>Configurações de Cookies</button>
+              <Link to="/sobre" className={`${isDark ? 'hover:text-blue-400' : 'hover:text-blue-700'} transition`}>Sobre</Link>
+              <Link to="/contato" className={`${isDark ? 'hover:text-blue-400' : 'hover:text-blue-700'} transition`}>Contato</Link>
+              <Link to="/politica-de-privacidade" className={`${isDark ? 'hover:text-blue-400' : 'hover:text-blue-700'} transition`}>Privacidade</Link>
+              <Link to="/termos-de-uso" className={`${isDark ? 'hover:text-blue-400' : 'hover:text-blue-700'} transition`}>Termos de Uso</Link>
+              <Link to="/politica-de-cookies" className={`${isDark ? 'hover:text-blue-400' : 'hover:text-blue-700'} transition`}>Cookies</Link>
+              <button onClick={() => setCookieSettingsOpen(true)} className={`${isDark ? 'hover:text-blue-400' : 'hover:text-blue-700'} transition`}>Configurações de Cookies</button>
             </div>
           </div>
         </div>
@@ -2121,7 +1909,7 @@ export default function LandingPage() {
                 <button onClick={() => setCookieSettingsOpen(true)} className={`px-4 py-2.5 rounded-full text-xs font-bold border transition ${isDark ? 'border-white/20 text-white hover:bg-white/10' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
                   Personalizar
                 </button>
-                <button onClick={acceptAllCookies} className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#0071e3] text-white hover:bg-[#0077ed] transition">
+                <button onClick={acceptAllCookies} className="px-4 py-3 rounded-full text-sm font-bold bg-ap-btn text-ap-btn-fg hover:bg-ap-btn-hover transition min-h-[48px]">
                   Aceitar todos
                 </button>
               </div>
@@ -2160,7 +1948,7 @@ export default function LandingPage() {
                     <p className="text-sm font-bold">Essenciais</p>
                     <p className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Necessários para o site funcionar (carrinho, login). Sempre ativos.</p>
                   </div>
-                  <div className="w-11 h-6 rounded-full bg-[#0071e3] flex items-center px-0.5 justify-end flex-shrink-0 opacity-50">
+                  <div className="w-11 h-6 rounded-full bg-ap-btn flex items-center px-0.5 justify-end flex-shrink-0 opacity-50">
                     <div className="w-5 h-5 rounded-full bg-white" />
                   </div>
                 </div>
@@ -2172,7 +1960,7 @@ export default function LandingPage() {
                   </div>
                   <button
                     onClick={() => setCookiePrefs(p => ({ ...p, analytics: !p.analytics }))}
-                    className={`w-11 h-6 rounded-full flex items-center px-0.5 flex-shrink-0 transition ${cookiePrefs.analytics ? 'bg-[#0071e3] justify-end' : `justify-start ${isDark ? 'bg-white/20' : 'bg-gray-300'}`}`}
+                    className={`w-11 h-6 rounded-full flex items-center px-0.5 flex-shrink-0 transition ${cookiePrefs.analytics ? 'bg-ap-btn justify-end' : `justify-start ${isDark ? 'bg-white/20' : 'bg-gray-300'}`}`}
                   >
                     <div className="w-5 h-5 rounded-full bg-white" />
                   </button>
@@ -2185,14 +1973,14 @@ export default function LandingPage() {
                   </div>
                   <button
                     onClick={() => setCookiePrefs(p => ({ ...p, marketing: !p.marketing }))}
-                    className={`w-11 h-6 rounded-full flex items-center px-0.5 flex-shrink-0 transition ${cookiePrefs.marketing ? 'bg-[#0071e3] justify-end' : `justify-start ${isDark ? 'bg-white/20' : 'bg-gray-300'}`}`}
+                    className={`w-11 h-6 rounded-full flex items-center px-0.5 flex-shrink-0 transition ${cookiePrefs.marketing ? 'bg-ap-btn justify-end' : `justify-start ${isDark ? 'bg-white/20' : 'bg-gray-300'}`}`}
                   >
                     <div className="w-5 h-5 rounded-full bg-white" />
                   </button>
                 </div>
               </div>
 
-              <button onClick={() => saveCookieConsent(cookiePrefs)} className="w-full bg-[#0071e3] text-white py-3.5 rounded-full text-sm font-bold hover:bg-[#0077ed] transition">
+              <button onClick={() => saveCookieConsent(cookiePrefs)} className="w-full bg-ap-btn text-ap-btn-fg py-3.5 rounded-full text-sm font-bold hover:bg-ap-btn-hover transition">
                 Salvar preferências
               </button>
             </motion.div>
@@ -2215,25 +2003,25 @@ interface AirNextFeature {
 
 const FEATURES: AirNextFeature[] = [
   {
-    id: 'personalizar', icon: <Palette size={22} />, color: '#0071e3',
+    id: 'personalizar', icon: <Palette size={22} />, color: '#FF5A4D',
     title: 'Personalize seu Perfil',
     desc: 'Cores, fotos, capa e textos do seu jeito.',
     detail: 'Monte um perfil público com a sua cara: foto de capa, avatar, cores, biografia e ordem dos blocos — tudo editável a qualquer momento, sem precisar de código.',
   },
   {
-    id: 'links', icon: <Link2 size={22} />, color: '#34c759',
+    id: 'links', icon: <Link2 size={22} />, color: '#0B5FA5',
     title: 'Adicione Todos os seus Links',
     desc: 'Site, portfólio, cardápio, PIX e mais.',
     detail: 'Reúna quantos links quiser em um só lugar: WhatsApp, site, portfólio, cardápio digital, chave PIX, currículo — tudo a um toque de distância.',
   },
   {
-    id: 'redes', icon: <Share2 size={22} />, color: '#ff9500',
+    id: 'redes', icon: <Share2 size={22} />, color: '#FF8A1F',
     title: 'Redes Sociais & Apps',
     desc: 'Instagram, TikTok, LinkedIn e YouTube.',
     detail: 'Conecte suas redes sociais e apps favoritos direto no perfil, com ícones reconhecíveis — quem visita acessa seu conteúdo em um clique.',
   },
   {
-    id: 'avaliacoes', icon: <Star size={22} />, color: '#ffd60a',
+    id: 'avaliacoes', icon: <Star size={22} />, color: '#FF8A1F',
     title: 'Avaliações',
     desc: 'Receba e exiba avaliações reais.',
     detail: 'Colete avaliações de clientes e contatos direto no seu perfil público, construindo reputação e confiança a cada nova interação.',
@@ -2251,19 +2039,19 @@ const FEATURES: AirNextFeature[] = [
     detail: 'Ative ou desative a visibilidade do seu perfil a qualquer momento — fique invisível quando quiser e volte a compartilhar quando preferir.',
   },
   {
-    id: 'compartilhar', icon: <QrCode size={22} />, color: '#00d2ff',
+    id: 'compartilhar', icon: <QrCode size={22} />, color: '#ff6b57',
     title: 'Compartilhe por Link ou QR Code',
     desc: 'Envie o link ou deixe escanear.',
     detail: 'Compartilhe seu perfil enviando o link direto por WhatsApp ou redes sociais, ou deixe que outra pessoa escaneie seu QR Code exclusivo — sem precisar de aproximação NFC.',
   },
   {
-    id: 'salvar', icon: <Smartphone size={22} />, color: '#00c2a8',
+    id: 'salvar', icon: <Smartphone size={22} />, color: '#3AA0E8',
     title: 'Salve Contato com Um Toque',
     desc: 'Aproxime o celular e pronto.',
     detail: 'Aproxime seu cartão, tag ou pulseira AirNext do celular da outra pessoa e o seu contato é salvo instantaneamente na agenda, sem instalar nenhum aplicativo.',
   },
   {
-    id: 'mais', icon: <Sparkles size={22} />, color: '#af52de',
+    id: 'mais', icon: <Sparkles size={22} />, color: '#FF8A1F',
     title: 'E Muito Mais',
     desc: 'Estatísticas, temas e atualizações.',
     detail: 'Estatísticas de visualizações do seu perfil, temas exclusivos, múltiplos perfis na mesma conta, integração com WhatsApp Business e novidades constantes — tudo incluso.',
@@ -2304,11 +2092,11 @@ function FuncionalidadesSection({ isDark }: { isDark: boolean }) {
   };
 
   return (
-    <section id="funcionalidades" className={`py-20 md:py-28 transition-colors duration-500 overflow-hidden ${isDark ? 'bg-[#121212] text-white' : 'bg-white text-gray-900'}`}>
+    <section id="funcionalidades" className={`acc-blue py-20 md:py-28 transition-colors duration-500 overflow-hidden ${isDark ? 'bg-[#121212] text-white' : 'bg-white text-gray-900'}`}>
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <p className="eyebrow text-[#0071e3] mb-3">Tudo em um só perfil</p>
+            <p className="eyebrow text-[var(--accent-text)] mb-3">Tudo em um só perfil</p>
             <h2 className="h2-apple">Funcionalidades feitas para o seu dia a dia.</h2>
             <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'} mt-2`}>
               Arraste, deslize ou role para conhecer cada recurso do AirNext.
@@ -2392,7 +2180,7 @@ function FuncionalidadesSection({ isDark }: { isDark: boolean }) {
             onClick={(e) => handleTrackBarDrag(e.clientX, e.currentTarget)}
           >
             <motion.div
-              className="absolute top-0 left-0 h-full rounded-full bg-[#0071e3]"
+              className="absolute top-0 left-0 h-full rounded-full bg-ap-btn"
               style={{ width: `${Math.max(8, 100 / FEATURES.length)}%` }}
               animate={{ left: `${scrollPct * (1 - Math.max(8, 100 / FEATURES.length) / 100)}%` }}
               transition={{ duration: 0.1 }}
@@ -2401,91 +2189,6 @@ function FuncionalidadesSection({ isDark }: { isDark: boolean }) {
           <span className={`text-[11px] font-semibold tabular-nums ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
             {String(FEATURES.length).padStart(2, '0')}
           </span>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// --- Comparação: cartão de papel tradicional x cartão digital AirNext (NFC) ---
-const PAPER_PAINS = [
-  'Acaba na hora que você menos espera',
-  'Rasga, amassa e desbota na carteira',
-  'Fica desatualizado assim que você troca de telefone ou cargo',
-  'Precisa reimprimir (e pagar de novo) toda vez que algo muda',
-  'Só carrega texto — sem fotos, links, redes ou WhatsApp',
-];
-
-const NFC_GAINS = [
-  'Compartilha o perfil completo em 1 segundo, sem digitar nada',
-  'Nunca acaba, nunca rasga — é só encostar o celular de novo',
-  'Atualiza tudo em tempo real, direto pelo app, sem reimprimir',
-  'Salva automaticamente na agenda da outra pessoa, com foto e links',
-  'Funciona mesmo sem NFC no aparelho: basta escanear o QR Code',
-];
-
-function NfcVsPaperSection({ isDark }: { isDark: boolean }) {
-  // Painel da esquerda (papel) e da direita (NFC): no tema claro branco × preto; no escuro, invertido.
-  const paperPanel = isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-[#1d1d1f]';
-  const nfcPanel = isDark ? 'bg-white text-[#1d1d1f]' : 'bg-[#1d1d1f] text-white';
-  const paperText = isDark ? 'text-[#a1a1a6]' : 'text-[#6e6e73]';
-  const nfcText = isDark ? 'text-[#424245]' : 'text-[#d2d2d7]';
-
-  return (
-    <section className={`relative overflow-hidden py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-black text-white' : 'bg-[#f5f5f7] text-[#1d1d1f]'}`}>
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
-          <p className={`mb-2 text-[19px] font-semibold ${isDark ? 'text-[#86868b]' : 'text-[#6e6e73]'}`}>Papel vs. NFC</p>
-          <h2 className="text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.08] tracking-tight">
-            Seu contato, salvo em segundos.<br />Sem papel, sem perdas.
-          </h2>
-          <p className={`mx-auto mt-5 max-w-2xl text-[19px] leading-snug ${isDark ? 'text-[#a1a1a6]' : 'text-[#6e6e73]'}`}>
-            Aproxime o AirNext do celular de qualquer pessoa: seu cartão digital abre na hora e o contato é salvo automaticamente.
-          </p>
-        </div>
-
-        {/* Dois painéis lado a lado, no mesmo bloco arredondado */}
-        <div className={`grid overflow-hidden rounded-[32px] md:grid-cols-2 ${isDark ? 'ring-1 ring-white/10' : 'shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}`}>
-          <div className={`flex flex-col p-8 md:p-12 ${paperPanel}`}>
-            <span className="mb-8 flex h-14 w-14 items-center justify-center rounded-full bg-[#ff9f0a] text-white"><CreditCard size={26} /></span>
-            <h3 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">Cartão de papel tradicional</h3>
-            <ul className="mt-8 space-y-4">
-              {PAPER_PAINS.map((p) => (
-                <li key={p} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#ff3b30]/10 text-[#ff3b30]"><X size={12} strokeWidth={3} /></span>
-                  <span className={`text-[16px] leading-snug ${paperText}`}>{p}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className={`flex flex-col p-8 md:p-12 ${nfcPanel}`}>
-            <span className="mb-8 flex h-14 w-14 items-center justify-center rounded-full bg-[#0a84ff] text-white"><Nfc size={26} /></span>
-            <h3 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">Cartão digital AirNext</h3>
-            <ul className="mt-8 space-y-4">
-              {NFC_GAINS.map((g) => (
-                <li key={g} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#34c759] text-white"><Check size={12} strokeWidth={3} /></span>
-                  <span className={`text-[16px] leading-snug ${nfcText}`}>{g}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Aproxime · Abre na hora · Contato salvo */}
-        <div className="mt-14 grid gap-10 sm:grid-cols-3 sm:gap-6 md:mt-20">
-          {[
-            { icon: <Smartphone size={26} />, color: '#0a84ff', title: 'Aproxime', desc: 'Encoste o cartão, tag ou pulseira AirNext no celular da outra pessoa.' },
-            { icon: <Zap size={26} />, color: '#ff9f0a', title: 'Abre na hora', desc: 'O perfil digital abre sozinho, sem instalar nenhum aplicativo.' },
-            { icon: <Send size={26} />, color: '#30d158', title: 'Contato salvo', desc: 'Nome, foto, telefone e links vão direto para a agenda em um toque.' },
-          ].map((step) => (
-            <div key={step.title} className="text-center">
-              <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: step.color }}>{step.icon}</span>
-              <h4 className="mb-2 text-[21px] font-semibold tracking-tight">{step.title}</h4>
-              <p className={`mx-auto max-w-[28ch] text-[15px] leading-snug ${isDark ? 'text-[#a1a1a6]' : 'text-[#6e6e73]'}`}>{step.desc}</p>
-            </div>
-          ))}
         </div>
       </div>
     </section>

@@ -203,7 +203,7 @@ export default function SupportTutorialsPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#05070f]/40 via-[#05070f]/70 to-[#fbfbfd]" />
         <div className="relative max-w-3xl mx-auto px-6 pt-14 pb-20 text-center">
-          <p className="text-[12px] font-semibold tracking-widest uppercase text-[#60a5fa] mb-3">Suporte</p>
+          <p className="text-[12px] font-semibold tracking-widest uppercase text-ap-link mb-3">Suporte</p>
           <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4">Tutoriais AirNext</h1>
           <p className="text-lg text-zinc-300 leading-relaxed">
             Aprenda a ativar, personalizar e usar seus produtos — em vídeos curtos, no ritmo da AirNext.
@@ -289,12 +289,12 @@ export default function SupportTutorialsPage() {
                   </div>
                   <div className="p-5">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="w-7 h-7 rounded-lg bg-[#0071e3]/10 text-[#0071e3] flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-lg bg-ap-btn/10 text-ap-link flex items-center justify-center">
                         <Icon size={14} />
                       </span>
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{t.category}</span>
                     </div>
-                    <h2 className="text-[17px] font-semibold text-gray-900 leading-snug mb-1.5 group-hover:text-[#0071e3] transition-colors">
+                    <h2 className="text-[17px] font-semibold text-gray-900 leading-snug mb-1.5 group-hover:text-ap-link transition-colors">
                       {t.title}
                     </h2>
                     <p className="text-sm text-gray-500 leading-relaxed line-clamp-2">{t.description}</p>
@@ -433,7 +433,7 @@ export default function SupportTutorialsPage() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold text-blue-400 uppercase tracking-wide mb-1">{active.category} · {active.duration}</p>
+                  <p className="text-xs font-semibold text-zinc-300 uppercase tracking-wide mb-1">{active.category} · {active.duration}</p>
                   <h3 className="text-lg font-semibold">{active.title}</h3>
                   <p className="text-sm text-gray-400 mt-1">{active.description}</p>
                 </div>
@@ -450,7 +450,7 @@ export default function SupportTutorialsPage() {
                 <ol className="mt-5 space-y-3">
                   {active.steps.map((step, i) => (
                     <li key={step} className="flex items-start gap-3 text-sm leading-snug text-zinc-300">
-                      <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-[11px] font-bold text-blue-400">
+                      <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[11px] font-bold text-zinc-300">
                         {i + 1}
                       </span>
                       {step}

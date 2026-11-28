@@ -5,18 +5,22 @@ export type OrderStatus =
   | 'em_producao' | 'enviado' | 'entregue' | 'cancelado';
 
 export const ORDER_STATUSES: { id: OrderStatus; label: string; badge: string }[] = [
-  { id: 'novo',                 label: 'Novo',                  badge: 'bg-indigo-500/15 text-indigo-300 ring-indigo-500/30' },
-  { id: 'em_contato',           label: 'Em contato',            badge: 'bg-sky-500/15 text-sky-300 ring-sky-500/30' },
-  { id: 'aguardando_pagamento', label: 'Aguardando pagamento',  badge: 'bg-amber-500/15 text-amber-300 ring-amber-500/30' },
+  { id: 'novo',                 label: 'Novo',                  badge: 'bg-neon-500/15 text-neon-300 ring-neon-500/30' },
+  { id: 'em_contato',           label: 'Em contato',            badge: 'bg-neon-500/15 text-neon-300 ring-neon-500/30' },
+  { id: 'aguardando_pagamento', label: 'Aguardando pagamento',  badge: 'bg-orange-500/15 text-orange-300 ring-orange-500/30' },
   { id: 'pago',                 label: 'Pago',                  badge: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30' },
   { id: 'concluido',            label: 'Concluído',             badge: 'bg-teal-500/15 text-teal-300 ring-teal-500/30' },
-  { id: 'em_producao',          label: 'Em produção',           badge: 'bg-violet-500/15 text-violet-300 ring-violet-500/30' },
-  { id: 'enviado',              label: 'Enviado',               badge: 'bg-cyan-500/15 text-cyan-300 ring-cyan-500/30' },
+  { id: 'em_producao',          label: 'Em produção',           badge: 'bg-orange-500/15 text-orange-300 ring-orange-500/30' },
+  { id: 'enviado',              label: 'Enviado',               badge: 'bg-neon-500/15 text-neon-300 ring-neon-500/30' },
   { id: 'entregue',             label: 'Entregue',              badge: 'bg-green-500/15 text-green-300 ring-green-500/30' },
   { id: 'cancelado',            label: 'Cancelado',             badge: 'bg-red-500/15 text-red-300 ring-red-500/30' },
 ];
 
-export interface OrderItem { name: string; format?: string; qty: number; price: number }
+export interface OrderItem {
+  name: string; format?: string; qty: number; price: number;
+  /** Preço de tabela unitário (só em vendas lançadas à mão). Se price < list_price, a diferença é desconto. */
+  list_price?: number;
+}
 
 export type PaymentMethod = 'pix' | 'cartao';
 export const PAYMENT_LABEL: Record<PaymentMethod, string> = { pix: 'Pix', cartao: 'Cartão de crédito/débito' };

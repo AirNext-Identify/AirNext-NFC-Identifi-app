@@ -24,7 +24,7 @@ export function AuthShell({
   showSupport?: boolean;
 }) {
   return (
-    <div className="min-h-screen apple-bg flex items-start sm:items-center justify-center px-4 py-10 relative overflow-hidden">
+    <div className="min-h-screen ap-dark apple-bg flex items-start sm:items-center justify-center px-4 py-10 relative overflow-hidden">
       <div className="apple-glow" aria-hidden />
       <div className={`relative w-full ${maxWidth}`}>
         <div className="text-center mb-8 fade-up">

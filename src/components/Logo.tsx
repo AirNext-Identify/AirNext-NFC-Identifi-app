@@ -11,13 +11,13 @@ interface LogoProps {
   withTouchGlow?: boolean;
 }
 
-// Logo em imagem (proporção 3:1.25). Alturas reduzidas em relação à versão em texto.
+// Logo em imagem: palmeira azul (símbolo, proporção ~0,72:1), igual em fundo claro e escuro.
 const SIZES = {
-  xs: 'h-5',
-  sm: 'h-6 sm:h-7',
-  md: 'h-7 sm:h-8',
-  lg: 'h-9 sm:h-11',
-  xl: 'h-12 sm:h-14'
+  xs: 'h-6',
+  sm: 'h-8 sm:h-9',
+  md: 'h-9 sm:h-10',
+  lg: 'h-14 sm:h-16',
+  xl: 'h-16 sm:h-20'
 };
 
 export default function Logo({ to = '/dashboard', dark = false, size = 'sm', withTouchGlow = false }: LogoProps) {
@@ -35,16 +35,16 @@ export default function Logo({ to = '/dashboard', dark = false, size = 'sm', wit
         <>
           <span
             className="logo-touch-glow pointer-events-none absolute -inset-4 rounded-full blur-xl"
-            style={{ background: 'radial-gradient(circle, rgba(96,165,250,0.55), rgba(124,58,237,0.35), transparent 70%)' }}
+            style={{ background: 'radial-gradient(circle, rgba(77,181,255,0.55), rgba(77,181,255,0.25), transparent 70%)' }}
           />
-          <Sparkles className="logo-touch-spark absolute -top-2 -right-3 h-4 w-4 text-cyan-300 pointer-events-none" />
+          <Sparkles className="logo-touch-spark absolute -top-2 -right-3 h-4 w-4 text-zinc-300 pointer-events-none" />
         </>
       )}
       {clicked && (
         <span
           key={Date.now()}
           className="logo-click-ring pointer-events-none absolute -inset-3 rounded-full"
-          style={{ border: '2px solid rgba(96,165,250,0.6)' }}
+          style={{ border: '2px solid rgba(77,181,255,0.6)' }}
         />
       )}
       <Link
@@ -58,8 +58,8 @@ export default function Logo({ to = '/dashboard', dark = false, size = 'sm', wit
         <img
           src={dark ? LOGO_ON_LIGHT_IMG : LOGO_ON_DARK_IMG}
           alt="AirNext"
-          width={375}
-          height={157}
+          width={373}
+          height={520}
           decoding="async"
           draggable={false}
           className={`${SIZES[size]} w-auto`}

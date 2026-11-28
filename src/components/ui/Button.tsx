@@ -27,9 +27,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs rounded-lg gap-1.5',
-  md: 'px-4 py-2.5 text-sm rounded-xl gap-2',
-  lg: 'px-6 py-3.5 text-sm rounded-2xl gap-2.5',
+  // Alvos de toque maiores (mín. 44–56px) para facilitar a navegação no celular.
+  sm: 'min-h-[44px] px-4 py-2 text-sm rounded-xl gap-1.5',
+  md: 'min-h-[48px] px-5 py-3 text-[15px] rounded-xl gap-2',
+  lg: 'min-h-[56px] px-7 py-4 text-base rounded-2xl gap-2.5',
 };
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -43,7 +44,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   // Light glassmorphism — for surfaces sitting on top of images/gradients/wallpapers.
   glass: 'bg-white/10 backdrop-blur-md border border-white/15 text-white hover:bg-white/15 shadow-sm shadow-black/10',
   // Primary CTA with a soft glow halo — for the one action per screen that should pop.
-  glow: 'bg-brand-600 hover:bg-brand-500 text-white shadow-[0_0_0_1px_rgba(99,102,241,0.4),0_8px_24px_-4px_rgba(99,102,241,0.55)] hover:shadow-[0_0_0_1px_rgba(99,102,241,0.5),0_10px_32px_-4px_rgba(99,102,241,0.7)]',
+  glow: 'bg-brand-600 hover:bg-brand-500 text-white shadow-[0_0_0_1px_rgba(77,181,255,0.4),0_8px_24px_-4px_rgba(77,181,255,0.55)] hover:shadow-[0_0_0_1px_rgba(77,181,255,0.5),0_10px_32px_-4px_rgba(77,181,255,0.7)]',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

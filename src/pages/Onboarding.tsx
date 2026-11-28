@@ -79,7 +79,7 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-6">
+    <div className="ap-dark min-h-screen bg-zinc-950 flex items-center justify-center p-6">
       <div className="w-full max-w-md glass rounded-2xl p-8 space-y-6">
         <h1 className="text-2xl font-black text-white text-center">Configure seu Perfil</h1>
 
@@ -93,7 +93,7 @@ export default function Onboarding() {
           <div className="space-y-4">
             <h2 className="text-white font-semibold">Seu nome</h2>
             <input
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-white/30"
               placeholder="Nome completo"
               value={name}
               onChange={e => setName(e.target.value)}
@@ -101,7 +101,7 @@ export default function Onboarding() {
             <button
               onClick={next}
               disabled={!name.trim()}
-              className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold py-3 rounded-xl transition-colors"
+              className="w-full disabled:opacity-40 text-ap-btn-fg font-semibold py-3 rounded-xl transition-colors bg-ap-btn hover:bg-ap-btn-hover"
             >
               Continuar
             </button>
@@ -123,7 +123,7 @@ export default function Onboarding() {
                 <button
                   key={c.id}
                   onClick={() => setCategory(c.id)}
-                  className={`py-3 rounded-xl border font-semibold text-sm transition-all ${category === c.id ? 'border-blue-500 bg-blue-500/10 text-blue-400' : 'border-white/10 text-zinc-400 hover:bg-white/5'}`}
+                  className={`py-3 rounded-xl border font-semibold text-sm transition-all ${category === c.id ? 'border-white bg-white text-zinc-900' : 'border-white/10 text-zinc-400 hover:bg-white/5'}`}
                 >
                   {c.label}
                 </button>
@@ -132,7 +132,7 @@ export default function Onboarding() {
             <button
               onClick={next}
               disabled={!category}
-              className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold py-3 rounded-xl transition-colors"
+              className="w-full disabled:opacity-40 text-ap-btn-fg font-semibold py-3 rounded-xl transition-colors bg-ap-btn hover:bg-ap-btn-hover"
             >
               Continuar
             </button>
@@ -145,7 +145,7 @@ export default function Onboarding() {
             <div className="flex items-center gap-2">
               <span className="text-zinc-600 text-sm shrink-0">airnext.com.br/u/</span>
               <input
-                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-white/30"
                 placeholder="seu-nome"
                 value={slug}
                 onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
@@ -154,7 +154,7 @@ export default function Onboarding() {
             <button
               onClick={finishOnboarding}
               disabled={!slug.trim() || busy}
-              className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold py-3 rounded-xl transition-colors"
+              className="w-full flex items-center justify-center gap-2 disabled:opacity-40 text-ap-btn-fg font-semibold py-3 rounded-xl transition-colors bg-ap-btn hover:bg-ap-btn-hover"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {busy ? 'Criando...' : 'Finalizar'}

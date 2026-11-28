@@ -32,7 +32,7 @@ interface CustomersViewProps {
 const statusConfig: Record<CustomerStatus, { label: string; color: string; dot: string }> = {
   Ativo: { label: 'Ativo', color: 'bg-emerald-500/10 text-emerald-400', dot: 'bg-emerald-500' },
   Bloqueado: { label: 'Bloqueado', color: 'bg-red-500/10 text-red-400', dot: 'bg-red-500' },
-  Suspenso: { label: 'Suspenso', color: 'bg-yellow-500/10 text-yellow-400', dot: 'bg-yellow-500' },
+  Suspenso: { label: 'Suspenso', color: 'bg-orange-500/10 text-orange-400', dot: 'bg-orange-500' },
   Inativo: { label: 'Inativo', color: 'bg-zinc-500/10 text-zinc-400', dot: 'bg-zinc-500' },
 };
 

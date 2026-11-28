@@ -12,7 +12,7 @@ interface Props {
   onBuy: () => void;
 }
 
-const GOLD = '#eab308';
+const GOLD = '#FF8A1F';
 
 /** Cenários de uso: o visitante escolhe onde a tag está e vê o que quem acha enxerga. */
 const SCENARIOS = [
@@ -63,7 +63,7 @@ export default function TagDemoSection({ whatsapp, image, onBuy }: Props) {
   const waLink = `https://wa.me/${whatsapp}?text=${encodeURIComponent('Olá! Quero saber mais sobre a AirNext Tag.')}`;
 
   return (
-    <section id="tag-demo" className="relative overflow-hidden bg-[#07070a] py-20 text-white md:py-28">
+    <section id="tag-demo" className="acc-coral on-dark relative overflow-hidden bg-[#07070a] py-20 text-white md:py-28">
       <div
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full opacity-25 blur-3xl"

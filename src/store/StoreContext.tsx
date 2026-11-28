@@ -7,7 +7,8 @@ import { productImage } from '../lib/productShowcase';
 import { fmtPrice } from '../lib/price';
 
 export const WHATSAPP = '5547996287761';
-export const FREE_SHIPPING_FROM = 150;
+import { FREE_SHIPPING_FROM } from '../config/policy';
+export { FREE_SHIPPING_FROM };
 const CART_KEY = 'airnext:store-cart:v1';
 
 export type Step = 'cart' | 'form' | 'review' | 'sent';

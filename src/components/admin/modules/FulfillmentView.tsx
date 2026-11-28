@@ -133,9 +133,9 @@ export function FulfillmentView({
     <div className="space-y-5">
       <div className="grid grid-cols-3 gap-3">
         {[
-          { label: 'Aguardando adesivos', value: counts.sem, icon: Package, tone: 'text-amber-300' },
+          { label: 'Aguardando adesivos', value: counts.sem, icon: Package, tone: 'text-orange-300' },
           { label: 'Com adesivos', value: counts.com, icon: PackageCheck, tone: 'text-emerald-300' },
-          { label: 'QR em pedidos', value: links.length, icon: QrCode, tone: 'text-indigo-300' },
+          { label: 'QR em pedidos', value: links.length, icon: QrCode, tone: 'text-neon-300' },
         ].map(c => (
           <div key={c.label} className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
             <c.icon className={cn('mb-2 h-5 w-5', c.tone)} />
@@ -146,9 +146,9 @@ export function FulfillmentView({
       </div>
 
       {linksError && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-3 text-sm text-orange-200">
           Para guardar os QR de cada pedido, rode o script <strong>sql/24_pedidos_qr_adesivos.sql</strong> no Supabase.
-          <span className="mt-1 block text-xs text-amber-300/70">{linksError}</span>
+          <span className="mt-1 block text-xs text-orange-300/70">{linksError}</span>
         </div>
       )}
       {msg && (
@@ -192,7 +192,7 @@ export function FulfillmentView({
                       <span className="font-semibold text-zinc-100">{o.order_number}</span>
                       {st && <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', st.badge)}>{st.label}</span>}
                       {o.tracking_code && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-cyan-300"><Truck className="h-3 w-3" />{o.tracking_code}</span>
+                        <span className="inline-flex items-center gap-1 text-[11px] text-neon-300"><Truck className="h-3 w-3" />{o.tracking_code}</span>
                       )}
                     </div>
                     <p className="mt-0.5 truncate text-sm text-zinc-400">
@@ -200,7 +200,7 @@ export function FulfillmentView({
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className={cn('text-sm font-semibold', ps.length ? 'text-emerald-300' : 'text-amber-300')}>
+                    <p className={cn('text-sm font-semibold', ps.length ? 'text-emerald-300' : 'text-orange-300')}>
                       {ps.length}/{need} QR
                     </p>
                     {ps.length > 0 && <p className="text-[11px] text-zinc-500">{printedCount} impressos</p>}
@@ -243,7 +243,7 @@ export function FulfillmentView({
 
                     <div className="flex flex-wrap items-center gap-2">
                       <button onClick={() => setPickerFor(o)}
-                        className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500">
+                        className="inline-flex items-center gap-2 rounded-xl bg-neon-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-neon-500 min-h-[48px]">
                         <Plus className="h-4 w-4" /> {ps.length ? 'Adicionar QR' : 'Selecionar QR'}
                       </button>
                       {ps.length > 0 && (
@@ -338,7 +338,7 @@ function QrPicker({ order, needed, products, lots, linkedIds, printed, appUrl, o
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-300">
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={onlyFresh} onChange={e => setOnlyFresh(e.target.checked)} className="h-4 w-4 accent-indigo-500" />
+            <input type="checkbox" checked={onlyFresh} onChange={e => setOnlyFresh(e.target.checked)} className="h-4 w-4 accent-neon-500" />
             Só os ainda não impressos
           </label>
           <span className="ml-auto flex items-center gap-2">
@@ -360,7 +360,7 @@ function QrPicker({ order, needed, products, lots, linkedIds, printed, appUrl, o
               return (
                 <button key={p.id} onClick={() => toggle(p.id)} aria-pressed={on}
                   className={cn('flex items-center gap-2 rounded-xl border p-2 text-left transition',
-                    on ? 'border-indigo-500 bg-indigo-500/10' : 'border-zinc-800 bg-zinc-950 hover:bg-zinc-800/50')}>
+                    on ? 'border-neon-500 bg-white/[0.07]' : 'border-zinc-800 bg-zinc-950 hover:bg-zinc-800/50')}>
                   <div className="rounded-md bg-white p-0.5"><QRCodeSVG value={productQrUrl(p, appUrl)} size={30} /></div>
                   <div className="min-w-0 leading-tight">
                     <p className="truncate text-xs font-semibold text-zinc-200">{p.internalCode}</p>
@@ -379,7 +379,7 @@ function QrPicker({ order, needed, products, lots, linkedIds, printed, appUrl, o
             <button onClick={onClose} className="rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800">Cancelar</button>
             <button disabled={sel.size === 0 || saving}
               onClick={async () => { setSaving(true); await onConfirm([...sel]); setSaving(false); }}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50">
+              className="rounded-xl bg-neon-600 px-4 py-3 text-sm font-medium text-white hover:bg-neon-500 disabled:opacity-50 min-h-[48px]">
               {saving ? 'Salvando…' : 'Vincular ao pedido'}
             </button>
           </div>

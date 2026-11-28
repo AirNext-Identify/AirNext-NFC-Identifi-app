@@ -15,7 +15,7 @@ export default function RocketMascot() {
   return (
     <div className="fixed inset-0 z-20 pointer-events-none overflow-hidden" aria-hidden="true">
       <div className="rocket-fly absolute top-0 left-0">
-        <div className="rocket-bob relative w-14 h-14 sm:w-[4.5rem] sm:h-[4.5rem] drop-shadow-[0_8px_24px_rgba(37,99,235,0.5)]">
+        <div className="rocket-bob relative w-14 h-14 sm:w-[4.5rem] sm:h-[4.5rem] drop-shadow-[0_8px_24px_rgba(77,181,255,0.5)]">
           <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible">
             <defs>
               <linearGradient id="rocketBody" x1="0" y1="0" x2="0" y2="1">
@@ -23,12 +23,12 @@ export default function RocketMascot() {
                 <stop offset="100%" stopColor="#cbd5e1" />
               </linearGradient>
               <linearGradient id="rocketNose" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3B82F6" />
-                <stop offset="100%" stopColor="#2563EB" />
+                <stop offset="0%" stopColor="#4DB5FF" />
+                <stop offset="100%" stopColor="#4DB5FF" />
               </linearGradient>
               <linearGradient id="rocketWindow" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#60A5FA" />
-                <stop offset="100%" stopColor="#2563EB" />
+                <stop offset="0%" stopColor="#7CC8FF" />
+                <stop offset="100%" stopColor="#4DB5FF" />
               </linearGradient>
               <radialGradient id="rocketWindowShine" cx="35%" cy="30%" r="60%">
                 <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
@@ -36,7 +36,7 @@ export default function RocketMascot() {
               </radialGradient>
               <linearGradient id="rocketFlame" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="35%" stopColor="#F59E0B" />
+                <stop offset="35%" stopColor="#FF8A1F" />
                 <stop offset="100%" stopColor="#EF4444" stopOpacity="0.1" />
               </linearGradient>
             </defs>
@@ -47,8 +47,8 @@ export default function RocketMascot() {
             </g>
 
             {/* Aletas traseiras */}
-            <path d="M33 60 L18 80 L35 72 Z" fill="#2563EB" />
-            <path d="M67 60 L82 80 L65 72 Z" fill="#2563EB" />
+            <path d="M33 60 L18 80 L35 72 Z" fill="#4DB5FF" />
+            <path d="M67 60 L82 80 L65 72 Z" fill="#4DB5FF" />
 
             {/* Corpo do foguete */}
             <path d="M50 8 C64 22 68 46 64 70 L36 70 C32 46 36 22 50 8 Z" fill="url(#rocketBody)" stroke="#94a3b8" strokeWidth="1.5" />
@@ -70,8 +70,8 @@ export default function RocketMascot() {
 
           {/* Rastro de estrelinhas atrás do foguete */}
           <span className="star-twinkle absolute -left-3 top-10 w-1.5 h-1.5 rounded-full bg-white" style={{ animationDelay: '0.2s' }} />
-          <span className="star-twinkle absolute -left-6 top-14 w-1 h-1 rounded-full bg-[#60A5FA]" style={{ animationDelay: '0.8s' }} />
-          <span className="star-twinkle absolute -left-2 top-16 w-1 h-1 rounded-full bg-[#F59E0B]" style={{ animationDelay: '1.4s' }} />
+          <span className="star-twinkle absolute -left-6 top-14 w-1 h-1 rounded-full bg-[#7CC8FF]" style={{ animationDelay: '0.8s' }} />
+          <span className="star-twinkle absolute -left-2 top-16 w-1 h-1 rounded-full bg-[#FF8A1F]" style={{ animationDelay: '1.4s' }} />
         </div>
       </div>
     </div>

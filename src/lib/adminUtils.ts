@@ -144,7 +144,7 @@ export function getValidityStatus(days: number | undefined): {
   if (days <= 0) return { label: 'Expirado', color: 'bg-zinc-500', bg: 'bg-zinc-500/10', text: 'text-zinc-400' };
   if (days <= 30) return { label: days === 30 ? '30 dias' : 'Crítico', color: 'bg-red-500', bg: 'bg-red-500/10', text: 'text-red-400' };
   if (days <= 90) return { label: days === 90 ? '90 dias' : 'Urgente', color: 'bg-orange-500', bg: 'bg-orange-500/10', text: 'text-orange-400' };
-  if (days <= 180) return { label: 'Expirando', color: 'bg-yellow-500', bg: 'bg-yellow-500/10', text: 'text-yellow-400' };
+  if (days <= 180) return { label: 'Expirando', color: 'bg-orange-500', bg: 'bg-orange-500/10', text: 'text-orange-400' };
   return { label: 'Ativo', color: 'bg-emerald-500', bg: 'bg-emerald-500/10', text: 'text-emerald-400' };
 }
 

@@ -16,12 +16,12 @@ function timeAgo(iso: string): string {
 }
 
 const typeStyles: Record<AppNotification['type'], { icon: React.ElementType; classes: string }> = {
-  visit: { icon: Activity, classes: 'text-blue-400 bg-blue-500/10' },
+  visit: { icon: Activity, classes: 'text-neon-400 bg-white/[0.07]' },
   login: { icon: LogIn, classes: 'text-emerald-400 bg-emerald-500/10' },
   activation: { icon: CheckCheck, classes: 'text-emerald-400 bg-emerald-500/10' },
-  update: { icon: Bell, classes: 'text-amber-400 bg-amber-500/10' },
-  system: { icon: Bell, classes: 'text-amber-400 bg-amber-500/10' },
-  admin: { icon: Bell, classes: 'text-indigo-400 bg-indigo-500/10' },
+  update: { icon: Bell, classes: 'text-orange-400 bg-orange-500/10' },
+  system: { icon: Bell, classes: 'text-orange-400 bg-orange-500/10' },
+  admin: { icon: Bell, classes: 'text-neon-400 bg-white/[0.07]' },
 };
 
 export default function NotificationCenter({
@@ -110,7 +110,7 @@ export default function NotificationCenter({
           {unreadCount > 0 && (
             <button
               onClick={markNotificationsRead}
-              className="text-[10px] font-semibold text-blue-400 hover:text-blue-300 transition-colors"
+              className="text-[10px] font-semibold text-neon-400 hover:text-neon-300 transition-colors"
             >
               Marcar todas como lidas
             </button>
@@ -169,7 +169,7 @@ export default function NotificationCenter({
                       <p className="text-[11px] text-zinc-600 mt-0.5">{timeAgo(n.createdAt)}</p>
                     </div>
                     <div className="flex items-start gap-2 shrink-0">
-                      {!n.read && <span className="h-2 w-2 rounded-full bg-blue-500 mt-1.5" />}
+                      {!n.read && <span className="h-2 w-2 rounded-full bg-neon-500 mt-1.5" />}
                       <button
                         onClick={() => deleteNotification(n.id)}
                         title="Excluir permanentemente"

@@ -17,22 +17,33 @@ export const SITE_HOST = SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '')
 export const SITE_NAME = 'AirNext';
 export const SITE_TAGLINE = 'Conecta o físico ao digital';
 export const SITE_DESCRIPTION =
-  'Soluções em NFC para negócios, pets e pessoas: cartão de visita NFC, tags inteligentes e placas de avaliação que centralizam suas informações em um só perfil.';
+  'Placa de avaliação NFC Google, cartão de visita NFC, tag NFC pet e pulseiras inteligentes. Atendemos Balneário Camboriú, Itajaí e região, com envio para todo o Brasil. Sem app e sem mensalidade.';
+
+/** Título da página inicial para o Google (palavra principal + cidade, até ~60 caracteres). */
+export const SEO_HOME_TITLE = 'Placa de Avaliação NFC Google em Balneário Camboriú | AirNext';
+
+/** Cidades atendidas (usadas no JSON-LD da empresa e nos textos locais). */
+export const SERVICE_AREAS = ['Balneário Camboriú', 'Itajaí', 'Camboriú', 'Navegantes', 'Itapema', 'Florianópolis'];
 
 export const SITE_KEYWORDS = [
   'AirNext',
-  'cartão NFC',
-  'cartão digital',
-  'tag NFC',
-  'QR Code',
-  'perfil digital',
-  'networking',
-  'pet perdido',
-  'pulseira NFC',
+  'placa de avaliação NFC Google',
+  'placa NFC Google avaliação',
+  'plaquinha NFC avaliação Google',
+  'avaliações no Google',
+  'placa NFC Balneário Camboriú',
+  'NFC Itajaí',
+  'cartão de visita NFC',
   'cartão de visita digital',
+  'placa NFC',
+  'placa de avaliação Google',
+  'cardápio digital NFC',
+  'QR Code para restaurante',
+  'tag NFC pet',
+  'identificação pet NFC',
+  'pulseira NFC',
+  'perfil digital',
   'NFC Brasil',
-  'AirNext Card',
-  'Google Preferred Sources',
 ].join(', ');
 
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-airnext-logo.jpg`;
@@ -50,6 +61,8 @@ export type SeoProps = {
   brandless?: boolean;
   /** Nome exibido como "site" na prévia (perfis públicos usam o nome do próprio perfil). */
   siteName?: string;
+  /** JSON-LD específico da página (Product, BreadcrumbList...). Um objeto ou uma lista. */
+  jsonLd?: object | object[];
 };
 
 export function absoluteUrl(path = '/'): string {

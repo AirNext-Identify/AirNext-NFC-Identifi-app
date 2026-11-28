@@ -1,3 +1,4 @@
+import { TrendBadge } from '@/components/ui/Trend';
 import { useState } from 'react';
 import { useAuth, Product } from '../../contexts/AuthContext';
 import {
@@ -47,12 +48,12 @@ const CN: Record<string, string> = {
   KIDS: 'Kids', SENIOR: 'Senior', TEA: 'TEA'
 };
 const CAT_GRADIENT: Record<string, string> = {
-  PERSONAL: 'from-blue-500 to-violet-600',
+  PERSONAL: 'from-neon-500 to-neon-600',
   BUSINESS: 'from-slate-500 to-zinc-600',
-  PET: 'from-amber-500 to-orange-500',
-  KIDS: 'from-pink-500 to-purple-500',
-  SENIOR: 'from-teal-500 to-cyan-600',
-  TEA: 'from-indigo-500 to-blue-600',
+  PET: 'from-orange-500 to-orange-500',
+  KIDS: 'from-red-500 to-neon-500',
+  SENIOR: 'from-teal-500 to-neon-600',
+  TEA: 'from-neon-500 to-neon-600',
 };
 const STATUS_LABEL: Record<string, { label: string; color: string }> = {
   ATIVO: { label: 'Ativo', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
@@ -74,8 +75,8 @@ function MiniPreview({ p }: { p: any }) {
   const bio = d.bio || d.descricao || '';
   const cargo = d.cargo || '';
   const socials = ALL_SOCIAL_KEYS.filter(k => d[k]);
-  const primaryColor = d.__primaryColor || '#3b82f6';
-  const secondaryColor = d.__secondaryColor || '#8b5cf6';
+  const primaryColor = d.__primaryColor || '#4DB5FF';
+  const secondaryColor = d.__secondaryColor || '#4DB5FF';
   const borderRadius = d.__borderRadius ?? 20;
   const wallpaper = d.__wallpaper || '';
   const linkStyle = d.__linkStyle || 'grid';
@@ -114,7 +115,7 @@ function MiniPreview({ p }: { p: any }) {
             }
           </div>
           {verified && (
-            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-blue-500 border flex items-center justify-center" style={{ borderColor: '#09090b' }}>
+            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-neon-500 border flex items-center justify-center" style={{ borderColor: '#09090b' }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="4" className="w-2 h-2"><polyline points="20 6 9 17 4 12" /></svg>
             </div>
           )}
@@ -179,7 +180,7 @@ function ProductModal({ p, onClose }: { p: Product; onClose: () => void }) {
           )}
           <button
             onClick={() => nav(`/dashboard/perfil/${p.id}`)}
-            className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all"
+            className="px-4 py-3 rounded-full bg-neon-600 hover:bg-neon-500 text-white text-sm font-bold flex items-center gap-1.5 transition-all min-h-[48px]"
           >
             <Edit className="h-3.5 w-3.5" /> Editar
           </button>
@@ -215,16 +216,17 @@ function ProductModal({ p, onClose }: { p: Product; onClose: () => void }) {
 }
 
 /* ─── STATS CARD ────────────────────────────────────────── */
-function StatsCard({ icon: Icon, label, value, sub, gradient }: { icon: any; label: string; value: string | number; sub?: string; gradient: string }) {
+function StatsCard({ icon: Icon, label, value, sub, gradient, trend }: { icon: any; label: string; value: string | number; sub?: string; gradient: string; trend?: [number, number, string?] }) {
   return (
     <div className="glass rounded-2xl p-4 flex items-center gap-3.5">
       <div className={`h-10 w-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center shrink-0 shadow`}>
-        <Icon className="h-5 w-5 text-white" />
+        <Icon className="h-5 w-5 text-black" />
       </div>
       <div className="min-w-0">
         <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">{label}</p>
         <p className="text-2xl font-black text-white leading-tight">{value}</p>
         {sub && <p className="text-[9px] text-zinc-600 mt-0.5">{sub}</p>}
+        {trend && <TrendBadge cur={trend[0]} prev={trend[1]} label={trend[2]} className="mt-0.5 !text-[10px]" />}
       </div>
     </div>
   );
@@ -237,8 +239,8 @@ function ProductCard({ p, onClick }: { p: Product; onClick: () => void }) {
   const cat = p.category || 'PERSONAL';
   const Icon = PI[p.productType || ''] || CreditCard;
   const status = STATUS_LABEL[p.status || ''] || { label: p.status || '—', color: 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20' };
-  const primaryColor = d.__primaryColor || '#3b82f6';
-  const secondaryColor = d.__secondaryColor || '#8b5cf6';
+  const primaryColor = d.__primaryColor || '#4DB5FF';
+  const secondaryColor = d.__secondaryColor || '#4DB5FF';
 
   return (
     <div
@@ -293,13 +295,13 @@ function ProductCard({ p, onClick }: { p: Product; onClick: () => void }) {
 function Shortcut({ icon: Icon, title, sub, to, onClick, href, highlight }: {
   icon: React.ElementType; title: string; sub?: string; to?: string; onClick?: () => void; href?: string; highlight?: boolean;
 }) {
-  const cls = `group flex flex-col gap-3 rounded-[22px] border p-4 text-left outline-none transition-all hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997ff]/60 ${
-    highlight ? 'bg-[#0071e3] border-[#0071e3] shadow-lg shadow-[#0071e3]/25' : 'bg-[#1c1c1e]/70 border-white/8 hover:border-white/20 hover:bg-[#1c1c1e]'
+  const cls = `group flex flex-col gap-3 rounded-[22px] border p-4 text-left outline-none transition-all hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB5FF]/60 ${
+    highlight ? 'bg-[#4DB5FF] border-[#4DB5FF] shadow-lg shadow-[#4DB5FF]/25' : 'bg-[#1c1c1e]/70 border-[#4DB5FF]/60 shadow-[0_0_0_1px_rgba(77,181,255,0.08)] hover:border-[#4DB5FF] hover:bg-[#1c1c1e] hover:shadow-[0_0_20px_rgba(77,181,255,0.28)]'
   }`;
   const inner = (
     <>
-      <span className={`h-10 w-10 rounded-2xl flex items-center justify-center ${highlight ? 'bg-white/20' : 'bg-[#0071e3]/15'}`}>
-        <Icon className={`h-5 w-5 ${highlight ? 'text-white' : 'text-[#2997ff]'}`} />
+      <span className={`h-10 w-10 rounded-2xl flex items-center justify-center ${highlight ? 'bg-black/15' : 'bg-white/10'}`}>
+        <Icon className={`h-5 w-5 ${highlight ? 'text-black' : 'text-zinc-200'}`} />
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold text-white leading-tight">{title}</span>
@@ -321,6 +323,11 @@ export default function DashboardHome() {
   const activeProducts = (products || []).filter(p => p.status === 'ATIVO');
   const totalViews = visits.length;
   const totalClicks = visits.filter(v => v.type === 'nfc' || v.type === 'qr').length;
+  const ageD = (v: { createdAt: string }) => (Date.now() - new Date(v.createdAt).getTime()) / 86400000;
+  const views7 = visits.filter(v => ageD(v) <= 7).length;
+  const viewsPrev7 = visits.filter(v => ageD(v) > 7 && ageD(v) <= 14).length;
+  const clicks7 = visits.filter(v => (v.type === 'nfc' || v.type === 'qr') && ageD(v) <= 7).length;
+  const clicksPrev7 = visits.filter(v => (v.type === 'nfc' || v.type === 'qr') && ageD(v) > 7 && ageD(v) <= 14).length;
 
   const firstName = user?.firstName || user?.name?.split(' ')[0] || 'Usuário';
   const firstActive = activeProducts[0];
@@ -347,7 +354,7 @@ export default function DashboardHome() {
         </div>
         <Link
           to="/ativar"
-          className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0a84ff] text-white text-sm font-semibold transition-all active:scale-95 shrink-0"
+          className="flex items-center gap-2 px-5 py-3 rounded-full bg-[#4DB5FF] hover:bg-[#4DB5FF] text-black text-sm font-semibold transition-all active:scale-95 shrink-0 min-h-[48px]"
         >
           <Zap className="h-4 w-4" /> Ativar Produto
         </Link>
@@ -355,21 +362,21 @@ export default function DashboardHome() {
 
       {/* Cadastro incompleto: convida a preencher nome, sobrenome e telefone */}
       {user && !isAccountComplete(user) && (
-        <Link to="/dashboard/conta" className="flex items-center gap-3 rounded-2xl border border-[#0071e3]/40 bg-[#0071e3]/10 hover:bg-[#0071e3]/15 p-4 transition-colors">
-          <div className="h-10 w-10 rounded-2xl bg-[#0071e3]/20 flex items-center justify-center shrink-0"><UserCircle className="h-5 w-5 text-[#2997ff]" /></div>
+        <Link to="/dashboard/conta" className="flex items-center gap-3 rounded-2xl border border-[#4DB5FF]/40 bg-[#4DB5FF]/10 hover:bg-[#4DB5FF]/15 p-4 transition-colors">
+          <div className="h-10 w-10 rounded-2xl bg-[#4DB5FF]/20 flex items-center justify-center shrink-0"><UserCircle className="h-5 w-5 text-[#4DB5FF]" /></div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-white">Complete os dados da sua conta</p>
             <p className="text-xs text-[#a1a1a6]">Nome, sobrenome e telefone ajudam no suporte e na recuperação da conta.</p>
           </div>
-          <ArrowRight className="h-4 w-4 text-[#2997ff] shrink-0" />
+          <ArrowRight className="h-4 w-4 text-[#4DB5FF] shrink-0" />
         </Link>
       )}
 
       {/* AirNext Google: atalho para quem tem plaquinha de avaliações */}
       {(googleProducts || []).length > 0 && (
-        <Link to="/dashboard/google" className="flex items-center gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/5 hover:bg-amber-400/10 p-4 transition-colors">
-          <div className="h-10 w-10 rounded-xl bg-amber-400/15 flex items-center justify-center shrink-0">
-            <Star className="h-5 w-5 text-amber-300" />
+        <Link to="/dashboard/google" className="flex items-center gap-3 rounded-2xl border border-orange-400/20 bg-orange-400/5 hover:bg-orange-400/10 p-4 transition-colors">
+          <div className="h-10 w-10 rounded-xl bg-orange-400/15 flex items-center justify-center shrink-0">
+            <Star className="h-5 w-5 text-orange-300" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-white">AirNext Google</p>
@@ -381,9 +388,9 @@ export default function DashboardHome() {
 
       {/* Stats Row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <StatsCard icon={Package} label="Produtos Ativos" value={activeProducts.length} gradient="from-[#2997ff] to-[#0071e3]" />
-        <StatsCard icon={Users} label="Acessos" value={totalViews.toLocaleString('pt-BR')} sub="total" gradient="from-[#2997ff] to-[#0071e3]" />
-        <StatsCard icon={TrendingUp} label="Interações" value={totalClicks.toLocaleString('pt-BR')} sub="NFC + QR" gradient="from-[#2997ff] to-[#0071e3]" />
+        <StatsCard icon={Package} label="Produtos Ativos" value={activeProducts.length} gradient="from-[#7CC8FF] to-[#4DB5FF]" />
+        <StatsCard icon={Users} label="Acessos" value={totalViews.toLocaleString('pt-BR')} sub="total" gradient="from-zinc-100 to-zinc-300" trend={[views7, viewsPrev7, '7 dias']} />
+        <StatsCard icon={TrendingUp} label="Interações" value={totalClicks.toLocaleString('pt-BR')} sub="NFC + QR" gradient="from-orange-300 to-orange-400" trend={[clicks7, clicksPrev7, '7 dias']} />
       </div>
 
       {/* Atalhos */}
@@ -452,8 +459,8 @@ export default function DashboardHome() {
         {(products || []).length === 0 ? (
           /* Empty state */
           <div className="glass rounded-2xl p-8 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-blue-500/10 flex items-center justify-center mx-auto mb-4">
-              <Zap className="h-8 w-8 text-blue-400" />
+            <div className="w-16 h-16 rounded-2xl bg-white/[0.07] flex items-center justify-center mx-auto mb-4">
+              <Zap className="h-8 w-8 text-zinc-300" />
             </div>
             <h3 className="text-base font-bold text-white mb-2">Nenhum produto ainda</h3>
             <p className="text-sm text-zinc-500 max-w-xs mx-auto mb-5">
@@ -461,7 +468,7 @@ export default function DashboardHome() {
             </p>
             <Link
               to="/ativar"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 rounded-xl text-white text-sm font-bold transition-all active:scale-95"
+              className="inline-flex items-center gap-2 px-5 py-3 bg-neon-600 hover:bg-neon-500 rounded-xl text-white text-sm font-bold transition-all active:scale-95 min-h-[48px]"
             >
               <Zap className="h-4 w-4" /> Ativar Agora
             </Link>
@@ -478,12 +485,12 @@ export default function DashboardHome() {
       {/* Mais */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <a href="/" className="rounded-[22px] bg-[#1c1c1e]/70 border border-white/8 hover:border-white/20 p-4 flex items-center gap-3.5 transition-all group">
-          <span className="h-10 w-10 rounded-2xl bg-[#0071e3]/15 flex items-center justify-center shrink-0"><Globe className="h-5 w-5 text-[#2997ff]" /></span>
+          <span className="h-10 w-10 rounded-2xl bg-white/10 flex items-center justify-center shrink-0"><Globe className="h-5 w-5 text-zinc-200" /></span>
           <span className="flex-1"><span className="block text-sm font-semibold text-white">Visitar o site</span><span className="block text-[11px] text-[#a1a1a6]">Conheça novos produtos AirNext</span></span>
           <ArrowRight className="h-4 w-4 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
         </a>
         <Link to="/ativar" className="rounded-[22px] bg-[#1c1c1e]/70 border border-white/8 hover:border-white/20 p-4 flex items-center gap-3.5 transition-all group">
-          <span className="h-10 w-10 rounded-2xl bg-[#0071e3]/15 flex items-center justify-center shrink-0"><QrCode className="h-5 w-5 text-[#2997ff]" /></span>
+          <span className="h-10 w-10 rounded-2xl bg-orange-400/15 flex items-center justify-center shrink-0"><QrCode className="h-5 w-5 text-orange-300" /></span>
           <span className="flex-1"><span className="block text-sm font-semibold text-white">Escanear QR Code</span><span className="block text-[11px] text-[#a1a1a6]">Ative um produto com a câmera</span></span>
           <ArrowRight className="h-4 w-4 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
         </Link>

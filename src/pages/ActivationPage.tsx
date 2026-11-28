@@ -9,22 +9,23 @@ import { hasCurrentRequiredConsents } from '../lib/consents';
 import { getPendingActivationCode, setPendingActivationCode, clearPendingActivationCode } from '../lib/pendingActivation';
 import { GOOGLE_URL_HELP, isValidGoogleReviewUrl, normalizeGoogleReviewUrl } from '../lib/googleReview';
 import { linkChipToProduct, type ChipLinkResult } from '../lib/chipLink';
+import { loadActivationDraft, saveActivationDraft, clearActivationDraft } from '../lib/activationDraft';
 import { SegmentPicker } from '../components/business/SegmentPicker';
 import ImageUploadEditor from '../components/upload/ImageUploadEditor';
 import { getSegment, getSegmentDisplayName } from '../config/businessSegments';
 
 const CATS:{id:Category;label:string;desc:string;icon:React.ElementType;color:string}[]=[
-  {id:'PERSONAL',label:'Pessoa',desc:'Compartilhamento pessoal',icon:UserCheck,color:'from-blue-500 to-cyan-400'},
-  {id:'BUSINESS',label:'Negócio',desc:'Networking e empresas',icon:Briefcase,color:'from-amber-500 to-orange-400'},
+  {id:'PERSONAL',label:'Pessoa',desc:'Compartilhamento pessoal',icon:UserCheck,color:'from-neon-500 to-neon-400'},
+  {id:'BUSINESS',label:'Negócio',desc:'Networking e empresas',icon:Briefcase,color:'from-orange-500 to-orange-400'},
   {id:'PET',label:'Pet',desc:'Identificação inteligente',icon:PawPrint,color:'from-emerald-500 to-green-400'},
-  {id:'KIDS',label:'Kids',desc:'Segurança infantil',icon:Baby,color:'from-pink-500 to-rose-400'},
+  {id:'KIDS',label:'Kids',desc:'Segurança infantil',icon:Baby,color:'from-red-500 to-red-400'},
   {id:'SENIOR',label:'Senior',desc:'Emergência e saúde',icon:Heart,color:'from-red-500 to-orange-400'},
-  {id:'TEA',label:'TEA',desc:'Perfil especializado autismo',icon:Brain,color:'from-violet-500 to-purple-400'},
+  {id:'TEA',label:'TEA',desc:'Perfil especializado autismo',icon:Brain,color:'from-neon-500 to-neon-400'},
 ];
 
 const THEMES:{id:ProfileTheme;label:string;bg:string}[]=[
   {id:'claro',label:'Claro',bg:'bg-zinc-200'},{id:'escuro',label:'Escuro',bg:'bg-zinc-800'},
-  {id:'moderno',label:'Premium',bg:'bg-gradient-to-r from-indigo-500 to-purple-500'},
+  {id:'moderno',label:'Premium',bg:'bg-gradient-to-r from-neon-500 to-neon-500'},
   {id:'minimalista',label:'Minimal',bg:'bg-white border border-zinc-300'},
   {id:'empresarial',label:'Business',bg:'bg-slate-900'},
 ];
@@ -49,7 +50,7 @@ const STEP3:Record<string,string[][]>={
 
 export default function ActivationPage() {
   const { code: paramCode } = useParams<{code:string}>();
-  const { activateProduct, setupProfile, user } = useAuth();
+  const { activateProduct, checkActivationCode, completeActivation, user } = useAuth();
   const nav = useNavigate();
 
   // Formata o código automaticamente enquanto o usuário digita, sem que ele
@@ -66,7 +67,7 @@ export default function ActivationPage() {
   // Main flow: code → category → step1 → step2 → step3 → theme → done
   // 'google' / 'google_done': linha AirNext Google — sem categoria nem perfil, só o
   // link de avaliações. Quem decide isso é o BANCO (pelo código), não o cliente.
-  const [phase, setPhase] = useState<'code'|'chip'|'category'|'wizard'|'done'|'google'|'google_done'>('code');
+  const [phase, setPhase] = useState<'code'|'category'|'wizard'|'done'|'google'|'google_done'>('code');
   const [wizStep, setWizStep] = useState(1); // 1-5
   // O código vem do link antigo (/ativar/:code), do código guardado após ler o
   // QR/chip, ou é digitado. Ele não deve permanecer na barra de endereço.
@@ -77,6 +78,8 @@ export default function ActivationPage() {
     nav('/ativar', { replace: true });
   }, [paramCode, nav]);
   const [error, setError] = useState('');
+  // Código já conferido (produto DISPONIVEL). Nada foi gravado no produto ainda.
+  const [verifiedCode, setVerifiedCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [activated, setActivated] = useState<{id:string; nfc_uuid?:string}|null>(null);
   // Vínculo do chip NFC da placa (o QR e o chip pertencem ao MESMO produto)
@@ -97,55 +100,70 @@ export default function ActivationPage() {
   const [googleUrl, setGoogleUrl] = useState('');
   const [googleResult, setGoogleResult] = useState<{ url: string; productId: string } | null>(null);
 
-  const inp = "w-full bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-white placeholder:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/50 text-sm transition-all";
+  const inp = "w-full bg-white/10 border border-white/15 rounded-2xl px-4 h-14 text-white placeholder:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-white/40 text-base transition-all";
   const inpStyle: React.CSSProperties = { color: '#ffffff' };
+  // Botões grandes, brancos, estilo Apple
+  const btnPrimary = "w-full h-14 flex items-center justify-center gap-2 rounded-full bg-white text-black text-base font-semibold shadow-[0_8px_30px_rgba(255,255,255,0.14)] transition-all hover:bg-zinc-100 active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100";
+  const btnSecondary = "h-14 flex items-center justify-center gap-1.5 px-6 rounded-full border border-white/15 text-white text-base font-medium transition-all hover:bg-white/5 active:scale-[0.98] disabled:opacity-40";
 
-// A ativação só acontece com o código DIGITADO pelo cliente (ou recebido em
-// /ativar/:código). Escanear o QR ou aproximar o chip não ativa o produto: o
-// banco nunca devolve o código por esse caminho (ver sql/19_ativacao_codigo_obrigatorio.sql).
-// codeOverride existe para o passo do link de avaliações (Google), que repete o
-// mesmo código sem depender do próximo render.
-const runActivate = async (codeOverride?: string, redirectUrl?: string) => {
+// O código só é CONFERIDO aqui: o produto continua DISPONIVEL. Ele só vira ATIVO
+// no último passo (handleFinish → complete_activation), numa única operação.
+// Escanear o QR ou aproximar o chip também nunca ativa (ver sql/19).
+const runCheck = async (codeOverride?: string) => {
   setBusy(true);
   setError('');
+  const usedCode = (codeOverride ?? code).trim();
+  const res = await checkActivationCode(usedCode);
 
-  const usedCode = codeOverride ?? code;
-  const res = await activateProduct(usedCode, redirectUrl);
+  if (!res.ok) {
+    setBusy(false);
+    clearActivationDraft();
+    setError(res.error || 'Falha ao validar o código.');
+    return;
+  }
 
-  // O banco identificou que este código é da linha AirNext Google: a ativação
-  // só conclui com o link de avaliações. Nada foi ativado ainda.
-  if (res?.needsGoogleUrl) {
+  // Linha AirNext Google: sem perfil; ativa na hora com o link de avaliações.
+  if (res.line === 'GOOGLE') {
     setGoogleCode(usedCode);
     setPhase('google');
+    setBusy(false);
+    return;
+  }
+
+  setVerifiedCode(usedCode);
+  const draft = user?.id ? loadActivationDraft(user.id) : null;
+  if (draft && draft.code.toUpperCase() === usedCode.toUpperCase()) {
+    // Retoma de onde parou (o progresso fica só neste navegador)
+    setCategory(draft.category as Category);
+    setSlug(draft.slug);
+    setTheme(draft.theme as ProfileTheme);
+    setForm(draft.form);
+    setWizStep(draft.wizStep);
+    setPhase('wizard');
+  } else {
+    setPhase('category');
+  }
+  setBusy(false);
+};
+
+// Plaquinha Google: ativação atômica já existente (código + link de avaliações).
+const runGoogleActivate = async (usedCode: string, redirectUrl: string) => {
+  setBusy(true);
+  setError('');
+  const res = await activateProduct(usedCode, redirectUrl);
+  if (res?.needsGoogleUrl) {
     setBusy(false);
     if (res.error) setError(res.error);
     return;
   }
-
   if (!res || !res.product?.id) {
     setBusy(false);
     setError(res?.error || 'Falha ao ativar produto.');
     return;
   }
-
   clearPendingActivationCode();
-
-  // Plaquinha Google ativada: sem categoria, sem perfil, sem vínculo de chip.
-  if (res.product.product_line === 'GOOGLE') {
-    setGoogleResult({ url: res.product.redirect_url || normalizeGoogleReviewUrl(redirectUrl || ''), productId: res.product.id });
-    setPhase('google_done');
-    setBusy(false);
-    return;
-  }
-
-  setActivated({ id: res.product.id, nfc_uuid: res.product.nfc_uuid });
-
-  // O chip já saiu gravado de fábrica → já está vinculado.
-  // Caso contrário (ex.: placa liberada só com QR), oferece vincular o chip agora.
-  const alreadyLinked = !!res.product.programmed_at || !res.product.nfc_uuid;
-  setChipLinked(alreadyLinked);
-  setChipMsg(null);
-  setPhase(alreadyLinked ? 'category' : 'chip');
+  setGoogleResult({ url: res.product.redirect_url || normalizeGoogleReviewUrl(redirectUrl), productId: res.product.id });
+  setPhase('google_done');
   setBusy(false);
 };
 
@@ -163,14 +181,14 @@ const handleActivate = async (codeOverride?: string) => {
     setConsentModalOpen(true);
     return;
   }
-  await runActivate(codeOverride);
+  await runCheck(codeOverride);
 };
 
 const handleConsentAccepted = async () => {
   setConsentModalOpen(false);
   if (pendingActivate) {
     setPendingActivate(false);
-    await runActivate();
+    await runCheck();
   }
 };
 
@@ -182,7 +200,7 @@ const handleGoogleSubmit = async () => {
     return;
   }
   setError('');
-  await runActivate(googleCode, url);
+  await runGoogleActivate(googleCode, url);
 };
 
 const handleLinkChip = async () => {
@@ -204,7 +222,7 @@ const handleLinkChip = async () => {
 };
 
 const handleFinish = async () => {
-if (!activated || !user) return;
+if (!user || !verifiedCode) return;
 
 setBusy(true);
 setError('');
@@ -213,11 +231,10 @@ const finalSlug =
 slug.replace(/[^a-zA-Z0-9-]/g, '').toLowerCase() ||
 Math.random().toString(36).substring(2, 8);
 
-// products é a fonte oficial usada pelo Dashboard/Editor/Analytics/páginas
-// públicas, então a categoria, dados do perfil, slug e tema deste produto
-// recém ativado precisam ser gravados ali (nunca apenas em profiles).
-const { ok, error } = await setupProfile({
-  product_id: activated.id,
+// Única gravação do fluxo: status, user_id, activated_at, slug, categoria, tema
+// e profile_data juntos, só se o produto ainda estiver DISPONIVEL.
+const res = await completeActivation({
+  code: verifiedCode,
   category,
   profile_data: form,
   slug: finalSlug,
@@ -227,24 +244,45 @@ const { ok, error } = await setupProfile({
 
 setBusy(false);
 
-if (!ok) {
-console.error(error);
-const msg = typeof error === 'string' ? error : error?.message || '';
-// 23505 = endereço (slug) já usado por outro perfil
-if (typeof error !== 'string' && (error?.code === '23505' || /duplicate|unique/i.test(msg))) {
-  setError('Esse endereço de perfil já está em uso. Escolha outro (volte ao passo 1).');
-} else {
-  setError(msg || 'Falha ao salvar perfil.');
-}
-return;
+if (!res.ok || !res.product?.id) {
+  if (res.reason === 'slug_taken') {
+    setWizStep(1);
+  } else if (res.reason === 'unavailable' || res.reason === 'already_yours' || res.reason === 'not_found') {
+    // alguém pegou o código antes (ou ele mudou): o rascunho não vale mais
+    clearActivationDraft();
+    setVerifiedCode('');
+    setPhase('code');
+  }
+  setError(res.error || 'Falha ao ativar o produto.');
+  return;
 }
 
+clearActivationDraft();
+clearPendingActivationCode();
 setSlug(finalSlug);
+setActivated({ id: res.product.id, nfc_uuid: res.product.nfc_uuid });
+setChipLinked(!!res.product.programmed_at || !res.product.nfc_uuid);
+setChipMsg(null);
 setPhase('done');
 };
 
+// Retoma o rascunho (só do navegador) se o cliente recarregou no meio do fluxo.
+useEffect(() => {
+  if (!user?.id || verifiedCode || phase !== 'code') return;
+  const draft = loadActivationDraft(user.id);
+  if (draft) { setCode(formatActivationCode(draft.code)); void runCheck(draft.code); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [user?.id]);
+
+// Salva o progresso a cada mudança, enquanto o produto ainda não foi ativado.
+useEffect(() => {
+  if (!user?.id || !verifiedCode || (phase !== 'category' && phase !== 'wizard')) return;
+  saveActivationDraft({ userId: user.id, code: verifiedCode, category, wizStep, slug, theme, form });
+}, [user?.id, verifiedCode, phase, category, wizStep, slug, theme, form]);
+
   // Step labels for wizard
   const wizLabels = ['Identidade','Contato','Detalhes','Tema','Finalizar'];
+  const wizNext = ['A seguir: seus contatos','A seguir: redes e detalhes','A seguir: o tema do perfil','A seguir: revisar tudo','Ao tocar em “Gerar Perfil”, seu produto é ativado'];
   const wizIcons = [Camera, Phone, Share2, Palette, CheckCircle];
 
   // The description fields for step 1 by category
@@ -258,11 +296,11 @@ setPhase('done');
   return (
     <div className="min-h-screen apple-bg flex items-center justify-center p-4 pt-24 pb-8 relative overflow-hidden">
       {/* Discreet Apple-style back button */}
-      <button onClick={() => nav('/dashboard')} className="fixed top-5 left-5 z-50 flex items-center gap-1.5 px-3.5 py-2 rounded-full glass text-zinc-300 hover:text-white hover:scale-105 active:scale-95 transition-all text-xs font-medium">
+      <button onClick={() => nav('/dashboard')} className="fixed top-5 left-5 z-50 flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full glass text-zinc-300 hover:text-white hover:scale-105 active:scale-95 transition-all text-xs font-medium">
         <ChevronLeft className="h-4 w-4" /> Voltar
       </button>
       {/* Cancel option top-right */}
-      <button onClick={() => nav('/dashboard')} className="fixed top-5 right-5 z-50 p-2 rounded-full glass text-zinc-300 hover:text-white hover:scale-105 active:scale-95 transition-all">
+      <button onClick={() => nav('/dashboard')} className="fixed top-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full glass text-zinc-300 hover:text-white hover:scale-105 active:scale-95 transition-all">
         <X className="h-5 w-5" />
       </button>
 
@@ -276,12 +314,12 @@ setPhase('done');
           <div
             className="inline-flex items-center gap-1.5 mt-4 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest"
             style={{
-              background: 'rgba(0,113,227,0.16)',
-              border: '1px solid rgba(0,113,227,0.35)',
+              background: 'rgba(77,181,255,0.16)',
+              border: '1px solid rgba(77,181,255,0.35)',
               color: '#9ccbff',
             }}
           >
-            <Zap className="h-3 w-3 text-[#60A5FA]" /> Ativação de Produto
+            <Zap className="h-3 w-3 text-[#7CC8FF]" /> Ativação de Produto
           </div>
         </div>
 
@@ -290,25 +328,25 @@ setPhase('done');
           {phase === 'code' && (
             <div className="p-8">
               <div className="text-center mb-6">
-                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2563EB]/20 mb-4"><Zap className="h-7 w-7 text-[#60A5FA]" /></div>
+                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4DB5FF]/20 mb-4"><Zap className="h-7 w-7 text-[#7CC8FF]" /></div>
                 <h2 className="text-xl font-bold text-white">Possui um código AirNext?</h2>
                 <p className="mt-1.5 text-sm text-zinc-300">Insira o código de ativação que acompanha seu produto</p>
               </div>
               {error && <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-400 mb-4">{error}</div>}
               <input type="text" inputMode="text" autoCapitalize="characters" value={code} onChange={e=>setCode(formatActivationCode(e.target.value))}
                 maxLength={12}
-                className="w-full bg-white/10 border border-white/15 rounded-xl px-4 py-4 text-center text-lg font-mono tracking-[.2em] text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/50 mb-1.5"
+                className="w-full bg-white/10 border border-white/15 rounded-xl px-4 py-4 text-center text-lg font-mono tracking-[.2em] text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#4DB5FF]/50 mb-1.5"
                 style={{ color: '#ffffff' }}
                 placeholder="AIR-XXXXXXXX" />
               <p className="text-center text-[11px] text-zinc-500 mb-4">Digite só as letras e números — os traços são adicionados automaticamente</p>
               <button onClick={() => handleActivate()} disabled={!code.trim() || busy}
-                className="w-full flex items-center justify-center gap-2 text-white font-semibold py-3.5 rounded-full transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 disabled:hover:scale-100 text-sm shadow-lg shadow-[#0071e3]/25" style={{ background: '#0071e3' }}>
+                className={btnPrimary}>
                 {busy ? <><Loader2 className="h-4 w-4 animate-spin" />Validando...</> : <><Zap className="h-4 w-4" />Ativar Produto</>}
               </button>
 
               {/* O código é obrigatório: aproximar ou escanear a placa NÃO ativa. */}
               <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/5 p-3.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA]" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#7CC8FF]" />
                 <p className="text-[12px] leading-relaxed text-zinc-400">
                   O código de ativação acompanha o seu produto. Mesmo com a placa em mãos, o QR Code e o chip
                   <span className="text-zinc-200"> não ativam sozinhos</span> — isso protege você contra ativações indevidas.
@@ -317,44 +355,11 @@ setPhase('done');
             </div>
           )}
 
-          {/* ═══ PHASE: CHIP (vincular o chip NFC da placa) ═══ */}
-          {phase === 'chip' && (
-            <div className="p-8 text-center">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/20 mb-4"><CheckCircle className="h-7 w-7 text-emerald-400" /></div>
-              <h2 className="text-xl font-bold text-white">QR Code ativado!</h2>
-              <p className="mt-1.5 text-sm text-zinc-300">Agora vincule o chip NFC da mesma placa para que o toque também abra o seu perfil.</p>
-
-              <div className="my-5 flex items-center justify-center gap-3 text-[11px] font-semibold">
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300"><QrCode className="h-3.5 w-3.5" />QR Code ativo</span>
-                <span className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${chipLinked ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/10 text-zinc-300'}`}><Nfc className="h-3.5 w-3.5" />{chipLinked ? 'Chip vinculado' : 'Chip pendente'}</span>
-              </div>
-
-              {chipMsg && (
-                <div className={`rounded-xl p-3 text-sm mb-4 text-left flex gap-2 items-start border ${chipMsg.type === 'ok' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300' : chipMsg.type === 'warn' ? 'bg-amber-500/10 border-amber-500/20 text-amber-300' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
-                  {chipMsg.type === 'ok' ? <CheckCircle className="h-4 w-4 mt-0.5 shrink-0" /> : <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />}
-                  <span>{chipMsg.text}</span>
-                </div>
-              )}
-
-              {!chipLinked && (
-                <button onClick={handleLinkChip} disabled={chipBusy}
-                  className="w-full flex items-center justify-center gap-2 text-white font-semibold py-3.5 rounded-full transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 text-sm shadow-lg shadow-[#0071e3]/25" style={{ background: '#0071e3' }}>
-                  {chipBusy ? <><Loader2 className="h-4 w-4 animate-spin" />Aproxime a placa e mantenha encostada...</> : <><Nfc className="h-4 w-4" />Vincular chip NFC</>}
-                </button>
-              )}
-              <button onClick={() => setPhase('category')}
-                className={`w-full mt-3 flex items-center justify-center gap-2 font-semibold py-3 rounded-xl text-sm transition-all ${chipLinked ? 'text-white shadow-lg shadow-[#2563EB]/30' : 'text-zinc-300 border border-white/10 hover:bg-white/5'}`}
-                style={chipLinked ? { background: '#0071e3' } : undefined}>
-                {chipLinked ? <>Continuar<ArrowRight className="h-4 w-4" /></> : 'Pular por enquanto'}
-              </button>
-            </div>
-          )}
-
           {/* ═══ PHASE: GOOGLE (AirNext Google — só o link de avaliações) ═══ */}
           {phase === 'google' && (
             <div className="p-8">
               <div className="text-center mb-6">
-                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400/15 mb-4"><Star className="h-7 w-7 text-amber-300" /></div>
+                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-400/15 mb-4"><Star className="h-7 w-7 text-orange-300" /></div>
                 <h2 className="text-xl font-bold text-white">Plaquinha AirNext Google</h2>
                 <p className="mt-1.5 text-sm text-zinc-300">Código <span className="font-mono text-white">{googleCode}</span> reconhecido. Informe o link de avaliações do seu estabelecimento.</p>
               </div>
@@ -366,11 +371,11 @@ setPhase('done');
                 <input type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                   value={googleUrl} onChange={e => { setGoogleUrl(e.target.value); if (error) setError(''); }}
                   placeholder="https://g.page/r/..../review"
-                  className="w-full bg-white/10 border border-white/15 rounded-xl pl-10 pr-4 py-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/50"
+                  className="w-full bg-white/10 border border-white/15 rounded-xl pl-10 pr-4 py-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#4DB5FF]/50"
                   style={{ color: '#ffffff' }} />
               </div>
               {googleUrl.trim() && !isValidGoogleReviewUrl(normalizeGoogleReviewUrl(googleUrl)) && (
-                <p className="text-[11px] text-amber-300 mt-1.5">{GOOGLE_URL_HELP}</p>
+                <p className="text-[11px] text-orange-300 mt-1.5">{GOOGLE_URL_HELP}</p>
               )}
 
               <details className="mt-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
@@ -383,11 +388,11 @@ setPhase('done');
               </details>
 
               <button onClick={handleGoogleSubmit} disabled={!isValidGoogleReviewUrl(normalizeGoogleReviewUrl(googleUrl)) || busy}
-                className="w-full mt-5 flex items-center justify-center gap-2 text-white font-semibold py-3.5 rounded-full transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 disabled:hover:scale-100 text-sm shadow-lg shadow-[#0071e3]/25" style={{ background: '#0071e3' }}>
+                className={btnPrimary + ' mt-5'}>
                 {busy ? <><Loader2 className="h-4 w-4 animate-spin" />Ativando...</> : <><Zap className="h-4 w-4" />Ativar plaquinha</>}
               </button>
               <button onClick={() => { setPhase('code'); setError(''); setGoogleUrl(''); }} disabled={busy}
-                className="w-full mt-3 py-3 rounded-xl border border-white/10 text-zinc-300 hover:bg-white/5 text-sm font-medium transition-all disabled:opacity-40">
+                className={btnSecondary + ' w-full mt-3'}>
                 Voltar
               </button>
               <p className="text-center text-[11px] text-zinc-500 mt-3">Esta plaquinha só direciona para as suas avaliações — não cria perfil público.</p>
@@ -404,7 +409,7 @@ setPhase('done');
               <p className="text-zinc-300 text-sm">A partir de agora, quem escanear o QR Code vai direto para as suas avaliações no Google.</p>
               <div className="glass rounded-2xl p-4 space-y-1 text-left">
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest">Destino do QR Code</p>
-                <p className="font-mono text-blue-400 text-xs break-all">{googleResult?.url}</p>
+                <p className="font-mono text-neon-400 text-xs break-all">{googleResult?.url}</p>
               </div>
               <p className="text-xs text-zinc-500">Você pode trocar o link quando quiser, sem precisar imprimir outra plaquinha.</p>
               {googleResult?.url && (
@@ -413,7 +418,7 @@ setPhase('done');
                   <ExternalLink className="h-4 w-4" /> Testar o link
                 </a>
               )}
-              <button onClick={() => nav('/dashboard/google')} className="w-full py-3.5 rounded-full bg-[#0071e3] hover:bg-[#0a84ff] font-bold text-white text-sm transition-all">
+              <button onClick={() => nav('/dashboard/google')} className={btnPrimary}>
                 Gerenciar minhas plaquinhas
               </button>
             </div>
@@ -425,11 +430,9 @@ setPhase('done');
               <div className="text-center mb-6">
                 <h2 className="text-xl font-bold text-white">Escolha a categoria</h2>
                 <p className="mt-1 text-sm text-zinc-300">O que deseja compartilhar com este produto?</p>
-                {chipLinked && (
-                  <span className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">
-                    <CheckCircle className="h-3.5 w-3.5" />QR Code e chip NFC ativados
-                  </span>
-                )}
+                <span className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-full bg-white/10 text-zinc-200 text-[11px] font-semibold">
+                  <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />Código confirmado · o produto só é ativado no último passo
+                </span>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 {CATS.map(c => (
@@ -446,19 +449,15 @@ setPhase('done');
           {/* ═══ PHASE: WIZARD ═══ */}
           {phase === 'wizard' && (
             <div>
-              {/* Step indicator */}
-              <div className="flex border-b border-white/5">
-                {wizLabels.map((l,i) => {
-                  const WI = wizIcons[i];
-                  const active = i + 1 === wizStep;
-                  const done = i + 1 < wizStep;
-                  return (
-                    <div key={l} className={`flex-1 py-3 flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors ${active ? 'text-[#60A5FA]' : done ? 'text-emerald-400' : 'text-zinc-700'}`}>
-                      <WI className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">{l}</span>
-                    </div>
-                  );
-                })}
+              {/* Indicador de progresso */}
+              <div className="px-6 sm:px-8 pt-6">
+                <div className="flex items-baseline justify-between gap-3 text-xs">
+                  <span className="font-semibold text-white shrink-0">Passo {wizStep} de {wizLabels.length} · {wizLabels[wizStep - 1]}</span>
+                  <span className="text-zinc-400 text-right">{wizNext[wizStep - 1]}</span>
+                </div>
+                <div className="mt-3 h-1.5 w-full rounded-full bg-white/10 overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={wizLabels.length} aria-valuenow={wizStep}>
+                  <div className="h-full rounded-full bg-white transition-all duration-500" style={{ width: `${(wizStep / wizLabels.length) * 100}%` }} />
+                </div>
               </div>
 
               <div className="p-6 sm:p-8">
@@ -479,10 +478,10 @@ setPhase('done');
                         {form.foto && <span className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-5 w-5 text-white" /></span>}
                       </button>
                       <div className="flex items-center gap-3 text-[11px]">
-                        <button type="button" onClick={() => setPhotoEditor('foto')} className="font-semibold text-[#60A5FA] hover:underline">{form.foto ? 'Trocar foto' : 'Adicionar foto'}</button>
-                        {form.foto && <button type="button" onClick={() => set('foto', '')} className="text-zinc-400 hover:text-red-400">Remover</button>}
+                        <button type="button" onClick={() => setPhotoEditor('foto')} className="min-h-[44px] font-semibold text-[#7CC8FF] hover:underline">{form.foto ? 'Trocar foto' : 'Adicionar foto'}</button>
+                        {form.foto && <button type="button" onClick={() => set('foto', '')} className="min-h-[44px] px-2 text-zinc-400 hover:text-red-400">Remover</button>}
                       </div>
-                      <button type="button" onClick={() => setPhotoEditor('capa')} className="text-[11px] text-zinc-400 hover:text-white transition-colors">
+                      <button type="button" onClick={() => setPhotoEditor('capa')} className="min-h-[44px] text-xs text-zinc-300 hover:text-white transition-colors">
                         {form.capa ? '✓ Capa adicionada — trocar' : '+ Adicionar foto de capa (opcional)'}
                       </button>
                     </div>
@@ -497,7 +496,7 @@ setPhase('done');
                           onOtherTextChange={(t) => set('__segmentOutro', t)}
                         />
                         {!form.__segment && (
-                          <p role="status" className="mt-3 text-[11px] font-medium text-amber-300">Escolha um ramo para continuar. Se não encontrar o seu, selecione “Outro segmento”.</p>
+                          <p role="status" className="mt-3 text-[11px] font-medium text-orange-300">Escolha um ramo para continuar. Se não encontrar o seu, selecione “Outro segmento”.</p>
                         )}
                       </div>
                     )}
@@ -555,7 +554,7 @@ setPhase('done');
                     <div className="grid grid-cols-5 gap-2">
                       {THEMES.map(t => (
                         <button key={t.id} onClick={()=>setTheme(t.id)}
-                          className={`rounded-xl border-2 p-2.5 transition-all ${theme===t.id ? 'border-[#3B82F6] ring-1 ring-[#3B82F6]/30' : 'border-white/5 hover:border-white/15'}`}>
+                          className={`rounded-xl border-2 p-2.5 transition-all ${theme===t.id ? 'border-[#4DB5FF] ring-1 ring-[#4DB5FF]/30' : 'border-white/5 hover:border-white/15'}`}>
                           <div className={`h-14 rounded-lg ${t.bg} mb-2`} />
                           <p className="text-[10px] font-medium text-zinc-300 text-center">{t.label}</p>
                         </button>
@@ -575,7 +574,7 @@ setPhase('done');
                     {form.foto && <img src={form.foto} alt="" className="mx-auto h-16 w-16 rounded-full object-cover border border-white/15" />}
                     <div className="glass rounded-xl p-4 text-left space-y-2 text-sm">
                       <div className="flex justify-between"><span className="text-zinc-300">Nome</span><span className="text-white font-medium">{form[nameField]||'—'}</span></div>
-                      <div className="flex justify-between"><span className="text-zinc-300">Categoria</span><span className="text-[#60A5FA] font-medium">{CATS.find(c=>c.id===category)?.label}</span></div>
+                      <div className="flex justify-between"><span className="text-zinc-300">Categoria</span><span className="text-[#7CC8FF] font-medium">{CATS.find(c=>c.id===category)?.label}</span></div>
                       {category === 'BUSINESS' && getSegment(form.__segment) && (
                         <div className="flex justify-between gap-3"><span className="text-zinc-300">Ramo</span><span className="text-white font-medium text-right">{getSegmentDisplayName(getSegment(form.__segment), form.__segmentOutro) || getSegment(form.__segment)?.label}</span></div>
                       )}
@@ -589,16 +588,17 @@ setPhase('done');
 
                 {/* Navigation */}
                 <div className="flex gap-3 mt-6">
-                  <button onClick={() => wizStep === 1 ? setPhase('category') : setWizStep(wizStep - 1)}
-                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/10 text-zinc-300 font-medium text-sm hover:bg-white/5 transition-colors">
-                    <ChevronLeft className="h-4 w-4" />Voltar
+                  <button onClick={() => wizStep === 1 ? setPhase('category') : setWizStep(wizStep - 1)} disabled={busy}
+                    className={btnSecondary}>
+                    <ChevronLeft className="h-5 w-5" />Voltar
                   </button>
                   <button onClick={() => {
                     if (wizStep < 5) setWizStep(wizStep + 1);
                     else handleFinish();
-                  }} disabled={(wizStep === 5 && !slug.trim()) || (wizStep === 1 && category === 'BUSINESS' && !form.__segment)}
-                    className="flex-1 flex items-center justify-center gap-2 text-white font-semibold py-2.5 rounded-full transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 disabled:hover:scale-100 text-sm shadow-lg shadow-[#0071e3]/25" style={{ background: '#0071e3' }}>
-                    {wizStep === 5 ? <><CheckCircle className="h-4 w-4" />Gerar Perfil</> : <>Próximo<ArrowRight className="h-4 w-4" /></>}
+                  }} disabled={busy || (wizStep === 5 && !slug.trim()) || (wizStep === 1 && category === 'BUSINESS' && !form.__segment)}
+                    className={btnPrimary + ' flex-1'}>
+                    {busy ? <><Loader2 className="h-5 w-5 animate-spin" />Ativando...</>
+                      : wizStep === 5 ? <><CheckCircle className="h-5 w-5" />Gerar Perfil</> : <>Próximo<ArrowRight className="h-5 w-5" /></>}
                   </button>
                 </div>
               </div>
@@ -611,39 +611,63 @@ setPhase('done');
               <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20">
                 <CheckCircle className="h-10 w-10 text-emerald-400" />
               </div>
-              <h2 className="text-2xl font-bold text-white">Perfil Criado! 🎉</h2>
+              <h2 className="text-2xl font-bold text-white">Produto ativado! 🎉</h2>
               <p className="text-zinc-300">Seu perfil digital está no ar</p>
 
               {/* Profile URL card */}
               <div className="glass rounded-2xl p-4 space-y-1">
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest">Link do seu perfil</p>
-                <p className="font-mono text-blue-400 text-sm font-bold">airnext.com.br/u/{slug}</p>
+                <p className="font-mono text-neon-400 text-sm font-bold">airnext.com.br/u/{slug}</p>
               </div>
 
               {/* Inline preview */}
               <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-zinc-950 max-h-72 overflow-y-auto hide-scrollbar text-left">
                 <div className="absolute top-0 inset-x-0 h-6 bg-zinc-800 flex items-center gap-1.5 px-3 z-10 shrink-0">
-                  <div className="h-2 w-2 rounded-full bg-red-500/60"/><div className="h-2 w-2 rounded-full bg-amber-500/60"/><div className="h-2 w-2 rounded-full bg-emerald-500/60"/>
+                  <div className="h-2 w-2 rounded-full bg-red-500/60"/><div className="h-2 w-2 rounded-full bg-orange-500/60"/><div className="h-2 w-2 rounded-full bg-emerald-500/60"/>
                   <span className="text-[9px] text-zinc-500 ml-1 truncate">airnext.com.br/u/{slug}</span>
                 </div>
                 <iframe src={`/u/${slug}`} className="w-full h-72 border-none mt-6 block" title="Pré-visualização" />
               </div>
 
-              <p className="text-xs text-zinc-600">⚡ Configurado em menos de 3 minutos!</p>
+              {/* Teste do chip */}
+              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-left">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-black"><Nfc className="h-5 w-5" /></div>
+                  <div>
+                    <p className="text-base font-semibold text-white">Agora, teste!</p>
+                    <p className="text-sm text-zinc-300">Aproxime o celular do chip da placa. Seu perfil deve abrir na hora.</p>
+                  </div>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold">
+                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300"><QrCode className="h-3.5 w-3.5" />QR Code ativo</span>
+                  <span className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${chipLinked ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/10 text-zinc-300'}`}><Nfc className="h-3.5 w-3.5" />{chipLinked ? 'Chip vinculado' : 'Chip pendente'}</span>
+                </div>
+                {chipMsg && (
+                  <div className={`mt-3 rounded-xl p-3 text-sm flex gap-2 items-start border ${chipMsg.type === 'ok' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300' : chipMsg.type === 'warn' ? 'bg-orange-500/10 border-orange-500/20 text-orange-300' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
+                    {chipMsg.type === 'ok' ? <CheckCircle className="h-4 w-4 mt-0.5 shrink-0" /> : <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />}
+                    <span>{chipMsg.text}</span>
+                  </div>
+                )}
+                {!chipLinked && (
+                  <button onClick={handleLinkChip} disabled={chipBusy} className={btnPrimary + ' mt-4'}>
+                    {chipBusy ? <><Loader2 className="h-5 w-5 animate-spin" />Encoste a placa e aguarde...</> : <><Nfc className="h-5 w-5" />Vincular chip NFC desta placa</>}
+                  </button>
+                )}
+              </div>
 
               {/* CTA principal: Editar Perfil */}
-              <button onClick={() => nav(`/dashboard/perfil/${activated?.id || ''}?tab=visual`)} className="w-full py-3.5 rounded-full bg-[#0071e3] hover:bg-[#0a84ff] font-bold text-white text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition-all active:scale-95">
+              <button onClick={() => nav(`/dashboard/perfil/${activated?.id || ''}?tab=visual`)} className={btnPrimary}>
                 ✏️ Editar Perfil Agora
               </button>
 
               <div className="grid grid-cols-3 gap-2">
-                <button onClick={() => nav(`/dashboard/perfil/${activated?.id || ''}`)} className="py-3 rounded-xl border border-white/10 font-semibold text-zinc-300 hover:bg-white/5 text-xs transition-all flex flex-col items-center gap-1">
+                <button onClick={() => nav(`/dashboard/perfil/${activated?.id || ''}`)} className="min-h-[72px] py-3 rounded-2xl border border-white/10 font-semibold text-zinc-200 hover:bg-white/5 text-sm active:scale-[0.97] transition-all flex flex-col items-center gap-1">
                   <span className="text-base">👁️</span> Ver
                 </button>
-                <button onClick={() => {navigator.clipboard.writeText(`${window.location.origin}/u/${slug}`);}} className="py-3 rounded-xl border border-white/10 font-semibold text-zinc-300 hover:bg-white/5 text-xs transition-all flex flex-col items-center gap-1">
+                <button onClick={() => {navigator.clipboard.writeText(`${window.location.origin}/u/${slug}`);}} className="min-h-[72px] py-3 rounded-2xl border border-white/10 font-semibold text-zinc-200 hover:bg-white/5 text-sm active:scale-[0.97] transition-all flex flex-col items-center gap-1">
                   <span className="text-base">🔗</span> Copiar
                 </button>
-                <button onClick={() => nav('/dashboard')} className="py-3 rounded-xl border border-white/10 font-semibold text-zinc-300 hover:bg-white/5 text-xs transition-all flex flex-col items-center gap-1">
+                <button onClick={() => nav('/dashboard')} className="min-h-[72px] py-3 rounded-2xl border border-white/10 font-semibold text-zinc-200 hover:bg-white/5 text-sm active:scale-[0.97] transition-all flex flex-col items-center gap-1">
                   <span className="text-base">🏠</span> Home
                 </button>
               </div>

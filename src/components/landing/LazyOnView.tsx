@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import ErrorBoundary from '../ErrorBoundary';
 
 // Seções que o visitante já viu nesta sessão: ao voltar de outra página elas montam na hora,
 // então a página tem a altura de antes e a rolagem volta exatamente onde estava.
@@ -16,6 +17,6 @@ export default function LazyOnView({ id, minHeight = 700, children }: { id: stri
     io.observe(el);
     return () => io.disconnect();
   }, [show, id]);
-  if (show) return <Suspense fallback={<div style={{ minHeight }} />}>{children}</Suspense>;
+  if (show) return <ErrorBoundary level="section" name={`seção ${id}`}><Suspense fallback={<div style={{ minHeight }} />}>{children}</Suspense></ErrorBoundary>;
   return <div ref={ref} id={id} style={{ minHeight }} />;
 }

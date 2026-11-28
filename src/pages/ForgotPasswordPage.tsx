@@ -58,8 +58,8 @@ export default function ForgotPasswordPage() {
     return (
       <AuthShell title="Verifique seu e-mail" subtitle="Enviamos as instruções para redefinir a senha" showForgot={false}>
         <div className="space-y-6 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#0071e3]/15 ring-1 ring-[#0071e3]/40">
-            <Check className="h-8 w-8 text-[#4aa3ff]" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-ap-btn/15 ring-1 ring-ap-btn/40">
+            <Check className="h-8 w-8 text-ap-link" />
           </div>
           <p className="text-[15px] leading-relaxed text-[#d1d1d6]">
             Se existir uma conta para<br />
@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
           {error && <AuthError>{error}</AuthError>}
           <div className="space-y-3">
             <Link to="/login" className="apple-btn">Voltar para o login <ArrowRight className="h-4 w-4" /></Link>
-            <button type="button" onClick={() => send(sentTo)} disabled={cooldown > 0 || busy} className="w-full text-sm text-[#4aa3ff] disabled:text-[#636366]">
+            <button type="button" onClick={() => send(sentTo)} disabled={cooldown > 0 || busy} className="w-full text-sm text-ap-link disabled:text-[#636366]">
               {busy ? 'Reenviando...' : cooldown > 0 ? `Reenviar e-mail (${cooldown}s)` : 'Não recebi, reenviar e-mail'}
             </button>
             <button type="button" onClick={() => { setSentTo(''); setError(''); }} className="w-full text-sm text-[#a1a1a6]">

@@ -74,7 +74,7 @@ export const STATE_LABEL: Record<GState, string> = {
 type Signal = 'green' | 'yellow' | 'red' | 'orange' | 'gray';
 const SIGNAL_DOT: Record<Signal, string> = {
   green: 'bg-green-500 shadow-[0_0_8px_2px_rgba(34,197,94,0.65)]',
-  yellow: 'bg-yellow-400 shadow-[0_0_8px_2px_rgba(250,204,21,0.65)]',
+  yellow: 'bg-orange-400 shadow-[0_0_8px_2px_rgba(250,204,21,0.65)]',
   red: 'bg-red-500 shadow-[0_0_8px_2px_rgba(239,68,68,0.65)]',
   orange: 'bg-orange-400',
   gray: 'bg-zinc-500',
@@ -88,7 +88,7 @@ const STATE_SIGNAL: Record<GState, Signal> = {
 };
 export const STATE_STYLE: Record<GState, { color: string; dot: string }> = {
   pending_chip: { color: 'bg-orange-500/10 text-orange-400', dot: SIGNAL_DOT.orange },
-  available: { color: 'bg-yellow-400/10 text-yellow-300', dot: SIGNAL_DOT.yellow },
+  available: { color: 'bg-orange-400/10 text-orange-300', dot: SIGNAL_DOT.yellow },
   active: { color: 'bg-green-500/10 text-green-400', dot: SIGNAL_DOT.green },
   blocked: { color: 'bg-red-500/10 text-red-400', dot: SIGNAL_DOT.red },
   other: { color: 'bg-zinc-500/10 text-zinc-400', dot: SIGNAL_DOT.gray },
@@ -249,10 +249,10 @@ export function GoogleView({ products, lots, customers, appUrl, scans, onCreateL
   const kpis: { label: string; value: number; tone: string; signal?: Signal }[] = [
     { label: 'Total de plaquinhas', value: counts.total, tone: 'text-zinc-100' },
     { label: 'Aguardando chip', value: counts.pendingChip, tone: 'text-orange-400' },
-    { label: 'Prontas p/ ativar', value: counts.available, tone: 'text-yellow-300', signal: 'yellow' },
+    { label: 'Prontas p/ ativar', value: counts.available, tone: 'text-orange-300', signal: 'yellow' },
     { label: 'Ativadas', value: counts.active, tone: 'text-green-400', signal: 'green' },
     { label: 'Bloqueadas / erro', value: counts.blocked, tone: 'text-red-400', signal: 'red' },
-    { label: 'Escaneamentos (30 dias)', value: counts.scans30, tone: 'text-sky-300' },
+    { label: 'Escaneamentos (30 dias)', value: counts.scans30, tone: 'text-neon-300' },
   ];
 
   return (
@@ -304,7 +304,7 @@ export function GoogleView({ products, lots, customers, appUrl, scans, onCreateL
         </div>
         <button
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-600"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-neon-600 min-h-[48px]"
         >
           <Plus className="h-4 w-4" /> Gerar lote Google
         </button>
@@ -407,7 +407,7 @@ export function GoogleView({ products, lots, customers, appUrl, scans, onCreateL
                           <td className="max-w-[260px] px-4 py-3">
                             {p.redirectUrl ? (
                               <a href={p.redirectUrl} target="_blank" rel="noopener noreferrer"
-                                className="inline-flex max-w-full items-center gap-1.5 truncate text-xs text-sky-400 hover:underline" title={p.redirectUrl}>
+                                className="inline-flex max-w-full items-center gap-1.5 truncate text-xs text-neon-400 hover:underline" title={p.redirectUrl}>
                                 <ExternalLink className="h-3 w-3 shrink-0" />
                                 <span className="truncate">{p.redirectUrl.replace(/^https:\/\//, '')}</span>
                               </a>
@@ -467,7 +467,7 @@ export function GoogleView({ products, lots, customers, appUrl, scans, onCreateL
                         <div className="min-w-0">
                           <p className="text-zinc-500">Link de avaliações</p>
                           {p.redirectUrl ? (
-                            <a href={p.redirectUrl} target="_blank" rel="noopener noreferrer" className="block truncate text-sky-400 hover:underline">{p.redirectUrl.replace(/^https:\/\//, '')}</a>
+                            <a href={p.redirectUrl} target="_blank" rel="noopener noreferrer" className="block truncate text-neon-400 hover:underline">{p.redirectUrl.replace(/^https:\/\//, '')}</a>
                           ) : <p className="text-zinc-600">—</p>}
                         </div>
                       </div>
@@ -504,7 +504,7 @@ export function GoogleView({ products, lots, customers, appUrl, scans, onCreateL
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <Star className="h-4 w-4 shrink-0 text-blue-400" />
+                        <Star className="h-4 w-4 shrink-0 text-zinc-300" />
                         <h3 className="truncate text-base font-semibold text-zinc-100">{l.code}</h3>
                       </div>
                       {l.description && <p className="mt-1 text-sm text-zinc-400">{l.description}</p>}
@@ -519,7 +519,7 @@ export function GoogleView({ products, lots, customers, appUrl, scans, onCreateL
                   <div className="mt-2 grid grid-cols-4 gap-2 text-center text-xs">
                     <div><p className="text-base font-bold text-orange-400">{st.pendingChip}</p><p className="text-zinc-500">Aguard. chip</p></div>
                     <div>
-                      <p className="text-base font-bold text-yellow-300">{st.available}</p>
+                      <p className="text-base font-bold text-orange-300">{st.available}</p>
                       <p className="flex items-center justify-center gap-1 text-zinc-500"><SignalLight signal="yellow" className="h-1.5 w-1.5" /> Prontas</p>
                     </div>
                     <div>
@@ -537,7 +537,7 @@ export function GoogleView({ products, lots, customers, appUrl, scans, onCreateL
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {st.pendingChip > 0 && (
                       <button onClick={() => onProgramLot(l.id)}
-                        className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-600">
+                        className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-neon-500 px-3 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
                         <Nfc className="h-4 w-4" /> Gravar chips no Programador NFC ({st.pendingChip})
                       </button>
                     )}
@@ -714,7 +714,7 @@ export function CreateGoogleLotModal({
                 <button key={name} type="button" onClick={() => setCode(name)}
                   className={cn(
                     'rounded-lg border px-2 py-1 font-mono text-[11px] transition-colors',
-                    normalized === name ? 'border-blue-500/60 bg-blue-500/10 text-blue-300' : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
+                    normalized === name ? 'border-neon-500/60 bg-white/[0.07] text-neon-300' : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
                   )}>
                   {name}
                 </button>
@@ -740,8 +740,8 @@ export function CreateGoogleLotModal({
               [false, 'Só QR Code', 'Já nasce disponível para imprimir e ativar. Dá para gravar o chip depois.'],
             ] as const).map(([val, title, hint]) => (
               <button key={title} type="button" onClick={() => setWithChip(val)}
-                className={cn('rounded-xl border p-3 text-left transition-colors', withChip === val ? 'border-blue-500/60 bg-blue-500/10' : 'border-zinc-800 hover:bg-zinc-900')}>
-                <p className={cn('text-sm font-semibold', withChip === val ? 'text-blue-300' : 'text-zinc-200')}>{title}</p>
+                className={cn('rounded-xl border p-3 text-left transition-colors', withChip === val ? 'border-neon-500/60 bg-white/[0.07]' : 'border-zinc-800 hover:bg-zinc-900')}>
+                <p className={cn('text-sm font-semibold', withChip === val ? 'text-neon-300' : 'text-zinc-200')}>{title}</p>
                 <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{hint}</p>
               </button>
             ))}
@@ -755,7 +755,7 @@ export function CreateGoogleLotModal({
         <div className="flex justify-end gap-2 pt-2">
           <button onClick={reset} disabled={submitting} className="rounded-xl border border-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-300 hover:bg-zinc-800">Cancelar</button>
           <button onClick={submit} disabled={!canSubmit}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-40">
+            className="inline-flex items-center gap-2 rounded-xl bg-neon-500 px-5 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:opacity-40 min-h-[48px]">
             {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Gerando códigos…</> : <>Gerar {qtyOk ? quantity : ''} códigos</>}
           </button>
         </div>
@@ -797,7 +797,7 @@ export function DeleteGoogleLotModal({
         </div>
 
         <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-xs text-zinc-400">
-          <p>Este lote tem <strong className="text-zinc-200">{total}</strong> plaquinha(s): <strong className="text-green-400">{activated}</strong> já ativada(s) por clientes e <strong className="text-yellow-300">{removable}</strong> ainda não ativada(s).</p>
+          <p>Este lote tem <strong className="text-zinc-200">{total}</strong> plaquinha(s): <strong className="text-green-400">{activated}</strong> já ativada(s) por clientes e <strong className="text-orange-300">{removable}</strong> ainda não ativada(s).</p>
           {activated > 0 && (
             <p className="mt-1.5">As plaquinhas <strong className="text-zinc-200">ativadas nunca são apagadas</strong> — continuam funcionando e só perdem o vínculo com o lote.</p>
           )}
@@ -805,7 +805,7 @@ export function DeleteGoogleLotModal({
 
         {removable > 0 && (
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-zinc-800 p-3 hover:bg-zinc-800/40">
-            <input type="checkbox" checked={deletePlates} onChange={(e) => setDeletePlates(e.target.checked)} className="mt-0.5 h-4 w-4 accent-blue-500" />
+            <input type="checkbox" checked={deletePlates} onChange={(e) => setDeletePlates(e.target.checked)} className="mt-0.5 h-4 w-4 accent-neon-500" />
             <span className="text-sm text-zinc-300">
               Excluir também as {removable} plaquinha(s) não ativada(s)
               <span className="mt-0.5 block text-xs text-zinc-500">Os códigos e QR Codes já impressos delas deixam de funcionar. Se desmarcar, elas ficam sem lote.</span>
@@ -933,7 +933,7 @@ function EditPlateModal({
           <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="https://g.page/r/..../review" disabled={!activated}
             className={cn(fieldCls, 'mt-1 disabled:opacity-50')} />
           {!activated && <p className="mt-1 text-xs text-zinc-500">O link é informado pelo cliente na ativação (ou use “Transferir cliente” para ativar em nome dele).</p>}
-          {activated && value.trim() && !linkValid && <p className="mt-1 text-xs text-amber-400">{GOOGLE_URL_HELP}</p>}
+          {activated && value.trim() && !linkValid && <p className="mt-1 text-xs text-orange-400">{GOOGLE_URL_HELP}</p>}
         </div>
         <div>
           <label className="text-xs font-medium text-zinc-500">Lote</label>
@@ -946,7 +946,7 @@ function EditPlateModal({
         <div className="flex justify-end gap-2 pt-1">
           <button onClick={onClose} disabled={busy} className="rounded-xl border border-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-300 hover:bg-zinc-800">Cancelar</button>
           <button onClick={save} disabled={!canSave}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-40">
+            className="inline-flex items-center gap-2 rounded-xl bg-neon-500 px-5 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:opacity-40 min-h-[48px]">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Salvar
           </button>
         </div>
@@ -998,18 +998,18 @@ function TransferPlateModal({
           <div>
             <label className="text-xs font-medium text-zinc-500">Link de avaliações do Google (obrigatório)</label>
             <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://g.page/r/..../review" className={cn(fieldCls, 'mt-1')} />
-            {url.trim() && !urlOk && <p className="mt-1 text-xs text-amber-400">{GOOGLE_URL_HELP}</p>}
+            {url.trim() && !urlOk && <p className="mt-1 text-xs text-orange-400">{GOOGLE_URL_HELP}</p>}
           </div>
         )}
         {unlinking && wasLinked && (
-          <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+          <p className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-3 text-xs text-orange-300">
             Desvincular volta a plaquinha para “Pronta p/ ativar” e apaga o link de avaliações cadastrado.
           </p>
         )}
         <div className="flex justify-end gap-2 pt-1">
           <button onClick={onClose} disabled={busy} className="rounded-xl border border-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-300 hover:bg-zinc-800">Cancelar</button>
           <button onClick={submit} disabled={!canSave}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-40">
+            className="inline-flex items-center gap-2 rounded-xl bg-neon-500 px-5 py-3 text-sm font-semibold text-white hover:bg-neon-600 disabled:opacity-40 min-h-[48px]">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />} {unlinking ? 'Desvincular' : 'Transferir'}
           </button>
         </div>
@@ -1036,7 +1036,7 @@ function DeletePlateModal({
           </p>
         </div>
         {product.customerId && (
-          <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+          <p className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-3 text-xs text-orange-300">
             Esta plaquinha está ativa na conta de <strong>{customerName || 'um cliente'}</strong> — ele perderá o acesso a ela.
           </p>
         )}
@@ -1145,7 +1145,7 @@ export function LotChipsModal({
 
         {onProgramLot && pending > 0 && (
           <button onClick={() => { onProgramLot(lot.id); onClose(); }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-600">
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-neon-500 px-3 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
             <Nfc className="h-4 w-4" /> Gravar chips no Programador NFC ({pending})
           </button>
         )}

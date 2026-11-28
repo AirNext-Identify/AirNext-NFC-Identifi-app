@@ -4,7 +4,7 @@
  */
 export const LEGAL_CONFIG = {
   companyName: 'AirNext',
-  legalName: 'AirNext Tecnologia LTDA',
+  legalName: 'AirNext NFC Tecnologia',
   /** Preencher quando disponível — deixar vazio para não exibir */
   cnpj: '',
   address: 'Centro, Balneário Camboriú - SC, Brasil',
@@ -23,9 +23,16 @@ export const LEGAL_CONFIG = {
   phone: '+55 47 99628-7761',
   phoneE164: '+5547996287761',
   whatsappNumber: '5547996287761',
-  instagramUrl: 'https://www.instagram.com/airnext.com.br/',  privacyEmail: 'airnext.oficial@gmail.com',
+  instagramUrl: 'https://www.instagram.com/airnext.nfc/',
+  instagramHandle: '@airnext.nfc',
+  privacyEmail: 'airnext.oficial@gmail.com',
   supportEmail: 'contato@airnext.com.br',
-  dataControllerName: 'Pedro Veloso',
+  dataControllerName: 'Gabriel Veloso',
+  dataControllerRole: 'fundador da AirNext',
+  /** Onde os dados ficam armazenados (banco, autenticação e arquivos). */
+  dataHost: 'Supabase',
+  /** Onde o site fica hospedado. */
+  siteHost: 'Hostinger',
   tagline: 'Conectando o físico ao digital.',
   privacyHeadline: 'Privacidade, do seu jeito.',
   privacySubheadline:
@@ -40,8 +47,8 @@ export const LEGAL_CONFIG = {
 
 /** Versões atuais dos documentos — ao publicar nova versão, incrementa e solicita novo aceite. */
 export const DOCUMENT_VERSIONS = {
-  privacy_policy: '1.1',
-  terms_of_use: '1.1',
+  privacy_policy: '1.2',
+  terms_of_use: '1.2',
   cookies_policy: '1.0',
 } as const;
 
@@ -54,12 +61,12 @@ export const DOCUMENT_META: Record<
   privacy_policy: {
     title: 'Política de Privacidade',
     path: '/politica-de-privacidade',
-    lastUpdated: '27/10/2026',
+    lastUpdated: '07/11/2026',
   },
   terms_of_use: {
     title: 'Termos de Uso',
     path: '/termos-de-uso',
-    lastUpdated: '27/10/2026',
+    lastUpdated: '07/11/2026',
   },
   cookies_policy: {
     title: 'Política de Cookies',

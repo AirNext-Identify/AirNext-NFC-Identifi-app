@@ -83,7 +83,7 @@ export default function Account() {
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Cabeçalho */}
       <div className="flex items-center gap-4">
-        <div className="h-16 w-16 rounded-full bg-gradient-to-b from-[#2997ff] to-[#0071e3] flex items-center justify-center text-white text-2xl font-semibold shadow-lg shadow-[#0071e3]/30">
+        <div className="h-16 w-16 rounded-full flex items-center justify-center text-ap-btn-fg text-2xl font-semibold shadow-lg shadow-black/25 bg-ap-btn hover:bg-ap-btn-hover">
           {initials}
         </div>
         <div className="min-w-0">
@@ -93,8 +93,8 @@ export default function Account() {
       </div>
 
       {!complete && (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#0071e3]/40 bg-[#0071e3]/10 p-4">
-          <Info className="h-5 w-5 text-[#2997ff] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-2xl border border-ap-btn/40 bg-ap-btn/10 p-4">
+          <Info className="h-5 w-5 text-ap-link shrink-0 mt-0.5" />
           <p className="text-sm text-[#cfe6ff]">Complete seu nome, sobrenome e telefone para facilitar o suporte e a recuperação da sua conta.</p>
         </div>
       )}
@@ -140,7 +140,7 @@ export default function Account() {
             <p className="mt-1.5 text-[11px] text-[#636366]">Para trocar o e-mail, fale com o suporte.</p>
           </div>
           {minor && (
-            <p className="mt-4 flex items-start gap-2 text-[13px] text-[#9ccbff]">
+            <p className="mt-4 flex items-start gap-2 text-[13px] text-ap-link">
               <Info className="h-4 w-4 mt-0.5 shrink-0" />
               Menores de 18 anos devem ter a conta administrada por um responsável legal. Indique abaixo quem gerencia.
             </p>
@@ -159,9 +159,9 @@ export default function Account() {
                   type="button"
                   key={o.id}
                   onClick={() => setManagedBy(o.id)}
-                  className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-all ${on ? 'border-[#0071e3] bg-[#0071e3]/10' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
+                  className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-all ${on ? 'border-ap-btn bg-ap-btn/10' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
                 >
-                  <span className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 ${on ? 'bg-[#0071e3] border-[#0071e3]' : 'border-[#48484a]'}`}>
+                  <span className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 ${on ? 'bg-ap-btn border-ap-btn' : 'border-[#48484a]'}`}>
                     {on && <Check className="h-3 w-3 text-white" />}
                   </span>
                   <span className="min-w-0">
@@ -182,7 +182,7 @@ export default function Account() {
 
         {error && <div role="alert" className="rounded-2xl bg-[#ff453a]/10 border border-[#ff453a]/25 px-4 py-3 text-sm text-[#ff6961]">{error}</div>}
 
-        <div className="flex items-center justify-end gap-3 sticky bottom-4">
+        <div className="flex items-center justify-end gap-3 sticky bottom-24 lg:bottom-4">
           <button type="submit" disabled={saving || !dirty} className="apple-btn !w-auto px-8 shadow-xl shadow-black/40">
             {saving ? <><Loader2 className="h-4 w-4 animate-spin" />Salvando...</> : 'Salvar alterações'}
           </button>
@@ -194,20 +194,20 @@ export default function Account() {
         <h2 className="text-lg font-semibold text-white mb-4">Segurança e privacidade</h2>
         <div className="divide-y divide-white/8">
           <button onClick={resetPw} disabled={resetBusy} className="w-full flex items-center gap-3 py-3.5 text-left hover:opacity-90 disabled:opacity-60">
-            <KeyRound className="h-5 w-5 text-[#2997ff]" />
+            <KeyRound className="h-5 w-5 text-ap-link" />
             <span className="flex-1"><span className="block text-sm font-medium text-white">Alterar senha</span><span className="block text-xs text-[#a1a1a6]">Enviamos um link de redefinição para o seu e-mail</span></span>
             {resetBusy && <Loader2 className="h-4 w-4 animate-spin text-[#a1a1a6]" />}
           </button>
           <Link to="/politica-de-privacidade" className="flex items-center gap-3 py-3.5 hover:opacity-90">
-            <ShieldCheck className="h-5 w-5 text-[#2997ff]" />
+            <ShieldCheck className="h-5 w-5 text-ap-link" />
             <span className="flex-1 text-sm font-medium text-white">Política de Privacidade</span>
           </Link>
           <Link to="/termos-de-uso" className="flex items-center gap-3 py-3.5 hover:opacity-90">
-            <FileText className="h-5 w-5 text-[#2997ff]" />
+            <FileText className="h-5 w-5 text-ap-link" />
             <span className="flex-1 text-sm font-medium text-white">Termos de Uso</span>
           </Link>
           <Link to="/dashboard/suporte" className="flex items-center gap-3 py-3.5 hover:opacity-90">
-            <LifeBuoy className="h-5 w-5 text-[#2997ff]" />
+            <LifeBuoy className="h-5 w-5 text-ap-link" />
             <span className="flex-1"><span className="block text-sm font-medium text-white">Suporte</span><span className="block text-xs text-[#a1a1a6]">Alterar e-mail, exportar ou excluir seus dados</span></span>
           </Link>
           <button onClick={() => { logout(); nav('/'); }} className="w-full flex items-center gap-3 py-3.5 text-left text-[#ff6961] hover:opacity-90">

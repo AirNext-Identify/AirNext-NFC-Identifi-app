@@ -136,7 +136,7 @@ export default function SplashScreen() {
         {!reduce && (
           <motion.div
             className="absolute inset-[6%] rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(0,113,227,.30) 0%, rgba(0,113,227,.08) 50%, transparent 72%)', filter: 'blur(14px)' }}
+            style={{ background: 'radial-gradient(circle, rgba(77,181,255,.30) 0%, rgba(77,181,255,.08) 50%, transparent 72%)', filter: 'blur(14px)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: ready ? (complete ? 1 : 0.7) : 0 }}
             transition={{ duration: 0.8 }}
@@ -148,7 +148,7 @@ export default function SplashScreen() {
           <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" style={{ transform: 'rotate(-90deg)' }}>
             <defs>
               <linearGradient id="an-ring" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#0071e3" />
+                <stop offset="0%" stopColor="#71717a" />
                 <stop offset="100%" stopColor="#ffffff" />
               </linearGradient>
             </defs>
@@ -166,7 +166,7 @@ export default function SplashScreen() {
           <motion.div className="absolute inset-0" style={{ rotate: dotAngle, opacity: complete ? 0 : ready ? 1 : 0, transition: 'opacity .35s' }}>
             <span
               className="absolute left-1/2 top-[2%] h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"
-              style={{ boxShadow: '0 0 12px 3px rgba(41,151,255,.9)' }}
+              style={{ boxShadow: '0 0 12px 3px rgba(77,181,255,.9)' }}
             />
           </motion.div>
         )}

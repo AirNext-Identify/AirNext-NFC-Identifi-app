@@ -99,7 +99,7 @@ export function NotifyModal({ isOpen, onClose, customers, fixedCustomer, onSend 
                 type="button"
                 onClick={() => setChannel(c)}
                 className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
-                  channel === c ? 'border-indigo-500 bg-indigo-500/10 text-indigo-300' : 'border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                  channel === c ? 'border-neon-500 bg-white/[0.07] text-neon-300' : 'border-zinc-800 text-zinc-400 hover:border-zinc-700'
                 }`}
               >
                 {c}
@@ -107,7 +107,7 @@ export function NotifyModal({ isOpen, onClose, customers, fixedCustomer, onSend 
             ))}
           </div>
           {channel !== 'Painel' && (
-            <p className="mt-2 text-xs text-amber-400/80">
+            <p className="mt-2 text-xs text-orange-400/80">
               Este envio sempre aparece no painel do cliente (dentro do app). O canal "{channel}" é apenas informativo aqui — o disparo real por {channel.toLowerCase()} depende de uma integração externa (ex.: Edge Function de email/WhatsApp) ainda não configurada.
             </p>
           )}
@@ -117,7 +117,7 @@ export function NotifyModal({ isOpen, onClose, customers, fixedCustomer, onSend 
 
         <div className="flex justify-end gap-2 pt-2">
           <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-400 hover:bg-zinc-800">Cancelar</button>
-          <button onClick={handleSend} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600">Enviar</button>
+          <button onClick={handleSend} className="rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">Enviar</button>
         </div>
       </div>
     </Modal>

@@ -10,7 +10,7 @@ interface Props {
   onSave: (id: string, fields: SaveFields) => void;
 }
 
-const field = 'mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none';
+const field = 'mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-neon-500 focus:outline-none';
 
 export function OrderShippingPanel({ order: o, onSave }: Props) {
   const [f, setF] = useState<ShippingForm>(() => formFromOrder(o));
@@ -95,7 +95,7 @@ export function OrderShippingPanel({ order: o, onSave }: Props) {
           )}
         </div>
         <textarea value={message} onChange={e => setEdited(e.target.value)} rows={12}
-          className="w-full resize-y rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 font-mono text-xs leading-relaxed text-zinc-200 focus:border-indigo-500 focus:outline-none" />
+          className="w-full resize-y rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 font-mono text-xs leading-relaxed text-zinc-200 focus:border-neon-500 focus:outline-none" />
         {link && <p className="mt-1 truncate text-[11px] text-zinc-600">Rastreio: {link}</p>}
       </div>
 
@@ -109,7 +109,7 @@ export function OrderShippingPanel({ order: o, onSave }: Props) {
           <Save className="h-4 w-4" /> Só salvar
         </button>
         {saved && <span className="text-xs text-emerald-400">Salvo ✓</span>}
-        {!wa && <span className="text-xs text-amber-400">Pedido sem telefone do cliente.</span>}
+        {!wa && <span className="text-xs text-orange-400">Pedido sem telefone do cliente.</span>}
       </div>
     </div>
   );

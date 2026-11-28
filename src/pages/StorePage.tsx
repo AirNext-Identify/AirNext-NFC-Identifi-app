@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, CreditCard, MessageCircle, Package, Search, ShieldCheck, Smartphone, Truck, X } from 'lucide-react';
 import { Seo } from '../components/Seo';
 import { PRODUCTS, type Product } from './LandingPage';
+import ProductRail, { railProducts } from '../components/store/ProductRail';
 import { fmtPrice, priceLabel } from '../lib/price';
 import { PaymentBadges, PixIcon } from '../store/PaymentBadges';
 import { FREE_SHIPPING_FROM, WHATSAPP, useStore } from '../store/StoreContext';
@@ -26,10 +27,10 @@ const SORTS = [
 /** Ícone colorido estilo Apple (quadrado arredondado com degradê). */
 const TONES = {
   green: 'from-[#4cd964] to-[#27ae4a]',
-  blue: 'from-[#4da3ff] to-[#0a6cf0]',
+  blue: 'from-zinc-300 to-[#0a6cf0]',
   teal: 'from-[#3ed6c4] to-[#12a190]',
   purple: 'from-[#c07bf0] to-[#8a3fd1]',
-  orange: 'from-[#ffb340] to-[#ff7a00]',
+  orange: 'from-[#FF8A1F] to-[#ff7a00]',
 } as const;
 function AppIcon({ tone, size = 44, children }: { tone: keyof typeof TONES; size?: number; children: React.ReactNode }) {
   return (
@@ -89,17 +90,17 @@ export default function StorePage() {
 
   return (
     <>
-      <Seo title="Loja AirNext — cartões, tags e pulseiras NFC" description="Compre cartões, tags e pulseiras NFC AirNext com perfil digital. Pix ou cartão, frete grátis acima de R$150 e sem mensalidade." path="/loja" />
+      <Seo title="Loja NFC: Placa de Avaliação Google, Cartão e Tag Pet | AirNext" description="Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão, frete grátis acima de R$150 e sem mensalidade." path="/loja" />
 
       {/* Topo */}
       <section className="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6 sm:pt-16">
 
-        <p className="text-[13px] font-semibold uppercase tracking-wider text-[#0071e3]">Loja</p>
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-[var(--accent-text)]">Loja</p>
         <h1 className="mt-2 max-w-3xl text-[38px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[56px]">
           Compre o seu AirNext.
           <span className="block text-[#86868b]">Um toque e pronto.</span>
         </h1>
-        <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#6e6e73]">Cartões, tags e pulseiras NFC. Sem app, sem bateria, sem mensalidade.</p>
+        <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#6e6e73]">Placa de avaliação NFC Google, cartões, tags e pulseiras NFC. Sem app, sem bateria, sem mensalidade.</p>
 
         {/* Busca */}
         <div className="relative mt-8 max-w-2xl">
@@ -107,7 +108,7 @@ export default function StorePage() {
           <input
             value={q} onChange={(e) => setQ(e.target.value)} type="search" inputMode="search" autoComplete="off"
             placeholder="Buscar produtos: pet, cartão, tag, estabelecimento…" aria-label="Buscar produtos"
-            className="h-14 w-full rounded-2xl border border-black/10 bg-white pl-12 pr-12 text-[16px] shadow-sm outline-none transition focus:border-[#0071e3] focus:ring-4 focus:ring-[#0071e3]/15 [&::-webkit-search-cancel-button]:hidden"
+            className="h-14 w-full rounded-2xl border border-black/10 bg-white pl-12 pr-12 text-[16px] shadow-sm outline-none transition focus:border-ap-btn focus:ring-4 focus:ring-ap-btn/15 [&::-webkit-search-cancel-button]:hidden"
           />
           {q && <button type="button" onClick={() => setQ('')} aria-label="Limpar busca" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#86868b] hover:bg-black/5"><X size={16} /></button>}
         </div>
@@ -124,7 +125,7 @@ export default function StorePage() {
           </div>
           <label className="flex shrink-0 items-center gap-2 text-[13px] text-[#6e6e73]">
             Ordenar
-            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-9 rounded-full border border-black/10 bg-white px-3 text-[13px] font-medium text-[#1d1d1f] outline-none focus:border-[#0071e3]">
+            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-9 rounded-full border border-black/10 bg-white px-3 text-[13px] font-medium text-[#1d1d1f] outline-none focus:border-ap-btn">
               {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
           </label>
@@ -155,10 +156,10 @@ export default function StorePage() {
         <section className="mx-auto mt-10 max-w-6xl px-4 sm:px-6" aria-label="Destaque">
           <Reveal>
             <div className="relative grid overflow-hidden rounded-[28px] bg-black text-white ring-1 ring-white/10 sm:rounded-[36px] md:grid-cols-2">
-              <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#0a84ff]/35 blur-[100px]" />
-              <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/3 h-64 w-64 rounded-full bg-[#bf5af2]/25 blur-[100px]" />
+              <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-ap-btn/35 blur-[100px]" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/3 h-64 w-64 rounded-full bg-ap-btn/25 blur-[100px]" />
               <div className="relative flex flex-col justify-center p-6 sm:p-12">
-                <p className="text-[12px] font-semibold uppercase tracking-wider text-[#ffb340]">Kit · Economize</p>
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-[#FF8A1F]">Kit · Economize</p>
                 <h2 className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.02em] sm:text-[40px]">{combo.name}</h2>
                 <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/65 sm:text-[16px]">{combo.desc}</p>
                 <p className="mt-5 text-[15px]">
@@ -167,8 +168,8 @@ export default function StorePage() {
                 </p>
                 {combo.oldPrice ? <p className="mt-1 text-[13px] font-medium text-[#30d158]">Você economiza R$ {fmtPrice(combo.oldPrice - combo.price)}</p> : null}
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <button type="button" onClick={() => add(combo)} className="h-12 rounded-full bg-[#0a84ff] px-7 text-[16px] font-semibold text-white transition hover:bg-[#3395ff] active:scale-95">Comprar</button>
-                  <Link to={`/loja/${combo.id}`} className="inline-flex items-center gap-1 text-[16px] font-medium text-[#2997ff] hover:underline">Saiba mais <ArrowRight size={16} /></Link>
+                  <button type="button" onClick={() => add(combo)} className="h-12 rounded-full bg-ap-btn px-7 text-[16px] font-semibold text-ap-btn-fg transition hover:bg-[#3395ff] active:scale-95">Comprar</button>
+                  <Link to={`/loja/${combo.id}`} className="inline-flex items-center gap-1 text-[16px] font-medium text-[var(--accent-text)] hover:underline">Saiba mais <ArrowRight size={16} /></Link>
                 </div>
               </div>
               <Link to={`/loja/${combo.id}`} className="relative block min-h-[220px] overflow-hidden" aria-label={`Ver ${combo.name}`}>
@@ -176,6 +177,15 @@ export default function StorePage() {
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent md:bg-gradient-to-r md:from-black/60" />
               </Link>
             </div>
+          </Reveal>
+        </section>
+      )}
+
+      {/* Vitrine interativa (acompanha a busca e a categoria) */}
+      {railProducts(list).length > 1 && (
+        <section className="mx-auto mt-10 max-w-6xl px-4 sm:px-6" aria-label="Vitrine de produtos">
+          <Reveal>
+            <ProductRail key={list.map((p) => p.id).join(",")} products={list} />
           </Reveal>
         </section>
       )}
@@ -188,7 +198,7 @@ export default function StorePage() {
             <p className="text-[19px] font-semibold">Nada encontrado</p>
             <p className="mx-auto mt-1 max-w-sm text-[14px] text-[#6e6e73]">Tente outra palavra ou veja todos os produtos. Se não achou o que precisa, fale com a gente.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={() => { setQ(''); setCat('todos'); }} className="h-11 rounded-full bg-[#0071e3] px-6 text-[15px] font-semibold text-white hover:bg-[#0077ed]">Ver todos</button>
+              <button type="button" onClick={() => { setQ(''); setCat('todos'); }} className="h-11 rounded-full bg-ap-btn px-6 text-[15px] font-semibold text-ap-btn-fg hover:bg-ap-btn-hover">Ver todos</button>
               <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full border border-black/15 px-6 text-[15px] font-medium hover:bg-black/[0.04]"><MessageCircle size={16} />WhatsApp</a>
             </div>
           </div>
@@ -204,7 +214,7 @@ export default function StorePage() {
         <Reveal>
           <div className="relative overflow-hidden rounded-[28px] bg-[#0b0b0d] p-6 text-white ring-1 ring-white/10 sm:rounded-[36px] sm:p-10">
             <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#30d158]/20 blur-[90px]" />
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-[#0a84ff]/25 blur-[90px]" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-ap-btn/25 blur-[90px]" />
             <div className="relative grid gap-7 md:grid-cols-3 md:gap-8">
               <div>
                 <AppIcon tone="blue"><CreditCard size={22} /></AppIcon>
@@ -253,11 +263,11 @@ function ProductTile({ p, delay = 0 }: { p: Product; delay?: number }) {
               {!quote && <p className="text-[10.5px] text-[#6e6e73] sm:text-[12px]">Pix ou até 12x no cartão</p>}
               <div className="mt-3 flex flex-col gap-2 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 {quote ? (
-                  <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Quero um orçamento do ${p.name}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#0071e3] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0077ed] active:scale-95 sm:h-10 sm:px-5 sm:text-[14px]"><MessageCircle size={14} />Orçamento</a>
+                  <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Quero um orçamento do ${p.name}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-ap-btn px-4 text-[13px] font-semibold text-ap-btn-fg transition hover:bg-ap-btn-hover active:scale-95 sm:h-10 sm:px-5 sm:text-[14px]"><MessageCircle size={14} />Orçamento</a>
                 ) : (
-                  <button type="button" onClick={() => add(p)} className="h-9 rounded-full bg-[#0071e3] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0077ed] active:scale-95 sm:h-10 sm:px-5 sm:text-[14px]">Comprar</button>
+                  <button type="button" onClick={() => add(p)} className="h-9 rounded-full bg-ap-btn px-4 text-[13px] font-semibold text-ap-btn-fg transition hover:bg-ap-btn-hover active:scale-95 sm:h-10 sm:px-5 sm:text-[14px]">Comprar</button>
                 )}
-                <Link to={`/loja/${p.id}`} className="inline-flex items-center justify-center gap-0.5 text-[12.5px] font-medium text-[#0066cc] hover:underline sm:text-[14px]">Saiba mais <ArrowRight size={13} /></Link>
+                <Link to={`/loja/${p.id}`} className="inline-flex items-center justify-center gap-0.5 text-[12.5px] font-medium text-[var(--accent-text)] hover:underline sm:text-[14px]">Saiba mais <ArrowRight size={13} /></Link>
               </div>
             </div>
           </div>

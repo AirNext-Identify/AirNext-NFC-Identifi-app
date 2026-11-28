@@ -175,7 +175,7 @@ function annotateWriteError(err: any, url: string): Error {
  * Grava uma URL (NDEF "url") na tag aproximada. Escalonamento para funcionar com qualquer
  * tag NDEF (NTAG213/215/216, Ultralight, etc.): 1) grava; 2) tenta de novo; 3) formata o chip e grava.
  */
-export async function writeNFCUrl(url: string, timeoutMs = 20000): Promise<void> {
+export async function writeNFCUrl(url: string, timeoutMs = 20000): Promise<'direct' | 'retry' | 'formatted'> {
   if (!isWebNFCSupported() || !window.NDEFReader) throw new Error('unsupported');
   const message = { records: [{ recordType: 'url', data: url }] };
 
@@ -189,12 +189,12 @@ export async function writeNFCUrl(url: string, timeoutMs = 20000): Promise<void>
   };
 
   let err = await tryWrite();
-  if (!err) return;
+  if (!err) return 'direct';
   if (!isEscalable(err)) throw err;
 
   await sleep(800);
   err = await tryWrite();
-  if (!err) return;
+  if (!err) return 'retry';
   if (!isEscalable(err)) throw err;
 
   // Última tentativa: chip em branco/sem formato NDEF costuma só aceitar depois de formatado.
@@ -210,6 +210,7 @@ export async function writeNFCUrl(url: string, timeoutMs = 20000): Promise<void>
   } catch (e) {
     throw annotateWriteError(e, url);
   }
+  return 'formatted';
 }
 
 export interface WriteOptions {
@@ -274,7 +275,7 @@ function holdNFCReader(ms = 4000): void {
 export async function programNFCTag(
   url: string,
   options: WriteOptions = {}
-): Promise<{ serialNumber: string; written: true }> {
+): Promise<{ serialNumber: string; written: true; url: string; strategy: 'direct' | 'retry' | 'formatted' }> {
   if (!/^https?:\/\/\S+$/i.test(url)) {
     throw new Error('url-invalid');
   }
@@ -297,10 +298,10 @@ export async function programNFCTag(
   options.onMessage?.(`Chip ${tag.serialNumber} detectado. Gravando — não afaste...`);
   // O Chrome precisa de um instante para liberar o scan() anterior antes de aceitar o write().
   await new Promise((r) => setTimeout(r, 500));
-  await writeNFCUrl(url);
+  const strategy = await writeNFCUrl(url);
 
   holdNFCReader();
-  return { serialNumber: tag.serialNumber, written: true };
+  return { serialNumber: tag.serialNumber, written: true, url, strategy };
 }
 
 /** Mensagem amigável em português a partir do erro da Web NFC API. */

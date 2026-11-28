@@ -78,7 +78,7 @@ export function ConsentCheckboxes({
 }: ConsentCheckboxesProps) {
   const linkCls =
     variant === 'dark'
-      ? 'font-medium text-[#93c5fd] underline-offset-2 hover:underline'
+      ? 'font-medium text-ap-link underline-offset-2 hover:underline'
       : 'font-medium text-zinc-900 underline-offset-2 hover:underline';
 
   return (

@@ -139,11 +139,11 @@ export function ProductsView({
         </div>
         <div className="flex gap-2">
           {onOpenNfc && pendingCount > 0 && (
-            <button onClick={onOpenNfc} className="flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-black hover:bg-amber-400">
+            <button onClick={onOpenNfc} className="flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-black hover:bg-orange-400">
               <Radio className="h-4 w-4" /> Gravar chips pendentes ({pendingCount})
             </button>
           )}
-          <button onClick={() => setCreateModal(true)} className="flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600">
+          <button onClick={() => setCreateModal(true)} className="flex items-center gap-2 rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
             <Plus className="h-4 w-4" /> Novo produto
           </button>
           <button onClick={handleExport} className="flex items-center gap-2 rounded-xl bg-zinc-100 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-white">
@@ -407,7 +407,7 @@ function TransferModalBody({ product, customers, onClose, onTransfer }: { produc
         <button
           onClick={() => onTransfer(selected || undefined)}
           disabled={selected === (product.customerId || '')}
-          className={cn('rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-40', unlinking ? 'bg-red-500 hover:bg-red-600' : 'bg-indigo-500 hover:bg-indigo-600')}
+          className={cn('rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-40', unlinking ? 'bg-red-500 hover:bg-red-600' : 'bg-neon-500 hover:bg-neon-600')}
         >
           {unlinking ? 'Desvincular' : 'Transferir'}
         </button>
@@ -424,7 +424,7 @@ function RenewModal({ isOpen, product, onClose, onRenew }: { isOpen: boolean; pr
       <p className="mb-3 text-sm text-zinc-400">Renovar <strong className="text-zinc-200">{product.internalCode}</strong>. Validade atual: {formatDate(product.expiresAt)}</p>
       <div className="mb-4 flex gap-2">
         {[1, 2, 3].map((y) => (
-          <button key={y} onClick={() => setYears(y)} className={`flex-1 rounded-xl py-2 text-sm font-medium ${years === y ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400'}`}>
+          <button key={y} onClick={() => setYears(y)} className={`flex-1 rounded-xl py-2 text-sm font-medium ${years === y ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-950 text-zinc-400'}`}>
             {y} ano{y > 1 ? 's' : ''}
           </button>
         ))}
@@ -512,7 +512,7 @@ export function QrModal({ product, appUrl, onClose, description }: { product: Pr
           <button onClick={copyUrl} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800">
             <Copy className="h-3.5 w-3.5" /> Copiar URL
           </button>
-          <button onClick={downloadPng} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-600">
+          <button onClick={downloadPng} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-neon-500 px-3 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">
             <Download className="h-3.5 w-3.5" /> Baixar PNG
           </button>
         </div>
@@ -535,7 +535,7 @@ function CreateProductModal({ isOpen, lots, onClose, onCreate }: { isOpen: boole
         </div>
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-400 hover:bg-zinc-800">Cancelar</button>
-          <button onClick={() => onCreate({ lotId, createdAt: new Date().toISOString() })} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600">Criar</button>
+          <button onClick={() => onCreate({ lotId, createdAt: new Date().toISOString() })} className="rounded-xl bg-neon-500 px-4 py-3 text-sm font-semibold text-white hover:bg-neon-600 min-h-[48px]">Criar</button>
         </div>
       </div>
     </Modal>

@@ -1,3 +1,4 @@
+import BrandText from '../BrandText';
 import { useEffect, useRef, useState } from 'react';
 import {
   motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform,
@@ -8,7 +9,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Camera, ChevronDown, Globe, MessageCircle, Nfc, Play, Star, UserPlus } from 'lucide-react';
 
 /**
- * Hero da landing — "NFC conecta pessoas, negócios e pets."
+ * Hero da landing — "Seu link na bio, do seu jeito, com um toque."
  *
  * O palco fica fixo (sticky) enquanto a pessoa rola. Um celular 3D, feito só com CSS 3D,
  * desce sobre uma tag NFC que traz um QR Code de verdade. Quando encosta:
@@ -18,7 +19,7 @@ import { Camera, ChevronDown, Globe, MessageCircle, Nfc, Play, Star, UserPlus } 
  * As três palavras do título acendem na mesma ordem, então o movimento conta a história.
  *
  * Plano de design
- *  - Cor: tinta #050507, grafite #0d1b36, titânio #4a4d55, azul AirNext #0071e3, aqua #5ac8fa.
+ *  - Cor: tinta #050507, grafite #0d1b36, titânio #4a4d55, verde AirNext #4DB5FF, aqua #7CC8FF.
  *  - Tipo: a fonte do site (Inter) em peso 700 com tracking bem fechado; Lobster só no logo do cartão.
  *  - Layout: desktop = texto à esquerda, cena à direita; celular = texto em cima, cena embaixo.
  *  - Um único elemento memorável (o celular). O resto fica quieto.
@@ -63,8 +64,8 @@ function PhoneScreen({ p }: { p: MV }) {
 
   const links = [
     { icon: <MessageCircle size={15} className="text-emerald-400" />, label: 'WhatsApp' },
-    { icon: <Camera size={15} className="text-pink-400" />, label: 'Instagram' },
-    { icon: <Globe size={15} className="text-sky-400" />, label: 'Portfólio' },
+    { icon: <Camera size={15} className="text-red-400" />, label: 'Instagram' },
+    { icon: <Globe size={15} className="text-zinc-300" />, label: 'Portfólio' },
   ];
 
   return (
@@ -93,7 +94,7 @@ function PhoneScreen({ p }: { p: MV }) {
         className="absolute inset-x-3 top-12 flex items-center gap-3 rounded-[20px] bg-white/85 p-3 text-zinc-900 shadow-xl backdrop-blur-xl"
         style={{ y: bannerY, opacity: bannerOp }}
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#0071e3] to-[#5ac8fa] text-white">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-ap-btn-fg bg-ap-btn hover:bg-ap-btn-hover">
           <Nfc size={18} />
         </span>
         <span className="min-w-0 leading-tight">
@@ -111,7 +112,7 @@ function PhoneScreen({ p }: { p: MV }) {
         style={{ opacity: profOp, y: profY, scale: profScale }}
       >
         <div className="relative">
-          <div className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-gradient-to-br from-[#0071e3] to-[#5ac8fa] text-[30px] font-bold ring-4 ring-white/15">
+          <div className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-gradient-to-br from-zinc-600 to-zinc-900 text-[30px] font-bold ring-4 ring-white/15">
             A
           </div>
           <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#0c0c0e] bg-emerald-500">
@@ -133,7 +134,7 @@ function PhoneScreen({ p }: { p: MV }) {
           <UserPlus size={15} /> Salvar contato
         </div>
         <div className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.09] py-3 text-[13px] font-semibold text-white backdrop-blur">
-          <Star size={15} className="fill-amber-400 text-amber-400" /> Avaliar no Google
+          <Star size={15} className="fill-orange-400 text-orange-400" /> Avaliar no Google
         </div>
       </motion.div>
     </div>
@@ -237,10 +238,10 @@ function Tag({ p }: { p: MV }) {
     >
       <div className="absolute inset-0" style={{ background: 'linear-gradient(115deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 38%)' }} />
       <div className="absolute left-8 top-7 flex items-center gap-3">
-        <span className="font-lobster text-[30px] leading-none tracking-wide">AirNext</span>
+        <BrandText className="text-[30px] tracking-wide" />
       </div>
-      <div className="absolute right-8 top-7 flex h-12 w-12 items-center justify-center rounded-full bg-[#0071e3]/25 ring-1 ring-[#5ac8fa]/50">
-        <Nfc size={24} className="text-[#5ac8fa]" />
+      <div className="absolute right-8 top-7 flex h-12 w-12 items-center justify-center rounded-full bg-ap-btn/25 ring-1 ring-ap-btn/50">
+        <Nfc size={24} className="text-ap-link" />
       </div>
       <div className="absolute bottom-8 left-8 rounded-xl bg-white p-1.5">
         <QRCodeSVG value="https://airnext.com.br" size={64} level="M" aria-label="QR Code que leva ao site da AirNext" />
@@ -300,7 +301,7 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
     'inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/[0.04] px-6 py-3 text-[15px] font-semibold text-[#1d1d1f] transition hover:bg-black/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1d1f]';
 
   return (
-    <section id="top" aria-label="AirNext: cartões, tags e pulseiras NFC com QR Code" className="relative bg-[#fbfbfd] text-[#1d1d1f]">
+    <section id="top" aria-label="AirNext: seu link na bio com página personalizada, NFC e QR Code" className="acc-neon relative bg-[#fbfbfd] text-[#1d1d1f]">
       <div ref={wrapRef} className={reduce ? 'relative' : 'relative h-[320svh] lg:h-[340svh]'}>
         <div className={`${reduce ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]'} overflow-hidden`}>
           {/* fundo */}
@@ -309,7 +310,7 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(60% 50% at 75% 55%, rgba(0,113,227,.12) 0%, rgba(0,113,227,0) 70%), radial-gradient(50% 40% at 10% 0%, rgba(90,200,250,.14) 0%, rgba(90,200,250,0) 70%)',
+                'radial-gradient(60% 50% at 75% 55%, rgba(77,181,255,.12) 0%, rgba(77,181,255,0) 70%), radial-gradient(50% 40% at 10% 0%, rgba(90,200,250,.14) 0%, rgba(90,200,250,0) 70%)',
             }}
           />
 
@@ -317,31 +318,32 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
             {/* texto */}
             <div className="relative z-10 flex flex-col justify-center px-6 pb-2 text-center lg:px-10 lg:pb-0 lg:pl-[max(2rem,5vw)] lg:text-left">
               <p className="mx-auto mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-black/10 bg-black/[0.04] px-3.5 py-1.5 text-xs font-medium text-[#1d1d1f] backdrop-blur lg:mx-0 lg:mb-5 lg:text-sm">
-                <Nfc size={13} className="text-[#5ac8fa]" /> NFC + QR Code · Tecnologia Premium
+                <Nfc size={13} className="text-ap-link" /> Link na bio · NFC · QR Code
               </p>
 
               <h1 className="text-[clamp(2rem,min(9.5vw,5.6svh),4.6rem)] font-bold leading-[1.04] tracking-[-0.045em] lg:text-[clamp(2.8rem,4.7vw,4.9rem)]">
-                <motion.span className="block" style={{ opacity: w1 }}>NFC conecta</motion.span>
-                <motion.span className="block" style={{ opacity: w2 }}>pessoas, negócios</motion.span>
-                <motion.span className="block" style={{ opacity: w3 }}>e pets.</motion.span>
+                <motion.span className="block" style={{ opacity: w1 }}>Seu link na bio,</motion.span>
+                <motion.span className="block" style={{ opacity: w2 }}>completo e</motion.span>
+                <motion.span className="block" style={{ opacity: w3 }}>do seu jeito.</motion.span>
+                <span className="sr-only"> Página personalizada em árvore de links, com NFC e QR Code. Atendemos Balneário Camboriú, Itajaí e região.</span>
               </h1>
 
               <p className="mx-auto mt-3 max-w-md text-[15px] font-medium leading-snug text-[#424245] lg:mx-0 lg:mt-6 lg:max-w-xl lg:text-xl lg:leading-relaxed">
-                Um toque e seu perfil digital abre no celular de quem você encontra.
+                Monte seu perfil AirNext, escolha o que quer mostrar e use o link na bio.
               </p>
               <p className="ai-definition mt-4 hidden max-w-xl text-base leading-relaxed text-[#6e6e73] md:block">
-                Cartões, tags e pulseiras NFC. Sem app, sem bateria, sem complicação.
+                Uma página personalizada em árvore de links: WhatsApp, Instagram, Pix, cardápio, avaliações e o que mais você quiser. Quem toca no seu cartão NFC ou lê o QR Code abre tudo na hora, sem app e sem bateria.
               </p>
 
               <div className="mt-4 flex flex-wrap justify-center gap-3 lg:mt-8 lg:justify-start">
-                <Link to="/loja" className={btnPrimary}>
-                  Explorar Produtos
+                <Link to="/register" className={btnPrimary}>
+                  Montar meu perfil
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition group-hover:bg-white/30">
                     <ChevronDown size={14} />
                   </span>
                 </Link>
-                <a href="#destaques" className={btnGhost}>
-                  <Play size={15} /> Ver destaques
+                <a href="#entenda-recursos" className={btnGhost}>
+                  <Play size={15} /> Ver como funciona
                 </a>
               </div>
             </div>
@@ -358,7 +360,7 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
                     className="absolute rounded-full"
                     style={{
                       left: -450, top: -450 + TAG_Y, width: 900, height: 900, z: -2, opacity: padOp,
-                      background: 'radial-gradient(circle, rgba(0,113,227,.16) 0%, rgba(0,113,227,.06) 38%, rgba(0,113,227,0) 68%)',
+                      background: 'radial-gradient(circle, rgba(77,181,255,.16) 0%, rgba(77,181,255,.06) 38%, rgba(77,181,255,0) 68%)',
                     }}
                   />
                   <Tag p={p} />
@@ -395,7 +397,7 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
 
       {/* texto completo no celular (no palco, só cabe a versão curta) */}
       <p className="ai-definition mx-auto max-w-xl px-6 pb-10 pt-6 text-center text-[15px] leading-relaxed text-[#6e6e73] md:hidden">
-        Cartões, tags e pulseiras NFC. Sem app, sem bateria, sem complicação.
+        Uma página personalizada em árvore de links: WhatsApp, Instagram, Pix, cardápio, avaliações e o que mais você quiser. Quem toca no seu cartão NFC ou lê o QR Code abre tudo na hora, sem app e sem bateria.
       </p>
     </section>
   );

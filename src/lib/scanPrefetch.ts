@@ -7,6 +7,18 @@ import { supabase } from './supabase';
  */
 let pending: { key: string; promise: Promise<{ data: any; error: any }> } | null = null;
 
+/**
+ * Resolve o produto escaneado. Passa por resolve_product_linked (sql/29_vincular_produtos.sql), que devolve o resultado do
+ * produto PRINCIPAL quando o escaneado está vinculado a outro. Se a migração ainda não foi rodada, cai na função de sempre.
+ */
+export async function resolveProductRpc(params: { p_uuid?: string; p_code?: string }): Promise<{ data: any; error: any }> {
+  const res = await supabase.rpc('resolve_product_linked', params);
+  if (res.error && (res.error.code === 'PGRST202' || /resolve_product_linked/.test(res.error.message || ''))) {
+    return supabase.rpc('resolve_product', params);
+  }
+  return res;
+}
+
 export function startScanLookup() {
   if (typeof window === 'undefined') return;
   const m = window.location.pathname.match(/^\/(n|a)\/([^/?#]+)/);
@@ -17,7 +29,7 @@ export function startScanLookup() {
   const params = kind === 'n' ? { p_uuid: value } : { p_code: value };
   pending = {
     key: `${kind}:${value}`,
-    promise: Promise.resolve(supabase.rpc('resolve_product', params)) as Promise<{ data: any; error: any }>,
+    promise: resolveProductRpc(params),
   };
 }
 

@@ -72,7 +72,7 @@ export default function GoogleAnalytics({ products }: { products: Product[] }) {
     <div className="glass rounded-2xl p-4 sm:p-5 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="h-9 w-9 rounded-xl bg-amber-400/15 flex items-center justify-center"><BarChart3 className="h-4.5 w-4.5 text-amber-300" /></span>
+          <span className="h-9 w-9 rounded-xl bg-orange-400/15 flex items-center justify-center"><BarChart3 className="h-4.5 w-4.5 text-orange-300" /></span>
           <div>
             <h2 className="text-base font-bold text-white leading-tight">Acessos ao seu link</h2>
             <p className="text-[12px] text-zinc-500">Quantas pessoas abriram a avaliação pelo QR Code ou pelo toque NFC.</p>
@@ -114,7 +114,7 @@ export default function GoogleAnalytics({ products }: { products: Product[] }) {
             <div className="bg-white/[0.04] rounded-xl p-3.5">
               <p className="text-[11px] text-zinc-500">Acessos no período</p>
               <p className="text-2xl font-black text-white mt-0.5">{stats.total.toLocaleString('pt-BR')}</p>
-              <p className={`text-[11px] mt-1 inline-flex items-center gap-1 ${stats.delta === null || stats.delta > 0 ? 'text-emerald-400' : stats.delta < 0 ? 'text-red-400' : 'text-zinc-500'}`}>
+              <p className={`text-[11px] mt-1 inline-flex items-center gap-1 ${stats.delta === null || stats.delta > 0 ? 'text-[#3B9EFF]' : stats.delta < 0 ? 'text-[#FF453A]' : 'text-zinc-500'}`}>
                 {stats.delta === null ? <><TrendingUp className="h-3 w-3" /> novo</> : stats.delta > 0 ? <><TrendingUp className="h-3 w-3" /> +{stats.delta}%</> : stats.delta < 0 ? <><TrendingDown className="h-3 w-3" /> {stats.delta}%</> : <><Minus className="h-3 w-3" /> igual</>}
                 <span className="text-zinc-600">vs. {days} dias anteriores</span>
               </p>
@@ -147,7 +147,7 @@ export default function GoogleAnalytics({ products }: { products: Product[] }) {
                   {data.daily.map(x => (
                     <div key={x.d} className="flex-1 h-full flex items-end group relative" title={`${fmtShort(x.d)} — ${x.n} acesso${x.n === 1 ? '' : 's'} (NFC ${x.nfc} · QR ${x.qr})`}>
                       <div
-                        className="w-full rounded-t-sm bg-amber-400/80 group-hover:bg-amber-300 transition-colors"
+                        className="w-full rounded-t-sm bg-orange-400/80 group-hover:bg-orange-300 transition-colors"
                         style={{ height: `${x.n > 0 ? Math.max(6, (x.n / stats.maxDay) * 100) : 2}%`, opacity: x.n > 0 ? 1 : 0.25 }}
                       />
                     </div>
@@ -168,12 +168,12 @@ export default function GoogleAnalytics({ products }: { products: Product[] }) {
               <div>
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-2">Como acessaram</p>
                 <div className="h-2.5 rounded-full overflow-hidden bg-white/10 flex">
-                  <div className="h-full bg-amber-400" style={{ width: `${stats.nfcPct}%` }} />
-                  <div className="h-full bg-sky-400" style={{ width: `${100 - stats.nfcPct}%` }} />
+                  <div className="h-full bg-orange-400" style={{ width: `${stats.nfcPct}%` }} />
+                  <div className="h-full bg-zinc-700" style={{ width: `${100 - stats.nfcPct}%` }} />
                 </div>
                 <div className="mt-2.5 space-y-1.5 text-xs">
-                  <p className="flex items-center justify-between text-zinc-300"><span className="inline-flex items-center gap-1.5"><Nfc className="h-3.5 w-3.5 text-amber-400" /> Toque NFC</span><span className="font-semibold">{data.nfc.toLocaleString('pt-BR')}</span></p>
-                  <p className="flex items-center justify-between text-zinc-300"><span className="inline-flex items-center gap-1.5"><QrCode className="h-3.5 w-3.5 text-sky-400" /> QR Code</span><span className="font-semibold">{data.qr.toLocaleString('pt-BR')}</span></p>
+                  <p className="flex items-center justify-between text-zinc-300"><span className="inline-flex items-center gap-1.5"><Nfc className="h-3.5 w-3.5 text-orange-400" /> Toque NFC</span><span className="font-semibold">{data.nfc.toLocaleString('pt-BR')}</span></p>
+                  <p className="flex items-center justify-between text-zinc-300"><span className="inline-flex items-center gap-1.5"><QrCode className="h-3.5 w-3.5 text-zinc-300" /> QR Code</span><span className="font-semibold">{data.qr.toLocaleString('pt-BR')}</span></p>
                 </div>
               </div>
 
@@ -184,7 +184,7 @@ export default function GoogleAnalytics({ products }: { products: Product[] }) {
                   {data.by_weekday.map(x => (
                     <div key={x.dow} className="flex items-center gap-2 text-[11px]">
                       <span className="w-8 text-zinc-500">{WEEKDAYS[x.dow]}</span>
-                      <div className="flex-1 h-2 rounded-full bg-white/5 overflow-hidden"><div className="h-full rounded-full bg-amber-400/80" style={{ width: `${(x.n / stats.maxDow) * 100}%` }} /></div>
+                      <div className="flex-1 h-2 rounded-full bg-white/5 overflow-hidden"><div className="h-full rounded-full bg-orange-400/80" style={{ width: `${(x.n / stats.maxDow) * 100}%` }} /></div>
                       <span className="w-7 text-right text-zinc-400">{x.n}</span>
                     </div>
                   ))}
@@ -197,7 +197,7 @@ export default function GoogleAnalytics({ products }: { products: Product[] }) {
                 <div className="flex items-end gap-[2px] h-24">
                   {data.by_hour.map(x => (
                     <div key={x.h} className="flex-1 h-full flex items-end" title={`${String(x.h).padStart(2, '0')}h — ${x.n} acesso${x.n === 1 ? '' : 's'}`}>
-                      <div className="w-full rounded-t-sm bg-sky-400/80" style={{ height: `${x.n > 0 ? Math.max(6, (x.n / stats.maxHour) * 100) : 2}%`, opacity: x.n > 0 ? 1 : 0.25 }} />
+                      <div className="w-full rounded-t-sm bg-white/15" style={{ height: `${x.n > 0 ? Math.max(6, (x.n / stats.maxHour) * 100) : 2}%`, opacity: x.n > 0 ? 1 : 0.25 }} />
                     </div>
                   ))}
                 </div>

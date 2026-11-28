@@ -25,12 +25,12 @@ interface Props {
 }
 
 const STATUS_BADGE: Record<FeedbackStatus, string> = {
-  pendente: 'bg-amber-500/15 text-amber-300 ring-amber-500/30',
+  pendente: 'bg-orange-500/15 text-orange-300 ring-orange-500/30',
   publicado: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
   oculto: 'bg-zinc-500/15 text-zinc-400 ring-zinc-500/30',
 };
 const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
-const input = 'w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none';
+const input = 'w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-neon-500 focus:outline-none';
 
 function Stars({ value, onChange, size = 16 }: { value: number; onChange?: (n: number) => void; size?: number }) {
   return (
@@ -41,7 +41,7 @@ function Stars({ value, onChange, size = 16 }: { value: number; onChange?: (n: n
           className={cn(onChange ? 'cursor-pointer hover:scale-110 transition' : 'cursor-default')}
           aria-label={`${n} estrela${n > 1 ? 's' : ''}`}
         >
-          <Star size={size} className={n <= value ? 'text-yellow-400' : 'text-zinc-700'} fill={n <= value ? '#facc15' : 'transparent'} />
+          <Star size={size} className={n <= value ? 'text-orange-400' : 'text-zinc-700'} fill={n <= value ? '#FF8A1F' : 'transparent'} />
         </button>
       ))}
     </span>
@@ -100,7 +100,7 @@ function FeedbackForm({ initial, submitLabel, withPublish, onSubmit, onCancel }:
       )}
       {err && <p className="text-sm text-red-400">{err}</p>}
       <div className="flex gap-2">
-        <button onClick={submit} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-60">
+        <button onClick={submit} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-neon-600 px-4 py-3 text-sm font-medium text-white hover:bg-neon-500 disabled:opacity-60 min-h-[48px]">
           <Save className="h-4 w-4" /> {saving ? 'Salvando…' : submitLabel}
         </button>
         <button onClick={onCancel} className="rounded-xl px-4 py-2 text-sm text-zinc-400 hover:bg-zinc-800">Cancelar</button>
@@ -165,10 +165,10 @@ export function FeedbacksView({ items, settings, loading, error, onUpdate, onSet
       <div className="grid gap-3 lg:grid-cols-[1fr_1.2fr]">
         <div className="grid grid-cols-2 gap-3">
           {[
-            { l: 'Média geral', v: stats.total ? `${stats.avgAll.toFixed(1).replace('.', ',')} ★` : '—', t: 'text-yellow-300' },
+            { l: 'Média geral', v: stats.total ? `${stats.avgAll.toFixed(1).replace('.', ',')} ★` : '—', t: 'text-orange-300' },
             { l: 'Média dos publicados', v: stats.pub ? `${stats.avgPub.toFixed(1).replace('.', ',')} ★` : '—', t: 'text-emerald-300' },
             { l: 'Total recebidos', v: stats.total, t: 'text-zinc-100' },
-            { l: 'Aguardando você', v: stats.pend, t: 'text-amber-300' },
+            { l: 'Aguardando você', v: stats.pend, t: 'text-orange-300' },
           ].map(c => (
             <div key={c.l} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
               <p className="text-xs text-zinc-500">{c.l}</p>
@@ -183,7 +183,7 @@ export function FeedbacksView({ items, settings, loading, error, onUpdate, onSet
               <button key={d.n} onClick={() => { setStars(String(d.n) as typeof stars); setTab('todos'); }} className="flex w-full items-center gap-3 text-sm hover:opacity-80">
                 <span className="w-8 text-zinc-300">{d.n} ★</span>
                 <span className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-800">
-                  <span className="block h-full rounded-full bg-yellow-400" style={{ width: `${(d.c / stats.max) * 100}%` }} />
+                  <span className="block h-full rounded-full bg-orange-400" style={{ width: `${(d.c / stats.max) * 100}%` }} />
                 </span>
                 <span className="w-6 text-right text-zinc-400">{d.c}</span>
               </button>
@@ -200,7 +200,7 @@ export function FeedbacksView({ items, settings, loading, error, onUpdate, onSet
 
       {/* Ações */}
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => { setAdding(v => !v); setEditId(null); }} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500">
+        <button onClick={() => { setAdding(v => !v); setEditId(null); }} className="inline-flex items-center gap-2 rounded-xl bg-neon-600 px-4 py-3 text-sm font-medium text-white hover:bg-neon-500 min-h-[48px]">
           <Plus className="h-4 w-4" /> Adicionar depoimento
         </button>
         <button onClick={() => { setShowSettings(v => !v); setCfg(settings); setCfgMsg(''); }} className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-4 py-2.5 text-sm text-zinc-200 hover:bg-zinc-800">
@@ -243,7 +243,7 @@ export function FeedbacksView({ items, settings, loading, error, onUpdate, onSet
           </label>
           <p className="text-xs text-zinc-500">Deixe em branco para usar o texto padrão. Enquanto não houver nenhum feedback publicado, a landing continua mostrando os depoimentos atuais do site.</p>
           <div className="flex items-center gap-3">
-            <button onClick={saveCfg} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"><Save className="h-4 w-4" /> Salvar</button>
+            <button onClick={saveCfg} className="inline-flex items-center gap-2 rounded-xl bg-neon-600 px-4 py-3 text-sm font-medium text-white hover:bg-neon-500 min-h-[48px]"><Save className="h-4 w-4" /> Salvar</button>
             {cfgMsg && <span className="text-sm text-zinc-400">{cfgMsg}</span>}
           </div>
         </div>
@@ -252,8 +252,8 @@ export function FeedbacksView({ items, settings, loading, error, onUpdate, onSet
       {/* Abas e filtros */}
       <div className="flex flex-wrap gap-2">
         {tabs.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)} className={cn('rounded-full px-4 py-2 text-sm font-medium transition', tab === t.id ? 'bg-indigo-500 text-white' : 'bg-zinc-900 text-zinc-400 hover:bg-zinc-800')}>
-            {t.label} <span className={cn('ml-1 text-xs', tab === t.id ? 'text-indigo-100' : 'text-zinc-600')}>{t.n}</span>
+          <button key={t.id} onClick={() => setTab(t.id)} className={cn('rounded-full px-4 py-2 text-sm font-medium transition', tab === t.id ? 'bg-neon-500 text-white' : 'bg-zinc-900 text-zinc-400 hover:bg-zinc-800')}>
+            {t.label} <span className={cn('ml-1 text-xs', tab === t.id ? 'text-neon-100' : 'text-zinc-600')}>{t.n}</span>
           </button>
         ))}
       </div>
@@ -262,7 +262,7 @@ export function FeedbacksView({ items, settings, loading, error, onUpdate, onSet
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por nome, comentário, telefone ou e-mail" className={cn(input, 'pl-9')} />
         </div>
-        <select value={stars} onChange={e => setStars(e.target.value as typeof stars)} className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none">
+        <select value={stars} onChange={e => setStars(e.target.value as typeof stars)} className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 focus:border-neon-500 focus:outline-none">
           <option value="todas">Todas as estrelas</option>
           {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} estrela{n > 1 ? 's' : ''}</option>)}
         </select>
@@ -278,7 +278,7 @@ export function FeedbacksView({ items, settings, loading, error, onUpdate, onSet
             const open = openId === f.id;
             const link = waLink(f.contact_phone, f.name);
             return (
-              <li key={f.id} className={cn('overflow-hidden rounded-2xl border bg-zinc-900/60', !f.seen ? 'border-indigo-500/50' : 'border-zinc-800')}>
+              <li key={f.id} className={cn('overflow-hidden rounded-2xl border bg-zinc-900/60', !f.seen ? 'border-neon-500/50' : 'border-zinc-800')}>
                 <button
                   onClick={() => { setOpenId(open ? null : f.id); if (!f.seen) onUpdate(f.id, { seen: true }); }}
                   className="flex w-full items-start gap-3 p-4 text-left"
@@ -288,9 +288,9 @@ export function FeedbacksView({ items, settings, loading, error, onUpdate, onSet
                       <Stars value={f.rating} />
                       <span className="font-semibold text-zinc-100">{f.name || 'Sem nome'}</span>
                       {f.role && <span className="text-xs text-zinc-500">· {f.role}</span>}
-                      {!f.seen && <span className="rounded-full bg-indigo-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Novo</span>}
+                      {!f.seen && <span className="rounded-full bg-neon-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Novo</span>}
                       <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', STATUS_BADGE[f.status])}>{FEEDBACK_STATUS_LABEL[f.status]}</span>
-                      {f.featured && <span className="rounded-full bg-yellow-500/15 px-2 py-0.5 text-[11px] text-yellow-300">Destaque</span>}
+                      {f.featured && <span className="rounded-full bg-orange-500/15 px-2 py-0.5 text-[11px] text-orange-300">Destaque</span>}
                       {f.consent_publish
                         ? <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400"><ShieldCheck className="h-3.5 w-3.5" /> autorizou publicar</span>
                         : <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500"><ShieldAlert className="h-3.5 w-3.5" /> sem autorização</span>}

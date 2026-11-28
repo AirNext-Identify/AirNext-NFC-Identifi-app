@@ -46,9 +46,9 @@ export function ValidityView({ products, customers, onRenew }: ValidityViewProps
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <SearchBar value={search} onChange={setSearch} placeholder="Buscar produto, cliente..." className="sm:max-w-xs" />
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setSelectedFilter('all')} className={`rounded-xl px-3 py-1.5 text-xs font-medium ${selectedFilter === 'all' ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'}`}>Todos</button>
+          <button onClick={() => setSelectedFilter('all')} className={`rounded-xl px-3 py-1.5 text-xs font-medium ${selectedFilter === 'all' ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'}`}>Todos</button>
           {filters.map((f) => (
-            <button key={f.label} onClick={() => setSelectedFilter(f.label)} className={`rounded-xl px-3 py-1.5 text-xs font-medium ${selectedFilter === f.label ? 'bg-indigo-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'}`}>
+            <button key={f.label} onClick={() => setSelectedFilter(f.label)} className={`rounded-xl px-3 py-1.5 text-xs font-medium ${selectedFilter === f.label ? 'bg-neon-500 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-400'}`}>
               {f.label}
             </button>
           ))}

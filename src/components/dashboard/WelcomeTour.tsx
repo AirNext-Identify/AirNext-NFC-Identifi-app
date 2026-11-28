@@ -77,10 +77,10 @@ export function WelcomeTour({ open, firstName, onClose }: { open: boolean; first
       <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-sm px-4" role="dialog" aria-modal="true" aria-label="Boas-vindas">
         <div className="relative w-full max-w-md rounded-3xl border border-white/10 bg-[#1c1c1e] p-7 text-center shadow-2xl slide-up">
           <button onClick={onClose} aria-label="Fechar" className="absolute right-4 top-4 rounded-full p-1.5 text-zinc-500 hover:bg-white/5 hover:text-white"><X className="h-4 w-4" /></button>
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#0071e3]/15 ring-1 ring-[#0071e3]/40">
-            <Sparkles className="h-8 w-8 text-[#4aa3ff]" />
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#4DB5FF]/15 ring-1 ring-[#4DB5FF]/40">
+            <Sparkles className="h-8 w-8 text-[#7CC8FF]" />
           </div>
-          <p className="text-[12px] font-semibold uppercase tracking-wider text-[#4aa3ff]">Primeiro acesso</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-[#7CC8FF]">Primeiro acesso</p>
           <h2 className="mt-2 text-[26px] font-semibold leading-tight tracking-tight text-white">Bem-vindo à AirNext{firstName ? `, ${firstName}` : ''}!</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[#a1a1a6]">Sua conta está pronta. Quer um tour rápido de 1 minuto para ativar e editar seu perfil?</p>
           <div className="mt-7 space-y-3">
@@ -99,9 +99,9 @@ export function WelcomeTour({ open, firstName, onClose }: { open: boolean; first
   const body = (
     <>
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0071e3]/15 ring-1 ring-[#0071e3]/40"><Icon className="h-5 w-5 text-[#4aa3ff]" /></div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#4DB5FF]/15 ring-1 ring-[#4DB5FF]/40"><Icon className="h-5 w-5 text-[#7CC8FF]" /></div>
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4aa3ff]">{i + 1} de {total}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7CC8FF]">{i + 1} de {total}</p>
           <h3 className="text-[17px] font-semibold leading-snug text-white">{step.title}</h3>
         </div>
       </div>
@@ -111,9 +111,9 @@ export function WelcomeTour({ open, firstName, onClose }: { open: boolean; first
         <div className="flex items-center gap-2">
           <button onClick={back} className="rounded-full border border-white/15 px-4 py-2 text-[13px] font-medium text-[#d1d1d6] hover:bg-white/5">Voltar</button>
           {step.final ? (
-            <button onClick={goActivate} className="rounded-full bg-[#0071e3] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0a84ff]">Ativar produto</button>
+            <button onClick={goActivate} className="rounded-full bg-[#4DB5FF] px-4 py-3 text-[13px] font-semibold text-black hover:bg-[#4DB5FF] min-h-[48px]">Ativar produto</button>
           ) : (
-            <button onClick={next} className="rounded-full bg-[#0071e3] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0a84ff]">Próximo</button>
+            <button onClick={next} className="rounded-full bg-[#4DB5FF] px-4 py-3 text-[13px] font-semibold text-black hover:bg-[#4DB5FF] min-h-[48px]">Próximo</button>
           )}
         </div>
       </div>
@@ -128,7 +128,7 @@ export function WelcomeTour({ open, firstName, onClose }: { open: boolean; first
       <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={step.title}>
         <div className="absolute inset-0" onClick={onClose} />
         <div
-          className="pointer-events-none fixed rounded-xl ring-2 ring-[#2997ff] transition-all duration-300"
+          className="pointer-events-none fixed rounded-xl ring-2 ring-[#4DB5FF] transition-all duration-300"
           style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, boxShadow: '0 0 0 9999px rgba(0,0,0,0.72)' }}
         />
         <div className="fixed rounded-2xl border border-white/10 bg-[#1c1c1e] p-5 shadow-2xl transition-all duration-300" style={{ left: rect.right + pad + 18, top, width: BALLOON_W }}>
@@ -157,7 +157,7 @@ export function HelpFab({ onStartTour, pulse }: { onStartTour: () => void; pulse
     { icon: LifeBuoy, label: 'Falar com o suporte', to: '/dashboard/suporte' },
   ];
   return (
-    <div className="fixed bottom-5 right-4 z-[55] sm:right-6">
+    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-[55] sm:right-6 lg:bottom-5">
       {open && (
         <>
           <div className="fixed inset-0" onClick={() => setOpen(false)} />
@@ -166,9 +166,9 @@ export function HelpFab({ onStartTour, pulse }: { onStartTour: () => void; pulse
             {items.map((it) => {
               const cls = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] text-[#d1d1d6] hover:bg-white/5 hover:text-white';
               return it.to ? (
-                <Link key={it.label} to={it.to} onClick={() => setOpen(false)} role="menuitem" className={cls}><it.icon className="h-4 w-4 text-[#4aa3ff]" />{it.label}</Link>
+                <Link key={it.label} to={it.to} onClick={() => setOpen(false)} role="menuitem" className={cls}><it.icon className="h-4 w-4 text-[#7CC8FF]" />{it.label}</Link>
               ) : (
-                <button key={it.label} onClick={it.onClick} role="menuitem" className={cls}><it.icon className="h-4 w-4 text-[#4aa3ff]" />{it.label}</button>
+                <button key={it.label} onClick={it.onClick} role="menuitem" className={cls}><it.icon className="h-4 w-4 text-[#7CC8FF]" />{it.label}</button>
               );
             })}
           </div>
@@ -178,9 +178,9 @@ export function HelpFab({ onStartTour, pulse }: { onStartTour: () => void; pulse
         onClick={() => setOpen((v) => !v)}
         aria-label="Ajuda"
         aria-expanded={open}
-        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#0071e3] text-white shadow-lg shadow-black/40 transition hover:bg-[#0a84ff] active:scale-95"
+        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#4DB5FF] text-black shadow-lg shadow-black/40 transition hover:bg-[#4DB5FF] active:scale-95"
       >
-        {pulse && !open && <span className="absolute inset-0 animate-ping rounded-full bg-[#0071e3]/50" aria-hidden />}
+        {pulse && !open && <span className="absolute inset-0 animate-ping rounded-full bg-[#4DB5FF]/50" aria-hidden />}
         {open ? <X className="relative h-5 w-5" /> : <HelpCircle className="relative h-6 w-6" />}
       </button>
     </div>
