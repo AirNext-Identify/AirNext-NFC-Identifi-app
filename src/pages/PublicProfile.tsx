@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { getPublicProfile, recordVisit } from '../lib/publicApi';
+import { isLinkBio } from '../lib/freeBio';
 
 import {
   Wifi,
@@ -254,6 +255,8 @@ const MediaLightbox = lazy(() => import('../components/profile/MediaLightbox').t
 const QRCodeSVG = lazy(() => import('qrcode.react').then(m => ({ default: m.QRCodeSVG })));
 
 /* ─── LOADING SCREEN ──────────────────────────────────────── */
+const FreeBioPublic = lazy(() => import('../components/freebio/FreeBioPublic'));
+
 function LoadingScreen() {
   return <ScanLoader />;
 }
@@ -471,6 +474,11 @@ export default function PublicProfile() {
       </div>
     </div>
   );
+
+  // Link na bio grátis: página enxuta, sempre com a marca AirNext no rodapé.
+  if (isLinkBio(product)) {
+    return <Suspense fallback={<LoadingScreen />}><FreeBioPublic product={product} /></Suspense>;
+  }
 
   const d: any = product.profileData || {};
   const cat = product.category || 'PERSONAL';

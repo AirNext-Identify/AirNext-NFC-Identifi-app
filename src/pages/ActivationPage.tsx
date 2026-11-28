@@ -9,6 +9,7 @@ import { hasCurrentRequiredConsents } from '../lib/consents';
 import { getPendingActivationCode, setPendingActivationCode, clearPendingActivationCode } from '../lib/pendingActivation';
 import { GOOGLE_URL_HELP, isValidGoogleReviewUrl, normalizeGoogleReviewUrl } from '../lib/googleReview';
 import { linkChipToProduct, type ChipLinkResult } from '../lib/chipLink';
+import { getWantedSlug } from '../lib/wantedSlug';
 import { loadActivationDraft, saveActivationDraft, clearActivationDraft } from '../lib/activationDraft';
 import { SegmentPicker } from '../components/business/SegmentPicker';
 import ImageUploadEditor from '../components/upload/ImageUploadEditor';
@@ -87,7 +88,7 @@ export default function ActivationPage() {
   const [chipBusy, setChipBusy] = useState(false);
   const [chipMsg, setChipMsg] = useState<{type:'ok'|'warn'|'err'; text:string}|null>(null);
   const [category, setCategory] = useState<Category>('PERSONAL');
-  const [slug, setSlug] = useState('');
+  const [slug, setSlug] = useState(() => getWantedSlug());
   const [theme, setTheme] = useState<ProfileTheme>('moderno');
   const [form, setForm] = useState<Record<string,any>>({nome: user?.name || ''});
   const set = (k:string,v:any) => setForm(p=>({...p,[k]:v}));
@@ -135,7 +136,7 @@ const runCheck = async (codeOverride?: string) => {
   if (draft && draft.code.toUpperCase() === usedCode.toUpperCase()) {
     // Retoma de onde parou (o progresso fica só neste navegador)
     setCategory(draft.category as Category);
-    setSlug(draft.slug);
+    setSlug(draft.slug || getWantedSlug());
     setTheme(draft.theme as ProfileTheme);
     setForm(draft.form);
     setWizStep(draft.wizStep);

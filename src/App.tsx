@@ -58,6 +58,9 @@ if (typeof window !== 'undefined') {
 
 const DashboardHome = lazy(() => import('./pages/dashboard/DashboardHome'));
 const MyProducts = lazy(() => import('./pages/dashboard/MyProducts'));
+const FreeBioEditor = lazy(() => import('./pages/dashboard/FreeBioEditor'));
+const ProPage = lazy(() => import('./pages/dashboard/ProPage'));
+const StartPage = lazy(() => import('./pages/StartPage'));
 const GoogleProducts = lazy(() => import('./pages/dashboard/GoogleProducts'));
 const Statistics = lazy(() => import('./pages/dashboard/Statistics'));
 const SupportPage = lazy(() => import('./pages/dashboard/SupportPage'));
@@ -116,8 +119,9 @@ function Guest({ children }: { children: React.ReactNode }) {
 }
 
 function ConfirmedRedirect() {
-  const { user } = useAuth();
-  return <Navigate to={user?.role === 'ADMIN' ? '/admin' : '/dashboard/conta'} replace />;
+  const { user, hasProfile } = useAuth();
+  // Conta nova (sem nenhum perfil ainda) começa pelo assistente; quem já tem perfil segue para a conta.
+  return <Navigate to={user?.role === 'ADMIN' ? '/admin' : hasProfile ? '/dashboard/conta' : '/comecar'} replace />;
 }
 
 function OnboardingGuard({ children }: { children: React.ReactNode }) {
@@ -149,6 +153,8 @@ function AuthenticatedRoutes() {
       <Route path="/recuperar-senha" element={<Guest><ForgotPasswordPage /></Guest>} />
       {/* Sem Guest: o link do e-mail já abre uma sessão de recuperação */}
       <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+      {/* Assistente inicial: 1) endereço  2) grátis, Pro ou ativar produto NFC */}
+      <Route path="/comecar" element={<Protected><StartPage /></Protected>} />
       <Route path="/ativar" element={<Protected><ActivationPage /></Protected>} />
       <Route path="/ativar/:code" element={<Protected><ActivationPage /></Protected>} />
       <Route path="/onboarding" element={<OnboardingGuard><Onboarding /></OnboardingGuard>} />
@@ -156,6 +162,8 @@ function AuthenticatedRoutes() {
       <Route path="/dashboard" element={<Protected><DashboardLayout /></Protected>}>
         <Route index element={<DashboardHome />} />
         <Route path="produtos" element={<MyProducts />} />
+        <Route path="link-bio" element={<FreeBioEditor />} />
+        <Route path="pro" element={<ProPage />} />
         <Route path="google" element={<GoogleProducts />} />
         <Route path="perfil/:productId" element={<Perfil />} />
         <Route path="estatisticas" element={<Statistics />} />

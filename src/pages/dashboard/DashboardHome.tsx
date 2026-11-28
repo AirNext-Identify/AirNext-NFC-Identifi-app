@@ -462,16 +462,21 @@ export default function DashboardHome() {
             <div className="w-16 h-16 rounded-2xl bg-white/[0.07] flex items-center justify-center mx-auto mb-4">
               <Zap className="h-8 w-8 text-zinc-300" />
             </div>
-            <h3 className="text-base font-bold text-white mb-2">Nenhum produto ainda</h3>
+            <h3 className="text-base font-bold text-white mb-2">Comece escolhendo o nome do seu AirNext</h3>
             <p className="text-sm text-zinc-500 max-w-xs mx-auto mb-5">
-              Ative seu primeiro produto AirNext para começar a criar seu perfil digital.
+              Escolha seu endereço e use grátis, assine o Pro ou ative um produto com NFC.
             </p>
             <Link
-              to="/ativar"
+              to="/comecar"
               className="inline-flex items-center gap-2 px-5 py-3 bg-neon-600 hover:bg-neon-500 rounded-xl text-white text-sm font-bold transition-all active:scale-95 min-h-[48px]"
             >
-              <Zap className="h-4 w-4" /> Ativar Agora
+              <Zap className="h-4 w-4" /> Começar agora
             </Link>
+            <div className="mt-4">
+              <Link to="/ativar" className="text-sm font-semibold text-brand-400 hover:underline">
+                Já tenho um produto: ativar com código
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

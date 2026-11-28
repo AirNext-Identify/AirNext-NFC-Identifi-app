@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/admin/ui/Badge';
 import { EmptyState } from '@/components/admin/ui/EmptyState';
+import { ProPlanCard } from '@/components/admin/modules/ProPlanCard';
 import { cn, formatCurrency, formatDate, formatDateTime, getInitials, getValidityStatus } from '@/lib/adminUtils';
 import type { Customer, CustomerStatus, Product, Notification, Renewal, LogEntry, AdminVisit } from '@/types/admin';
 
@@ -192,6 +193,7 @@ export function CustomerDetailView({
 
       {activeTab === 'overview' && (
         <>
+          {customer.email && <ProPlanCard email={customer.email} />}
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             <InfoCard label="Plano" value={customer.plan} sub={formatCurrency(customer.planValue) + '/mês'} />
             <InfoCard label="Produtos" value={String(customer.productCount)} sub="ativados" />

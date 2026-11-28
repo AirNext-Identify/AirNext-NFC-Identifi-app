@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { parseServicos } from '../../utils/servicos';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Navigate } from 'react-router-dom';
+import { isLinkBio } from '../../lib/freeBio';
 import { useAuth, ProfileTheme } from '../../contexts/AuthContext';
 
 import {
@@ -1181,6 +1182,8 @@ export default function Perfil() {
       setHiddenFields(Array.isArray(data.__hiddenFields) ? data.__hiddenFields : []);
     }
   }, [product?.id]);
+
+  if (product && isLinkBio(product)) return <Navigate to="/dashboard/link-bio" replace />;
 
   if (!product) return (
     <div className="min-h-screen flex items-center justify-center bg-surface">

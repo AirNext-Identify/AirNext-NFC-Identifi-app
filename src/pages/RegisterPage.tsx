@@ -103,7 +103,7 @@ export default function RegisterPage() {
           { type: 'terms_of_use', accepted: true },
           { type: 'marketing', accepted: consents.marketing },
         ]);
-        nav(next || '/ativar');
+        nav(next || '/comecar');
         return;
       }
       // Sem sessão = a conta exige confirmação por e-mail. Guarda o aceite para gravar no primeiro login.

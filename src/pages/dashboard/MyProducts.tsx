@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { CreditCard, Watch, KeyRound, PawPrint, Tag, Wifi, Eye, Plus, ExternalLink, Calendar } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { isLinkBio, isProBio } from '../../lib/freeBio';
 
 const PT: Record<string, string> = { CARTAO: 'Cartão NFC', PULSEIRA: 'Pulseira NFC', CHAVEIRO: 'Chaveiro NFC', PLAQUINHA_PET: 'Plaquinha Pet', ETIQUETA: 'Etiqueta NFC' };
 const PI: Record<string, React.ElementType> = { CARTAO: CreditCard, PULSEIRA: Watch, CHAVEIRO: KeyRound, PLAQUINHA_PET: PawPrint, ETIQUETA: Tag };
@@ -9,7 +10,7 @@ const CN: Record<string, string> = { PERSONAL: 'Personal', BUSINESS: 'Business',
 const SS: Record<string, string> = { ATIVO: 'bg-emerald-500/20 text-emerald-400', EXPIRADO: 'bg-red-500/20 text-red-400', BLOQUEADO: 'bg-zinc-500/20 text-zinc-400' };
 
 function getName(p: any): string {
-  if (!p.profileData) return PT[p.productType] || '—';
+  if (!p.profileData) return isLinkBio(p) ? 'Link na bio' : PT[p.productType] || '—';
   return p.profileData.nome || p.profileData.nomeEmpresa || '—';
 }
 
@@ -27,6 +28,17 @@ export default function MyProducts() {
           <Plus className="h-4 w-4" /> Ativar Novo
         </Link>
       </div>
+
+      {!products.some(p => isLinkBio(p)) && (
+        <Link to="/comecar" className="flex items-center gap-4 rounded-2xl border border-brand-500/30 bg-gradient-to-r from-brand-600/20 to-neon-600/10 p-4 transition hover:border-brand-400/60">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white"><ExternalLink className="h-5 w-5" /></div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-white">Crie seu link na bio grátis</p>
+            <p className="text-xs text-zinc-400">Foto, capa, cores e seus links em uma página só.</p>
+          </div>
+          <span className="text-sm font-semibold text-brand-400">Criar</span>
+        </Link>
+      )}
 
       {products.length === 0 ? (
         <div className="glass rounded-2xl p-12 text-center">
@@ -56,7 +68,7 @@ export default function MyProducts() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-white text-sm truncate">{getName(p)}</p>
-                    <p className="text-white/50 text-xs">{PT[p.productType ?? ''] ?? '—'}</p>
+                    <p className="text-white/50 text-xs">{isProBio(p) ? 'Link na bio Pro' : isLinkBio(p) ? 'Link na bio grátis' : PT[p.productType ?? ''] ?? '—'}</p>
                   </div>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${SS[p.status ?? ''] || 'text-zinc-400'}`}>
                     {p.status === 'ATIVO' ? 'Ativo' : p.status ?? '—'}
@@ -94,7 +106,7 @@ export default function MyProducts() {
                         <Link to={`/u/${p.slug}`} target="_blank" className="flex items-center gap-1.5 text-[11px] text-brand-400 font-medium hover:text-brand-300">
                           <ExternalLink className="h-3 w-3" /> Ver perfil
                         </Link>
-                        <Link to={`/dashboard/perfil/${p.id}`} className="flex items-center gap-1.5 text-[11px] text-zinc-500 font-medium hover:text-white">
+                        <Link to={isLinkBio(p) ? '/dashboard/link-bio' : `/dashboard/perfil/${p.id}`} className="flex items-center gap-1.5 text-[11px] text-zinc-500 font-medium hover:text-white">
                           <Eye className="h-3 w-3" /> Editar
                         </Link>
                       </div>
