@@ -40,10 +40,43 @@ export const PRO_BIO_EXTRA_KEYS = ['instagram', 'whatsapp', 'tiktok', 'youtube',
 export const FREE_BIO_ALLOWED_KEYS = [
   'nome', 'cargo', 'bio', 'foto', 'capa', 'linksLivres',
   '__freeBio', '__primaryColor', '__secondaryColor', '__wallpaper',
-  '__buttonColor', '__buttonStyle', '__palette',
+  '__buttonColor', '__buttonStyle', '__palette', '__layout',
 ] as const;
 
 export type FreeBioButtonStyle = 'pill' | 'round' | 'square';
+
+/** Como os links e apps são organizados na página (como no Linktree). */
+export type LinksLayout = 'list' | 'cards' | 'grid' | 'icons';
+/** Forma da foto de perfil. */
+export type PhotoShape = 'round' | 'squircle' | 'square';
+export interface FreeBioLayout { links?: LinksLayout; photo?: PhotoShape }
+
+export const LINKS_LAYOUTS: { id: LinksLayout; name: string; hint: string }[] = [
+  { id: 'list', name: 'Lista', hint: 'Botões largos, um embaixo do outro' },
+  { id: 'cards', name: 'Cartões', hint: 'Ícone, título e destino em cada linha' },
+  { id: 'grid', name: 'Grade', hint: '2 por linha, ícone grande no topo' },
+  { id: 'icons', name: 'Ícones', hint: 'Só os ícones, bem compacto' },
+];
+export const PHOTO_SHAPES: { id: PhotoShape; name: string }[] = [
+  { id: 'round', name: 'Redonda' },
+  { id: 'squircle', name: 'Suave' },
+  { id: 'square', name: 'Quadrada' },
+];
+export const PHOTO_RADIUS: Record<PhotoShape, string> = { round: '9999px', squircle: '32%', square: '14px' };
+
+/** Valores seguros (o que vier fora da lista cai no padrão). */
+export function resolveLayout(d: { __layout?: FreeBioLayout }): Required<FreeBioLayout> {
+  const l = d.__layout;
+  return {
+    links: LINKS_LAYOUTS.some(x => x.id === l?.links) ? (l!.links as LinksLayout) : 'list',
+    photo: PHOTO_SHAPES.some(x => x.id === l?.photo) ? (l!.photo as PhotoShape) : 'round',
+  };
+}
+
+/** Rodapé da marca: link com UTM e Instagram oficial da AirNext. */
+export const AIRNEXT_BRAND_URL = 'https://airnext-xi.vercel.app/?utm_source=link_bio&utm_medium=gratis&utm_campaign=marca_rodape';
+export const AIRNEXT_INSTAGRAM_URL = 'https://www.instagram.com/airnext.com.br/';
+export const AIRNEXT_INSTAGRAM_HANDLE = '@airnext.com.br';
 
 export interface FreeBioData {
   nome?: string;
@@ -60,6 +93,8 @@ export interface FreeBioData {
   __buttonColor?: string;
   __buttonStyle?: FreeBioButtonStyle;
   __palette?: PaletteMeta;
+  /** Organização dos links e forma da foto. */
+  __layout?: FreeBioLayout;
   /** Só Pro: redes sociais (usuário, número ou link). */
   instagram?: string; whatsapp?: string; tiktok?: string; youtube?: string; facebook?: string;
   linkedin?: string; twitter?: string; spotify?: string; site?: string;

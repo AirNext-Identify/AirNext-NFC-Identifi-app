@@ -1,13 +1,19 @@
-import { ArrowUpRight, Globe, Music2, User, MessageCircle } from 'lucide-react';
+import { ChevronRight, Globe, User } from 'lucide-react';
 
 import BrandLogo from '../BrandLogo';
 import {
+  AIRNEXT_BRAND_URL,
+  AIRNEXT_INSTAGRAM_HANDLE,
+  AIRNEXT_INSTAGRAM_URL,
   BUTTON_RADIUS,
+  PHOTO_RADIUS,
   resolveFreeBioTheme,
+  resolveLayout,
   socialLinks,
   type FreeBioData,
 } from '../../lib/freeBio';
 import { APP_BY_ID, visibleBioLinks, type BioLink } from '../../lib/appsCatalog';
+import { BRAND_PATHS } from '../../lib/brandGlyphs';
 import { ICON_MAP } from '../profile/StudioTile';
 
 interface Props {
@@ -21,68 +27,90 @@ interface Props {
   showSocial?: boolean;
 }
 
-/**
- * Ícones monocromáticos das redes sociais (herdam `currentColor`, como os ícones Lucide anteriores).
- * O lucide-react 1.x removeu os ícones de marcas (Instagram, Facebook, LinkedIn, Twitter/X, YouTube),
- * por isso os glifos ficam aqui — mesmos paths já usados em `components/Icons.tsx` — sem nova dependência.
- */
-type BrandGlyphProps = Omit<React.SVGProps<SVGSVGElement>, 'ref'> & { size?: number | string };
-
-function makeBrandGlyph(d: string) {
-  return function BrandGlyph({ size = 24, ...rest }: BrandGlyphProps) {
-    return (
-      <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" focusable="false" {...rest}>
-        <path d={d} />
-      </svg>
-    );
-  };
+/** Glifo oficial da marca (Simple Icons, 24x24), pintado com `currentColor`. */
+export function BrandGlyph({ id, size = 20, ...rest }: { id: string; size?: number } & Omit<React.SVGProps<SVGSVGElement>, 'ref'>) {
+  const d = BRAND_PATHS[id];
+  if (!d) return null;
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" focusable="false" aria-hidden="true" {...rest}>
+      <path d={d} />
+    </svg>
+  );
 }
 
-const Instagram = makeBrandGlyph("M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z");
-const Facebook = makeBrandGlyph("M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z");
-const Linkedin = makeBrandGlyph("M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z");
-const Twitter = makeBrandGlyph("M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.25H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z");
-const Youtube = makeBrandGlyph("M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z");
+/** Preto ou branco, o que ficar mais legível sobre a cor da marca. */
+function onColor(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return '#ffffff';
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.68 ? '#111827' : '#ffffff';
+}
 
-const SOCIAL_ICON: Record<string, React.ElementType> = {
-  instagram: Instagram, whatsapp: MessageCircle, tiktok: Music2, youtube: Youtube, facebook: Facebook,
-  linkedin: Linkedin, twitter: Twitter, spotify: Music2, site: Globe,
-};
-
-/** Ícone do botão: app do catálogo (glifo da marca, ícone da biblioteca ou letra colorida), ícone do estúdio ou emoji. */
-export function LinkIcon({ link, size = 20 }: { link: Pick<BioLink, 'app' | 'icone'>; size?: number }) {
+/**
+ * Ícone moderno do botão, em "squircle":
+ *  • app do catálogo → glifo oficial da marca sobre a cor da marca (ou ícone Lucide quando não há glifo);
+ *  • ícone escolhido no Estúdio → traço Lucide sobre fundo suave;
+ *  • emoji → como digitado.
+ * `size` é o tamanho do quadrado em px.
+ */
+export function LinkIcon({ link, size = 36 }: { link: Pick<BioLink, 'app' | 'icone'>; size?: number }) {
   const def = link.app ? APP_BY_ID[link.app] : undefined;
+  const glyph = Math.round(size * 0.54);
+  const tile = {
+    width: size, height: size, borderRadius: '30%',
+    boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.16), 0 1px 2px rgba(0,0,0,0.18)',
+  } as const;
   if (def) {
-    const Glyph = SOCIAL_ICON[def.id] || (def.icon ? ICON_MAP[def.icon] : undefined);
+    const Lucide = !BRAND_PATHS[def.id] && def.icon ? ICON_MAP[def.icon] : undefined;
     return (
-      <span
-        aria-hidden="true"
-        className="flex shrink-0 items-center justify-center rounded-full text-white"
-        style={{ width: size + 8, height: size + 8, background: def.color, color: /^#(fff|ff[ef]|ffe)/i.test(def.color) ? '#111827' : '#fff' }}
-      >
-        {Glyph ? <Glyph size={size - 4} /> : <b style={{ fontSize: size - 6 }}>{def.label.charAt(0)}</b>}
+      <span aria-hidden="true" className="flex shrink-0 items-center justify-center" style={{ ...tile, background: def.color, color: onColor(def.color) }}>
+        {BRAND_PATHS[def.id] ? <BrandGlyph id={def.id} size={glyph} /> : Lucide ? <Lucide size={glyph} strokeWidth={2} /> : <b style={{ fontSize: glyph }}>{def.label.charAt(0)}</b>}
       </span>
     );
   }
   const ic = link.icone || '';
   if (ic.startsWith('lucide:')) {
     const Cmp = ICON_MAP[ic.slice(7)] || Globe;
-    return <Cmp size={size} aria-hidden="true" className="shrink-0" />;
+    return (
+      <span aria-hidden="true" className="flex shrink-0 items-center justify-center" style={{ ...tile, background: 'rgba(127,127,127,0.2)', boxShadow: 'inset 0 0 0 1px rgba(127,127,127,0.25)' }}>
+        <Cmp size={glyph} strokeWidth={2} />
+      </span>
+    );
   }
-  return ic ? <span aria-hidden="true">{ic}</span> : null;
+  return ic ? <span aria-hidden="true" className="flex shrink-0 items-center justify-center" style={{ width: size, height: size, fontSize: glyph }}>{ic}</span> : null;
 }
 
+const hostOf = (href: string) => {
+  try { return new URL(href).hostname.replace(/^www\./, ''); } catch { return href.startsWith('mailto:') ? 'E-mail' : href.startsWith('tel:') ? 'Telefone' : ''; }
+};
+
 /**
- * Link na bio grátis: capa, foto, nome, bio e botões de link.
+ * Link na bio grátis: capa, foto, nome, bio e links/apps (lista, cartões, grade ou ícones).
  * O rodapé com a marca AirNext é fixo e faz parte deste componente — não depende de
  * nenhum campo salvo no perfil, então o cliente não consegue removê-lo.
  */
 export default function FreeBioView({ data, preview = false, onLinkClick, showBrand = true, showSocial = false }: Props) {
   const t = resolveFreeBioTheme(data);
   const links = visibleBioLinks(data.linksLivres);
+  const layout = resolveLayout(data);
   const radius = BUTTON_RADIUS[data.__buttonStyle || 'pill'];
+  // Em tela cheia, "arredondado" (pílula) vira cantos grandes para cartões e grade não virarem bolhas.
+  const boxRadius = radius === '9999px' ? '24px' : radius;
   const name = data.nome?.trim() || 'Seu nome';
   const socials = showSocial ? socialLinks(data) : [];
+
+  const open = (e: React.MouseEvent, id: string) => {
+    if (preview) { e.preventDefault(); return; }
+    onLinkClick?.(id);
+  };
+  const solid = (l: { destaque?: boolean }) => l.destaque !== false;
+  const boxStyle = (l: { destaque?: boolean }): React.CSSProperties => ({
+    borderRadius: boxRadius,
+    background: solid(l) ? t.buttonBg : t.surface,
+    color: solid(l) ? t.buttonText : t.text,
+    border: `1px solid ${solid(l) ? 'transparent' : t.border}`,
+  });
 
   return (
     <div
@@ -94,24 +122,15 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
         {data.capa ? (
           <img src={data.capa} alt="" className="h-full w-full object-cover" loading="eager" decoding="async" />
         ) : (
-          <div
-            aria-hidden="true"
-            className="h-full w-full"
-            style={{ background: `linear-gradient(135deg, ${t.accent}, ${t.buttonBg})`, opacity: 0.85 }}
-          />
+          <div aria-hidden="true" className="h-full w-full" style={{ background: `linear-gradient(135deg, ${t.accent}, ${t.buttonBg})`, opacity: 0.85 }} />
         )}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-24"
-          style={{ background: `linear-gradient(to top, ${t.light ? 'rgba(255,255,255,0.0)' : 'rgba(0,0,0,0.0)'}, transparent)` }}
-        />
       </div>
 
       <main className="relative z-10 mx-auto -mt-14 flex w-full max-w-md flex-1 flex-col items-center px-5 pb-6">
         {/* Foto */}
         <div
-          className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full shadow-xl"
-          style={{ border: `4px solid ${t.light ? '#ffffff' : 'rgba(255,255,255,0.9)'}`, background: t.surface }}
+          className="flex h-28 w-28 items-center justify-center overflow-hidden shadow-xl"
+          style={{ borderRadius: PHOTO_RADIUS[layout.photo], border: `4px solid ${t.light ? '#ffffff' : 'rgba(255,255,255,0.9)'}`, background: t.surface }}
         >
           {data.foto ? (
             <img src={data.foto} alt={name} className="h-full w-full object-cover" decoding="async" />
@@ -125,85 +144,160 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
           <p className="mt-1 text-center text-sm font-semibold uppercase tracking-wide" style={{ color: t.muted }}>{data.cargo}</p>
         )}
         {data.bio?.trim() && (
-          <p className="mt-2 max-w-sm whitespace-pre-line text-center text-[15px] leading-relaxed" style={{ color: t.muted }}>
-            {data.bio}
-          </p>
+          <p className="mt-2 max-w-sm whitespace-pre-line text-center text-[15px] leading-relaxed" style={{ color: t.muted }}>{data.bio}</p>
         )}
 
         {socials.length > 0 && (
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-            {socials.map(sl => {
-              const Icon = SOCIAL_ICON[sl.key] || Globe;
-              return (
-                <a
-                  key={sl.key}
-                  href={preview ? undefined : sl.href}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  aria-label={sl.label}
-                  onClick={e => { if (preview) { e.preventDefault(); return; } onLinkClick?.(`social-${sl.key}`); }}
-                  className="flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95"
-                  style={{ background: t.surface, border: `1px solid ${t.border}`, color: t.text }}
-                >
-                  <Icon size={20} aria-hidden="true" />
-                </a>
-              );
-            })}
+            {socials.map(sl => (
+              <a
+                key={sl.key}
+                href={preview ? undefined : sl.href}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                aria-label={sl.label}
+                onClick={e => { if (preview) { e.preventDefault(); return; } onLinkClick?.(`social-${sl.key}`); }}
+                className="flex h-11 w-11 items-center justify-center rounded-[30%] transition active:scale-95"
+                style={{ background: t.surface, border: `1px solid ${t.border}`, color: t.text }}
+              >
+                {BRAND_PATHS[sl.key] ? <BrandGlyph id={sl.key} size={20} /> : <Globe size={20} aria-hidden="true" />}
+              </a>
+            ))}
           </div>
         )}
 
-        {/* Links */}
-        <ul className="mt-7 w-full space-y-3">
-          {links.length === 0 && preview && (
-            <li className="rounded-2xl border border-dashed px-4 py-5 text-center text-sm" style={{ borderColor: t.border, color: t.muted }}>
-              Seus links aparecem aqui
-            </li>
-          )}
-          {links.map(l => (
-            <li key={l.id}>
-              <a
-                href={preview ? undefined : l.href}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                onClick={e => {
-                  if (preview) { e.preventDefault(); return; }
-                  onLinkClick?.(l.id);
-                }}
-                className="group flex min-h-[54px] w-full items-center justify-center gap-2 px-5 py-3 text-center text-[16px] font-semibold shadow-sm transition active:scale-[0.98]"
-                style={{
-                  borderRadius: radius,
-                  background: l.destaque === false ? t.surface : t.buttonBg,
-                  color: l.destaque === false ? t.text : t.buttonText,
-                  border: `1px solid ${l.destaque === false ? t.border : 'transparent'}`,
-                }}
-              >
-                <LinkIcon link={l} />
-                <span className="truncate">{l.titulo}</span>
-                <ArrowUpRight size={16} className="shrink-0 opacity-60 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        {/* Links e apps */}
+        {links.length === 0 && preview && (
+          <div className="mt-7 w-full rounded-2xl border border-dashed px-4 py-5 text-center text-sm" style={{ borderColor: t.border, color: t.muted }}>
+            Seus apps e links aparecem aqui
+          </div>
+        )}
+
+        {layout.links === 'list' && (
+          <ul className="mt-7 w-full space-y-3">
+            {links.map(l => (
+              <li key={l.id}>
+                <a
+                  href={preview ? undefined : l.href}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  onClick={e => open(e, l.id)}
+                  className="group relative flex min-h-[56px] w-full items-center gap-3 px-3 py-2 text-[16px] font-semibold shadow-sm transition active:scale-[0.98]"
+                  style={{ ...boxStyle(l), borderRadius: radius }}
+                >
+                  <LinkIcon link={l} size={38} />
+                  <span className="min-w-0 flex-1 truncate text-center">{l.titulo}</span>
+                  <span aria-hidden="true" className="w-[38px] shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {layout.links === 'cards' && (
+          <ul className="mt-7 w-full space-y-3">
+            {links.map(l => (
+              <li key={l.id}>
+                <a
+                  href={preview ? undefined : l.href}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  onClick={e => open(e, l.id)}
+                  className="group flex min-h-[68px] w-full items-center gap-3.5 p-3 text-left shadow-sm transition active:scale-[0.98]"
+                  style={boxStyle(l)}
+                >
+                  <LinkIcon link={l} size={46} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[16px] font-bold leading-tight">{l.titulo}</span>
+                    <span className="block truncate text-[12.5px] opacity-65">{hostOf(l.href)}</span>
+                  </span>
+                  <ChevronRight size={18} className="shrink-0 opacity-50 transition group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {layout.links === 'grid' && (
+          <ul className="mt-7 grid w-full grid-cols-2 gap-3">
+            {links.map(l => (
+              <li key={l.id} className="min-w-0">
+                <a
+                  href={preview ? undefined : l.href}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  onClick={e => open(e, l.id)}
+                  className="flex h-full min-h-[116px] w-full flex-col items-center justify-center gap-2.5 px-3 py-4 text-center shadow-sm transition active:scale-[0.97]"
+                  style={boxStyle(l)}
+                >
+                  <LinkIcon link={l} size={52} />
+                  <span className="line-clamp-2 w-full break-words text-[14.5px] font-bold leading-tight">{l.titulo}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {layout.links === 'icons' && (
+          <ul className="mt-7 flex w-full flex-wrap items-start justify-center gap-4">
+            {links.map(l => (
+              <li key={l.id}>
+                <a
+                  href={preview ? undefined : l.href}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  aria-label={l.titulo}
+                  title={l.titulo}
+                  onClick={e => open(e, l.id)}
+                  className="flex flex-col items-center gap-1.5 transition active:scale-90"
+                >
+                  <LinkIcon link={l} size={64} />
+                  <span className="max-w-[76px] truncate text-[11.5px] font-semibold" style={{ color: t.muted }}>{l.titulo}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </main>
 
       {/* Marca AirNext (fixa no plano grátis) */}
       {showBrand ? (
-      <footer className="px-5 pb-8 pt-2">
-        <a
-          href={preview ? undefined : '/?utm_source=link_bio&utm_medium=gratis&utm_campaign=marca_rodape'}
-          target="_blank"
-          rel="noopener"
-          onClick={e => { if (preview) e.preventDefault(); }}
-          aria-label="Crie seu link na bio grátis com a AirNext"
-          className="mx-auto flex w-fit flex-col items-center gap-1 rounded-2xl px-4 py-2 transition hover:opacity-100"
-          style={{ opacity: 0.85 }}
-        >
-          <span className="text-[11px] font-medium tracking-wide" style={{ color: t.muted }}>
-            Crie o seu grátis com
-          </span>
-          <BrandLogo dark={!t.light} size="sm" />
-        </a>
-      </footer>
+        <footer className="px-5 pb-8 pt-3">
+          <div className="mx-auto flex w-fit flex-col items-center gap-1.5">
+            <a
+              href={preview ? undefined : AIRNEXT_BRAND_URL}
+              target="_blank"
+              rel="noopener"
+              onClick={e => { if (preview) e.preventDefault(); }}
+              aria-label="AirNext"
+              className="transition hover:opacity-100"
+              style={{ opacity: 0.9 }}
+            >
+              <BrandLogo dark={!t.light} size="sm" />
+            </a>
+            <a
+              href={preview ? undefined : AIRNEXT_BRAND_URL}
+              target="_blank"
+              rel="noopener"
+              onClick={e => { if (preview) e.preventDefault(); }}
+              className="text-[12px] font-semibold tracking-wide underline-offset-2 hover:underline"
+              style={{ color: t.muted }}
+            >
+              Crie o seu grátis com AirNext
+            </a>
+            <a
+              href={preview ? undefined : AIRNEXT_INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener"
+              onClick={e => { if (preview) e.preventDefault(); }}
+              aria-label={`Instagram da AirNext ${AIRNEXT_INSTAGRAM_HANDLE}`}
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium"
+              style={{ color: t.muted }}
+            >
+              <BrandGlyph id="instagram" size={13} /> {AIRNEXT_INSTAGRAM_HANDLE}
+            </a>
+          </div>
+        </footer>
       ) : <div className="pb-8" />}
     </div>
   );

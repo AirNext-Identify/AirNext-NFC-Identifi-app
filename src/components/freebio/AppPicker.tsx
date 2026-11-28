@@ -89,7 +89,7 @@ export default function AppPicker({ used, max, onAddApp, onAddStudio }: Props) {
           <div className="flex flex-wrap gap-2">
             {FEATURED_APPS.map(a => (
               <button key={a.id} type="button" disabled={full} onClick={() => add(a)} className={chip}>
-                <LinkIcon link={{ app: a.id }} size={20} /> {a.label}
+                <LinkIcon link={{ app: a.id }} size={28} /> {a.label}
               </button>
             ))}
           </div>
@@ -101,7 +101,7 @@ export default function AppPicker({ used, max, onAddApp, onAddStudio }: Props) {
           {results.map(a => (
             <li key={a.id}>
               <button type="button" disabled={full} onClick={() => add(a)} className="flex min-h-[48px] w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-left text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-40">
-                <LinkIcon link={{ app: a.id }} size={22} />
+                <LinkIcon link={{ app: a.id }} size={36} />
                 <span className="min-w-0 flex-1 truncate">{a.label}</span>
                 <Plus className="h-4 w-4 text-zinc-500" aria-hidden="true" />
               </button>

@@ -10,6 +10,7 @@ import { extractPalette, normHex, PRESET_PALETTES, THEME_MODES, type ThemeMode }
 import FreeBioView from '../../components/freebio/FreeBioView';
 import LinkBioStats from '../../components/freebio/LinkBioStats';
 import AppPicker from '../../components/freebio/AppPicker';
+import LayoutPicker from '../../components/freebio/LayoutPicker';
 import { LinkIcon } from '../../components/freebio/FreeBioView';
 import { APP_BY_ID, newAppLink, newStudioLink, type AppDef, type BioLink } from '../../lib/appsCatalog';
 import { getWantedSlug } from '../../lib/wantedSlug';
@@ -357,6 +358,8 @@ function Editor({ product }: { product: any }) {
             </button>
           )}
 
+          <LayoutPicker data={data} onChange={layout => set({ __layout: layout })} />
+
           <div>
             <p className={label}>Formato dos botões</p>
             <div className="grid grid-cols-3 gap-2">
@@ -380,7 +383,7 @@ function Editor({ product }: { product: any }) {
             <div key={l.id} className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
               <div className="flex items-center gap-2">
                 {l.app || (l.icone || '').startsWith('lucide:') ? (
-                  <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white"><LinkIcon link={l} size={22} /></span>
+                  <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white"><LinkIcon link={l} size={38} /></span>
                 ) : (
                   <input className={`${input} !w-16 text-center`} maxLength={2} placeholder="😀" aria-label="Emoji" value={l.icone || ''} onChange={e => updateLink(l.id, { icone: e.target.value })} />
                 )}

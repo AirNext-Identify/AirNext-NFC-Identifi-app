@@ -1791,7 +1791,7 @@ export default function LandingPage() {
                 <div className="flex gap-2">
                   {[
                     { Icon: MessageCircle, href: 'https://wa.me/5547996287761', label: 'WhatsApp', external: true },
-                    { Icon: Camera, href: 'https://www.instagram.com/airnext.nfc/', label: 'Instagram', external: true },
+                    { Icon: Camera, href: 'https://www.instagram.com/airnext.com.br/', label: 'Instagram', external: true },
                     { Icon: AtSign, href: 'mailto:contato@airnext.com.br', label: 'E-mail', external: false },
                     { Icon: Globe, href: 'https://airnext.com.br', label: 'Site AirNext', external: false },
                   ].map(({ Icon, href, label, external }) => (
@@ -1825,7 +1825,7 @@ export default function LandingPage() {
                 { label: 'Manuais', href: '#ajuda' }, { label: 'Suporte e tutoriais', href: '/suporte' }, { label: 'FAQ', href: '#faq' },
                 { label: 'Contato', href: '/contato' }, { label: 'WhatsApp', href: 'https://wa.me/5547996287761' },
                 { label: 'contato@airnext.com.br', href: 'mailto:contato@airnext.com.br' },
-                { label: 'Instagram @airnext.nfc', href: 'https://www.instagram.com/airnext.nfc/' },
+                { label: 'Instagram @airnext.com.br', href: 'https://www.instagram.com/airnext.com.br/' },
                 { label: 'Avaliar a AirNext no Google', href: GOOGLE_REVIEW_URL },
               ] },
             ].map(col => (
