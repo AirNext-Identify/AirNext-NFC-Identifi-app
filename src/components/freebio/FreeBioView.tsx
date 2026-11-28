@@ -7,7 +7,8 @@ import {
   socialLinks,
   type FreeBioData,
 } from '../../lib/freeBio';
-import { visibleFreeLinks } from '../../lib/freeLinks';
+import { APP_BY_ID, visibleBioLinks, type BioLink } from '../../lib/appsCatalog';
+import { ICON_MAP } from '../profile/StudioTile';
 
 interface Props {
   data: FreeBioData;
@@ -48,6 +49,29 @@ const SOCIAL_ICON: Record<string, React.ElementType> = {
   linkedin: Linkedin, twitter: Twitter, spotify: Music2, site: Globe,
 };
 
+/** Ícone do botão: app do catálogo (glifo da marca, ícone da biblioteca ou letra colorida), ícone do estúdio ou emoji. */
+export function LinkIcon({ link, size = 20 }: { link: Pick<BioLink, 'app' | 'icone'>; size?: number }) {
+  const def = link.app ? APP_BY_ID[link.app] : undefined;
+  if (def) {
+    const Glyph = SOCIAL_ICON[def.id] || (def.icon ? ICON_MAP[def.icon] : undefined);
+    return (
+      <span
+        aria-hidden="true"
+        className="flex shrink-0 items-center justify-center rounded-full text-white"
+        style={{ width: size + 8, height: size + 8, background: def.color, color: /^#(fff|ff[ef]|ffe)/i.test(def.color) ? '#111827' : '#fff' }}
+      >
+        {Glyph ? <Glyph size={size - 4} /> : <b style={{ fontSize: size - 6 }}>{def.label.charAt(0)}</b>}
+      </span>
+    );
+  }
+  const ic = link.icone || '';
+  if (ic.startsWith('lucide:')) {
+    const Cmp = ICON_MAP[ic.slice(7)] || Globe;
+    return <Cmp size={size} aria-hidden="true" className="shrink-0" />;
+  }
+  return ic ? <span aria-hidden="true">{ic}</span> : null;
+}
+
 /**
  * Link na bio grátis: capa, foto, nome, bio e botões de link.
  * O rodapé com a marca AirNext é fixo e faz parte deste componente — não depende de
@@ -55,7 +79,7 @@ const SOCIAL_ICON: Record<string, React.ElementType> = {
  */
 export default function FreeBioView({ data, preview = false, onLinkClick, showBrand = true, showSocial = false }: Props) {
   const t = resolveFreeBioTheme(data);
-  const links = visibleFreeLinks(data.linksLivres);
+  const links = visibleBioLinks(data.linksLivres);
   const radius = BUTTON_RADIUS[data.__buttonStyle || 'pill'];
   const name = data.nome?.trim() || 'Seu nome';
   const socials = showSocial ? socialLinks(data) : [];
@@ -153,7 +177,7 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
                   border: `1px solid ${l.destaque === false ? t.border : 'transparent'}`,
                 }}
               >
-                {l.icone && <span aria-hidden="true">{l.icone}</span>}
+                <LinkIcon link={l} />
                 <span className="truncate">{l.titulo}</span>
                 <ArrowUpRight size={16} className="shrink-0 opacity-60 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
               </a>

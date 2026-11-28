@@ -240,7 +240,7 @@ export default function HeroShowcase({ isDark }: Props) {
           { icon: <Nfc size={14} />, label: 'NFC + QR Code' },
           { icon: <Zap size={14} />, label: 'Sem app, sem bateria' },
           { icon: <QrCode size={14} />, label: 'Perfil sempre atualizado' },
-          { icon: <ShieldCheck size={14} />, label: 'Sem mensalidade' },
+          { icon: <ShieldCheck size={14} />, label: 'Link na bio + NFC' },
         ].map(b => (
           <li
             key={b.label}

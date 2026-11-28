@@ -13,7 +13,8 @@ import { normalizeFreeLink, type FreeLink } from './freeLinks';
 export const FREE_BIO_LOTE = 'LINK_BIO_GRATIS';
 export const PRO_BIO_LOTE = 'LINK_BIO_PRO';
 export const FREE_BIO_MAX_LINKS = 6;
-export const PRO_BIO_MAX_LINKS = 30;
+/** Pro: sem limite de apps e links. */
+export const PRO_BIO_MAX_LINKS = Number.POSITIVE_INFINITY;
 export const PRO_PRICE_CENTS = 1990;
 export const PRO_PRICE_LABEL = 'R$ 19,90';
 /** WhatsApp da AirNext: o Pro é liberado manualmente depois do pagamento combinado por aqui. */

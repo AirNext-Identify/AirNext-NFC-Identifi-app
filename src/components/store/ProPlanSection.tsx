@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 import { useAuth } from '../../contexts/AuthContext';
 import { PRO_PRICE_LABEL, proWhatsappUrl } from '../../lib/freeBio';
-import { FREE_FEATURES, PRO_FEATURES } from '../../lib/proPlan';
+import { FREE_FEATURES, NFC_OPTIONAL_TEXT, PRO_FEATURES, PRO_MODULES, PRO_NFC_OFFER_TEXT, PRO_NFC_OFFER_TITLE } from '../../lib/proPlan';
 
 function PlanCard({ name, price, note, features, pro, children }: {
   name: string; price: string; note: string; features: [string, boolean][]; pro?: boolean; children: React.ReactNode;
@@ -57,7 +57,7 @@ export default function ProPlanSection() {
           <span className="block text-[#86868b]">{PRO_PRICE_LABEL} por mês.</span>
         </h2>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#6e6e73] sm:text-[17px]">
-          Mais links, redes sociais com ícones, sem a marca AirNext e relatório completo de acessos. Você assina pelo WhatsApp e a AirNext libera o Pro na sua conta.
+          Links ilimitados, cardápio, catálogo e agendamento inteligentes, captação de leads, modo SOS Pet e Sênior, personalização completa e integração com o NFC. Você assina pelo WhatsApp e a AirNext libera o Pro na sua conta.
         </p>
 
         <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -78,9 +78,20 @@ export default function ProPlanSection() {
           </PlanCard>
         </div>
 
-        <p className="mt-4 text-center text-[12.5px] text-[#6e6e73]">
-          O Pro é só digital: não inclui NFC nem plaquinha. Para NFC, escolha um produto acima.
-        </p>
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="O que o Pro inclui">
+          {PRO_MODULES.map(m => (
+            <li key={m.key} className="rounded-[22px] bg-white p-5 ring-1 ring-black/[0.06]">
+              <p className="text-[15px] font-semibold text-[#1d1d1f]">{m.title}</p>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#6e6e73]">{m.text}</p>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-6 rounded-[22px] bg-[#4DB5FF]/10 p-5 ring-1 ring-[#4DB5FF]/30">
+          <p className="text-[15px] font-semibold text-[#1d1d1f]">{PRO_NFC_OFFER_TITLE}</p>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-[#515154]">{PRO_NFC_OFFER_TEXT}</p>
+          <p className="mt-2 text-[13px] leading-relaxed text-[#6e6e73]">{NFC_OPTIONAL_TEXT}</p>
+        </div>
       </motion.div>
     </section>
   );

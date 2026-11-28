@@ -9,6 +9,9 @@ import { uploadProfileImage } from '../../lib/storage';
 import { extractPalette, normHex, PRESET_PALETTES, THEME_MODES, type ThemeMode } from '../../lib/palette';
 import FreeBioView from '../../components/freebio/FreeBioView';
 import LinkBioStats from '../../components/freebio/LinkBioStats';
+import AppPicker from '../../components/freebio/AppPicker';
+import { LinkIcon } from '../../components/freebio/FreeBioView';
+import { APP_BY_ID, newAppLink, newStudioLink, type AppDef, type BioLink } from '../../lib/appsCatalog';
 import { getWantedSlug } from '../../lib/wantedSlug';
 import {
   FREE_BIO_MAX_BIO,
@@ -119,7 +122,10 @@ function Editor({ product }: { product: any }) {
   const url = `${window.location.origin}/u/${product.slug}`;
   const dirty = JSON.stringify(data) !== saved;
   const set = (patch: Partial<FreeBioData>) => setData(d => ({ ...d, ...patch }));
-  const links = data.linksLivres || [];
+  const links = (data.linksLivres || []) as BioLink[];
+  const addApp = (app: AppDef) => set({ linksLivres: [...links, newAppLink(app)].slice(0, maxLinks) });
+  const addStudio = (icon: string, titulo: string) => set({ linksLivres: [...links, newStudioLink(icon, titulo)].slice(0, maxLinks) });
+  const hasLegacySocial = pro && ['instagram', 'whatsapp', 'tiktok', 'youtube', 'facebook', 'linkedin', 'twitter', 'site'].some(k => ((data as any)[k] || '').trim());
   const mode: ThemeMode = (data.__palette?.mode as ThemeMode) || 'dark';
 
   const pickImage = async (file: File | undefined, kind: 'foto' | 'capa') => {
@@ -244,7 +250,7 @@ function Editor({ product }: { product: any }) {
         {pro ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-[#4DB5FF]/30 bg-[#4DB5FF]/10 p-4">
             <Crown className="h-5 w-5 shrink-0 text-[#7CC8FF]" />
-            <p className="min-w-0 flex-1 basis-48 text-sm text-[#D6EDFF]">Você é <b>AirNext Pro</b>: sem marca AirNext, até {maxLinks} links e redes sociais.</p>
+            <p className="min-w-0 flex-1 basis-48 text-sm text-[#D6EDFF]">Você é <b>AirNext Pro</b>: sem marca AirNext, apps e links ilimitados, cardápio, catálogo, agendamento e mais.</p>
             <Link to="/dashboard/pro" className="text-xs font-semibold text-[#7CC8FF] hover:underline">Assinatura</Link>
           </div>
         ) : (
@@ -257,7 +263,7 @@ function Editor({ product }: { product: any }) {
               </div>
             </div>
             <ul className="mt-4 grid gap-2 text-sm text-zinc-200 sm:grid-cols-2">
-              {['Review de quantos acessos você teve', 'Desempenho de cada botão (onde mais clicam)', 'Sem a marca AirNext no rodapé', 'Até 30 links (hoje: 6)', 'Redes sociais com ícones', 'Aparelhos, horários e cidades dos visitantes'].map(t => (
+              {['Review de quantos acessos você teve', 'Desempenho de cada botão (onde mais clicam)', 'Sem a marca AirNext no rodapé', 'Apps e links ilimitados (hoje: 6)', 'Cardápio, catálogo inteligente e agendamento inteligente', 'Captação de leads', 'Modo SOS Pet e modo Sênior', 'Personalização completa', 'Aparelhos, horários e cidades dos visitantes'].map(t => (
                 <li key={t} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#7CC8FF]" />{t}</li>
               ))}
             </ul>
@@ -367,16 +373,20 @@ function Editor({ product }: { product: any }) {
         {/* Links */}
         <div className={card}>
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-white">Links</h2>
-            <span className="text-xs text-zinc-500">{links.length}/{maxLinks}</span>
+            <h2 className="font-bold text-white">Seus apps e links</h2>
+            <span className="text-xs text-zinc-500">{pro ? `${links.length} · ilimitado` : `${links.length}/${maxLinks}`}</span>
           </div>
           {links.map((l, i) => (
             <div key={l.id} className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-              <div className="flex gap-2">
-                <input className={`${input} !w-16 text-center`} maxLength={2} placeholder="😀" aria-label="Emoji" value={l.icone || ''} onChange={e => updateLink(l.id, { icone: e.target.value })} />
+              <div className="flex items-center gap-2">
+                {l.app || (l.icone || '').startsWith('lucide:') ? (
+                  <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white"><LinkIcon link={l} size={22} /></span>
+                ) : (
+                  <input className={`${input} !w-16 text-center`} maxLength={2} placeholder="😀" aria-label="Emoji" value={l.icone || ''} onChange={e => updateLink(l.id, { icone: e.target.value })} />
+                )}
                 <input className={input} maxLength={40} placeholder="Título do botão" aria-label="Título" value={l.titulo} onChange={e => updateLink(l.id, { titulo: e.target.value })} />
               </div>
-              <input className={input} placeholder="https://..." aria-label="Endereço do link" inputMode="url" autoCapitalize="none" value={l.url} onChange={e => updateLink(l.id, { url: e.target.value })} />
+              <input className={input} placeholder={l.app ? (APP_BY_ID[l.app]?.placeholder || 'https://...') : 'https://...'} aria-label={l.app ? `Endereço do ${APP_BY_ID[l.app]?.label || 'app'}` : 'Endereço do link'} inputMode={l.app && ['phone'].includes(APP_BY_ID[l.app]?.kind || '') ? 'tel' : 'url'} autoCapitalize="none" autoCorrect="off" value={l.url} onChange={e => updateLink(l.id, { url: e.target.value })} />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="flex items-center gap-2 text-xs text-zinc-400">
                   <input type="checkbox" checked={l.destaque !== false} onChange={e => updateLink(l.id, { destaque: e.target.checked })} /> Botão preenchido
@@ -394,30 +404,38 @@ function Editor({ product }: { product: any }) {
             disabled={links.length >= maxLinks}
             className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 text-sm font-semibold text-zinc-300 hover:bg-white/5 disabled:opacity-40"
           >
-            <Plus className="h-4 w-4" /> Adicionar link
+            <Plus className="h-4 w-4" /> Adicionar link de outro lugar
           </button>
         </div>
 
-        {/* Redes sociais (Pro) */}
-        <div className={`${card} ${pro ? '' : 'relative opacity-90'}`}>
+        {/* Apps: liberado para todos (conta dentro do limite de links do plano) */}
+        <div className={card}>
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-white">Redes sociais</h2>
-            {!pro && (
-              <Link to="/dashboard/pro" className="inline-flex items-center gap-1 rounded-full bg-[#4DB5FF]/15 px-2.5 py-1 text-[11px] font-bold text-[#7CC8FF]">
-                <Lock className="h-3 w-3" /> Pro
-              </Link>
-            )}
+            <div>
+              <h2 className="font-bold text-white">Apps</h2>
+              <p className="mt-0.5 text-xs text-zinc-500">Digite o app que você usa e toque para adicionar. Qualquer app vale.</p>
+            </div>
+            <span className="text-xs text-zinc-500">{pro ? `${links.length} · ilimitado` : `${links.length}/${maxLinks}`}</span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {([['instagram', 'Instagram', '@usuario'], ['whatsapp', 'WhatsApp', '5547999999999'], ['tiktok', 'TikTok', '@usuario'], ['youtube', 'YouTube', '@canal'], ['facebook', 'Facebook', 'link da página'], ['linkedin', 'LinkedIn', 'link do perfil'], ['twitter', 'X (Twitter)', '@usuario'], ['site', 'Site', 'https://...']] as const).map(([k, name, ph]) => (
-              <div key={k}>
-                <label className={label} htmlFor={`fb-${k}`}>{name}</label>
-                <input id={`fb-${k}`} className={`${input} ${pro ? '' : 'cursor-not-allowed opacity-50'}`} disabled={!pro} placeholder={ph}
-                  value={(data as any)[k] || ''} onChange={e => set({ [k]: e.target.value } as Partial<FreeBioData>)} />
-              </div>
-            ))}
-          </div>
+          <AppPicker used={links.length} max={maxLinks} onAddApp={addApp} onAddStudio={addStudio} />
         </div>
+
+        {/* Redes sociais antigas do Pro: só aparecem para quem já preencheu */}
+        {hasLegacySocial && (
+          <div className={card}>
+            <h2 className="font-bold text-white">Redes sociais (antigas)</h2>
+            <p className="text-xs text-zinc-500">Continuam aparecendo no topo. Para novos apps, use o bloco acima.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {([['instagram', 'Instagram', '@usuario'], ['whatsapp', 'WhatsApp', '5547999999999'], ['tiktok', 'TikTok', '@usuario'], ['youtube', 'YouTube', '@canal'], ['facebook', 'Facebook', 'link da página'], ['linkedin', 'LinkedIn', 'link do perfil'], ['twitter', 'X (Twitter)', '@usuario'], ['site', 'Site', 'https://...']] as const).map(([k, name, ph]) => (
+                <div key={k}>
+                  <label className={label} htmlFor={`fb-${k}`}>{name}</label>
+                  <input id={`fb-${k}`} className={input} placeholder={ph}
+                    value={(data as any)[k] || ''} onChange={e => set({ [k]: e.target.value } as Partial<FreeBioData>)} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {!pro && <p className="text-center text-xs text-zinc-600">
           A marca AirNext aparece no rodapé do link grátis. Quer um perfil completo com NFC?{' '}

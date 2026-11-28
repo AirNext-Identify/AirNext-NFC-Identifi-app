@@ -5,7 +5,7 @@ import { Check, Crown, MessageCircle, Minus } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { PRO_PRICE_LABEL, isLinkBio, isProBio, proWhatsappUrl } from '../../lib/freeBio';
-import { FREE_FEATURES, PRO_FEATURES } from '../../lib/proPlan';
+import { FREE_FEATURES, NFC_OPTIONAL_TEXT, PRO_FEATURES, PRO_MODULES, PRO_NFC_OFFER_TEXT, PRO_NFC_OFFER_TITLE } from '../../lib/proPlan';
 
 interface Sub { status: string; provider: string | null; current_period_end: string | null; cancel_at_period_end: boolean | null }
 
@@ -45,7 +45,7 @@ export default function ProPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-white">AirNext Pro</h1>
-        <p className="mt-1 text-sm text-zinc-500">Mais liberdade para o seu link na bio, por {PRO_PRICE_LABEL} ao mês.</p>
+        <p className="mt-1 text-sm text-zinc-500">Links ilimitados, cardápio, catálogo, agendamento, leads e muito mais, por {PRO_PRICE_LABEL} ao mês.</p>
       </div>
 
       {!pro && (
@@ -66,7 +66,7 @@ export default function ProPage() {
           {pro ? (
             <div className="space-y-1 text-center">
               <p className="text-sm font-semibold text-[#7CC8FF]">Seu plano atual</p>
-              {legacy && <p className="text-xs text-zinc-400">Incluído por você já ter um produto AirNext ativado.</p>}
+              {legacy && <p className="text-xs text-zinc-400">Cortesia por você ter um produto AirNext NFC ativado.</p>}
               {!legacy && until && <p className="text-xs text-zinc-400">Ativo até {until}</p>}
               {!legacy && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-block pt-1 text-xs text-zinc-400 underline hover:text-white">Renovar ou falar com a AirNext</a>}
             </div>
@@ -79,7 +79,23 @@ export default function ProPage() {
         </Plan>
       </div>
 
-      <p className="text-center text-xs text-zinc-600">O Pro é só digital: não inclui NFC nem plaquinha. Para NFC, <Link to="/loja" className="text-brand-400 hover:underline">veja os produtos</Link>.</p>
+      <div>
+        <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-zinc-500">O que o Pro inclui</h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {PRO_MODULES.map(m => (
+            <li key={m.key} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-sm font-bold text-white">{m.title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-400">{m.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="rounded-2xl border border-[#4DB5FF]/30 bg-[#4DB5FF]/10 p-4">
+        <p className="text-sm font-bold text-white">{PRO_NFC_OFFER_TITLE}</p>
+        <p className="mt-1 text-xs leading-relaxed text-zinc-300">{PRO_NFC_OFFER_TEXT}</p>
+        <p className="mt-2 text-xs leading-relaxed text-zinc-400">{NFC_OPTIONAL_TEXT} <Link to="/loja" className="text-brand-400 hover:underline">Ver produtos NFC</Link>.</p>
+      </div>
     </div>
   );
 }

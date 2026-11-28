@@ -21,7 +21,7 @@ import { useStore } from '../store/StoreContext';
 import { usePublicFeedbacks } from '../hooks/usePublicFeedbacks';
 import { useFeedbackTheme, FeedbackLink, GOOGLE_REVIEW_URL } from '../components/feedback';
 const ProductShowcase = lazy(() => import('../components/landing/ProductShowcase'));
-const GooglePlaquesSection = lazy(() => import('../components/landing/GooglePlaquesSection'));
+const LinkBioNfcSection = lazy(() => import('../components/landing/LinkBioNfcSection'));
 const PrivacyShowcaseSection = lazy(() => import('../components/landing/PrivacyShowcaseSection'));
 const AirNextHighlightsSection = lazy(() => import('../components/landing/AirNextHighlightsSection'));
 const ServicosSection = lazy(() => import('../components/landing/ServicosSection'));
@@ -237,7 +237,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 'pet', name: 'AirNext Pet', tag: 'Pets', price: 79.9,
     desc: 'Identificação inteligente para pets.',
-    longDesc: 'Se o seu pet se perder, qualquer pessoa pode ler a tag com o celular e ver contatos de emergência, informações de saúde e veterinário. O perfil do seu pet pode ser atualizado sempre que algo mudar, sem trocar a tag. Sem mensalidade, sem bateria.',
+    longDesc: 'Se o seu pet se perder, qualquer pessoa pode ler a tag com o celular e ver contatos de emergência, informações de saúde e veterinário. O perfil do seu pet pode ser atualizado sempre que algo mudar, sem trocar a tag. Sem bateria.',
     img: PET_THOR_IMG,
     gallery: PET_GALLERY,
     color: '#FF8A1F', icon: <PawPrint size={22} />,
@@ -290,7 +290,7 @@ export const PRODUCTS: Product[] = [
     gallery: HUB_GALLERY,
     color: '#4285f4', icon: <Star size={22} />,
     formats: ['placa', 'display'],
-    specs: ['Link direto para avaliação no Google', 'Chip NFC + QR Code de apoio', 'Acrílico premium resistente', 'Sem app e sem mensalidade', 'Aumenta suas avaliações e sua reputação'],
+    specs: ['Link direto para avaliação no Google', 'Chip NFC + QR Code de apoio', 'Acrílico premium resistente', 'Sem app e sem bateria', 'Aumenta suas avaliações e sua reputação'],
   },
   {
     id: 'service', name: 'AirNext Service', tag: 'Estabelecimentos', price: 129.9, badge: 'Novo',
@@ -1121,12 +1121,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* --- Plaquinhas de avaliação Google (em alta) --- */}
-        <LazyOnView id="plaquinhas-google"><GooglePlaquesSection
-          isDark={isDark}
-          whatsapp={AIRNEXT_WHATSAPP}
-          onBuy={() => { const hub = PRODUCTS.find(x => x.id === 'hubgoogle'); if (hub) setSelectedProduct(hub); }}
-        /></LazyOnView>
+        {/* --- Link na bio (Grátis e Pro) + integração com o NFC --- */}
+        <LazyOnView id="link-na-bio"><LinkBioNfcSection isDark={isDark} /></LazyOnView>
 
         {/* --- Serviços: Google Meu Negócio, mapeamento, fotos, vídeos e mídias (slides) --- */}
         <LazyOnView id="servicos" minHeight={800}><ServicosSection whatsapp={AIRNEXT_WHATSAPP} /></LazyOnView>
@@ -1697,7 +1693,7 @@ export default function LandingPage() {
 
               <h3 className={`text-2xl font-bold mb-2 text-center ${isDark ? 'text-white' : 'text-gray-900'}`}>Perguntas frequentes</h3>
               <p className={`text-center text-sm mb-8 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                Respostas diretas sobre placa de avaliação NFC Google, cartão NFC, perfil digital, mensalidade e compatibilidade.
+                Respostas diretas sobre placa de avaliação NFC Google, cartão NFC, perfil digital, planos e compatibilidade.
               </p>
               <div className="space-y-3" itemScope itemType="https://schema.org/FAQPage">
                 {AIRNEXT_FAQ.map((item, i) => (
@@ -1747,7 +1743,7 @@ export default function LandingPage() {
               className="text-lg text-gray-400 max-w-2xl mx-auto mb-10"
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.8, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              Junte-se a milhares de pessoas e negócios que já simplificaram suas conexões com a AirNext. Sem mensalidade, sem fios, sem fricção.
+              Junte-se a milhares de pessoas e negócios que já simplificaram suas conexões com a AirNext. Sem fios, sem fricção.
             </motion.p>
 
             <motion.div

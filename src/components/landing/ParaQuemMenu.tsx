@@ -7,7 +7,6 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
  *  - <ParaQuemAccordion/>: a mesma lista, sanfonada, para o menu mobile.
  * Para incluir ou tirar um público, edite só PARA_QUEM.
  */
-const BASE = 'https://onne.link';
 
 export const PARA_QUEM: { title: string; desc: string; slug: string }[] = [
   { title: 'Comediantes e humoristas', desc: 'Agenda por cidade, ingresso e contratação', slug: 'comediantes' },
@@ -28,8 +27,9 @@ export const PARA_QUEM: { title: string; desc: string; slug: string }[] = [
   { title: 'Arquitetos e designers', desc: 'Portfólio, formulário e consultoria', slug: 'arquitetos' },
 ];
 
-const SEE_ALL_HREF = `${BASE}/#s-tema`;
-const hrefOf = (slug: string) => `${BASE}/para/${slug}`;
+// Nada aqui leva para fora do site: os itens só rolam até a seção de recursos da própria landing.
+const SEE_ALL_HREF = '#para-todos';
+const hrefOf = (_slug: string) => '#para-todos';
 
 /* ───────────── desktop ───────────── */
 export function ParaQuemDropdown({ dark }: { dark: boolean }) {

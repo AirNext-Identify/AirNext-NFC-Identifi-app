@@ -136,9 +136,9 @@ export default function StartPage() {
               {error && <div className="mt-5 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">{error}</div>}
 
               <div className="mt-7 space-y-3">
-                <Option icon={<Sparkles className="h-5 w-5" />} title="Começar grátis" desc="Link na bio com foto, capa, cores e até 6 links. Sem NFC." cta="Criar grátis" busy={busy === 'free'} disabled={!!busy} onClick={() => createBio('free')} />
-                <Option highlight icon={<Crown className="h-5 w-5" />} title="AirNext Pro" badge={`${PRO_PRICE_LABEL}/mês`} desc="Sem marca AirNext, até 30 links e redes sociais com ícones." cta="Quero o Pro" busy={busy === 'pro'} disabled={!!busy} onClick={() => createBio('pro')} />
-                <Option icon={<Nfc className="h-5 w-5" />} title="Tenho um produto AirNext" desc="Cartão, plaquinha, pulseira ou chaveiro com NFC. Ative com o código." cta="Ativar produto" disabled={!!busy} onClick={useNfc} />
+                <Option icon={<Sparkles className="h-5 w-5" />} title="Começar grátis" desc="Link na bio com foto, capa, cores e até 6 apps e links de qualquer tipo. Produto NFC é opcional, à parte." cta="Criar grátis" busy={busy === 'free'} disabled={!!busy} onClick={() => createBio('free')} />
+                <Option highlight icon={<Crown className="h-5 w-5" />} title="AirNext Pro" badge={`${PRO_PRICE_LABEL}/mês`} desc="Links ilimitados, cardápio, catálogo e agendamento inteligentes, leads, modo SOS Pet e Sênior, sem marca AirNext." cta="Quero o Pro" busy={busy === 'pro'} disabled={!!busy} onClick={() => createBio('pro')} />
+                <Option icon={<Nfc className="h-5 w-5" />} title="Tenho um produto AirNext" desc="Cartão, plaquinha, pulseira ou chaveiro com NFC. Ative com o código e ganhe o 1º mês do Pro grátis." cta="Ativar produto" disabled={!!busy} onClick={useNfc} />
               </div>
             </motion.section>
           )}

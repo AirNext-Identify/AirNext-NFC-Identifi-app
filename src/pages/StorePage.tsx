@@ -91,7 +91,7 @@ export default function StorePage() {
 
   return (
     <>
-      <Seo title="Loja NFC: Placa de Avaliação Google, Cartão e Tag Pet | AirNext" description="Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão, frete grátis acima de R$150 e sem mensalidade." path="/loja" />
+      <Seo title="Loja NFC: Placa de Avaliação Google, Cartão e Tag Pet | AirNext" description="Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão, frete grátis acima de R$150 e 1º mês do link na bio Pro grátis." path="/loja" />
 
       {/* Topo */}
       <section className="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6 sm:pt-16">
@@ -101,7 +101,7 @@ export default function StorePage() {
           Compre o seu AirNext.
           <span className="block text-[#86868b]">Um toque e pronto.</span>
         </h1>
-        <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#6e6e73]">Placa de avaliação NFC Google, cartões, tags e pulseiras NFC. Sem app, sem bateria, sem mensalidade nos produtos.</p>
+        <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#6e6e73]">Placa de avaliação NFC Google, cartões, tags e pulseiras NFC. Sem app e sem bateria. Na compra de um produto NFC, o 1º mês do link na bio Pro é grátis.</p>
         <a href="#assinaturas" className="mt-3 inline-flex min-h-[44px] items-center text-[15px] font-medium text-[var(--accent-text)] hover:underline">Ver planos Grátis e Pro →</a>
 
         {/* Busca */}
@@ -141,7 +141,7 @@ export default function StorePage() {
             { tone: 'green', icon: <Truck size={21} />, t: 'Frete grátis', s: `Acima de R$ ${FREE_SHIPPING_FROM}` },
             { tone: 'blue', icon: <CreditCard size={21} />, t: 'Até 12x', s: 'No cartão de crédito' },
             { tone: 'teal', icon: <PixIcon size={21} />, t: 'Pix', s: 'Pagamento rápido' },
-            { tone: 'purple', icon: <ShieldCheck size={21} />, t: 'Produtos sem mensalidade', s: 'NFC: pague uma vez só' },
+            { tone: 'purple', icon: <ShieldCheck size={21} />, t: '1º mês do Pro grátis', s: 'Na compra de qualquer produto NFC' },
           ].map((v, n) => (
             <li key={v.t}>
               <Reveal delay={n * 0.06} className="flex h-full items-center gap-2.5 rounded-[20px] bg-white p-3 ring-1 ring-black/[0.06] shadow-[0_8px_24px_-16px_rgba(0,0,0,0.25)] sm:gap-3 sm:p-3.5">
@@ -231,7 +231,7 @@ export default function StorePage() {
               </div>
               <div>
                 <AppIcon tone="purple"><Smartphone size={22} /></AppIcon>
-                <h3 className="mt-4 text-[18px] font-semibold">Sem app e sem mensalidade</h3>
+                <h3 className="mt-4 text-[18px] font-semibold">Sem app e sem bateria</h3>
                 <p className="mt-2 text-[14px] leading-relaxed text-white/60">Seu perfil abre direto no celular de quem aproxima, e você edita quando quiser.</p>
               </div>
             </div>

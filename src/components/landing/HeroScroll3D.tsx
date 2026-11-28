@@ -335,7 +335,7 @@ function ClaimAddress() {
       </label>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
         <div className="flex min-h-[48px] flex-1 items-center rounded-full border border-black/10 bg-white pl-4 pr-3 shadow-sm focus-within:border-[#0071e3] focus-within:ring-2 focus-within:ring-[#0071e3]/25">
-          <span className="select-none text-[15px] font-medium text-[#6e6e73]">onne.link/</span>
+          <span className="select-none text-[15px] font-medium text-[#6e6e73]">{typeof window !== 'undefined' ? window.location.host : ''}/u/</span>
           <input
             id="hero-slug"
             value={slug}
@@ -353,7 +353,7 @@ function ClaimAddress() {
           type="submit"
           className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0071e3] px-6 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(0,113,227,0.8)] transition hover:bg-[#0077ed] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
         >
-          Criar meu onne.link
+          Criar meu link
           <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </button>
       </div>
@@ -417,7 +417,7 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
               <QuemJaUsa reduce={!!reduce} />
 
               <p className="mx-auto mt-2 max-w-md text-[14px] font-medium leading-snug text-[#424245] lg:mx-0 lg:mt-3 lg:max-w-xl lg:text-lg lg:leading-relaxed">
-                Link em destaque, personalização e números de 30 dias já no Free.
+                Link na bio grátis com até 6 apps, Pro ilimitado e integração com NFC: ao comprar um produto AirNext, o 1º mês do Pro é grátis.
               </p>
               <p className="ai-definition sr-only">
                 Uma página personalizada em árvore de links: WhatsApp, Instagram, Pix, cardápio, avaliações e o que mais você quiser. Quem toca no seu cartão NFC ou lê o QR Code abre tudo na hora, sem app e sem bateria.
@@ -425,7 +425,7 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
 
               <ClaimAddress />
 
-              <a href="#entenda-recursos" className="mx-auto mt-3 inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[#0071e3] hover:underline lg:mx-0 lg:text-sm">
+              <a href="#entenda" className="mx-auto mt-3 inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[#0071e3] hover:underline lg:mx-0 lg:text-sm">
                 <Play size={13} aria-hidden="true" /> Ver como funciona
               </a>
             </div>

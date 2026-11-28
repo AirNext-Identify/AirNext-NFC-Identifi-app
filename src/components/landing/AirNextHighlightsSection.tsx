@@ -26,7 +26,7 @@ const HIGHLIGHTS = [
 ];
 
 const REASONS = [
-  { eyebrow: 'Opções de pagamento', icon: <Wallet size={84} strokeWidth={1.6} />, title: 'Compre em até\n12 vezes.', text: 'Parcele com facilidade e sem mensalidade.', modalTitle: 'Pague do jeito que ficar melhor.', detail: 'Parcele em até 12x no cartão. Sem assinatura, sem mensalidade: você paga uma vez e usa para sempre.' },
+  { eyebrow: 'Opções de pagamento', icon: <Wallet size={84} strokeWidth={1.6} />, title: 'Compre em até\n12 vezes.', text: 'Parcele com facilidade no cartão.', modalTitle: 'Pague do jeito que ficar melhor.', detail: 'Parcele em até 12x no cartão. O produto NFC é pago uma vez e funciona para sempre. O link na bio tem plano Grátis e Pro, com o 1º mês do Pro grátis na compra.' },
   { eyebrow: 'Frete', icon: <Truck size={84} strokeWidth={1.6} />, title: 'Envio por\nnossa conta.', text: 'Frete grátis para todo o Brasil em compras acima de R$ 150.', modalTitle: 'Do nosso pedido à sua porta.', detail: 'Enviamos para todo o Brasil com rastreio. Em compras acima de R$ 150 o frete é por nossa conta.' },
   { eyebrow: 'Tecnologia', icon: <Zap size={84} strokeWidth={1.6} />, title: 'Sem app.\nSem bateria.', text: 'Aproxime o celular ou escaneie o QR Code.', modalTitle: 'Funciona na hora, em qualquer celular.', detail: 'O chip NFC dispensa bateria e aplicativo. Se o celular não tiver NFC, o QR Code de backup abre o mesmo perfil.' },
   { eyebrow: 'Perfil digital', icon: <Nfc size={84} strokeWidth={1.6} />, title: 'Sempre\natualizado.', text: 'Troque links, fotos e contatos quando quiser.', modalTitle: 'Mudou algo? Edite e pronto.', detail: 'Altere o perfil a qualquer momento pelo painel. Nada de reimprimir: o mesmo produto mostra sempre a versão mais recente.' },

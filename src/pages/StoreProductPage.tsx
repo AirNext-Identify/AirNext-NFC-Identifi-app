@@ -13,7 +13,7 @@ import { FREE_SHIPPING_FROM, WHATSAPP, useStore } from '../store/StoreContext';
 
 const FAQ: [string, string][] = [
   ['Preciso instalar algum aplicativo?', 'Não. Quem aproxima o celular (ou escaneia o QR Code) abre o seu perfil direto no navegador, sem baixar nada.'],
-  ['Existe mensalidade?', 'Não. Você paga uma vez pelo produto e edita o seu perfil quando quiser, sem custo recorrente.'],
+  ['Preciso pagar plano?', 'O produto NFC é pago uma única vez. Na compra, o primeiro mês do link na bio Pro é grátis. Depois você escolhe: continuar no Pro (R$ 19,90/mês) ou ficar no plano Grátis, com até 6 apps e links.'],
   ['Posso mudar as informações depois?', 'Sim. O perfil é digital: você atualiza no painel e a mudança vale na hora, sem trocar o produto.'],
   ['E se o celular não tiver NFC?', 'Todo produto tem QR Code de reserva. É só escanear com a câmera.'],
   ['Posso devolver?', `Sim. Você tem ${RETURN_DAYS} dias após o recebimento para desistir, sem custo de devolução, desde que o produto não tenha sido ativado. Itens personalizados não têm desistência depois da aprovação da arte. Detalhes na política de entrega e devoluções.`],
@@ -115,7 +115,7 @@ export default function StoreProductPage() {
             <ul className="mt-7 space-y-3 border-t border-black/10 pt-6 text-[14px]">
               <li className="flex items-start gap-3"><Truck size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>{freeShip ? 'Frete grátis neste pedido' : `Frete grátis acima de R$ ${FREE_SHIPPING_FROM}`}</strong><br /><span className="text-[#6e6e73]">Postagem em {HANDLING_DAYS.min} a {HANDLING_DAYS.max} dias úteis e entrega em {TRANSIT_DAYS.min} a {TRANSIT_DAYS.max} dias úteis. Abaixo do mínimo, o frete é confirmado com você antes do pagamento.</span></span></li>
               <li className="flex items-start gap-3"><RotateCcw size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>{RETURN_DAYS} dias para desistir, sem custo</strong><br /><span className="text-[#6e6e73]">Devolução grátis e garantia de {DEFECT_DAYS} dias contra defeito. Itens personalizados têm regra própria. <Link to={POLICY_PATH} className="font-medium text-ap-link hover:underline">Ver política completa</Link></span></span></li>
-              <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>Sem app e sem mensalidade</strong><br /><span className="text-[#6e6e73]">Você paga uma vez e edita o perfil quando quiser.</span></span></li>
+              <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>Sem app e 1º mês do Pro grátis</strong><br /><span className="text-[#6e6e73]">Você paga o produto uma vez e ganha o primeiro mês do link na bio Pro.</span></span></li>
               <li className="flex items-start gap-3"><QrCode size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>NFC + QR Code fixo</strong><br /><span className="text-[#6e6e73]">Os dois abrem o mesmo perfil. O QR Code tem endereço fixo; você atualiza o conteúdo online, sem trocar o produto.</span></span></li>
             </ul>
             <div className="mt-6"><p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[#86868b]">Formas de pagamento</p><PaymentBadges /></div>

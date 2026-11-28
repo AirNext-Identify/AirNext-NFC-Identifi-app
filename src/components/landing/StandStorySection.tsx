@@ -42,7 +42,7 @@ const CHAPTERS = [
     n: '04',
     eyebrow: 'Do jeito da sua marca',
     title: 'Acrílico premium, com a cara do seu negócio.',
-    text: 'Base de acrílico de acabamento brilhante e personalização com a sua logo. Um objeto elegante que combina com o ambiente e conversa com o cliente sem precisar de app, bateria ou mensalidade.',
+    text: 'Base de acrílico de acabamento brilhante e personalização com a sua logo. Um objeto elegante que combina com o ambiente e conversa com o cliente sem precisar de app ou bateria.',
     img: STAND_POSTO_IMG,
     alt: 'AirNext Stand de acrílico com acabamento premium',
   },
@@ -357,7 +357,7 @@ function StandIntegrations({ whatsapp, onBuy }: Props) {
             Leve o AirNext Stand<br className="hidden sm:block" /> para o seu balcão.
           </h3>
           <p className="text-[19px] text-[#6e6e73] max-w-xl mx-auto mb-8 leading-snug">
-            Pagamento único, sem app e sem mensalidade. Personalize com a sua logo e comece a receber avaliações no Google.
+            Pagamento único no produto e sem app. Personalize com a sua logo e comece a receber avaliações no Google.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button

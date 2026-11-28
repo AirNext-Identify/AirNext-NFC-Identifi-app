@@ -147,7 +147,7 @@ const CHAPTERS: { n: string; eyebrow: string; title: string; text: string; varia
   {
     n: '04',
     eyebrow: 'Feita para a rotina',
-    title: 'Sem bateria. Sem mensalidade. À prova d’água.',
+    title: 'Sem bateria. À prova d’água. Sem app.',
     text: 'Acabamento em resina, resistência IP68 (submersível) e argola para prender na coleira. O chip NFC não usa bateria e o QR Code funciona como segunda via em qualquer celular.',
     variant: 'scan',
   },
@@ -342,7 +342,7 @@ function PetHeroIslands({ image, whatsapp, onBuy }: Props) {
                   {[
                     { icon: Zap, t: 'Sem bateria' },
                     { icon: Droplets, t: 'IP68 · à prova d’água' },
-                    { icon: ShieldCheck, t: 'Sem mensalidade' },
+                    { icon: ShieldCheck, t: 'Funciona sem app' },
                   ].map(({ icon: Icon, t }) => (
                     <p key={t} className="flex items-center gap-2.5 text-[14px] font-semibold text-gray-100">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#A855F7]/20 text-[#D8B4FE]"><Icon size={16} /></span>
@@ -539,7 +539,7 @@ function PetHeroPinned({ image, whatsapp, onBuy }: Props) {
             <motion.div style={{ opacity: featOp, x: featX }} className="absolute -right-16 bottom-[6%] z-10 hidden w-[200px] md:block">
               <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
                 className="space-y-2 rounded-[26px] border border-white/10 bg-white/[0.07] p-4 shadow-[0_24px_60px_-24px_rgba(168,85,247,0.7)] backdrop-blur-xl">
-                {[{ icon: Zap, t: 'Sem bateria' }, { icon: Droplets, t: 'IP68 · à prova d’água' }, { icon: ShieldCheck, t: 'Sem mensalidade' }].map(({ icon: Icon, t }) => (
+                {[{ icon: Zap, t: 'Sem bateria' }, { icon: Droplets, t: 'IP68 · à prova d’água' }, { icon: ShieldCheck, t: 'Funciona sem app' }].map(({ icon: Icon, t }) => (
                   <p key={t} className="flex items-center gap-2 text-[12px] font-semibold text-gray-100">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#A855F7]/20 text-[#D8B4FE]"><Icon size={14} /></span>
                     {t}
@@ -743,7 +743,7 @@ function PetHow({ whatsapp, onBuy }: Omit<Props, 'image'>) {
           Proteja quem<br className="hidden sm:block" /> protege a sua casa.
         </h3>
         <p className="text-[19px] text-[#6e6e73] max-w-xl mx-auto mb-8 leading-snug">
-          Pagamento único, sem mensalidade e sem bateria. A identificação do seu pet sempre atualizada e pronta para uma emergência.
+          Pagamento único no produto e sem bateria. A identificação do seu pet sempre atualizada e pronta para uma emergência.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button onClick={onBuy} className="rounded-full bg-ap-btn px-7 py-3 text-[17px] font-medium text-ap-btn-fg transition-colors hover:bg-ap-btn-hover min-h-[48px]">
