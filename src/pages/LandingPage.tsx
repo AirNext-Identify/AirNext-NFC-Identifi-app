@@ -24,19 +24,18 @@ const ProductShowcase = lazy(() => import('../components/landing/ProductShowcase
 const LinkBioNfcSection = lazy(() => import('../components/landing/LinkBioNfcSection'));
 const PrivacyShowcaseSection = lazy(() => import('../components/landing/PrivacyShowcaseSection'));
 const AirNextHighlightsSection = lazy(() => import('../components/landing/AirNextHighlightsSection'));
-const ServicosSection = lazy(() => import('../components/landing/ServicosSection'));
 const PetStorySection = lazy(() => import('../components/landing/PetStorySection'));
 const TagShowcaseSection = lazy(() => import('../components/landing/TagShowcaseSection'));
 import { ParaQuemDropdown, ParaQuemAccordion } from '../components/landing/ParaQuemMenu';
+const CasosDeUsoSection = lazy(() => import('../components/landing/CasosDeUsoSection'));
 const InsightsSection = lazy(() => import('../components/landing/InsightsSection'));
 import {
-  ChevronRight, ShoppingBag, Nfc, QrCode,
-  Shield, Check, ArrowRight, ArrowLeft,
-  Globe, MessageCircle, Camera, AtSign, Zap,
+  ChevronRight, ShoppingBag, Nfc, QrCode, Check, ArrowRight, ArrowLeft,
+  Globe, MessageCircle, Camera, AtSign,
   Smartphone, Users, X, Play,
-  Leaf, Recycle, TreePine, Droplets, Heart,
+  Leaf, Recycle, TreePine, Heart,
   BookOpen, HelpCircle, LifeBuoy,
-  Rocket, Eye, Target, Plus, Minus, Trash2, Search,
+  Rocket, Eye, Target, Search,
   Baby, Puzzle, Briefcase, Sun, Moon, Sparkles, Star, UserRound,
   Palette, 
   CreditCard, KeyRound, Tag as TagIcon, PawPrint, Building2,
@@ -44,11 +43,9 @@ import {
   Watch,
   Square,
   
-  RectangleHorizontal,
-  
-  Phone, Wifi, AlertTriangle,
+  RectangleHorizontal, AlertTriangle,
   Ticket, EyeOff, Link2, Store, Gift,
-  IdCard, Utensils,
+  IdCard
 } from 'lucide-react';
 
 /**
@@ -364,14 +361,6 @@ function loadMetaPixel(pixelId: string) {
   (window as any).fbq('track', 'PageView');
 }
 
-/** Avatar do mockup de "Casos de Uso": se a foto externa não carregar, cai para o ícone/iniciais
- *  em vez de mostrar a imagem quebrada. */
-function DemoAvatar({ src, alt, fallback }: { src?: string; alt: string; fallback: React.ReactNode }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) return <>{fallback}</>;
-  return <img src={src} alt={alt} className="w-full h-full object-cover" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
-}
-
 export default function LandingPage() {
   const { resolve: resolveImg, loading: imagesLoading } = useSiteImages();
   // Começa no modo escuro (preto). Se o visitante alternar o tema, a escolha é lembrada.
@@ -493,7 +482,6 @@ export default function LandingPage() {
   }, [anyOverlayOpen]);
 
   // Use Case Tab State
-  const [activeUseCase, setActiveUseCase] = useState(0);
 
   // "Veja como funciona na prática" — lightbox de imagem/vídeo, sem levar para produtos
 
@@ -741,91 +729,8 @@ export default function LandingPage() {
     },
   ];
 
-  // Use Cases details for simulator
-  const useCaseScenarios = [
-    {
-      title: 'Networking no Evento',
-      shortTitle: 'Networking',
-      icon: <Briefcase size={24} className="text-[var(--accent-text)]" />,
-      desc: 'Compartilhe seu portfólio, LinkedIn, e-mail e contato direto para a agenda do cliente.',
-      screen: {
-        bg: 'linear-gradient(135deg, #0f172a, #1e293b)',
-        avatarBg: 'linear-gradient(135deg, #3a3a3c, #1d1d1f)',
-        photo: 'https://marketplace.canva.com/R2ujw/MAG5zbR2ujw/1/tl/canva-retrato-de-uma-mulher-elegante-com-blusa-de-gola-alta-preta-MAG5zbR2ujw.jpg',
-        title: 'Ana Souza',
-        subtitle: 'Product Designer · São Paulo',
-        items: [
-          { label: 'WhatsApp', val: '(11) 98765-4321', color: 'bg-sky-500/20 text-sky-300', icon: <Phone size={14} /> },
-          { label: 'LinkedIn', val: 'linkedin.com/in/anasouza', color: 'bg-ap-btn/15 text-[var(--accent-text)]', icon: <Globe size={14} /> },
-          { label: 'Instagram', val: '@ana.design', color: 'bg-emerald-500/20 text-emerald-300', icon: <Camera size={14} /> }
-        ],
-        btn: 'Adicionar aos Contatos'
-      }
-    },
-    {
-      title: 'Pet Perdido na Rua',
-      shortTitle: 'Segurança Pet',
-      icon: <Heart size={24} className="text-red-300" />,
-      desc: 'Se o seu pet fugir, quem encontrá-lo pode ler a tag e ligar diretamente para você.',
-      screen: {
-        bg: 'linear-gradient(135deg, #052e16, #14532d)',
-        avatarBg: 'linear-gradient(135deg, #22c55e, #059669)',
-        photo: 'https://images.unsplash.com/photo-1552053831-71594a27632d?w=200&h=200&fit=crop',
-        title: 'Fred',
-        subtitle: 'Macho · Golden Retriever · 3 anos',
-        items: [
-          { label: 'Dono', val: 'Roberto Souza', color: 'bg-white/10 text-white', icon: <UserRound size={14} /> },
-          { label: 'Telefone', val: '(11) 99999-8888', color: 'bg-emerald-500/20 text-emerald-300', icon: <Phone size={14} /> },
-          { label: 'Clínica Vet', val: 'VetCare Jardins', color: 'bg-white/10 text-white', icon: <Building2 size={14} /> }
-        ],
-        btn: 'Ligar para o Dono'
-      }
-    },
-    {
-      title: 'Mesa de Restaurante',
-      shortTitle: 'Cardápio Digital',
-      icon: <QrCode size={24} className="text-orange-300" />,
-      desc: 'Centraliza cardápio digital, senha do Wi-Fi e demais informações da casa em um único toque — sem precisar chamar o garçom para perguntar.',
-      screen: {
-        bg: 'linear-gradient(135deg, #7c2d12, #451a03)',
-        avatarBg: 'linear-gradient(135deg, #FF8A1F, #C2570C)',
-        // Sem foto externa: o avatar do restaurante é o ícone (nunca quebra se um site de imagens sair do ar).
-        avatarIcon: <Utensils size={34} className="text-white" />,
-        title: 'Bistro Paris',
-        subtitle: 'Mesa 14 · Informações da casa',
-        items: [
-          { label: 'Wi-Fi da Casa', val: 'Senha: bistropass', color: 'bg-orange-500/20 text-orange-300', icon: <Wifi size={14} /> },
-          { label: 'Cardápio Digital', val: 'Ver menu completo', color: 'bg-white/10 text-white', icon: <BookOpen size={14} /> },
-          { label: 'Avaliar a Casa', val: 'Deixe sua avaliação', color: 'bg-white/10 text-white', icon: <Star size={14} /> }
-        ],
-        btn: 'Abrir Cardápio Digital'
-      }
-    },
-    {
-      title: 'Emergência de Saúde',
-      shortTitle: 'Saúde & SOS',
-      icon: <Shield size={24} className="text-red-300" />,
-      desc: 'Pulseiras de identificação com dados médicos cruciais, tipo sanguíneo e alergias.',
-      screen: {
-        bg: 'linear-gradient(135deg, #7f1d1d, #450a0a)',
-        avatarBg: 'linear-gradient(135deg, #ef4444, #b91c1c)',
-        photo: 'https://images.pexels.com/photos/13936039/pexels-photo-13936039.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop',
-        title: 'João Carlos',
-        subtitle: 'Ficha médica de emergência',
-        items: [
-          { label: 'Tipo Sanguíneo', val: 'O Positivo (O+)', color: 'bg-red-500/20 text-red-300', icon: <Droplets size={14} /> },
-          { label: 'Alergias', val: 'Penicilina, Glúten', color: 'bg-red-500/20 text-red-300', icon: <AlertTriangle size={14} /> },
-          { label: 'Contato SOS', val: 'Esposa: (11) 97777-6666', color: 'bg-white/10 text-white', icon: <Phone size={14} /> }
-        ],
-        btn: 'Contato de Emergência'
-      }
-    }
-  ];
 
   // Iniciais para o "avatar de perfil" do mockup — ex: "Ana Souza" -> "AS"
-  const getInitials = (name: string) =>
-    name.replace(/[^\p{L}\s]/gu, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'AN';
-
   // Filtered products for search
   const filteredProducts = searchQuery
     ? PRODUCTS.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.tag.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -1125,9 +1030,6 @@ export default function LandingPage() {
         {/* --- Link na bio (Grátis e Pro) + integração com o NFC --- */}
         <LazyOnView id="link-na-bio"><LinkBioNfcSection isDark={isDark} /></LazyOnView>
 
-        {/* --- Serviços: Google Meu Negócio, mapeamento, fotos, vídeos e mídias (slides) --- */}
-        <LazyOnView id="servicos" minHeight={800}><ServicosSection whatsapp={AIRNEXT_WHATSAPP} /></LazyOnView>
-
         {/* --- AirNext Pet: coleira inteligente, identificação digital e Modo SOS --- */}
         <LazyOnView id="coleira-pet"><PetStorySection
           whatsapp={AIRNEXT_WHATSAPP}
@@ -1259,117 +1161,7 @@ export default function LandingPage() {
         </AnimatePresence>
 
         {/* --- Interactive Use Cases Simulator Section --- */}
-        <LazyOnView id="casos-uso" minHeight={900}>
-        <section id="casos-uso" className={`acc-teal py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-100'} border-y`}>
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center mb-16">
-              <p className="eyebrow text-[var(--accent-text)] mb-3">Casos de Uso</p>
-              <h2 className={`h2-apple mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>Para cada momento, uma solução.</h2>
-              <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'} max-w-2xl mx-auto`}>
-                Explore o simulador interativo abaixo e veja como a tecnologia AirNext NFC se adapta perfeitamente a diferentes necessidades do dia a dia.
-              </p>
-            </div>
-
-            <div className="grid lg:grid-cols-5 gap-12 items-center">
-              {/* Simulator Options (Left) */}
-              <div className="lg:col-span-2 space-y-4">
-                {useCaseScenarios.map((s, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setActiveUseCase(i)}
-                    className={`w-full text-left p-6 rounded-3xl border transition-all duration-300 flex items-center gap-4 ${
-                      activeUseCase === i
-                        ? 'bg-white border-zinc-300 shadow-sm ring-1 ring-zinc-300'
-                        : isDark
-                          ? 'bg-[#28282c] border-white/5 hover:bg-[#2e2e32] hover:border-white/10'
-                          : 'bg-[#fbfbfd] border-gray-100 hover:bg-gray-50 hover:border-gray-200'
-                    }`}
-                  >
-                    <span className="w-12 h-12 rounded-2xl flex items-center justify-center bg-ap-btn/10 flex-shrink-0">
-                      {s.icon}
-                    </span>
-                    <div>
-                      <h3 className={`font-bold text-base mb-1 ${activeUseCase === i ? 'text-[var(--accent-text)]' : isDark ? 'text-white' : 'text-gray-900'}`}>{s.title}</h3>
-                      <p className={`text-xs ${isDark && activeUseCase !== i ? 'text-gray-400' : 'text-gray-500'} leading-relaxed line-clamp-2 min-h-[32px]`}>{s.desc}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              {/* Interactive Phone Mockup (Right) */}
-              <div className="lg:col-span-3 flex justify-center">
-                <div className="relative w-[310px] md:w-[360px] aspect-[9/18.5] rounded-[48px] p-[12px] bg-black shadow-2xl border border-white/10 flex flex-col justify-between overflow-hidden">
-                  
-                  {/* Dynamic screen background */}
-                  <div
-                    className="absolute inset-0 z-0 opacity-90 transition-all duration-500"
-                    style={{ background: useCaseScenarios[activeUseCase].screen.bg }}
-                  />
-
-                  {/* Phone notch */}
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-full z-20" />
-
-                  {/* Phone status bar */}
-                  <div className="relative z-10 pt-8 px-5 flex items-center justify-between text-white/80 text-[10px] font-semibold">
-                    <span>12:00</span>
-                    <div className="flex items-center gap-1.5">
-                      <Zap size={12} />
-                      <div className="w-5 h-2.5 rounded-[3px] border border-white/70 flex items-center p-[1px]">
-                        <div className="h-full w-[80%] bg-white rounded-[1px]" />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Dynamic screen content */}
-                  <div className="relative z-10 flex-1 flex flex-col justify-between px-6 pt-10 pb-8 text-white">
-                    <div className="text-center">
-                      <motion.div
-                        key={activeUseCase}
-                        initial={{ scale: 0.5, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="relative w-20 h-20 mx-auto mb-4"
-                      >
-                        {/* Imagem de perfil real no mockup */}
-                        <div
-                          className="w-20 h-20 rounded-full overflow-hidden shadow-lg border-2 border-white/25 flex items-center justify-center text-2xl font-extrabold text-white"
-                          style={{ background: useCaseScenarios[activeUseCase].screen.avatarBg }}
-                        >
-                          <DemoAvatar
-                            key={activeUseCase}
-                            src={useCaseScenarios[activeUseCase].screen.photo}
-                            alt={useCaseScenarios[activeUseCase].screen.title}
-                            fallback={useCaseScenarios[activeUseCase].screen.avatarIcon ?? getInitials(useCaseScenarios[activeUseCase].screen.title)}
-                          />
-                        </div>
-                        {/* Selinho com o ícone do cenário, sobre o avatar */}
-                        <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#111] border-2 border-white/20 flex items-center justify-center shadow-md">
-                          {useCaseScenarios[activeUseCase].icon}
-                        </div>
-                      </motion.div>
-                      <h3 className="text-xl font-extrabold mb-1">{useCaseScenarios[activeUseCase].screen.title}</h3>
-                      <p className="text-xs text-[var(--accent-text)]/80 font-medium mb-8">{useCaseScenarios[activeUseCase].screen.subtitle}</p>
-
-                      <div className="space-y-3">
-                        {useCaseScenarios[activeUseCase].screen.items.map((item, idx) => (
-                          <div key={idx} className={`p-3.5 rounded-2xl flex items-center justify-between text-xs border border-white/5 shadow-sm ${item.color}`}>
-                            <span className="font-semibold flex items-center gap-2">{item.icon}{item.label}</span>
-                            <span className="font-bold">{item.val}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <button className="w-full bg-white text-black py-4 rounded-full text-xs font-extrabold shadow-lg hover:bg-gray-100 transition active:scale-98">
-                      {useCaseScenarios[activeUseCase].screen.btn}
-                    </button>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-        </LazyOnView>
+        <LazyOnView id="casos-uso" minHeight={620}><CasosDeUsoSection isDark={isDark} /></LazyOnView>
 
         
         {/* --- Quem Usa Recomenda / Feedbacks Section --- */}
