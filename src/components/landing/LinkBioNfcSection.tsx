@@ -1,80 +1,75 @@
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Crown, Link2, Nfc, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Crown, Link2, Nfc, Sparkles } from 'lucide-react';
 
 import { PRO_PRICE_LABEL } from '../../lib/freeBio';
-import { NFC_OPTIONAL_TEXT, PRO_MODULES, PRO_NFC_OFFER_TEXT, PRO_NFC_OFFER_TITLE } from '../../lib/proPlan';
+import { PRO_MODULES } from '../../lib/proPlan';
 
 interface Props { isDark: boolean }
 
-/** Destaque do link na bio (Grátis e Pro) e da integração com os produtos NFC. */
+/** Link na bio (Grátis e Pro) + NFC, em carrossel compacto. */
 export default function LinkBioNfcSection({ isDark }: Props) {
-  const card = isDark ? 'border-white/10 bg-white/[0.04]' : 'border-gray-100 bg-[#f5f5f7]';
-  const sub = isDark ? 'text-gray-400' : 'text-gray-600';
+  const rail = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState(0);
+
+  const cards = [
+    { icon: Link2, bg: 'bg-[#0071e3] text-white', title: 'Grátis', badge: 'até 6 apps', text: 'Foto, capa, cores e seus apps: Instagram, WhatsApp, iFood…', to: '/comecar', cta: 'Criar meu link' },
+    { icon: Crown, bg: 'bg-[#4DB5FF] text-zinc-900', title: 'Pro', badge: `${PRO_PRICE_LABEL}/mês`, text: 'Links ilimitados, sem a marca AirNext e com todos os recursos.', to: '/loja#assinaturas', cta: 'Ver o plano Pro' },
+    { icon: Nfc, bg: 'bg-[#1d1d1f] text-white', title: 'Com NFC', badge: '1º mês Pro grátis', text: 'Aproxime o celular do cartão, tag ou pulseira e seu link abre na hora.', to: '/loja', cta: 'Ver produtos' },
+    ...PRO_MODULES.filter(m => m.key !== 'nfc' && m.key !== 'links').slice(0, 5).map(m => ({ icon: Sparkles, bg: 'bg-[#e8f1ff] text-[#0071e3]', title: m.title, badge: 'Pro', text: m.text, to: '/loja#assinaturas', cta: 'Saber mais' })),
+  ];
+
+  const scrollBy = (d: number) => rail.current?.scrollBy({ left: d * (rail.current.clientWidth * 0.8), behavior: 'smooth' });
+  const onScroll = () => {
+    const el = rail.current; if (!el) return;
+    const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth || 1;
+    setActive(Math.min(cards.length - 1, Math.round(el.scrollLeft / (w + 16))));
+  };
+
+  const surface = isDark ? 'border-white/10 bg-white/[0.05]' : 'border-black/5 bg-white shadow-[0_18px_40px_-24px_rgba(0,50,120,0.35)]';
+  const sub = isDark ? 'text-gray-400' : 'text-[#5b6788]';
 
   return (
-    <section
-      id="link-na-bio"
-      className={`acc-blue py-20 md:py-28 overflow-hidden transition-colors duration-500 ${isDark ? 'bg-[#232326] text-white' : 'bg-white text-gray-900'}`}
-    >
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="max-w-3xl">
-          <p className="eyebrow mb-3">Link na bio + NFC</p>
-          <h2 className="h2-apple mb-5">Um link só seu, com todos os seus apps. E um toque para abrir.</h2>
-          <p className={`text-lg leading-relaxed ${sub}`}>
-            Comece grátis com até 6 apps e links de qualquer tipo. No Pro, os links são ilimitados e você ganha cardápio, catálogo
-            inteligente, agendamento inteligente, captação de leads, modo SOS Pet, modo Sênior e personalização completa.
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
-          <div className={`rounded-3xl border p-6 ${card}`}>
-            <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0071e3] text-white"><Link2 size={19} /></span>
-            <p className="text-lg font-semibold">Grátis</p>
-            <p className={`mt-1 text-[14px] leading-relaxed ${sub}`}>Foto, capa, cores e até 6 apps e links. Busque o seu app (Instagram, WhatsApp, iFood…) ou escolha um ícone no Estúdio.</p>
-            <Link to="/comecar" className="mt-5 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[#0071e3] hover:underline">
-              Criar meu link grátis <ArrowRight size={16} />
-            </Link>
+    <section id="link-na-bio" className={`acc-blue overflow-hidden py-14 transition-colors duration-500 md:py-20 ${isDark ? 'bg-[#232326] text-white' : 'bg-[#f5f8ff] text-[#0f1b3d]'}`}>
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="flex items-end justify-between gap-4">
+          <div className="max-w-xl">
+            <p className="eyebrow mb-2">Link na bio + NFC</p>
+            <h2 className="text-[clamp(1.6rem,5.6vw,2.6rem)] font-bold leading-[1.1] tracking-[-0.03em]">Um link só seu. Um toque para abrir.</h2>
           </div>
-          <div className={`rounded-3xl border p-6 ${card}`}>
-            <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#4DB5FF] text-zinc-900"><Crown size={19} /></span>
-            <p className="text-lg font-semibold">Pro <span className="text-[15px] font-medium text-[#0071e3]">{PRO_PRICE_LABEL}/mês</span></p>
-            <p className={`mt-1 text-[14px] leading-relaxed ${sub}`}>Apps e links ilimitados, sem a marca AirNext e com todos os recursos abaixo.</p>
-            <Link to="/loja#assinaturas" className="mt-5 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[#0071e3] hover:underline">
-              Ver o plano Pro <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className={`rounded-3xl border p-6 ${card}`}>
-            <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#1d1d1f] text-white"><Nfc size={19} /></span>
-            <p className="text-lg font-semibold">Integração com NFC</p>
-            <p className={`mt-1 text-[14px] leading-relaxed ${sub}`}>Aproximou o celular do cartão, tag, pulseira ou plaquinha AirNext e o seu link abre na hora.</p>
-            <Link to="/loja" className="mt-5 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[#0071e3] hover:underline">
-              Conhecer os produtos <ArrowRight size={16} />
-            </Link>
+          <div className="hidden gap-2 sm:flex">
+            <button onClick={() => scrollBy(-1)} aria-label="Anterior" className={`flex h-11 w-11 items-center justify-center rounded-full border transition active:scale-90 ${isDark ? 'border-white/15 hover:bg-white/10' : 'border-black/10 bg-white hover:bg-[#eef3ff]'}`}><ChevronLeft size={18} /></button>
+            <button onClick={() => scrollBy(1)} aria-label="Próximo" className={`flex h-11 w-11 items-center justify-center rounded-full border transition active:scale-90 ${isDark ? 'border-white/15 hover:bg-white/10' : 'border-black/10 bg-white hover:bg-[#eef3ff]'}`}><ChevronRight size={18} /></button>
           </div>
         </div>
+      </div>
 
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="O que o Pro inclui">
-          {PRO_MODULES.filter(m => m.key !== 'nfc').map(m => (
-            <li key={m.key} className={`flex gap-3 rounded-2xl border p-4 ${card}`}>
-              <Check size={18} className="mt-0.5 shrink-0 text-[#30d158]" aria-hidden="true" />
-              <div>
-                <p className="text-[14.5px] font-semibold">{m.title}</p>
-                <p className={`mt-0.5 text-[13px] leading-relaxed ${sub}`}>{m.text}</p>
+      <ul
+        ref={rail}
+        onScroll={onScroll}
+        className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-4 [scrollbar-width:none] sm:px-6 lg:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] [&::-webkit-scrollbar]:hidden"
+        aria-label="Planos e recursos do link na bio"
+      >
+        {cards.map(c => {
+          const Icon = c.icon;
+          return (
+            <li key={c.title} className={`flex min-h-[210px] w-[78%] shrink-0 snap-start flex-col rounded-[26px] border p-5 sm:w-[300px] ${surface}`}>
+              <div className="flex items-center justify-between">
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.bg}`}><Icon size={18} /></span>
+                <span className="rounded-full bg-[#0071e3]/10 px-2.5 py-1 text-[11px] font-bold text-[#0071e3]">{c.badge}</span>
               </div>
+              <p className="mt-4 text-[17px] font-bold leading-tight">{c.title}</p>
+              <p className={`mt-1.5 line-clamp-3 flex-1 text-[13.5px] leading-relaxed ${sub}`}>{c.text}</p>
+              <Link to={c.to} className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-[14px] font-semibold text-[#0071e3] hover:underline">
+                {c.cta} <ArrowRight size={15} />
+              </Link>
             </li>
-          ))}
-        </ul>
+          );
+        })}
+      </ul>
 
-        <div className="mt-8 flex flex-col gap-2 rounded-3xl bg-[#4DB5FF]/10 p-6 ring-1 ring-[#4DB5FF]/30 md:flex-row md:items-center md:justify-between md:gap-8">
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[16px] font-semibold"><Sparkles size={18} className="text-[#0071e3]" aria-hidden="true" />{PRO_NFC_OFFER_TITLE}</p>
-            <p className={`mt-1 text-[14px] leading-relaxed ${sub}`}>{PRO_NFC_OFFER_TEXT}</p>
-            <p className={`mt-1.5 text-[13px] leading-relaxed ${sub}`}>{NFC_OPTIONAL_TEXT}</p>
-          </div>
-          <Link to="/loja" className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#0071e3] px-6 text-[15px] font-semibold text-white hover:bg-[#0077ed]">
-            Ver produtos NFC <ArrowRight size={16} />
-          </Link>
-        </div>
+      <div className="mt-2 flex items-center justify-center gap-1.5" aria-hidden="true">
+        {cards.map((c, i) => <span key={c.title} className={`h-1.5 rounded-full transition-all ${i === active ? 'w-6 bg-[#0071e3]' : 'w-1.5 bg-[#0071e3]/25'}`} />)}
       </div>
     </section>
   );

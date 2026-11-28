@@ -14,7 +14,7 @@ interface Props {
 
 function GoogleVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-[420px]">
+    <div className="relative mx-auto w-full max-w-[300px] md:max-w-[360px]">
       <div className="overflow-hidden rounded-[32px] bg-white text-[#1d1d1f] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.65)]">
         <div className="relative h-28 bg-gradient-to-br from-[#2F6BFF] via-[#4F8BFF] to-[#7aa7ff]">
           <div className="absolute inset-0 opacity-30 [background:radial-gradient(circle_at_20%_20%,#fff,transparent_40%)]" />
@@ -62,7 +62,7 @@ function GoogleVisual() {
 
 function MapVisual() {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[440px] overflow-hidden rounded-[32px] border border-white/10 bg-[#1b2b54] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.6)]">
+    <div className="relative mx-auto aspect-square w-full max-w-[300px] md:max-w-[360px] overflow-hidden rounded-[32px] border border-white/10 bg-[#1b2b54] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.6)]">
       <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <pattern id="svc-grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -107,7 +107,7 @@ function PhotoVisual() {
     { l: 'Interior', c: 'from-[#1f2b48] to-[#2F6BFF]', span: 'col-span-2' },
   ];
   return (
-    <div className="relative mx-auto w-full max-w-[440px]">
+    <div className="relative mx-auto w-full max-w-[300px] md:max-w-[360px]">
       <div className="grid grid-cols-3 grid-rows-4 gap-2.5">
         {tiles.map((t, i) => (
           <motion.div
@@ -164,7 +164,7 @@ function MediaVisual() {
     { t: 'Evento', d: 'Sábado às 15h', c: 'from-[#1f2b48] to-[#2F6BFF]', r: 'rotate-6', y: 'translate-y-1' },
   ];
   return (
-    <div className="relative mx-auto flex w-full max-w-[460px] items-center justify-center py-6">
+    <div className="relative mx-auto flex w-full max-w-[300px] md:max-w-[360px] items-center justify-center py-6">
       <div className="grid w-full grid-cols-3 gap-3">
         {posts.map((p, i) => (
           <motion.div
@@ -280,7 +280,7 @@ export default function ServicosSection({ whatsapp }: Props) {
       id="servicos"
       ref={sectionRef}
       data-nofx
-      className="acc-blue on-dark relative overflow-hidden bg-[#1b2233] py-20 text-white md:py-28"
+      className="acc-blue on-dark relative overflow-hidden bg-[#1b2233] py-12 text-white md:py-16"
     >
       <motion.div style={{ y: reduce ? 0 : glowY }} className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-[#2F6BFF]/25 blur-[120px]" />
       <motion.div style={{ y: reduce ? 0 : glowY2 }} className="pointer-events-none absolute -right-40 bottom-0 h-[460px] w-[460px] rounded-full bg-[#4F8BFF]/15 blur-[120px]" />
@@ -291,17 +291,17 @@ export default function ServicosSection({ whatsapp }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto mb-10 max-w-3xl text-center md:mb-14"
+          className="mx-auto mb-6 max-w-2xl text-center md:mb-8"
         >
           <p className="eyebrow mb-3 text-[#4F8BFF]">Serviços AirNext</p>
-          <h2 className="h2-apple">Sua loja bem encontrada, bem vista e bem lembrada.</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-gray-400 md:text-lg">
-            Além dos produtos NFC, cuidamos da presença do seu negócio no Google: perfil, mapa, fotos, vídeos e postagens.
+          <h2 className="text-[clamp(1.6rem,5.6vw,2.6rem)] font-bold leading-[1.1] tracking-[-0.03em]">Sua loja bem encontrada, bem vista e bem lembrada.</h2>
+          <p className="mx-auto mt-3 max-w-xl text-[15px] text-gray-400">
+            Google, mapa, fotos, vídeos e posts do seu negócio, que cuidamos por você.
           </p>
         </motion.div>
 
         {/* Abas com progresso */}
-        <div role="tablist" aria-label="Serviços" className="mb-8 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] md:mb-12 md:justify-center [&::-webkit-scrollbar]:hidden">
+        <div role="tablist" aria-label="Serviços" className="mb-6 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] md:mb-8 md:justify-center [&::-webkit-scrollbar]:hidden">
           {SLIDES.map((s, i) => {
             const active = i === index;
             return (
@@ -350,13 +350,13 @@ export default function ServicosSection({ whatsapp }: Props) {
                 if (info.offset.x < -70) next();
                 else if (info.offset.x > 70) prev();
               }}
-              className="grid touch-pan-y items-center gap-10 lg:grid-cols-2 lg:gap-16"
+              className="grid touch-pan-y items-center gap-6 lg:grid-cols-2 lg:gap-12"
             >
               <div className="order-2 text-center lg:order-1 lg:text-left">
                 <p className="eyebrow mb-3 text-[#4F8BFF]">{slide.eyebrow}</p>
-                <h3 className="text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl">{slide.title}</h3>
-                <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-gray-400 md:text-lg lg:mx-0">{slide.text}</p>
-                <ul className="mx-auto mt-6 max-w-xl space-y-3 text-left lg:mx-0">
+                <h3 className="text-2xl font-bold leading-[1.12] tracking-tight md:text-4xl">{slide.title}</h3>
+                <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-gray-400 lg:mx-0">{slide.text}</p>
+                <ul className="mx-auto mt-4 hidden max-w-xl space-y-2.5 text-left sm:block lg:mx-0">
                   {slide.points.map(p => (
                     <li key={p} className="flex items-start gap-3 text-[15px] text-gray-200">
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2F6BFF] text-white"><Check size={12} /></span>
@@ -371,7 +371,7 @@ export default function ServicosSection({ whatsapp }: Props) {
         </div>
 
         {/* Controles + CTA */}
-        <div className="mt-12 flex flex-col items-center gap-6 md:mt-16">
+        <div className="mt-8 flex flex-col items-center gap-5 md:mt-10">
           <div className="flex items-center gap-4">
             <button onClick={prev} aria-label="Slide anterior" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:bg-white/10 active:scale-95"><ChevronLeft size={20} /></button>
             <div className="flex items-center gap-1.5" aria-hidden="true">

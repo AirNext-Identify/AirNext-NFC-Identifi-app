@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import AppleCarousel from './AppleCarousel';
 import { PET_STEP_IMGS } from '../../lib/productImages';
 import {
-  AlertTriangle, Check, ChevronDown, ChevronRight, Droplets, Heart, MapPin, MessageCircle,
+  AlertTriangle, Check, ChevronDown, ChevronLeft, ChevronRight, Droplets, Heart, MapPin, MessageCircle,
   Nfc, PawPrint, Phone, QrCode, ShieldCheck, Smartphone, Stethoscope, Syringe, X, Zap,
 } from 'lucide-react';
 
@@ -617,46 +617,54 @@ function PetChapters() {
   );
 }
 
-/* ───────────────────────── Seção 3 — Modo SOS em destaque ───────────────────────── */
+/* ───────────────────────── Seção 3 — Modo SOS em destaque (compacto, claro, em slides) ───────────────────────── */
+const SOS_SLIDES = [
+  { icon: AlertTriangle, title: 'Aviso de destaque', text: 'O topo do perfil passa a mostrar "Pet desaparecido", impossível de ignorar.' },
+  { icon: Phone, title: 'Ajuda com um toque', text: 'Quem encontrou liga ou chama você no WhatsApp, sem digitar nada.' },
+  { icon: Check, title: 'Você no controle', text: 'Liga e desliga o modo quando quiser, pelo painel, em segundos.' },
+];
+
 function PetSOS() {
-  const points = [
-    'Aviso de destaque "Pet desaparecido" no topo do perfil',
-    'Botões de ligar e WhatsApp para quem encontrou',
-    'Você liga e desliga o modo quando quiser, pelo painel',
-  ];
+  const [i, setI] = useState(0);
+  const go = (n: number) => setI((n + SOS_SLIDES.length) % SOS_SLIDES.length);
+  const s = SOS_SLIDES[i];
+  const Icon = s.icon;
   return (
-    <section className="acc-neon on-dark relative bg-black text-white py-20 md:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_50%,rgba(220,38,38,0.22),transparent_60%)] pointer-events-none" />
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-6 grid md:grid-cols-2 gap-12 md:gap-16 items-center">
-        <motion.div
-          initial={{ opacity: 0, x: -28 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7 }}
-        >
-          <p className="eyebrow text-red-400 mb-4 inline-flex items-center gap-2"><AlertTriangle size={14} /> Modo SOS</p>
-          <h2 className="h2-apple mb-5">Na emergência,<br />o tempo é tudo.</h2>
-          <p className="text-lg text-gray-400 leading-relaxed mb-8 max-w-lg">
-            Se o seu pet sumiu, você não precisa esperar alguém procurar o seu contato. Ative o Modo SOS e o perfil passa a pedir ajuda por você.
-          </p>
-          <ul className="space-y-3">
-            {points.map((t) => (
-              <li key={t} className="flex gap-3 text-[15px] text-gray-200 leading-snug">
-                <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-red-600 flex items-center justify-center"><Check size={12} /></span>
-                {t}
-              </li>
-            ))}
-          </ul>
+    <section className="acc-neon on-light relative overflow-hidden bg-gradient-to-b from-[#fff4f4] via-white to-white py-12 text-[#1d1d1f] md:py-16">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-0 h-[320px] w-[320px] rounded-full bg-red-300/30 blur-[100px]" />
+      <div className="relative mx-auto grid max-w-5xl items-center gap-8 px-5 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:gap-12">
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6 }} className="text-center md:text-left">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-red-600 ring-1 ring-red-100"><AlertTriangle size={12} /> Modo SOS</p>
+          <h2 className="text-[clamp(1.7rem,6vw,2.7rem)] font-bold leading-[1.08] tracking-[-0.03em]">Na emergência, o tempo é tudo.</h2>
+          <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-[#6e6e73] md:mx-0">Seu pet sumiu? O perfil passa a pedir ajuda por você.</p>
+
+          <div className="mx-auto mt-6 max-w-md md:mx-0">
+            <div className="relative min-h-[132px] overflow-hidden rounded-[24px] bg-white p-5 text-left shadow-[0_24px_50px_-28px_rgba(220,38,38,0.45)] ring-1 ring-red-100">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={i} initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.25 }}
+                  drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.2}
+                  onDragEnd={(_, info) => { if (info.offset.x < -50) go(i + 1); else if (info.offset.x > 50) go(i - 1); }}
+                  className="touch-pan-y">
+                  <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white"><Icon size={18} /></span>
+                  <p className="text-[17px] font-bold leading-tight">{s.title}</p>
+                  <p className="mt-1 text-[14px] leading-relaxed text-[#6e6e73]">{s.text}</p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+            <div className="mt-4 flex items-center justify-center gap-4 md:justify-start">
+              <button onClick={() => go(i - 1)} aria-label="Anterior" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1d1d1f] shadow-sm ring-1 ring-black/5 transition active:scale-90"><ChevronLeft size={18} /></button>
+              <div className="flex gap-1.5" role="tablist" aria-label="Recursos do Modo SOS">
+                {SOS_SLIDES.map((x, n) => (
+                  <button key={x.title} role="tab" aria-selected={n === i} aria-label={x.title} onClick={() => setI(n)} className={`h-2 rounded-full transition-all ${n === i ? 'w-6 bg-red-600' : 'w-2 bg-red-600/25'}`} />
+                ))}
+              </div>
+              <button onClick={() => go(i + 1)} aria-label="Próximo" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1d1d1f] shadow-sm ring-1 ring-black/5 transition active:scale-90"><ChevronRight size={18} /></button>
+            </div>
+          </div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, x: 28 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="flex justify-center"
-        >
-          <PhoneMock variant="sos" />
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, delay: 0.1 }} className="flex h-[360px] items-center justify-center overflow-hidden rounded-[32px] bg-[#2b1e48] md:h-[420px]">
+          <div className="origin-center scale-[0.72] md:scale-[0.82]"><PhoneMock variant="sos" /></div>
         </motion.div>
       </div>
     </section>

@@ -11,7 +11,7 @@ import { setAnalyticsConsent } from '../lib/analytics';
 import { COMBO_KIT_IMG, HUB_GALLERY, STAND_GALLERY, PET_GALLERY, PET_THOR_IMG, NFC_TAG_IMG } from '../lib/productImages';
 import { fmtPrice, priceLabel } from '../lib/price';
 import ProductHero from '../components/landing/ProductHero';
-import HeroScroll3D from '../components/landing/HeroScroll3D';
+import HeroScroll3D, { QuemJaUsaSection } from '../components/landing/HeroScroll3D';
 import TeaTechSlider from '../components/landing/TeaTechSlider';
 import { productImage } from '../lib/productShowcase';
 import { LOGO_ON_DARK, LOGO_ON_LIGHT } from '../components/BrandLogo';
@@ -1078,6 +1078,7 @@ export default function LandingPage() {
       <main>
         {/* --- Hero: palco 3D com scroll (celular se aproxima da tag NFC) --- */}
         <HeroScroll3D isDark={isDark} />
+        <QuemJaUsaSection />
 
         {/* --- Funcionalidades AirNext: galeria horizontal com barra de scroll --- */}
         <FuncionalidadesSection isDark={false} />
@@ -1112,7 +1113,7 @@ export default function LandingPage() {
           <div className="mt-8 md:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 px-5">
             <Link
               to="/o-que-e-nfc"
-              className="group relative inline-flex min-h-[52px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-white/15 bg-black/75 px-7 py-3 text-center text-[15px] md:text-[16px] font-semibold leading-snug text-white shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl transition duration-300 hover:bg-black/90 active:scale-95"
+              className="group relative inline-flex min-h-[54px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#0066ff] to-[#00a2ff] px-8 py-3 text-center text-[15px] md:text-[16px] font-bold leading-snug text-white shadow-[0_16px_40px_-12px_rgba(0,102,255,0.85),inset_0_1px_0_rgba(255,255,255,0.35)] ring-1 ring-white/20 transition duration-300 hover:brightness-110 hover:shadow-[0_20px_48px_-10px_rgba(0,102,255,0.95)] active:scale-95"
             >
               <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent" />
               <span className="relative">Descubra como o NFC conecta o físico ao digital</span>

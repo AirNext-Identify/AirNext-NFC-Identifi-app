@@ -6,7 +6,6 @@ import {
   Wifi,
   Mail,
   Globe,
-  Share2,
   UserPlus,
   Play,
   Copy,
@@ -102,6 +101,7 @@ import { getSegment, getSegmentPreset, getSegmentDisplayName, suggestBlockOrder 
 import { getLayoutClasses, ProfileLayout } from '../lib/layout';
 import { avatarRadius, avatarSizeClass, normAvatarShape, normHeaderStyle } from '../lib/avatarStyle';
 import { profilePreview, profileInvite } from '../config/shareText';
+import ShareSheet from '../components/ShareSheet';
 import ScanLoader from '../components/ScanLoader';
 import { parseServicos } from '../utils/servicos';
 import { prefetchVcardPhoto, foldVcardLine } from '../utils/vcardPhoto';
@@ -554,15 +554,6 @@ export default function PublicProfile() {
   const trackClick = (action: string) => {
     // Fire-and-forget: não bloqueia a navegação do visitante.
     recordVisit(product.id, 'link', action).catch(() => {});
-  };
-
-  const share = async () => {
-    trackClick('share');
-    try {
-      const text = profileInvite({ cat, name });
-      if (navigator.share) await navigator.share({ title: profileSeoTitle, text, url: window.location.href });
-      else { await navigator.clipboard.writeText(`${profileInvite({ cat, name })} ${window.location.href}`); toast.show('Link copiado!', 'success'); }
-    } catch {}
   };
 
   // Campos dedicados do "Salvar Contato", preenchidos no editor (Perfil.tsx).
@@ -2200,14 +2191,17 @@ export default function PublicProfile() {
         );
       })()}
 
-      {/* Floating Share btn */}
-      <div className="fixed top-4 right-4 z-40 flex gap-2">
-        <button
-          onClick={share}
-          className="p-2.5 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-xl border border-white/10 hover:border-white/25 text-white transition-all hover:scale-110 active:scale-95 shadow-lg"
-        >
-          <Share2 className="h-4 w-4" />
-        </button>
+      {/* Botão compartilhar (estilo Instagram) + banner de prévia */}
+      <div className="fixed right-4 top-4 z-40 flex gap-2 pt-[env(safe-area-inset-top)]">
+        <ShareSheet
+          url={typeof window !== 'undefined' ? window.location.href.split('#')[0] : ''}
+          title={profileSeoTitle}
+          subtitle={cargo || undefined}
+          text={profileInvite({ cat, name })}
+          photo={['PERSONAL', 'BUSINESS', 'PET'].includes(cat) ? (d.foto || undefined) : undefined}
+          accent={normHexColor(primaryColor) || '#0071e3'}
+          onAction={trackClick}
+        />
       </div>
 
       {/* Main card wrapper — perfis BUSINESS ganham uma largura maior em

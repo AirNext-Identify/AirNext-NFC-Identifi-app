@@ -1,6 +1,7 @@
 import { ChevronRight, Globe, User } from 'lucide-react';
 
 import BrandLogo from '../BrandLogo';
+import ShareSheet from '../ShareSheet';
 import {
   AIRNEXT_BRAND_URL,
   AIRNEXT_INSTAGRAM_HANDLE,
@@ -25,6 +26,8 @@ interface Props {
   showBrand?: boolean;
   /** Mostra a fileira de redes sociais (Pro). */
   showSocial?: boolean;
+  /** Link público para o botão compartilhar (some na prévia do editor). */
+  shareUrl?: string;
 }
 
 /** Glifo oficial da marca (Simple Icons, 24x24), pintado com `currentColor`. */
@@ -90,7 +93,7 @@ const hostOf = (href: string) => {
  * O rodapé com a marca AirNext é fixo e faz parte deste componente — não depende de
  * nenhum campo salvo no perfil, então o cliente não consegue removê-lo.
  */
-export default function FreeBioView({ data, preview = false, onLinkClick, showBrand = true, showSocial = false }: Props) {
+export default function FreeBioView({ data, preview = false, onLinkClick, showBrand = true, showSocial = false, shareUrl }: Props) {
   const t = resolveFreeBioTheme(data);
   const links = visibleBioLinks(data.linksLivres);
   const layout = resolveLayout(data);
@@ -117,6 +120,21 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
       className={`relative flex w-full flex-col ${preview ? 'min-h-[640px]' : 'min-h-[100dvh]'}`}
       style={{ background: t.background, color: t.text }}
     >
+      {/* Compartilhar (estilo Instagram) */}
+      <div className="absolute right-4 top-4 z-20 pt-[env(safe-area-inset-top)]">
+        <ShareSheet
+          url={shareUrl || (typeof window !== 'undefined' ? window.location.href.split('#')[0] : '')}
+          title={name}
+          subtitle={data.cargo?.trim() || undefined}
+          text={`Oi! Veja meus links e contatos${data.nome?.trim() ? ` (${data.nome.trim()})` : ''}:`}
+          photo={data.foto || undefined}
+          accent={t.accent}
+          disabled={preview}
+          onAction={a => onLinkClick?.(a)}
+          cta={showBrand ? { label: `Junte-se a ${name}`, hint: 'Crie seu link na bio grátis, com NFC e QR Code.', href: AIRNEXT_BRAND_URL } : undefined}
+        />
+      </div>
+
       {/* Capa */}
       <div className="relative h-44 w-full shrink-0 overflow-hidden sm:h-52">
         {data.capa ? (
