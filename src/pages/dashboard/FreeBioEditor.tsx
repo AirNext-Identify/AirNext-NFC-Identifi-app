@@ -449,9 +449,9 @@ function Editor({ product }: { product: any }) {
 
       {/* Barra de salvar */}
       <div className="fixed inset-x-0 bottom-[calc(3.25rem+env(safe-area-inset-bottom,0px))] z-40 border-t border-white/10 bg-zinc-950/90 p-3 backdrop-blur lg:bottom-0 lg:left-60">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-1.5">
           <span className="text-xs text-zinc-500">{dirty ? 'Alterações não salvas' : 'Tudo salvo'}</span>
-          <button onClick={save} disabled={!dirty || saving} className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700 disabled:opacity-40">
+          <button onClick={save} disabled={!dirty || saving} className="inline-flex min-h-[48px] min-w-[200px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-8 font-semibold text-white hover:bg-brand-700 disabled:opacity-40">
             {saving && <Loader2 className="h-4 w-4 animate-spin" />} Salvar
           </button>
         </div>

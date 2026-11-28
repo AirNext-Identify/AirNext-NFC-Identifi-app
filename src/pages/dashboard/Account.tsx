@@ -182,7 +182,7 @@ export default function Account() {
 
         {error && <div role="alert" className="rounded-2xl bg-[#ff453a]/10 border border-[#ff453a]/25 px-4 py-3 text-sm text-[#ff6961]">{error}</div>}
 
-        <div className="flex items-center justify-end gap-3 sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
+        <div className="flex items-center justify-center gap-3 sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
           <button type="submit" disabled={saving || !dirty} className="apple-btn !w-auto px-8 shadow-xl shadow-black/40">
             {saving ? <><Loader2 className="h-4 w-4 animate-spin" />Salvando...</> : 'Salvar alterações'}
           </button>
