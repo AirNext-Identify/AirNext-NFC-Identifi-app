@@ -66,6 +66,7 @@ import AgendamentoProEditor from '../../components/profile/AgendamentoProEditor'
 import { parseAgenda, fmtDuracao } from '../../lib/agendamentoPro';
 import { CatalogItem, parseCatalogo, formatBRL, parseCatalogConfig, pickWhatsapp } from '../../lib/catalogoPro';
 import { LAYOUT_OPTIONS, ProfileLayout } from '../../lib/layout';
+import { AVATAR_SHAPES, HEADER_STYLES, avatarRadius, normAvatarShape, normHeaderStyle } from '../../lib/avatarStyle';
 import { CARD_THEMES, CardTheme, isCardTheme, cardThemeClass, getCardThemeStyle } from '../../lib/cardThemes';
 import { FreeLink, FREE_LINK_CATEGORIES, MAX_FREE_LINKS, newFreeLink } from '../../lib/freeLinks';
 import { IconStudioPanel, SocialRow, IconLookEditor } from '../../components/profile/IconStudioPanel';
@@ -400,17 +401,29 @@ function PhonePreview({
       )}
 
       <div className="relative w-full flex flex-col items-center px-4 pt-8 pb-6 text-center">
-        {form.capa && (
-          <div className="w-full aspect-[3/1] -mx-4 -mt-8 mb-4 overflow-hidden relative">
-            <img src={form.capa} className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-          </div>
-        )}
+        {(() => {
+          const shape = normAvatarShape(form.__avatarShape);
+          const hs0 = normHeaderStyle(form.__headerStyle);
+          const hs = hs0 === 'hero' && !form.foto ? 'cover' : hs0;
+          if (hs === 'hero') return (
+            <div className="w-full aspect-[4/5] -mx-4 -mt-8 mb-3 overflow-hidden relative">
+              <img src={form.foto} className="w-full h-full object-cover object-top" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+            </div>
+          );
+          if (hs === 'cover' && form.capa) return (
+            <div className="w-full aspect-[3/1] -mx-4 -mt-8 mb-4 overflow-hidden relative">
+              <img src={form.capa} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+            </div>
+          );
+          return null;
+        })()}
 
-        <div className="relative mb-2 z-10">
+        <div className={`relative mb-2 z-10 ${normHeaderStyle(form.__headerStyle) === 'hero' && form.foto ? 'hidden' : ''}`}>
           <div
-            className="w-20 h-20 border-[3px] shadow-2xl flex items-center justify-center overflow-hidden"
-            style={{ borderRadius: br, borderColor: isLight ? '#fff' : 'rgba(255,255,255,0.2)', background: `linear-gradient(135deg, ${primaryColor || '#4DB5FF'}, ${secondaryColor || '#4DB5FF'})` }}
+            className={`${normAvatarShape(form.__avatarShape) === 'portrait' ? 'w-20 h-24' : 'w-20 h-20'} ${normHeaderStyle(form.__headerStyle) === 'clean' ? 'scale-110 my-1' : ''} border-[3px] shadow-2xl flex items-center justify-center overflow-hidden`}
+            style={{ borderRadius: avatarRadius(normAvatarShape(form.__avatarShape), br), borderColor: isLight ? '#fff' : 'rgba(255,255,255,0.2)', background: `linear-gradient(135deg, ${primaryColor || '#4DB5FF'}, ${secondaryColor || '#4DB5FF'})` }}
           >
             {form.foto
               ? <img src={form.foto} className="w-full h-full object-cover" />
@@ -1101,7 +1114,9 @@ export default function Perfil() {
   useEffect(() => {
     if (!product || tabAppliedRef.current) return;
     tabAppliedRef.current = true;
-    const wanted = new URLSearchParams(window.location.search).get('tab');
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem(`perfil-step:${product.id}`); } catch { /* storage indisponível */ }
+    const wanted = new URLSearchParams(window.location.search).get('tab') || saved;
     if (!wanted) return;
     const c = product.category || 'PERSONAL';
     const steps = STEPS.filter(st => (st.id !== 'sos' || HAS_SOS.includes(c)) && (st.id !== 'depoimentos' || HAS_TESTIMONIALS.includes(c)) && (st.id !== 'novidades' || c === 'BUSINESS'));
@@ -1182,6 +1197,18 @@ export default function Perfil() {
       setHiddenFields(Array.isArray(data.__hiddenFields) ? data.__hiddenFields : []);
     }
   }, [product?.id]);
+
+  // Navegação do Estúdio: aba ativa sempre visível, conteúdo volta ao topo e a etapa fica salva por produto.
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const stepScrollRef = useRef<HTMLDivElement>(null);
+  const stepIdRef = useRef('');
+  useEffect(() => {
+    tabRefs.current[step]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    stepScrollRef.current?.scrollTo({ top: 0 });
+    if (product?.id && stepIdRef.current) {
+      try { sessionStorage.setItem(`perfil-step:${product.id}`, stepIdRef.current); } catch { /* storage indisponível */ }
+    }
+  }, [step, product?.id]);
 
   if (product && isLinkBio(product)) return <Navigate to="/dashboard/link-bio" replace />;
 
@@ -1476,6 +1503,25 @@ export default function Perfil() {
 
   const isLastStep = step === activeSteps.length - 1;
   const currentStep = activeSteps[step];
+  stepIdRef.current = currentStep?.id || '';
+
+  // Status real de cada etapa (true = preenchida, false = falta, null = sem critério / opcional).
+  const SOCIAL_KEYS = ['whatsapp', 'instagram', 'telefone', 'email', 'site', 'tiktok', 'youtube', 'facebook', 'linkedin', 'twitter', 'spotify'];
+  const stepFilled = (id: string): boolean | null => {
+    switch (id) {
+      case 'foto': return !!form.foto;
+      case 'info': return !!(String(form.nome || '').trim() || String(form.nomeEmpresa || '').trim());
+      case 'social': return SOCIAL_KEYS.some(k => String(form[k] || '').trim());
+      case 'midia': return mediaItems.length > 0;
+      case 'novidades': return atracoes.length + promocoes.length + noticias.length > 0;
+      case 'depoimentos': return depoimentos.length > 0;
+      default: return null;
+    }
+  };
+  const trackedSteps = activeSteps.filter(s => stepFilled(s.id) !== null);
+  const filledSteps = trackedSteps.filter(s => stepFilled(s.id)).length;
+  const completePct = trackedSteps.length ? Math.round((filledSteps / trackedSteps.length) * 100) : 100;
+  const nextStepLabel = activeSteps[step + 1]?.label;
 
   /* ─── STEP RENDERS ─── */
   const renderStep = () => {
@@ -1522,6 +1568,62 @@ export default function Perfil() {
             }
           </button>
           {form.capa && <button onClick={() => setField('capa', '')} className="mt-1.5 text-[11px] text-red-400 hover:text-red-300 transition-colors">Remover capa</button>}
+        </div>
+
+        {/* Layout do topo + formato da foto */}
+        <div>
+          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Layout do topo</p>
+          <div className="grid grid-cols-3 gap-2">
+            {HEADER_STYLES.map(opt => {
+              const on = normHeaderStyle(form.__headerStyle) === opt.id;
+              const needsFoto = opt.id === 'hero' && !form.foto;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setField('__headerStyle', opt.id)}
+                  aria-pressed={on}
+                  className={`flex flex-col items-center gap-2 rounded-2xl border p-2.5 text-center transition-all ${on ? 'border-neon-500/60 bg-neon-500/10' : 'border-white/10 bg-white/[0.03] hover:border-white/20'}`}
+                >
+                  <span className="relative block h-16 w-full overflow-hidden rounded-lg bg-white/[0.06]" aria-hidden>
+                    {opt.id === 'cover' && (<><span className="absolute inset-x-0 top-0 h-6 bg-white/20" /><span className="absolute left-1/2 top-3 h-6 w-6 -translate-x-1/2 rounded-full border-2 border-zinc-900 bg-white/60" /></>)}
+                    {opt.id === 'clean' && (<span className="absolute left-1/2 top-2 h-9 w-9 -translate-x-1/2 rounded-full bg-white/60" />)}
+                    {opt.id === 'hero' && (<><span className="absolute inset-0 bg-white/30" /><span className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/70 to-transparent" /></>)}
+                    <span className="absolute inset-x-3 bottom-1.5 h-1 rounded bg-white/40" />
+                  </span>
+                  <span className="text-[11px] font-bold leading-tight text-white">{opt.label}</span>
+                  {needsFoto && <span className="text-[9px] leading-tight text-amber-400">precisa de foto</span>}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[11px] text-zinc-600">{HEADER_STYLES.find(o => o.id === normHeaderStyle(form.__headerStyle))?.desc}</p>
+        </div>
+
+        <div>
+          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Formato da foto</p>
+          <div className="grid grid-cols-3 gap-2">
+            {AVATAR_SHAPES.map(opt => {
+              const on = normAvatarShape(form.__avatarShape) === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setField('__avatarShape', opt.id)}
+                  aria-pressed={on}
+                  className={`flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition-all ${on ? 'border-neon-500/60 bg-neon-500/10' : 'border-white/10 bg-white/[0.03] hover:border-white/20'}`}
+                >
+                  <span
+                    aria-hidden
+                    className={`block bg-white/60 ${opt.id === 'portrait' ? 'h-14 w-11' : 'h-12 w-12'}`}
+                    style={{ borderRadius: opt.id === 'circle' ? 9999 : opt.id === 'portrait' ? 10 : 14 }}
+                  />
+                  <span className="text-[11px] font-bold leading-tight text-white">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[11px] text-zinc-600">{AVATAR_SHAPES.find(o => o.id === normAvatarShape(form.__avatarShape))?.desc}</p>
         </div>
 
         {/* Verified badge */}
@@ -3083,15 +3185,28 @@ export default function Perfil() {
         </div>
 
         {/* Step wizard nav */}
-        <div className="px-4 py-3 border-b border-white/5 shrink-0">
+        <div className="px-4 pt-3 pb-3 border-b border-white/5 shrink-0">
+          <div className="mb-2.5 flex items-center justify-between gap-3 text-[10px] font-semibold text-zinc-500">
+            <span>Perfil {completePct}% preenchido</span>
+            <span>Etapa {step + 1} de {activeSteps.length}</span>
+          </div>
+          <div className="mb-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completePct} aria-label="Preenchimento do perfil">
+            <div className="h-full rounded-full bg-gradient-to-r from-neon-600 to-emerald-400 transition-all duration-500" style={{ width: `${completePct}%` }} />
+          </div>
           <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
             {activeSteps.map((s, i) => {
               const Icon = s.icon;
               const isActive = step === i;
-              const isDone = step > i;
+              const filled = stepFilled(s.id);
+              const isDone = filled === true;
+              const isMissing = filled === false && !isActive;
               return (
                 <button
                   key={s.id}
+                  ref={el => { tabRefs.current[i] = el; }}
+                  type="button"
+                  aria-current={isActive ? 'step' : undefined}
+                  title={isDone ? `${s.label}: preenchido` : isMissing ? `${s.label}: falta preencher` : s.label}
                   onClick={() => setStep(i)}
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[10px] font-bold whitespace-nowrap transition-all duration-200 shrink-0 ${
                     isActive ? 'bg-gradient-to-r from-neon-600 to-neon-600 text-black shadow-md shadow-neon-600/25 scale-[1.03]' :
@@ -3101,6 +3216,7 @@ export default function Perfil() {
                 >
                   {isDone ? <CheckCircle2 className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
                   {s.label}
+                  {isMissing && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />}
                 </button>
               );
             })}
@@ -3108,7 +3224,7 @@ export default function Perfil() {
         </div>
 
         {/* Step content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 pb-32 hide-scrollbar space-y-4">
+        <div ref={stepScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-5 pb-32 hide-scrollbar space-y-4">
           {renderStep()}
         </div>
 
@@ -3123,12 +3239,19 @@ export default function Perfil() {
           </button>
           <div className="flex gap-1">
             {activeSteps.map((_, i) => (
-              <div
+              <button
                 key={i}
+                type="button"
                 onClick={() => setStep(i)}
-                className="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
-                style={{ width: step === i ? 20 : 6, backgroundColor: step === i ? '#4DB5FF' : 'rgba(255,255,255,0.15)' }}
-              />
+                aria-label={`Ir para ${activeSteps[i].label}`}
+                aria-current={step === i ? 'step' : undefined}
+                className="flex h-5 items-center px-0.5"
+              >
+                <span
+                  className="block h-1.5 rounded-full transition-all duration-300"
+                  style={{ width: step === i ? 20 : 6, backgroundColor: step === i ? '#4DB5FF' : 'rgba(255,255,255,0.15)' }}
+                />
+              </button>
             ))}
           </div>
           {isLastStep
@@ -3136,7 +3259,7 @@ export default function Perfil() {
                 {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Publicar
               </button>
             : <button onClick={() => setStep(s => Math.min(activeSteps.length - 1, s + 1))} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/8 text-xs font-bold text-white transition-all">
-                Próximo <ChevronRight className="h-3.5 w-3.5" />
+                Próximo{nextStepLabel && <span className="hidden font-medium text-zinc-400 sm:inline">· {nextStepLabel}</span>} <ChevronRight className="h-3.5 w-3.5" />
               </button>
           }
         </div>

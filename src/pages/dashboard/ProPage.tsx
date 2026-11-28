@@ -5,26 +5,9 @@ import { Check, Crown, MessageCircle, Minus } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { PRO_PRICE_LABEL, isLinkBio, isProBio, proWhatsappUrl } from '../../lib/freeBio';
+import { FREE_FEATURES, PRO_FEATURES } from '../../lib/proPlan';
 
 interface Sub { status: string; provider: string | null; current_period_end: string | null; cancel_at_period_end: boolean | null }
-
-const FREE_FEATURES: [string, boolean][] = [
-  ['Foto de perfil, capa e cores', true],
-  ['Tema criado a partir da sua logo', true],
-  ['Até 6 links', true],
-  ['Acessos: visitas e cliques dos últimos 30 dias', true],
-  ['Marca AirNext no rodapé', true],
-  ['Desempenho de cada botão, aparelhos e horários', false],
-  ['Redes sociais com ícones', false],
-];
-const PRO_FEATURES: [string, boolean][] = [
-  ['Tudo do grátis', true],
-  ['Sem a marca AirNext', true],
-  ['Até 30 links', true],
-  ['Redes sociais com ícones', true],
-  ['Review completo de acessos: desempenho de cada botão, aparelhos, horários e cidades', true],
-  ['Períodos de até 365 dias ou todo o histórico', true],
-];
 
 /** Assinatura AirNext Pro: comparação, assinar e gerenciar. O plano só muda quando o servidor confirma o pagamento. */
 export default function ProPage() {

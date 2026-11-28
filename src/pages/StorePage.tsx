@@ -5,6 +5,7 @@ import { ArrowRight, CreditCard, MessageCircle, Package, Search, ShieldCheck, Sm
 import { Seo } from '../components/Seo';
 import { PRODUCTS, type Product } from './LandingPage';
 import ProductRail, { railProducts } from '../components/store/ProductRail';
+import ProPlanSection from '../components/store/ProPlanSection';
 import { fmtPrice, priceLabel } from '../lib/price';
 import { PaymentBadges, PixIcon } from '../store/PaymentBadges';
 import { FREE_SHIPPING_FROM, WHATSAPP, useStore } from '../store/StoreContext';
@@ -139,7 +140,7 @@ export default function StorePage() {
             { tone: 'green', icon: <Truck size={21} />, t: 'Frete grátis', s: `Acima de R$ ${FREE_SHIPPING_FROM}` },
             { tone: 'blue', icon: <CreditCard size={21} />, t: 'Até 12x', s: 'No cartão de crédito' },
             { tone: 'teal', icon: <PixIcon size={21} />, t: 'Pix', s: 'Pagamento rápido' },
-            { tone: 'purple', icon: <ShieldCheck size={21} />, t: 'Sem mensalidade', s: 'Pague uma vez só' },
+            { tone: 'purple', icon: <ShieldCheck size={21} />, t: 'Produtos sem mensalidade', s: 'NFC: pague uma vez só' },
           ].map((v, n) => (
             <li key={v.t}>
               <Reveal delay={n * 0.06} className="flex h-full items-center gap-2.5 rounded-[20px] bg-white p-3 ring-1 ring-black/[0.06] shadow-[0_8px_24px_-16px_rgba(0,0,0,0.25)] sm:gap-3 sm:p-3.5">
@@ -236,6 +237,9 @@ export default function StorePage() {
           </div>
         </Reveal>
       </section>
+
+      {/* Assinaturas do link na bio (fecha pelo WhatsApp) */}
+      <ProPlanSection />
     </>
   );
 }

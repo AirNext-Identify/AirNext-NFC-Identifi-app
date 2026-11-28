@@ -100,6 +100,7 @@ import { Seo } from '../components/Seo';
 import { SITE_NAME } from '../config/seo';
 import { getSegment, getSegmentPreset, getSegmentDisplayName, suggestBlockOrder } from '../config/businessSegments';
 import { getLayoutClasses, ProfileLayout } from '../lib/layout';
+import { avatarRadius, avatarSizeClass, normAvatarShape, normHeaderStyle } from '../lib/avatarStyle';
 import { profilePreview, profileInvite } from '../config/shareText';
 import ScanLoader from '../components/ScanLoader';
 import { parseServicos } from '../utils/servicos';
@@ -646,6 +647,14 @@ export default function PublicProfile() {
   };
 
   const hasCover = !!d.capa;
+  // Formato da foto + layout do topo (padrões = comportamento antigo). `hero` sem foto cai para `cover`.
+  const avatarShape = normAvatarShape(d.__avatarShape);
+  const headerStyleRaw = normHeaderStyle(d.__headerStyle);
+  const headerStyle = headerStyleRaw === 'hero' && !d.foto ? 'cover' : headerStyleRaw;
+  const isHero = headerStyle === 'hero';
+  const showCover = headerStyle === 'cover' && hasCover;
+  const topMedia = isHero || showCover;
+  const avatarBr = avatarRadius(avatarShape, customBr);
 
   const depoimentosList = Array.isArray(d.depoimentos) ? d.depoimentos : [];
   const defaultBlockOrder = ['midia', 'petStats', 'businessStats', 'atracoes', 'promocoes', 'social', 'linksLivres', 'contato', 'vitrine', 'maisInfo', 'segmentoInfo', 'sobreEmpresa', 'catalogo', 'catalogoPro', 'agendamento', 'avaliacaoGoogle', 'noticias', 'depoimentos', 'contatoForm', 'wifi', 'horarios', 'pagamento', 'apoioTEA', 'pix'];
@@ -2209,7 +2218,7 @@ export default function PublicProfile() {
           : (cat === 'KIDS' || cat === 'TEA' || cat === 'PET')
             ? layoutClasses.wrapper.replace('max-w-[420px]', 'max-w-[420px] sm:max-w-lg')
             : layoutClasses.wrapper
-      } sm:pt-0 ${hasCover ? 'pt-0' : 'pt-4'} fade-up`}>
+      } sm:pt-0 ${topMedia ? 'pt-0' : 'pt-4'} fade-up`}>
 
         {/* ── PROFILE HEADER ── */}
         <div
@@ -2227,17 +2236,17 @@ export default function PublicProfile() {
               aqui usa EXATAMENTE essa mesma proporção (aspect-[3/1]), então a
               imagem já cortada certinho preenche 100% do espaço, nítida, sem
               sobrar borda desfocada e sem cortar de novo. */}
-          <div className={`relative overflow-hidden w-full bg-zinc-900 ${hasCover ? 'aspect-[3/1]' : 'h-0'}`}>
-            {hasCover && (
+          <div className={`relative overflow-hidden w-full bg-zinc-900 ${isHero ? 'aspect-[4/5] sm:aspect-[16/11] max-h-[78vh]' : showCover ? 'aspect-[3/1]' : 'h-0'}`}>
+            {topMedia && (
               <>
                 <img
-                  src={d.capa}
-                  alt="Capa"
-                  className="absolute inset-0 w-full h-full object-cover object-center"
+                  src={isHero ? d.foto : d.capa}
+                  alt={isHero ? name : 'Capa'}
+                  className={`absolute inset-0 w-full h-full object-cover ${isHero ? 'object-top' : 'object-center'}`}
                   loading="eager"
                   decoding="async"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
+                <div className={`absolute inset-0 bg-gradient-to-t ${isHero ? 'from-black/80 via-black/10' : 'from-black/70 via-black/5'} to-transparent`} />
               </>
             )}
             {/* Status aberto/fechado — bolinha pulsante no canto superior esquerdo do banner */}
@@ -2266,24 +2275,25 @@ export default function PublicProfile() {
             style={{
               backgroundColor: cardAlpha,
               backdropFilter: 'blur(24px)',
-              paddingTop: hasCover ? 0 : '2rem',
+              paddingTop: topMedia ? (isHero ? '1.25rem' : 0) : '2rem',
             }}
           >
-            {/* Avatar */}
-            <div className={`relative inline-block ${hasCover ? '-mt-14 sm:-mt-16 md:-mt-[4.5rem] mb-4' : 'mt-2 mb-4'} ${layout === 'left' ? 'self-start' : layout === 'right' ? 'self-end' : 'self-center'}`}>
+            {/* Avatar (no layout "Foto em destaque" a foto já ocupa o topo) */}
+            {!isHero && (
+            <div className={`relative inline-block ${showCover ? (avatarShape === 'portrait' ? '-mt-16 sm:-mt-20 md:-mt-24 mb-4' : '-mt-14 sm:-mt-16 md:-mt-[4.5rem] mb-4') : 'mt-2 mb-4'} ${layout === 'left' ? 'self-start' : layout === 'right' ? 'self-end' : 'self-center'}`}>
               <div
-                className="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 p-[3px] transition-transform duration-300"
+                className={`${avatarSizeClass(avatarShape, headerStyle)} p-[3px] transition-transform duration-300`}
                 style={{
-                  borderRadius: customBr,
+                  borderRadius: avatarBr,
                   background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`,
                   boxShadow: '0 1px 2px rgba(0,0,0,0.12), 0 12px 32px -8px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.04)',
                 }}
               >
                 <div
                   className="w-full h-full p-[3px] overflow-hidden"
-                  style={{ borderRadius: `calc(${customBr} - 3px)`, backgroundColor: isLightTheme ? '#ffffff' : '#0a0a0c' }}
+                  style={{ borderRadius: `calc(${avatarBr} - 3px)`, backgroundColor: isLightTheme ? '#ffffff' : '#0a0a0c' }}
                 >
-                  <div className="w-full h-full overflow-hidden" style={{ borderRadius: `calc(${customBr} - 6px)`, background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}>
+                  <div className="w-full h-full overflow-hidden" style={{ borderRadius: `calc(${avatarBr} - 6px)`, background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}>
                     {d.foto
                       ? <img src={d.foto} alt={name} className="w-full h-full object-cover" loading="eager" />
                       : <div className="w-full h-full flex items-center justify-center text-4xl sm:text-5xl font-black text-white">
@@ -2302,8 +2312,9 @@ export default function PublicProfile() {
                 </div>
               )}
             </div>
+            )}
 
-            {name && <h1 className={`text-[1.65rem] sm:text-3xl font-black ${th.text} leading-[1.15] tracking-tight`} style={nameStyle}>{name}</h1>}
+            {name && <h1 className={`text-[1.65rem] sm:text-3xl font-black ${th.text} leading-[1.15] tracking-tight`} style={nameStyle}>{name}{isHero && verified && <span className="ml-2 inline-flex h-6 w-6 translate-y-[-2px] items-center justify-center rounded-full bg-neon-500 align-middle" aria-label="Verificado"><svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3.5" className="h-3.5 w-3.5"><polyline points="20 6 9 17 4 12" /></svg></span>}</h1>}
             {(personLine || cargo) && (
               <p className="text-sm sm:text-[15px] font-semibold mt-1.5 tracking-wide">
                 {personLine && <span className={th.muted} style={bioStyle}>{personLine}</span>}

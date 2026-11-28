@@ -89,6 +89,10 @@ export interface ProfileData {
   __opacity?: number;
   __blurAmount?: number;
   __buttonStyle?: string;
+  /** Formato da foto de perfil: 'rounded' (padrão) | 'circle' | 'portrait' (lib/avatarStyle). */
+  __avatarShape?: string;
+  /** Layout do topo: 'cover' (padrão) | 'clean' | 'hero' (lib/avatarStyle). */
+  __headerStyle?: string;
   __buttonColor?: string;
   __appsColor?: string;
   /** Tema automático: com `auto`, fundo/botões/apps derivam de primária+secundária+estilo (lib/profileTheme). */
