@@ -1522,6 +1522,15 @@ export default function Perfil() {
   const filledSteps = trackedSteps.filter(s => stepFilled(s.id)).length;
   const completePct = trackedSteps.length ? Math.round((filledSteps / trackedSteps.length) * 100) : 100;
   const nextStepLabel = activeSteps[step + 1]?.label;
+  const NEXT_STEP_TEXT: Record<string, string> = {
+    foto: 'Adicionar sua foto',
+    info: 'Preencher nome e descrição',
+    social: 'Adicionar contatos e redes',
+    midia: 'Adicionar fotos ou vídeos',
+    novidades: 'Criar um destaque',
+    depoimentos: 'Adicionar uma avaliação',
+  };
+  const checklist = trackedSteps.map(st => ({ id: st.id, text: NEXT_STEP_TEXT[st.id] || st.label, done: !!stepFilled(st.id), index: activeSteps.findIndex(x => x.id === st.id) }));
 
   /* ─── STEP RENDERS ─── */
   const renderStep = () => {
@@ -3112,7 +3121,7 @@ export default function Perfil() {
   };
 
   return (
-    <div className="h-screen flex flex-col lg:flex-row bg-surface overflow-hidden">
+    <div className="h-screen h-dvh flex flex-col lg:flex-row bg-surface overflow-hidden">
       {/* Image Editor */}
       {imageEditorOpen && (
         <ImageUploadEditor
@@ -3141,12 +3150,12 @@ export default function Perfil() {
 
       {/* ── MOBILE HEADER ── */}
       <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-white/5 bg-surface/95 backdrop-blur-xl sticky top-0 z-40 shrink-0">
-        <button onClick={() => navigate('/dashboard')} className="p-2 -ml-1 rounded-full hover:bg-white/5 text-zinc-500 transition-colors">
+        <button onClick={() => navigate('/dashboard')} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center -ml-2 rounded-full hover:bg-white/5 text-zinc-500 transition-colors">
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div className="flex items-center gap-0.5 bg-white/5 p-0.5 rounded-full border border-white/5">
-          <button onClick={() => setMobileMode('edit')} className={`px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'edit' ? 'bg-white/15 text-white' : 'text-zinc-600'}`}>Editar</button>
-          <button onClick={() => setMobileMode('preview')} className={`px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'preview' ? 'bg-white/15 text-white' : 'text-zinc-600'}`}>Preview</button>
+          <button onClick={() => setMobileMode('edit')} className={`min-h-[40px] px-4 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'edit' ? 'bg-white/15 text-white' : 'text-zinc-500'}`}>Editar</button>
+          <button onClick={() => setMobileMode('preview')} className={`min-h-[40px] px-4 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'preview' ? 'bg-white/15 text-white' : 'text-zinc-500'}`}>Preview</button>
         </div>
         <div className="flex items-center gap-1">
           {saveState === 'saved' && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
@@ -3158,7 +3167,7 @@ export default function Perfil() {
       </header>
 
       {/* ── EDITOR PANEL ── */}
-      <aside className={`${mobileMode === 'preview' ? 'hidden' : 'flex'} lg:flex flex-1 lg:flex-none w-full lg:w-[480px] xl:w-[540px] 2xl:w-[600px] flex-col border-r border-white/5 overflow-hidden min-h-0`}>
+      <aside className={`${mobileMode === 'preview' ? 'hidden' : 'flex'} lg:flex flex-1 lg:flex-none w-full sm:max-w-2xl sm:mx-auto lg:mx-0 lg:max-w-none lg:w-[480px] xl:w-[540px] 2xl:w-[600px] flex-col border-r border-white/5 overflow-hidden min-h-0`}>
         {/* Desktop header */}
         <div className="hidden lg:flex items-center justify-between px-5 py-4 border-b border-white/5 shrink-0 bg-gradient-to-b from-white/[0.02] to-transparent">
           <div className="flex items-center gap-3">
@@ -3193,7 +3202,7 @@ export default function Perfil() {
           <div className="mb-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completePct} aria-label="Preenchimento do perfil">
             <div className="h-full rounded-full bg-gradient-to-r from-neon-600 to-emerald-400 transition-all duration-500" style={{ width: `${completePct}%` }} />
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+          <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 hide-scrollbar [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-24px),transparent)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">
             {activeSteps.map((s, i) => {
               const Icon = s.icon;
               const isActive = step === i;
@@ -3208,7 +3217,7 @@ export default function Perfil() {
                   aria-current={isActive ? 'step' : undefined}
                   title={isDone ? `${s.label}: preenchido` : isMissing ? `${s.label}: falta preencher` : s.label}
                   onClick={() => setStep(i)}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[10px] font-bold whitespace-nowrap transition-all duration-200 shrink-0 ${
+                  className={`flex min-h-[40px] items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all duration-200 shrink-0 ${
                     isActive ? 'bg-gradient-to-r from-neon-600 to-neon-600 text-black shadow-md shadow-neon-600/25 scale-[1.03]' :
                     isDone ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/15' :
                     'text-zinc-600 hover:text-zinc-300 hover:bg-white/5'
@@ -3225,19 +3234,44 @@ export default function Perfil() {
 
         {/* Step content */}
         <div ref={stepScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-5 pb-32 hide-scrollbar space-y-4">
+          {checklist.length > 0 && filledSteps < checklist.length && (
+            <details className="group rounded-2xl border border-white/10 bg-white/[0.03]">
+              <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-4 text-xs font-bold text-white">
+                <span>Próximos passos</span>
+                <span className="text-[11px] font-semibold text-zinc-500">{filledSteps} de {checklist.length}</span>
+              </summary>
+              <ul className="space-y-1 px-2 pb-2">
+                {checklist.map(item => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      disabled={item.done}
+                      onClick={() => item.index >= 0 && setStep(item.index)}
+                      className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-xs transition-colors enabled:hover:bg-white/5"
+                    >
+                      <span className={item.done ? 'text-zinc-600 line-through' : 'font-semibold text-white'}>{item.text}</span>
+                      {item.done
+                        ? <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-400"><CheckCircle2 className="h-3 w-3" /> feito</span>
+                        : <span className="rounded-full bg-neon-600/20 px-2.5 py-1 text-[10px] font-bold text-neon-400">Ir</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           {renderStep()}
         </div>
 
         {/* Nav footer */}
-        <div className="shrink-0 px-4 py-3 border-t border-white/5 bg-surface/90 backdrop-blur flex items-center justify-between gap-3">
+        <div className="shrink-0 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-white/5 bg-surface/90 backdrop-blur flex items-center justify-between gap-3">
           <button
             onClick={() => setStep(s => Math.max(0, s - 1))}
             disabled={step === 0}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/8 text-xs font-bold text-zinc-500 hover:text-white hover:border-white/20 hover:bg-white/5 disabled:opacity-25 transition-all"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-white/8 text-xs font-bold text-zinc-400 hover:text-white hover:border-white/20 hover:bg-white/5 disabled:opacity-25 transition-all max-sm:flex-1"
           >
             <ChevronLeft className="h-3.5 w-3.5" /> Anterior
           </button>
-          <div className="flex gap-1">
+          <div className="hidden gap-1 sm:flex">
             {activeSteps.map((_, i) => (
               <button
                 key={i}
@@ -3255,10 +3289,10 @@ export default function Perfil() {
             ))}
           </div>
           {isLastStep
-            ? <button onClick={handleSave} disabled={isSaving} className="flex items-center gap-1.5 px-4 py-3 rounded-xl bg-gradient-to-r from-neon-600 to-neon-600 hover:from-neon-500 hover:to-neon-500 text-sm font-bold text-black disabled:opacity-50 transition-all active:scale-95 shadow-md shadow-neon-600/20 min-h-[48px]">
+            ? <button onClick={handleSave} disabled={isSaving} className="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-gradient-to-r from-neon-600 to-neon-600 hover:from-neon-500 hover:to-neon-500 text-sm font-bold text-black disabled:opacity-50 transition-all active:scale-95 shadow-md shadow-neon-600/20 min-h-[48px] max-sm:flex-1">
                 {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Publicar
               </button>
-            : <button onClick={() => setStep(s => Math.min(activeSteps.length - 1, s + 1))} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/8 text-xs font-bold text-white transition-all">
+            : <button onClick={() => setStep(s => Math.min(activeSteps.length - 1, s + 1))} className="flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/8 text-xs font-bold text-white transition-all max-sm:flex-1">
                 Próximo{nextStepLabel && <span className="hidden font-medium text-zinc-400 sm:inline">· {nextStepLabel}</span>} <ChevronRight className="h-3.5 w-3.5" />
               </button>
           }
@@ -3281,7 +3315,7 @@ export default function Perfil() {
           </div>
 
           {/* Phone frame */}
-          <div className="bg-[#0a0a0a] rounded-[3rem] border-[12px] border-[#1c1c1e] shadow-2xl shadow-black/70 overflow-hidden w-[280px] h-[580px] relative ring-1 ring-white/10">
+          <div className="bg-[#0a0a0a] rounded-[3rem] border-[12px] border-[#1c1c1e] shadow-2xl shadow-black/70 overflow-hidden w-[280px] max-w-[88vw] h-[clamp(440px,calc(100dvh-13rem),580px)] relative ring-1 ring-white/10">
             {/* Glass reflection */}
             <div className="absolute inset-0 z-40 pointer-events-none rounded-[2.2rem] bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
             {/* Notch */}

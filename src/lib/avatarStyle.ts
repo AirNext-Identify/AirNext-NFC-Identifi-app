@@ -13,9 +13,9 @@ export const AVATAR_SHAPES: { id: AvatarShape; label: string; desc: string }[] =
 ];
 
 export const HEADER_STYLES: { id: HeaderStyle; label: string; desc: string }[] = [
-  { id: 'cover', label: 'Capa + foto', desc: 'Capa larga com a foto sobreposta' },
-  { id: 'clean', label: 'Limpo', desc: 'Foto grande no centro, sem capa' },
-  { id: 'hero', label: 'Foto em destaque', desc: 'Foto em tela cheia no topo' },
+  { id: 'clean', label: 'Clássico', desc: 'Foto redonda no centro' },
+  { id: 'hero', label: 'Capa', desc: 'Imagem grande no topo, com o nome por cima' },
+  { id: 'cover', label: 'Banner', desc: 'Faixa no topo, foto abaixo' },
 ];
 
 export const normAvatarShape = (v: unknown): AvatarShape =>

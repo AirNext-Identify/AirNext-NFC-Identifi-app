@@ -2247,6 +2247,14 @@ export default function PublicProfile() {
                   decoding="async"
                 />
                 <div className={`absolute inset-0 bg-gradient-to-t ${isHero ? 'from-black/80 via-black/10' : 'from-black/70 via-black/5'} to-transparent`} />
+                {isHero && name && (
+                  <div className={`absolute inset-x-0 bottom-0 z-[5] px-6 pb-5 ${layout === 'left' ? 'text-left' : layout === 'right' ? 'text-right' : 'text-center'}`}>
+                    <h1 className="text-[1.9rem] sm:text-4xl font-black leading-[1.1] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]" style={{ ...nameStyle, color: '#fff' }}>
+                      {name}
+                      {verified && <span className="ml-2 inline-flex h-6 w-6 translate-y-[-2px] items-center justify-center rounded-full bg-neon-500 align-middle" aria-label="Verificado"><svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3.5" className="h-3.5 w-3.5"><polyline points="20 6 9 17 4 12" /></svg></span>}
+                    </h1>
+                  </div>
+                )}
               </>
             )}
             {/* Status aberto/fechado — bolinha pulsante no canto superior esquerdo do banner */}
@@ -2314,7 +2322,7 @@ export default function PublicProfile() {
             </div>
             )}
 
-            {name && <h1 className={`text-[1.65rem] sm:text-3xl font-black ${th.text} leading-[1.15] tracking-tight`} style={nameStyle}>{name}{isHero && verified && <span className="ml-2 inline-flex h-6 w-6 translate-y-[-2px] items-center justify-center rounded-full bg-neon-500 align-middle" aria-label="Verificado"><svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3.5" className="h-3.5 w-3.5"><polyline points="20 6 9 17 4 12" /></svg></span>}</h1>}
+            {name && !isHero && <h1 className={`text-[1.65rem] sm:text-3xl font-black ${th.text} leading-[1.15] tracking-tight`} style={nameStyle}>{name}</h1>}
             {(personLine || cargo) && (
               <p className="text-sm sm:text-[15px] font-semibold mt-1.5 tracking-wide">
                 {personLine && <span className={th.muted} style={bioStyle}>{personLine}</span>}

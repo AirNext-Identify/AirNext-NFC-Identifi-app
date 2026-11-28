@@ -101,7 +101,8 @@ export default function StorePage() {
           Compre o seu AirNext.
           <span className="block text-[#86868b]">Um toque e pronto.</span>
         </h1>
-        <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#6e6e73]">Placa de avaliação NFC Google, cartões, tags e pulseiras NFC. Sem app, sem bateria, sem mensalidade.</p>
+        <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#6e6e73]">Placa de avaliação NFC Google, cartões, tags e pulseiras NFC. Sem app, sem bateria, sem mensalidade nos produtos.</p>
+        <a href="#assinaturas" className="mt-3 inline-flex min-h-[44px] items-center text-[15px] font-medium text-[var(--accent-text)] hover:underline">Ver planos Grátis e Pro →</a>
 
         {/* Busca */}
         <div className="relative mt-8 max-w-2xl">

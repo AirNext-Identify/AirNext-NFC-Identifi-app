@@ -51,7 +51,7 @@ export default function ProPlanSection() {
         viewport={{ once: true, margin: '0px 0px -60px 0px' }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
-        <p className="text-[13px] font-semibold uppercase tracking-wider text-[var(--accent-text)]">Assinaturas</p>
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-[var(--accent-text)]">Planos</p>
         <h2 id="assinaturas-titulo" className="mt-2 max-w-2xl text-[30px] font-bold leading-[1.08] tracking-[-0.02em] sm:text-[44px]">
           Link na bio Pro.
           <span className="block text-[#86868b]">{PRO_PRICE_LABEL} por mês.</span>
