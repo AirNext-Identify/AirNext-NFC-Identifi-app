@@ -81,7 +81,7 @@ function Create() {
           <label className={label} htmlFor="fb-slug">Seu link</label>
           <div className="flex items-center gap-2">
             <span className="shrink-0 text-sm text-zinc-600">{window.location.host}/u/</span>
-            <input id="fb-slug" className={input} value={slug} onChange={e => setSlug(sanitizeSlug(e.target.value))} placeholder="seu-nome" autoCapitalize="none" autoCorrect="off" />
+            <input id="fb-slug" className={`${input} min-w-0`} value={slug} onChange={e => setSlug(sanitizeSlug(e.target.value))} placeholder="seu-nome" autoCapitalize="none" autoCorrect="off" />
           </div>
           <p className="mt-1.5 text-xs text-zinc-600">Letras minúsculas, números e hífen. Depois de criado, não dá para trocar.</p>
         </div>
@@ -196,34 +196,34 @@ function Editor({ product }: { product: any }) {
   };
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1fr_380px]">
-      <div className="space-y-5 pb-28">
+    <div className="mx-auto grid w-full max-w-6xl gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0 space-y-5 pb-44 lg:pb-28">
         <div>
-          <h1 className="text-2xl font-extrabold text-white">Meu link na bio</h1>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-white">Meu link na bio</h1>
           <p className="mt-1 text-sm text-zinc-500">Personalize e cole o link no seu Instagram, TikTok ou onde quiser.</p>
         </div>
 
         {pro ? (
-          <div className="flex items-center gap-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4">
-            <Crown className="h-5 w-5 shrink-0 text-amber-300" />
-            <p className="flex-1 text-sm text-amber-100">Você é <b>AirNext Pro</b>: sem marca AirNext, até {maxLinks} links e redes sociais.</p>
-            <Link to="/dashboard/pro" className="text-xs font-semibold text-amber-300 hover:underline">Assinatura</Link>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-[#4DB5FF]/30 bg-[#4DB5FF]/10 p-4">
+            <Crown className="h-5 w-5 shrink-0 text-[#7CC8FF]" />
+            <p className="min-w-0 flex-1 basis-48 text-sm text-[#D6EDFF]">Você é <b>AirNext Pro</b>: sem marca AirNext, até {maxLinks} links e redes sociais.</p>
+            <Link to="/dashboard/pro" className="text-xs font-semibold text-[#7CC8FF] hover:underline">Assinatura</Link>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-400/15 via-amber-400/5 to-transparent p-5">
+          <div className="overflow-hidden rounded-2xl border border-[#4DB5FF]/30 bg-gradient-to-br from-[#4DB5FF]/15 via-[#4DB5FF]/5 to-transparent p-5">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-zinc-900"><Crown className="h-5 w-5" /></span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4DB5FF] text-zinc-900"><Crown className="h-5 w-5" /></span>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-white">Libere tudo com o AirNext Pro <span className="ml-1 text-sm font-semibold text-amber-300">{PRO_PRICE_LABEL}/mês</span></p>
+                <p className="font-bold text-white">Libere tudo com o AirNext Pro <span className="ml-1 text-sm font-semibold text-[#7CC8FF]">{PRO_PRICE_LABEL}/mês</span></p>
                 <p className="mt-0.5 text-sm text-zinc-400">Você está no plano grátis. Com o Pro você ganha:</p>
               </div>
             </div>
             <ul className="mt-4 grid gap-2 text-sm text-zinc-200 sm:grid-cols-2">
               {['Review de quantos acessos você teve', 'Desempenho de cada botão (onde mais clicam)', 'Sem a marca AirNext no rodapé', 'Até 30 links (hoje: 6)', 'Redes sociais com ícones', 'Aparelhos, horários e cidades dos visitantes'].map(t => (
-                <li key={t} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />{t}</li>
+                <li key={t} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#7CC8FF]" />{t}</li>
               ))}
             </ul>
-            <Link to="/dashboard/pro" className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-amber-400 font-bold text-zinc-900 transition hover:bg-amber-300">
+            <Link to="/dashboard/pro" className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#4DB5FF] font-bold text-zinc-900 transition hover:bg-[#7CC8FF]">
               <Crown className="h-4 w-4" /> Assinar o Pro
             </Link>
           </div>
@@ -248,7 +248,7 @@ function Editor({ product }: { product: any }) {
         {/* Identidade */}
         <div className={card}>
           <h2 className="font-bold text-white">Foto, capa e nome</h2>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             {([['foto', 'Foto de perfil', fotoRef], ['capa', 'Foto de capa', capaRef]] as const).map(([k, title, ref]) => (
               <div key={k}>
                 <input ref={ref} type="file" accept="image/*" hidden onChange={e => { void pickImage(e.target.files?.[0], k); e.target.value = ''; }} />
@@ -302,7 +302,7 @@ function Editor({ product }: { product: any }) {
             <div className="grid grid-cols-3 gap-2">
               {THEME_MODES.map(m => (
                 <button key={m.id} onClick={() => setMode(m.id)}
-                  className={`rounded-xl border py-2.5 text-sm font-semibold ${mode === m.id && data.__palette?.auto ? 'border-white bg-white text-zinc-900' : 'border-white/10 text-zinc-400 hover:bg-white/5'}`}>
+                  className={`rounded-xl border px-1 py-2.5 text-xs sm:text-sm font-semibold ${mode === m.id && data.__palette?.auto ? 'border-white bg-white text-zinc-900' : 'border-white/10 text-zinc-400 hover:bg-white/5'}`}>
                   {m.label}
                 </button>
               ))}
@@ -325,7 +325,7 @@ function Editor({ product }: { product: any }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <div>
               <label className={label} htmlFor="fb-bg">Cor de fundo</label>
               <input id="fb-bg" type="color" className="h-12 w-full cursor-pointer rounded-xl border border-white/10 bg-transparent"
@@ -348,7 +348,7 @@ function Editor({ product }: { product: any }) {
             <div className="grid grid-cols-3 gap-2">
               {([['pill', 'Arredondado'], ['round', 'Suave'], ['square', 'Reto']] as [FreeBioButtonStyle, string][]).map(([id, name]) => (
                 <button key={id} onClick={() => set({ __buttonStyle: id })}
-                  className={`rounded-xl border py-2.5 text-sm font-semibold ${(data.__buttonStyle || 'pill') === id ? 'border-white bg-white text-zinc-900' : 'border-white/10 text-zinc-400 hover:bg-white/5'}`}>
+                  className={`rounded-xl border px-1 py-2.5 text-xs sm:text-sm font-semibold ${(data.__buttonStyle || 'pill') === id ? 'border-white bg-white text-zinc-900' : 'border-white/10 text-zinc-400 hover:bg-white/5'}`}>
                   {name}
                 </button>
               ))}
@@ -369,7 +369,7 @@ function Editor({ product }: { product: any }) {
                 <input className={input} maxLength={40} placeholder="Título do botão" aria-label="Título" value={l.titulo} onChange={e => updateLink(l.id, { titulo: e.target.value })} />
               </div>
               <input className={input} placeholder="https://..." aria-label="Endereço do link" inputMode="url" autoCapitalize="none" value={l.url} onChange={e => updateLink(l.id, { url: e.target.value })} />
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="flex items-center gap-2 text-xs text-zinc-400">
                   <input type="checkbox" checked={l.destaque !== false} onChange={e => updateLink(l.id, { destaque: e.target.checked })} /> Botão preenchido
                 </label>
@@ -395,7 +395,7 @@ function Editor({ product }: { product: any }) {
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-white">Redes sociais</h2>
             {!pro && (
-              <Link to="/dashboard/pro" className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-[11px] font-bold text-amber-300">
+              <Link to="/dashboard/pro" className="inline-flex items-center gap-1 rounded-full bg-[#4DB5FF]/15 px-2.5 py-1 text-[11px] font-bold text-[#7CC8FF]">
                 <Lock className="h-3 w-3" /> Pro
               </Link>
             )}
@@ -417,8 +417,20 @@ function Editor({ product }: { product: any }) {
         </p>}
       </div>
 
+      {/* Prévia no celular/tablet: recolhida, abre sob demanda */}
+      <details className="glass group rounded-2xl p-4 xl:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-white">
+          Ver prévia ao vivo
+          <span className="text-xs font-medium text-zinc-500 group-open:hidden">abrir</span>
+          <span className="hidden text-xs font-medium text-zinc-500 group-open:inline">fechar</span>
+        </summary>
+        <div className="mx-auto mt-4 w-full max-w-[360px] overflow-hidden rounded-[32px] border-[6px] border-zinc-800 shadow-2xl">
+          <div className="max-h-[640px] overflow-y-auto"><FreeBioView data={data} preview showBrand={!pro} showSocial={pro} /></div>
+        </div>
+      </details>
+
       {/* Prévia */}
-      <aside className="hidden lg:block">
+      <aside className="hidden xl:block">
         <div className="sticky top-6">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Prévia ao vivo</p>
           <div className="overflow-hidden rounded-[32px] border-[6px] border-zinc-800 shadow-2xl">
@@ -428,7 +440,7 @@ function Editor({ product }: { product: any }) {
       </aside>
 
       {/* Barra de salvar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-zinc-950/90 p-3 backdrop-blur lg:left-auto lg:right-0 lg:w-[calc(100%-16rem)]" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+      <div className="fixed inset-x-0 bottom-[calc(3.25rem+env(safe-area-inset-bottom,0px))] z-40 border-t border-white/10 bg-zinc-950/90 p-3 backdrop-blur lg:bottom-0 lg:left-60">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <span className="text-xs text-zinc-500">{dirty ? 'Alterações não salvas' : 'Tudo salvo'}</span>
           <button onClick={save} disabled={!dirty || saving} className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700 disabled:opacity-40">

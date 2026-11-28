@@ -3121,7 +3121,7 @@ export default function Perfil() {
   };
 
   return (
-    <div className="h-screen h-dvh flex flex-col lg:flex-row bg-surface overflow-hidden">
+    <div className="h-screen h-dvh lg:h-[calc(100dvh-3.5rem)] flex flex-col lg:flex-row bg-surface overflow-hidden">
       {/* Image Editor */}
       {imageEditorOpen && (
         <ImageUploadEditor
@@ -3167,7 +3167,7 @@ export default function Perfil() {
       </header>
 
       {/* ── EDITOR PANEL ── */}
-      <aside className={`${mobileMode === 'preview' ? 'hidden' : 'flex'} lg:flex flex-1 lg:flex-none w-full sm:max-w-2xl sm:mx-auto lg:mx-0 lg:max-w-none lg:w-[480px] xl:w-[540px] 2xl:w-[600px] flex-col border-r border-white/5 overflow-hidden min-h-0`}>
+      <aside className={`${mobileMode === 'preview' ? 'hidden' : 'flex'} lg:flex flex-1 lg:flex-none w-full sm:max-w-2xl sm:mx-auto lg:mx-0 lg:max-w-none lg:w-[440px] xl:w-[500px] 2xl:w-[580px] flex-col border-r border-white/5 overflow-hidden min-h-0`}>
         {/* Desktop header */}
         <div className="hidden lg:flex items-center justify-between px-5 py-4 border-b border-white/5 shrink-0 bg-gradient-to-b from-white/[0.02] to-transparent">
           <div className="flex items-center gap-3">
@@ -3300,7 +3300,7 @@ export default function Perfil() {
       </aside>
 
       {/* ── PREVIEW PANEL ── */}
-      <div className={`${mobileMode === 'edit' ? 'hidden' : 'flex'} lg:flex flex-1 items-center justify-center bg-zinc-950 p-4 sm:p-8 overflow-y-auto min-h-0 relative`}>
+      <div className={`${mobileMode === 'edit' ? 'hidden' : 'flex'} lg:flex flex-1 items-center justify-center bg-zinc-950 p-4 sm:p-6 xl:p-8 overflow-y-auto min-h-0 relative min-w-0`}>
         {/* Ambient glow */}
         <div className="absolute inset-0 opacity-30 pointer-events-none">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-neon-600/20 blur-3xl" />

@@ -96,26 +96,26 @@ export default function Statistics() {
   };
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="w-full min-w-0 space-y-6 pb-10">
       <div>
         <h1 className="text-xl font-black text-white">Estatísticas</h1>
         <p className="text-zinc-500 text-sm mt-0.5">Acompanhe os acessos aos seus perfis</p>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           { label: 'Total Acessos', value: totalViews, icon: Eye, color: 'from-neon-400 to-neon-500', fg: 'text-black', sub: 'todos os perfis', trend: [last30, prev30, 'últ. 30 dias'] },
           { label: 'Hoje', value: today, icon: Calendar, color: 'from-zinc-100 to-zinc-300', fg: 'text-black', sub: 'visualizações hoje', trend: [today, yesterday, 'vs. ontem'] },
           { label: 'Última Semana', value: week, icon: TrendingUp, color: 'from-orange-400 to-orange-500', sub: '7 dias', trend: [week, prevWeek, 'vs. 7 dias antes'] },
           { label: 'Este Mês', value: month, icon: BarChart3, color: 'from-red-400 to-red-500', sub: new Date().toLocaleString('pt-BR', { month: 'long' }), trend: [month, prevMonth, 'vs. mês anterior'] },
         ].map(card => (
-          <div key={card.label} className="glass rounded-2xl p-4 flex items-center gap-3">
+          <div key={card.label} className="glass rounded-2xl p-3 sm:p-4 flex items-center gap-3 min-w-0">
             <div className={`h-10 w-10 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center shrink-0`}>
               <card.icon className={`h-5 w-5 ${(card as any).fg || 'text-white'}`} />
             </div>
-            <div>
-              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">{card.label}</p>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider truncate">{card.label}</p>
               <p className="text-2xl font-black text-white leading-tight">{card.value}</p>
               <p className="text-[9px] text-zinc-600">{card.sub}</p>
               {(card as any).trend && <TrendBadge cur={(card as any).trend[0]} prev={(card as any).trend[1]} label={(card as any).trend[2]} className="mt-0.5 !text-[10px]" />}
@@ -125,10 +125,10 @@ export default function Statistics() {
       </div>
 
       {/* Daily chart - last 7 days */}
-      <div className="glass rounded-2xl p-4">
+      <div className="glass rounded-2xl p-4 sm:p-6">
         <p className="text-xs font-bold text-white mb-4">Acessos — Últimos 7 dias <span className="ml-2 font-normal text-[10px] text-zinc-500"><span style={{ color: '#3B9EFF' }}>■</span> subiu · <span style={{ color: '#FF453A' }}>■</span> caiu vs. dia anterior</span></p>
         {visits.length === 0 ? (
-          <div className="h-28 flex items-end justify-around gap-1.5 mb-2">
+          <div className="h-28 sm:h-40 lg:h-48 flex items-end justify-around gap-1.5 sm:gap-3 mb-2">
             {last7Days.map(d => (
               <div key={d.label} className="flex-1 flex flex-col items-center gap-1">
                 <div className="w-full bg-white/5 rounded-t-lg" style={{ height: '80px' }} />
@@ -137,7 +137,7 @@ export default function Statistics() {
             ))}
           </div>
         ) : (
-          <div className="h-28 flex items-end justify-around gap-1.5 mb-2">
+          <div className="h-28 sm:h-40 lg:h-48 flex items-end justify-around gap-1.5 sm:gap-3 mb-2">
             {last7Days.map((d, di) => {
               const prevCount = di === 0 ? d.count : last7Days[di - 1].count;
               const barColor = trendColor(d.count, prevCount);
@@ -159,7 +159,7 @@ export default function Statistics() {
       </div>
 
       {/* Device & Type breakdown */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
         <div className="glass rounded-2xl p-4 space-y-3">
           <p className="text-xs font-bold text-white">Dispositivos</p>
           <div className="flex items-end gap-3">
@@ -201,35 +201,37 @@ export default function Statistics() {
         </div>
       </div>
 
-      {/* Clicks by action */}
-      {clicksByAction.length > 0 && (
-        <div className="glass rounded-2xl p-4">
-          <p className="text-xs font-bold text-white mb-4">Cliques por Canal</p>
-          <div className="space-y-3">
-            {clicksByAction.map(r => (
-              <StatRow key={r.key} label={r.label} value={r.value} max={maxAction} color="bg-neon-500" />
-            ))}
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        {/* Clicks by action */}
+        {clicksByAction.length > 0 && (
+          <div className="glass rounded-2xl p-4">
+            <p className="text-xs font-bold text-white mb-4">Cliques por Canal</p>
+            <div className="space-y-3">
+              {clicksByAction.map(r => (
+                <StatRow key={r.key} label={r.label} value={r.value} max={maxAction} color="bg-neon-500" />
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Per profile stats */}
-      {productStats.length > 0 && (
-        <div className="glass rounded-2xl p-4">
-          <p className="text-xs font-bold text-white mb-4">Acessos por Perfil</p>
-          <div className="space-y-3">
-            {productStats.sort((a, b) => b.views - a.views).map(p => (
-              <StatRow
-                key={p.id}
-                label={p.name}
-                value={p.views}
-                max={maxProd}
-                color={catColors[p.category] || 'bg-neon-500'}
-              />
-            ))}
+        {/* Per profile stats */}
+        {productStats.length > 0 && (
+          <div className="glass rounded-2xl p-4">
+            <p className="text-xs font-bold text-white mb-4">Acessos por Perfil</p>
+            <div className="space-y-3">
+              {productStats.sort((a, b) => b.views - a.views).map(p => (
+                <StatRow
+                  key={p.id}
+                  label={p.name}
+                  value={p.views}
+                  max={maxProd}
+                  color={catColors[p.category] || 'bg-neon-500'}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {visits.length === 0 && (
         <div className="glass rounded-2xl p-8 text-center border border-dashed border-white/10">

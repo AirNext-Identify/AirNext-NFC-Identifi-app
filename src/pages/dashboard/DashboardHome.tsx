@@ -345,16 +345,16 @@ export default function DashboardHome() {
   const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto lg:max-w-none">
+    <div className="w-full min-w-0 space-y-6">
       {/* Hero greeting */}
       <div className="flex items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <p className="text-zinc-500 text-sm">{greeting} 👋</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-white mt-0.5">{firstName}</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white mt-0.5 truncate">{firstName}</h1>
         </div>
         <Link
           to="/ativar"
-          className="flex items-center gap-2 px-5 py-3 rounded-full bg-[#4DB5FF] hover:bg-[#4DB5FF] text-black text-sm font-semibold transition-all active:scale-95 shrink-0 min-h-[48px]"
+          className="flex items-center gap-2 px-4 sm:px-5 py-3 rounded-full bg-[#4DB5FF] hover:bg-[#7CC8FF] text-black text-sm font-semibold transition-all active:scale-95 shrink-0 min-h-[48px]"
         >
           <Zap className="h-4 w-4" /> Ativar Produto
         </Link>
@@ -387,7 +387,7 @@ export default function DashboardHome() {
       )}
 
       {/* Stats Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
         <StatsCard icon={Package} label="Produtos Ativos" value={activeProducts.length} gradient="from-[#7CC8FF] to-[#4DB5FF]" />
         <StatsCard icon={Users} label="Acessos" value={totalViews.toLocaleString('pt-BR')} sub="total" gradient="from-zinc-100 to-zinc-300" trend={[views7, viewsPrev7, '7 dias']} />
         <StatsCard icon={TrendingUp} label="Interações" value={totalClicks.toLocaleString('pt-BR')} sub="NFC + QR" gradient="from-orange-300 to-orange-400" trend={[clicks7, clicksPrev7, '7 dias']} />
@@ -414,7 +414,7 @@ export default function DashboardHome() {
           permite clicar para visitar a página real. */}
       {(products || []).length > 0 && (
         <div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-white">Perfis ao Vivo</h2>
               <span className="relative flex h-2 w-2">
@@ -422,7 +422,7 @@ export default function DashboardHome() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
             </div>
-            <span className="text-[11px] text-zinc-600 font-medium">arraste para o lado →</span>
+            <span className="text-[11px] text-zinc-600 font-medium lg:hidden">arraste para o lado →</span>
           </div>
           <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-2 -mx-1 px-1">
             {(products || []).filter(p => p.status === 'ATIVO').map(p => (
@@ -479,7 +479,7 @@ export default function DashboardHome() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {(products || []).map(p => (
               <ProductCard key={p.id} p={p} onClick={() => setSelected(p)} />
             ))}
@@ -491,12 +491,12 @@ export default function DashboardHome() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <a href="/" className="rounded-[22px] bg-[#1c1c1e]/70 border border-white/8 hover:border-white/20 p-4 flex items-center gap-3.5 transition-all group">
           <span className="h-10 w-10 rounded-2xl bg-white/10 flex items-center justify-center shrink-0"><Globe className="h-5 w-5 text-zinc-200" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold text-white">Visitar o site</span><span className="block text-[11px] text-[#a1a1a6]">Conheça novos produtos AirNext</span></span>
+          <span className="flex-1 min-w-0"><span className="block text-sm font-semibold text-white">Visitar o site</span><span className="block text-[11px] text-[#a1a1a6]">Conheça novos produtos AirNext</span></span>
           <ArrowRight className="h-4 w-4 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
         </a>
         <Link to="/ativar" className="rounded-[22px] bg-[#1c1c1e]/70 border border-white/8 hover:border-white/20 p-4 flex items-center gap-3.5 transition-all group">
           <span className="h-10 w-10 rounded-2xl bg-orange-400/15 flex items-center justify-center shrink-0"><QrCode className="h-5 w-5 text-orange-300" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold text-white">Escanear QR Code</span><span className="block text-[11px] text-[#a1a1a6]">Ative um produto com a câmera</span></span>
+          <span className="flex-1 min-w-0"><span className="block text-sm font-semibold text-white">Escanear QR Code</span><span className="block text-[11px] text-[#a1a1a6]">Ative um produto com a câmera</span></span>
           <ArrowRight className="h-4 w-4 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
         </Link>
       </div>

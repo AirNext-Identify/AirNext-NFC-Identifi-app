@@ -36,7 +36,7 @@ export default function MyProducts() {
             <p className="text-sm font-bold text-white">Crie seu link na bio grátis</p>
             <p className="text-xs text-zinc-400">Foto, capa, cores e seus links em uma página só.</p>
           </div>
-          <span className="text-sm font-semibold text-brand-400">Criar</span>
+          <span className="shrink-0 text-sm font-semibold text-brand-400">Criar</span>
         </Link>
       )}
 
@@ -47,7 +47,7 @@ export default function MyProducts() {
           <p className="text-zinc-500 text-sm">Ative um produto para criar seu perfil.</p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           {products.map(p => {
             const Icon = PI[p.productType ?? ''] || Wifi;
             const url = p.slug ? `${window.location.origin}/u/${p.slug}` : null;
@@ -70,7 +70,7 @@ export default function MyProducts() {
                     <p className="font-semibold text-white text-sm truncate">{getName(p)}</p>
                     <p className="text-white/50 text-xs">{isProBio(p) ? 'Link na bio Pro' : isLinkBio(p) ? 'Link na bio grátis' : PT[p.productType ?? ''] ?? '—'}</p>
                   </div>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${SS[p.status ?? ''] || 'text-zinc-400'}`}>
+                  <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${SS[p.status ?? ''] || 'text-zinc-400'}`}>
                     {p.status === 'ATIVO' ? 'Ativo' : p.status ?? '—'}
                   </span>
                 </div>
@@ -88,8 +88,8 @@ export default function MyProducts() {
                       Categoria: <span className="text-brand-400">{CN[p.category] ?? p.category}</span>
                     </p>
                   )}
-                  <div className="flex items-center gap-2 text-[11px] text-zinc-600">
-                    <Calendar className="h-3 w-3" />
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-zinc-600">
+                    <Calendar className="h-3 w-3 shrink-0" />
                     {p.createdAt && <span>Comprado: {p.createdAt}</span>}
                     {p.activatedAt && <span>· Ativado: {p.activatedAt}</span>}
                     {p.expiresAt && <span>· Expira: {p.expiresAt}</span>}

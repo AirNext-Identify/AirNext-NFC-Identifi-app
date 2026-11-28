@@ -13,7 +13,7 @@ function PlanCard({ name, price, note, features, pro, children }: {
     <div className={`flex flex-col rounded-[28px] p-6 sm:p-8 ${pro ? 'bg-black text-white ring-1 ring-white/10' : 'bg-white ring-1 ring-black/[0.06]'}`}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="flex items-center gap-2 text-[21px] font-semibold tracking-tight">
-          {pro && <Crown className="h-5 w-5 text-[#FF8A1F]" aria-hidden="true" />}{name}
+          {pro && <Crown className="h-5 w-5 text-[#4DB5FF]" aria-hidden="true" />}{name}
         </h3>
         <p className="text-right">
           <span className="block text-[26px] font-bold leading-none tracking-tight">{price}</span>
@@ -71,7 +71,7 @@ export default function ProPlanSection() {
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#FF8A1F] text-[16px] font-semibold text-black transition hover:brightness-110 active:scale-[0.98]"
+              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#4DB5FF] text-[16px] font-semibold text-black transition hover:brightness-110 active:scale-[0.98]"
             >
               <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" /> Assinar pelo WhatsApp
             </a>
