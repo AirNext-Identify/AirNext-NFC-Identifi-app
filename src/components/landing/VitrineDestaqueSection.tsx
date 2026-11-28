@@ -36,7 +36,7 @@ const SLIDES = [
 export default function VitrineDestaqueSection({ whatsapp }: Props) {
   const msg = encodeURIComponent('Olá! Vi os stands e a vitrine da AirNext NFC e quero saber mais.');
   return (
-    <section id="vitrine" className="acc-neon on-dark relative overflow-hidden bg-[#050505] py-16 text-white md:py-24">
+    <section id="vitrine" className="acc-neon on-dark relative overflow-hidden bg-[#1d1d1f] py-16 text-white md:py-24">
       <div className="pointer-events-none absolute -left-32 top-0 h-[420px] w-[420px] rounded-full bg-[#4DB5FF]/10 blur-[130px]" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <Swiper
@@ -51,7 +51,7 @@ export default function VitrineDestaqueSection({ whatsapp }: Props) {
         >
           {SLIDES.map((s, idx) => (
             <SwiperSlide key={s.id}>
-              <article className="grid overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#101010] to-[#070707] md:rounded-[44px] lg:grid-cols-12">
+              <article className="grid overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#101010] to-[#252528] md:rounded-[44px] lg:grid-cols-12">
                 <div className="relative order-1 aspect-[4/3] lg:order-2 lg:col-span-7 lg:aspect-auto lg:min-h-[520px]">
                   <img
                     src={s.img}
@@ -64,7 +64,7 @@ export default function VitrineDestaqueSection({ whatsapp }: Props) {
                     decoding="async"
                     className="absolute inset-0 h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0a0a0a] lg:via-[#0a0a0a]/10 lg:to-transparent" aria-hidden="true" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#232326] via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#232326] lg:via-[#232326]/10 lg:to-transparent" aria-hidden="true" />
                 </div>
                 <div className="relative order-2 flex flex-col justify-center p-6 sm:p-9 lg:order-1 lg:col-span-5 lg:p-12">
                   <p className="eyebrow mb-3 text-[var(--accent-text)]">{s.eyebrow}</p>

@@ -34,7 +34,7 @@ export default function InsightsSection() {
   const reduce = useReducedMotion();
 
   return (
-    <section id="estatisticas" className="relative overflow-hidden bg-[#050b14] py-20 text-white md:py-28">
+    <section id="estatisticas" className="relative overflow-hidden bg-[#172438] py-20 text-white md:py-28">
       <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 h-[480px] w-[480px] rounded-full bg-[#0B5FA5]/30 blur-[120px]" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full bg-[#4DB5FF]/20 blur-[120px]" />
 
@@ -97,7 +97,7 @@ export default function InsightsSection() {
           role="img"
           aria-label="Painel de estatísticas com visitas, visitantes únicos, cliques e desempenho por botão (exemplo ilustrativo)"
         >
-          <div className="rounded-[32px] border border-white/10 bg-[#0a1522]/90 p-4 shadow-[0_50px_120px_-40px_rgba(11,95,165,0.7)] backdrop-blur md:p-6">
+          <div className="rounded-[32px] border border-white/10 bg-[#1b2b42]/90 p-4 shadow-[0_50px_120px_-40px_rgba(11,95,165,0.7)] backdrop-blur md:p-6">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex gap-1.5" aria-hidden="true">
                 <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
@@ -179,7 +179,7 @@ export default function InsightsSection() {
           <motion.div
             animate={reduce ? undefined : { y: [0, -8, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute -left-3 top-1/3 hidden items-center gap-2 rounded-2xl border border-white/15 bg-[#0d1b2c]/95 px-4 py-3 text-sm shadow-2xl backdrop-blur md:flex"
+            className="absolute -left-3 top-1/3 hidden items-center gap-2 rounded-2xl border border-white/15 bg-[#1f3149]/95 px-4 py-3 text-sm shadow-2xl backdrop-blur md:flex"
           >
             <Smartphone size={16} className="text-[#4DB5FF]" aria-hidden="true" />
             <span><b>78%</b> pelo celular</span>

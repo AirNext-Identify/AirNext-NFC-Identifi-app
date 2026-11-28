@@ -180,7 +180,7 @@ function StandChapters() {
   const [active, setActive] = useState(0);
 
   return (
-    <section className="acc-coral on-dark relative bg-[#050505] text-white py-14 md:py-28">
+    <section className="acc-coral on-dark relative bg-[#1d1d1f] text-white py-14 md:py-28">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-8 lg:gap-20">
         {/* Foto fixa (somente desktop) */}
         <div className="hidden lg:block lg:order-2">

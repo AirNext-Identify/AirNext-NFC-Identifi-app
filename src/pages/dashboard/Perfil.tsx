@@ -47,7 +47,7 @@ import {
   Signal,
   Megaphone,
   Newspaper
-, PawPrint, Plus, CalendarCheck } from 'lucide-react';
+, PawPrint, Plus, CalendarCheck, Pencil } from 'lucide-react';
 
 import { useToast } from '../../components/Toast';
 import { SegmentPicker } from '../../components/business/SegmentPicker';
@@ -3150,18 +3150,18 @@ export default function Perfil() {
 
       {/* ── MOBILE HEADER ── */}
       <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-white/5 bg-surface/95 backdrop-blur-xl sticky top-0 z-40 shrink-0">
-        <button onClick={() => navigate('/dashboard')} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center -ml-2 rounded-full hover:bg-white/5 text-zinc-500 transition-colors">
-          <ArrowLeft className="h-4 w-4" />
+        <button onClick={() => navigate('/dashboard')} aria-label="Voltar" className="flex h-12 w-12 items-center justify-center -ml-2 rounded-full hover:bg-white/5 text-zinc-300 transition-colors">
+          <ArrowLeft className="h-5 w-5" />
         </button>
-        <div className="flex items-center gap-0.5 bg-white/5 p-0.5 rounded-full border border-white/5">
-          <button onClick={() => setMobileMode('edit')} className={`min-h-[40px] px-4 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'edit' ? 'bg-white/15 text-white' : 'text-zinc-500'}`}>Editar</button>
-          <button onClick={() => setMobileMode('preview')} className={`min-h-[40px] px-4 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'preview' ? 'bg-white/15 text-white' : 'text-zinc-500'}`}>Preview</button>
+        <div className="flex items-center gap-1 bg-white/5 p-1 rounded-full border border-white/10">
+          <button onClick={() => setMobileMode('edit')} aria-pressed={mobileMode === 'edit'} className={`flex min-h-[48px] items-center gap-2 px-5 sm:px-7 rounded-full text-sm sm:text-base font-bold transition-all ${mobileMode === 'edit' ? 'bg-white text-zinc-900 shadow' : 'text-zinc-400 hover:text-white'}`}><Pencil className="h-4 w-4" aria-hidden="true" /> Editar</button>
+          <button onClick={() => setMobileMode('preview')} aria-pressed={mobileMode === 'preview'} className={`flex min-h-[48px] items-center gap-2 px-5 sm:px-7 rounded-full text-sm sm:text-base font-bold transition-all ${mobileMode === 'preview' ? 'bg-white text-zinc-900 shadow' : 'text-zinc-400 hover:text-white'}`}><Eye className="h-4 w-4" aria-hidden="true" /> Preview</button>
         </div>
         <div className="flex items-center gap-1">
           {saveState === 'saved' && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
           {saveState === 'saving' && <Loader2 className="h-4 w-4 text-zinc-300 animate-spin" />}
-          <button onClick={handleSave} disabled={isSaving} className="bg-neon-600 disabled:opacity-50 text-white px-3.5 py-3 rounded-full text-sm font-bold flex items-center gap-1 transition-all min-h-[48px]">
-            <Save className="h-3 w-3" />
+          <button onClick={handleSave} disabled={isSaving} aria-label="Salvar" className="bg-neon-600 disabled:opacity-50 text-white px-4 sm:px-5 rounded-full text-sm font-bold flex items-center gap-2 transition-all min-h-[48px]">
+            <Save className="h-4 w-4" /> <span className="hidden sm:inline">Salvar</span>
           </button>
         </div>
       </header>

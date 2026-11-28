@@ -20,7 +20,7 @@ type Variant = 'profile' | 'sos' | 'health' | 'scan';
 
 function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative w-[216px] h-[388px] lg:w-[250px] lg:h-[450px] rounded-[34px] border-[6px] border-zinc-800 bg-zinc-950 overflow-hidden shadow-md ring-1 ring-white/10">
+    <div className="relative w-[216px] h-[388px] lg:w-[250px] lg:h-[450px] rounded-[34px] border-[6px] border-zinc-800 bg-zinc-800 overflow-hidden shadow-md ring-1 ring-white/10">
       <div className="absolute top-1.5 left-1/2 -translate-x-1/2 w-16 h-4 rounded-full bg-black z-20" />
       <div className="absolute inset-0 pt-7">{children}</div>
     </div>
@@ -246,7 +246,7 @@ function PetHeroIslands({ image, whatsapp, onBuy }: Props) {
   const reduce = useReducedMotion();
   const msg = encodeURIComponent('Olá! Quero saber mais sobre a coleira inteligente AirNext Pet.');
   return (
-    <div id="coleira-pet" className="relative overflow-hidden bg-[#07040f] pb-16 pt-28 text-white sm:pb-24 sm:pt-32">
+    <div id="coleira-pet" className="relative overflow-hidden bg-[#201634] pb-16 pt-28 text-white sm:pb-24 sm:pt-32">
       {/* Brilhos e grade de fundo */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-[#7C3AED]/35 blur-[140px]" />
@@ -357,14 +357,14 @@ function PetHeroIslands({ image, whatsapp, onBuy }: Props) {
           {/* Coluna direita: ilha da foto */}
           <Island delay={0.2} float={10} className="lg:col-span-5">
             <div className="h-full rounded-[34px] bg-gradient-to-br from-[#8B5CF6] via-[#D946EF] to-[#4F46E5] p-[1.5px] shadow-[0_40px_100px_-30px_rgba(168,85,247,0.8)] sm:rounded-[40px]">
-              <div className="relative h-full min-h-[380px] overflow-hidden rounded-[33px] bg-[#0f0820] sm:min-h-[460px] sm:rounded-[39px] lg:min-h-[560px]">
+              <div className="relative h-full min-h-[380px] overflow-hidden rounded-[33px] bg-[#2b1e48] sm:min-h-[460px] sm:rounded-[39px] lg:min-h-[560px]">
                 <img
                   src={image}
                   alt="Pet com a coleira inteligente AirNext Pet"
                   decoding="async"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#07040f]/85 via-transparent to-[#07040f]/20" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#201634]/85 via-transparent to-[#201634]/20" aria-hidden="true" />
 
                 <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3.5 py-2 text-[12px] font-semibold text-white backdrop-blur-md">
                   <Nfc size={14} style={{ color: ACCENT }} /> NFC + QR Code
@@ -419,7 +419,7 @@ function PetHeroPinned({ image, whatsapp, onBuy }: Props) {
   const stack = '[grid-area:1/1]';
 
   return (
-    <div id="coleira-pet" ref={ref} className="relative h-[220vh] bg-[#07040f] text-white [@supports(height:100svh)]:h-[220svh]">
+    <div id="coleira-pet" ref={ref} className="relative h-[220vh] bg-[#201634] text-white [@supports(height:100svh)]:h-[220svh]">
       <div className="sticky top-0 flex h-screen flex-col items-center overflow-hidden px-4 pb-4 pt-24 sm:px-6 sm:pt-28 [@supports(height:100svh)]:h-[100svh]">
         {/* Brilhos que acompanham a rolagem */}
         <motion.div style={{ y: glowY }} className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -490,9 +490,9 @@ function PetHeroPinned({ image, whatsapp, onBuy }: Props) {
 
           <motion.div style={{ scale: imgScale }} className="relative aspect-square w-[min(64vw,36svh,460px)] will-change-transform [@supports(height:100svh)]:w-[min(64vw,36svh,460px)]">
             <div className="h-full rounded-[30px] bg-gradient-to-br from-[#8B5CF6] via-[#D946EF] to-[#4F46E5] p-[1.5px] shadow-[0_40px_100px_-30px_rgba(168,85,247,0.85)] sm:rounded-[38px]">
-              <div className="relative h-full overflow-hidden rounded-[29px] bg-[#0f0820] sm:rounded-[37px]">
+              <div className="relative h-full overflow-hidden rounded-[29px] bg-[#2b1e48] sm:rounded-[37px]">
                 <img src={image} alt="Pet com a coleira inteligente AirNext Pet" decoding="async" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#07040f]/70 via-transparent to-transparent" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#201634]/70 via-transparent to-transparent" aria-hidden="true" />
                 <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur">
                   <Nfc size={13} style={{ color: ACCENT }} /> NFC + QR Code
                 </span>
@@ -567,10 +567,10 @@ function PetHero(props: Props) {
 /* ───────────────────────── Seção 2 — Capítulos ───────────────────────── */
 function PetChapters() {
   const [active, setActive] = useState(0);
-  const card = 'relative rounded-[28px] lg:rounded-[40px] overflow-hidden ring-1 ring-white/10 bg-[#0f0820] flex items-center justify-center';
+  const card = 'relative rounded-[28px] lg:rounded-[40px] overflow-hidden ring-1 ring-white/10 bg-[#2b1e48] flex items-center justify-center';
 
   return (
-    <section className="acc-blue on-dark relative bg-[#050505] text-white py-14 md:py-28">
+    <section className="acc-blue on-dark relative bg-[#1d1d1f] text-white py-14 md:py-28">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-8 lg:gap-20">
         <div className="hidden lg:block lg:order-2">
           <div className="sticky top-28">

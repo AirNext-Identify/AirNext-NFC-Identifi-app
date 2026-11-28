@@ -18,7 +18,7 @@ export default function CustomSitesSection({ whatsapp }: Props) {
   return (
     <section
       id="sites-personalizados"
-      className="acc-teal on-dark relative py-20 md:py-28 overflow-hidden bg-[#0a0a0c] text-white"
+      className="acc-teal on-dark relative py-20 md:py-28 overflow-hidden bg-[#222226] text-white"
     >
       
       
@@ -26,7 +26,7 @@ export default function CustomSitesSection({ whatsapp }: Props) {
       <div className="relative max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
         {/* Mockup: janela de navegador + celular */}
         <div className="relative mx-auto w-full max-w-xl pb-10 sm:pb-0" aria-hidden="true">
-          <div className="rounded-2xl border border-white/10 bg-[#12121a] shadow-2xl shadow-black/50 overflow-hidden">
+          <div className="rounded-2xl border border-white/10 bg-[#2b2b38] shadow-2xl shadow-black/50 overflow-hidden">
             <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/[0.03]">
               <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
               <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
@@ -62,7 +62,7 @@ export default function CustomSitesSection({ whatsapp }: Props) {
           <motion.div
             animate={{ y: [0, -10, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute -bottom-2 right-2 sm:-right-6 w-[34%] max-w-[170px] rounded-[26px] border-[5px] border-[#1d1d27] bg-[#12121a] shadow-2xl shadow-black/60 overflow-hidden"
+            className="absolute -bottom-2 right-2 sm:-right-6 w-[34%] max-w-[170px] rounded-[26px] border-[5px] border-[#1d1d27] bg-[#2b2b38] shadow-2xl shadow-black/60 overflow-hidden"
           >
             <div className="flex justify-center pt-2"><span className="w-10 h-1 rounded-full bg-white/20" /></div>
             <div className="p-3 space-y-2.5">

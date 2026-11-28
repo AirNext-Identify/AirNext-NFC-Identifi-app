@@ -83,7 +83,7 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
         />
       </div>
 
-      <main className="mx-auto -mt-14 flex w-full max-w-md flex-1 flex-col items-center px-5 pb-6">
+      <main className="relative z-10 mx-auto -mt-14 flex w-full max-w-md flex-1 flex-col items-center px-5 pb-6">
         {/* Foto */}
         <div
           className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full shadow-xl"
@@ -97,6 +97,9 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
         </div>
 
         <h1 className="mt-4 text-center text-2xl font-extrabold tracking-tight">{name}</h1>
+        {data.cargo?.trim() && (
+          <p className="mt-1 text-center text-sm font-semibold uppercase tracking-wide" style={{ color: t.muted }}>{data.cargo}</p>
+        )}
         {data.bio?.trim() && (
           <p className="mt-2 max-w-sm whitespace-pre-line text-center text-[15px] leading-relaxed" style={{ color: t.muted }}>
             {data.bio}

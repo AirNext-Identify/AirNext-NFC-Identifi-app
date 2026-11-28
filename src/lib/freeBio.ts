@@ -30,13 +30,14 @@ export function proWhatsappUrl(i: { slug?: string; email?: string; name?: string
 }
 export const FREE_BIO_MAX_NAME = 60;
 export const FREE_BIO_MAX_BIO = 200;
+export const FREE_BIO_MAX_CARGO = 60;
 
 /** Chaves extras do plano Pro (redes sociais). Mantidas iguais à função link_bio_clean no banco. */
 export const PRO_BIO_EXTRA_KEYS = ['instagram', 'whatsapp', 'tiktok', 'youtube', 'facebook', 'linkedin', 'twitter', 'spotify', 'site'] as const;
 
 /** Mantida igual à lista do trigger no banco. */
 export const FREE_BIO_ALLOWED_KEYS = [
-  'nome', 'bio', 'foto', 'capa', 'linksLivres',
+  'nome', 'cargo', 'bio', 'foto', 'capa', 'linksLivres',
   '__freeBio', '__primaryColor', '__secondaryColor', '__wallpaper',
   '__buttonColor', '__buttonStyle', '__palette',
 ] as const;
@@ -45,6 +46,8 @@ export type FreeBioButtonStyle = 'pill' | 'round' | 'square';
 
 export interface FreeBioData {
   nome?: string;
+  /** Cargo ou profissão, aparece abaixo do nome. */
+  cargo?: string;
   bio?: string;
   foto?: string;
   capa?: string;

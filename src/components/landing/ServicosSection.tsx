@@ -23,7 +23,7 @@ function GoogleVisual() {
           </span>
         </div>
         <div className="px-5 pb-5">
-          <div className="-mt-7 flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-white bg-[#0a0a0a] text-lg font-black text-white shadow">S</div>
+          <div className="-mt-7 flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-white bg-[#232326] text-lg font-black text-white shadow">S</div>
           <h3 className="mt-3 text-xl font-bold tracking-tight">Sua Empresa</h3>
           <div className="mt-1 flex items-center gap-1.5 text-sm">
             <span className="font-bold">5,0</span>
@@ -62,7 +62,7 @@ function GoogleVisual() {
 
 function MapVisual() {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[440px] overflow-hidden rounded-[32px] border border-white/10 bg-[#0b1530] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.6)]">
+    <div className="relative mx-auto aspect-square w-full max-w-[440px] overflow-hidden rounded-[32px] border border-white/10 bg-[#1b2b54] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.6)]">
       <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <pattern id="svc-grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -104,7 +104,7 @@ function PhotoVisual() {
     { l: 'Equipe', c: 'from-[#1e293b] to-[#475569]', span: '' },
     { l: 'Ambiente', c: 'from-[#4F8BFF] to-[#0f2a6b]', span: '' },
     { l: 'Detalhes', c: 'from-[#ff5a4d] to-[#a3170c]', span: '' },
-    { l: 'Interior', c: 'from-[#0f172a] to-[#2F6BFF]', span: 'col-span-2' },
+    { l: 'Interior', c: 'from-[#1f2b48] to-[#2F6BFF]', span: 'col-span-2' },
   ];
   return (
     <div className="relative mx-auto w-full max-w-[440px]">
@@ -133,7 +133,7 @@ function PhotoVisual() {
 function VideoVisual() {
   return (
     <div className="relative mx-auto w-[250px] sm:w-[270px]">
-      <div className="relative aspect-[9/16] overflow-hidden rounded-[38px] border-[6px] border-[#1c1c1e] bg-gradient-to-b from-[#2F6BFF] via-[#1b3fb0] to-[#050b1f] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.7)]">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-[38px] border-[6px] border-[#1c1c1e] bg-gradient-to-b from-[#2F6BFF] via-[#1b3fb0] to-[#172350] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.7)]">
         <div className="absolute inset-0 opacity-30 [background:radial-gradient(circle_at_50%_30%,#fff,transparent_55%)]" />
         <div className="absolute left-1/2 top-2 h-5 w-20 -translate-x-1/2 rounded-full bg-black" />
         <div className="absolute inset-0 flex items-center justify-center">
@@ -161,7 +161,7 @@ function MediaVisual() {
   const posts = [
     { t: 'Novidade', d: 'Chegou coleção nova', c: 'from-[#2F6BFF] to-[#1b3fb0]', r: '-rotate-6', y: 'translate-y-0' },
     { t: 'Promoção', d: 'Só até domingo', c: 'from-[#ff5a4d] to-[#a3170c]', r: 'rotate-0', y: '-translate-y-3' },
-    { t: 'Evento', d: 'Sábado às 15h', c: 'from-[#0f172a] to-[#2F6BFF]', r: 'rotate-6', y: 'translate-y-1' },
+    { t: 'Evento', d: 'Sábado às 15h', c: 'from-[#1f2b48] to-[#2F6BFF]', r: 'rotate-6', y: 'translate-y-1' },
   ];
   return (
     <div className="relative mx-auto flex w-full max-w-[460px] items-center justify-center py-6">
@@ -280,7 +280,7 @@ export default function ServicosSection({ whatsapp }: Props) {
       id="servicos"
       ref={sectionRef}
       data-nofx
-      className="acc-blue on-dark relative overflow-hidden bg-[#030712] py-20 text-white md:py-28"
+      className="acc-blue on-dark relative overflow-hidden bg-[#1b2233] py-20 text-white md:py-28"
     >
       <motion.div style={{ y: reduce ? 0 : glowY }} className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-[#2F6BFF]/25 blur-[120px]" />
       <motion.div style={{ y: reduce ? 0 : glowY2 }} className="pointer-events-none absolute -right-40 bottom-0 h-[460px] w-[460px] rounded-full bg-[#4F8BFF]/15 blur-[120px]" />

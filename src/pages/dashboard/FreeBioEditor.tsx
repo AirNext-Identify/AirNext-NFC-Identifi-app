@@ -12,6 +12,7 @@ import LinkBioStats from '../../components/freebio/LinkBioStats';
 import { getWantedSlug } from '../../lib/wantedSlug';
 import {
   FREE_BIO_MAX_BIO,
+  FREE_BIO_MAX_CARGO,
   FREE_BIO_MAX_NAME,
   PRO_PRICE_LABEL,
   SLUG_ERRORS,
@@ -203,6 +204,43 @@ function Editor({ product }: { product: any }) {
           <p className="mt-1 text-sm text-zinc-500">Personalize e cole o link no seu Instagram, TikTok ou onde quiser.</p>
         </div>
 
+        {/* Identidade */}
+        <div className={card}>
+          <div>
+            <h2 className="font-bold text-white">Seu perfil</h2>
+            <p className="mt-0.5 text-xs text-zinc-500">Foto, capa e as informações que aparecem no topo do seu link.</p>
+          </div>
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+            {([['foto', 'Foto de perfil', fotoRef], ['capa', 'Foto de capa', capaRef]] as const).map(([k, title, ref]) => (
+              <div key={k}>
+                <input ref={ref} type="file" accept="image/*" hidden onChange={e => { void pickImage(e.target.files?.[0], k); e.target.value = ''; }} />
+                <button
+                  onClick={() => ref.current?.click()}
+                  className="relative flex h-28 w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/20 bg-white/5 text-sm text-zinc-400 hover:bg-white/10"
+                >
+                  {data[k] ? <img src={data[k]} alt={title} className="absolute inset-0 h-full w-full object-cover" /> : null}
+                  <span className="relative z-10 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-white">
+                    {busyImg === k ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+                    {data[k] ? 'Trocar' : title}
+                  </span>
+                </button>
+              </div>
+            ))}
+          </div>
+          <div>
+            <label className={label} htmlFor="fb-nome">Nome</label>
+            <input id="fb-nome" className={input} maxLength={FREE_BIO_MAX_NAME} value={data.nome || ''} onChange={e => set({ nome: e.target.value })} />
+          </div>
+          <div>
+            <label className={label} htmlFor="fb-cargo">Cargo ou profissão <span className="normal-case text-zinc-600">(opcional)</span></label>
+            <input id="fb-cargo" className={input} maxLength={FREE_BIO_MAX_CARGO} value={data.cargo || ''} onChange={e => set({ cargo: e.target.value })} placeholder="Ex.: Designer, Barbeiro, Professora" />
+          </div>
+          <div>
+            <label className={label} htmlFor="fb-bio">Bio <span className="normal-case text-zinc-600">({(data.bio || '').length}/{FREE_BIO_MAX_BIO})</span></label>
+            <textarea id="fb-bio" rows={3} className={input} maxLength={FREE_BIO_MAX_BIO} value={data.bio || ''} onChange={e => set({ bio: e.target.value })} placeholder="Conte em poucas palavras quem você é" />
+          </div>
+        </div>
+
         {pro ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-[#4DB5FF]/30 bg-[#4DB5FF]/10 p-4">
             <Crown className="h-5 w-5 shrink-0 text-[#7CC8FF]" />
@@ -244,36 +282,6 @@ function Editor({ product }: { product: any }) {
         </div>
 
         <LinkBioStats productId={product.id} links={links} pro={pro} />
-
-        {/* Identidade */}
-        <div className={card}>
-          <h2 className="font-bold text-white">Foto, capa e nome</h2>
-          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
-            {([['foto', 'Foto de perfil', fotoRef], ['capa', 'Foto de capa', capaRef]] as const).map(([k, title, ref]) => (
-              <div key={k}>
-                <input ref={ref} type="file" accept="image/*" hidden onChange={e => { void pickImage(e.target.files?.[0], k); e.target.value = ''; }} />
-                <button
-                  onClick={() => ref.current?.click()}
-                  className="relative flex h-28 w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/20 bg-white/5 text-sm text-zinc-400 hover:bg-white/10"
-                >
-                  {data[k] ? <img src={data[k]} alt={title} className="absolute inset-0 h-full w-full object-cover" /> : null}
-                  <span className="relative z-10 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-white">
-                    {busyImg === k ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
-                    {data[k] ? 'Trocar' : title}
-                  </span>
-                </button>
-              </div>
-            ))}
-          </div>
-          <div>
-            <label className={label} htmlFor="fb-nome">Nome</label>
-            <input id="fb-nome" className={input} maxLength={FREE_BIO_MAX_NAME} value={data.nome || ''} onChange={e => set({ nome: e.target.value })} />
-          </div>
-          <div>
-            <label className={label} htmlFor="fb-bio">Bio <span className="normal-case text-zinc-600">({(data.bio || '').length}/{FREE_BIO_MAX_BIO})</span></label>
-            <textarea id="fb-bio" rows={3} className={input} maxLength={FREE_BIO_MAX_BIO} value={data.bio || ''} onChange={e => set({ bio: e.target.value })} placeholder="Conte em poucas palavras quem você é" />
-          </div>
-        </div>
 
         {/* Tema */}
         <div className={card}>

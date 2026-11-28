@@ -22,7 +22,7 @@ export default function GooglePlaquesSection({ isDark, whatsapp, onBuy }: Props)
   return (
     <section
       id="plaquinhas-google"
-      className={`acc-orange py-20 md:py-28 overflow-hidden transition-colors duration-500 ${isDark ? 'bg-[#0a0a0a] text-white' : 'bg-white text-gray-900'}`}
+      className={`acc-orange py-20 md:py-28 overflow-hidden transition-colors duration-500 ${isDark ? 'bg-[#232326] text-white' : 'bg-white text-gray-900'}`}
     >
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         {/* Texto */}

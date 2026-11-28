@@ -383,10 +383,10 @@ export default function LandingPage() {
     // Fundo da página e barra do navegador acompanham o tema (evita flash branco nas bordas/overscroll).
     const root = document.documentElement;
     const prevBg = root.style.backgroundColor;
-    root.style.backgroundColor = isDark ? '#000000' : '';
+    root.style.backgroundColor = isDark ? '#1d1d1f' : '';
     const meta = document.querySelector('meta[name="theme-color"]');
     const prevMeta = meta?.getAttribute('content') ?? null;
-    meta?.setAttribute('content', isDark ? '#000000' : (prevMeta ?? '#ffffff'));
+    meta?.setAttribute('content', isDark ? '#1d1d1f' : (prevMeta ?? '#ffffff'));
     return () => {
       root.style.backgroundColor = prevBg;
       if (meta && prevMeta !== null) meta.setAttribute('content', prevMeta);
@@ -832,7 +832,7 @@ export default function LandingPage() {
     : PRODUCTS;
 
   return (
-    <div style={{ '--accent-text': isDark ? '#ffffff' : '#0a0a0a', '--ap-btn': '#0071e3', '--ap-btn-hover': '#0077ed', '--ap-btn-fg': '#ffffff', '--ap-link': isDark ? '#2997ff' : '#0066cc', '--acc-neon-t': isDark ? '#2997ff' : '#0066cc', '--acc-orange-t': isDark ? '#FF8A1F' : '#B45300', '--acc-coral-t': isDark ? '#FF5A4D' : '#C4321E', '--acc-teal-t': isDark ? '#5CC8FF' : '#0B6E63', '--acc-blue-t': isDark ? '#4F8BFF' : '#1D4ED8', '--acc-red-t': isDark ? '#FF5A4D' : '#C4121F' } as React.CSSProperties} className={`ap-landing min-h-[100dvh] overflow-x-clip transition-colors duration-500 antialiased ${isDark ? 'bg-[#050505] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
+    <div style={{ '--accent-text': isDark ? '#ffffff' : '#0a0a0a', '--ap-btn': '#0071e3', '--ap-btn-hover': '#0077ed', '--ap-btn-fg': '#ffffff', '--ap-link': isDark ? '#2997ff' : '#0066cc', '--acc-neon-t': isDark ? '#2997ff' : '#0066cc', '--acc-orange-t': isDark ? '#FF8A1F' : '#B45300', '--acc-coral-t': isDark ? '#FF5A4D' : '#C4321E', '--acc-teal-t': isDark ? '#5CC8FF' : '#0B6E63', '--acc-blue-t': isDark ? '#4F8BFF' : '#1D4ED8', '--acc-red-t': isDark ? '#FF5A4D' : '#C4121F' } as React.CSSProperties} className={`ap-landing min-h-[100dvh] overflow-x-clip transition-colors duration-500 antialiased ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
 
       {/* A fonte da marca (Lobster) é carregada uma única vez, sem bloquear a renderização, em main.tsx. */}
 
@@ -857,7 +857,7 @@ export default function LandingPage() {
         className={`fixed z-50 inset-x-0 top-[var(--nav-top)] md:top-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[95%] md:max-w-7xl transition-[background-color,box-shadow,border-color] duration-300 group/nav
           bg-black/90 backdrop-blur-xl border-b border-white/10 pt-[env(safe-area-inset-top)] md:pt-0 md:border-b-0 md:rounded-full md:border ${
           scrolled
-            ? `${navDark ? 'md:bg-[#0a0a0a]/80 md:border-white/10' : 'md:bg-white/80 md:border-gray-200/70'} md:backdrop-blur-2xl md:shadow-md`
+            ? `${navDark ? 'md:bg-[#232326]/80 md:border-white/10' : 'md:bg-white/80 md:border-gray-200/70'} md:backdrop-blur-2xl md:shadow-md`
             : `${navDark ? 'md:bg-white/[0.04] md:border-white/10' : 'md:bg-white/50 md:border-gray-200/40'} md:backdrop-blur-md`
         }`}
       >
@@ -964,7 +964,7 @@ export default function LandingPage() {
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
-              className={`absolute bottom-0 inset-x-0 max-h-[90vh] overflow-y-auto ${isDark ? 'bg-[#121212] text-white' : 'bg-white text-gray-900'} rounded-t-[32px] p-6 pb-12 shadow-2xl`}
+              className={`absolute bottom-0 inset-x-0 max-h-[90vh] overflow-y-auto ${isDark ? 'bg-[#28282c] text-white' : 'bg-white text-gray-900'} rounded-t-[32px] p-6 pb-12 shadow-2xl`}
             >
               <div className="flex items-center justify-between mb-4 -mt-1 py-2">
                 <div className="w-10 opacity-0" /> {/* Spacer for centering */}
@@ -1033,7 +1033,7 @@ export default function LandingPage() {
       {/* Search Overlay */}
       <AnimatePresence>
         {searchOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`fixed inset-0 z-[100] ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'} overflow-y-auto p-6 md:p-12`}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`fixed inset-0 z-[100] ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'} overflow-y-auto p-6 md:p-12`}>
             <div className="max-w-4xl mx-auto">
               <div className={`flex items-center justify-between pb-6 border-b ${isDark ? 'border-white/10' : 'border-gray-200'} mb-8`}>
                 <div className="flex items-center gap-3 w-full max-w-lg">
@@ -1056,7 +1056,7 @@ export default function LandingPage() {
                 <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
                   {filteredProducts.length > 0 ? (
                     filteredProducts.map(p => (
-                      <div key={p.id} onClick={() => { setSelectedProduct(p); setSearchOpen(false); }} className={`${isDark ? 'bg-[#121212] border-white/5' : 'bg-gray-50 border-gray-100'} border rounded-3xl p-4 cursor-pointer hover:shadow-lg transition`}>
+                      <div key={p.id} onClick={() => { setSelectedProduct(p); setSearchOpen(false); }} className={`${isDark ? 'bg-[#28282c] border-white/5' : 'bg-gray-50 border-gray-100'} border rounded-3xl p-4 cursor-pointer hover:shadow-lg transition`}>
                         <img loading="lazy" decoding="async" src={resolveImg(`search-${p.id}`, p.img)} alt={p.name} className="w-full aspect-[4/3] rounded-2xl object-cover mb-4" />
                         <h4 className="font-bold text-sm">{p.name}</h4>
                         <p className="text-xs text-gray-400 mt-1">{p.desc}</p>
@@ -1154,7 +1154,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className={`fixed inset-0 z-[100] ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'} overflow-y-auto`}
+                className={`fixed inset-0 z-[100] ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'} overflow-y-auto`}
               >
                 <motion.div
                   initial={{ y: 40, opacity: 0 }}
@@ -1176,7 +1176,7 @@ export default function LandingPage() {
                   ) : (
                     <div className="w-full h-[50vh] md:h-[60vh] relative overflow-hidden">
                       <img loading="lazy" decoding="async" src={resolveImg(`modal-${selectedProduct.id}`, selectedProduct.img)} alt={selectedProduct.name} className="w-full h-full object-cover" />
-                      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${isDark ? 'from-[#050505]' : 'from-white'} via-transparent to-transparent`} />
+                      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${isDark ? 'from-[#1d1d1f]' : 'from-white'} via-transparent to-transparent`} />
                       <div className="pointer-events-none absolute top-6 left-6 z-10 flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/45 backdrop-blur-sm text-white">
                         <Nfc size={13} />
                         <BrandText className="text-xs tracking-wide translate-y-[1px]" />
@@ -1237,7 +1237,7 @@ export default function LandingPage() {
 
                     <div className="grid sm:grid-cols-2 gap-4 mb-12">
                       {selectedProduct.specs.map(s => (
-                        <div key={s} className={`flex items-center gap-3 p-4 ${isDark ? 'bg-[#121212] border-white/5' : 'bg-gray-50 border-gray-100'} rounded-2xl border`}>
+                        <div key={s} className={`flex items-center gap-3 p-4 ${isDark ? 'bg-[#28282c] border-white/5' : 'bg-gray-50 border-gray-100'} rounded-2xl border`}>
                           <Check size={18} className="text-sky-500 flex-shrink-0" />
                           <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{s}</span>
                         </div>
@@ -1263,7 +1263,7 @@ export default function LandingPage() {
 
         {/* --- Interactive Use Cases Simulator Section --- */}
         <LazyOnView id="casos-uso" minHeight={900}>
-        <section id="casos-uso" className={`acc-teal py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'} border-y`}>
+        <section id="casos-uso" className={`acc-teal py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-100'} border-y`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-16">
               <p className="eyebrow text-[var(--accent-text)] mb-3">Casos de Uso</p>
@@ -1284,7 +1284,7 @@ export default function LandingPage() {
                       activeUseCase === i
                         ? 'bg-white border-zinc-300 shadow-sm ring-1 ring-zinc-300'
                         : isDark
-                          ? 'bg-[#121212] border-white/5 hover:bg-[#1a1a1a] hover:border-white/10'
+                          ? 'bg-[#28282c] border-white/5 hover:bg-[#2e2e32] hover:border-white/10'
                           : 'bg-[#fbfbfd] border-gray-100 hover:bg-gray-50 hover:border-gray-200'
                     }`}
                   >
@@ -1377,7 +1377,7 @@ export default function LandingPage() {
         
         {/* --- Quem Usa Recomenda / Feedbacks Section --- */}
         {(fbSettings?.show_section === false || pubFeedbacks.length === 0) ? null : ((isDark: boolean) => (
-        <section id="feedbacks" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
+        <section id="feedbacks" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#28282c] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
               <p className="eyebrow text-[var(--accent-text)] mb-3">{fbSettings?.eyebrow || 'Quem Usa Recomenda'}</p>
@@ -1405,7 +1405,7 @@ export default function LandingPage() {
             >
               {testimonialsList.map((t, i) => (
                 <SwiperSlide key={i} className="!h-auto">
-                  <div className={`p-8 rounded-[28px] ${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'} border h-[300px] shadow-sm flex flex-col justify-between hover:shadow-lg transition-all`}>
+                  <div className={`p-8 rounded-[28px] ${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-100'} border h-[300px] shadow-sm flex flex-col justify-between hover:shadow-lg transition-all`}>
                     <div>
                       <div className="flex mb-3">
                         {[...Array(t.rating)].map((_, j) => <Star key={j} size={12} className="text-orange-400" fill="#FF8A1F" />)}
@@ -1450,7 +1450,7 @@ export default function LandingPage() {
         {/* --- For Everyone --- */}
         <LazyOnView id="para-todos" minHeight={800}>
         {((isDark: boolean) => (
-        <section id="para-todos" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
+        <section id="para-todos" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#28282c] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
               <p className="eyebrow text-[var(--accent-text)] mb-3">Inclusão & Acessibilidade</p>
@@ -1467,7 +1467,7 @@ export default function LandingPage() {
                     activeEveryone === i
                       ? 'bg-ap-btn text-ap-btn-fg shadow-lg shadow-black/30'
                       : isDark
-                        ? 'bg-[#050505] text-gray-400 hover:text-white border border-white/10'
+                        ? 'bg-[#1d1d1f] text-gray-400 hover:text-white border border-white/10'
                         : 'bg-white text-gray-500 hover:bg-gray-100 border border-gray-200'
                   }`}
                 >
@@ -1476,7 +1476,7 @@ export default function LandingPage() {
               ))}
             </div>
 
-            <div className={`${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'} rounded-[40px] overflow-hidden shadow-sm border`}>
+            <div className={`${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-100'} rounded-[40px] overflow-hidden shadow-sm border`}>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeEveryone}
@@ -1496,7 +1496,7 @@ export default function LandingPage() {
                       <h3 className={`text-2xl md:text-3xl font-bold mb-6 leading-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>{everyoneData[activeEveryone].title}</h3>
                       <p className={`${isDark ? 'text-gray-400' : 'text-gray-500'} mb-8 leading-relaxed`}>{everyoneData[activeEveryone].text}</p>
 
-                      <div className={`${isDark ? 'bg-[#121212] border-white/10' : 'bg-zinc-50 border-zinc-200'} rounded-2xl p-6 mb-8 border`}>
+                      <div className={`${isDark ? 'bg-[#28282c] border-white/10' : 'bg-zinc-50 border-zinc-200'} rounded-2xl p-6 mb-8 border`}>
                         <p className="text-xs font-bold text-[var(--accent-text)] uppercase tracking-widest mb-2">Como adquirir e usar</p>
                         <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'} leading-relaxed`}>{everyoneData[activeEveryone].howTo}</p>
                       </div>
@@ -1533,7 +1533,7 @@ export default function LandingPage() {
 
         {/* --- Quem Somos --- */}
         <LazyOnView id="quem-somos" minHeight={700}>
-        <section id="quem-somos" className={`acc-blue py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'}`}>
+        <section id="quem-somos" className={`acc-blue py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
               <p className="eyebrow text-[var(--accent-text)] mb-3">Sobre nós</p>
@@ -1556,7 +1556,7 @@ export default function LandingPage() {
                 { title: 'Nossos Valores', text: 'Privacidade absoluta, sustentabilidade real e design centrado no ser humano.', icon: <Heart size={40} />, color: '#ff3b30' },
               ].map((s, i) => (
                 <SwiperSlide key={i}>
-                  <div className={`p-8 rounded-[32px] ${isDark ? 'bg-[#121212] border-white/5' : 'bg-[#fbfbfd] border-gray-100'} border h-full flex flex-col items-center text-center hover:shadow-lg transition-all`}>
+                  <div className={`p-8 rounded-[32px] ${isDark ? 'bg-[#28282c] border-white/5' : 'bg-[#fbfbfd] border-gray-100'} border h-full flex flex-col items-center text-center hover:shadow-lg transition-all`}>
                     <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-6" style={{ background: `${s.color}15`, color: s.color }}>
                       {s.icon}
                     </div>
@@ -1574,7 +1574,7 @@ export default function LandingPage() {
         {/* --- B2B & Wholesale Section --- */}
         <LazyOnView id="b2b" minHeight={800}>
         {((isDark: boolean) => (
-        <section id="b2b" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
+        <section id="b2b" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#28282c] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               <div>
@@ -1584,27 +1584,27 @@ export default function LandingPage() {
                   Destaque a marca da sua empresa. Fornecemos cartões de visita corporativos digitais em grandes lotes, impressos com a sua identidade visual e logotipo.
                 </p>
                 <div className="grid sm:grid-cols-2 gap-6">
-                  <div className={`p-6 rounded-3xl border ${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'}`}>
+                  <div className={`p-6 rounded-3xl border ${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-100'}`}>
                     <h3 className={`font-bold text-base mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Dashboard Administrativo</h3>
                     <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Gerencie todos os perfis da sua equipe em um único painel e crie modelos corporativos.</p>
                   </div>
                   
                 </div>
               </div>
-              <div className={`${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-200/60'} rounded-[40px] border p-8 md:p-12 shadow-sm`}>
+              <div className={`${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-200/60'} rounded-[40px] border p-8 md:p-12 shadow-sm`}>
                 <h3 className={`text-2xl font-bold mb-6 ${isDark ? 'text-white' : 'text-gray-900'}`}>Fale com nosso time de vendas</h3>
                 <form onSubmit={handleB2bSubmit} className="space-y-4">
                   <div>
                     <label htmlFor="b2b-name" className={`text-xs font-semibold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Seu nome</label>
-                    <input id="b2b-name" required name="name" type="text" autoComplete="name" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
+                    <input id="b2b-name" required name="name" type="text" autoComplete="name" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#28282c] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
                   </div>
                   <div>
                     <label htmlFor="b2b-email" className={`text-xs font-semibold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>E-mail corporativo</label>
-                    <input id="b2b-email" required name="email" type="email" autoComplete="email" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
+                    <input id="b2b-email" required name="email" type="email" autoComplete="email" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#28282c] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
                   </div>
                   <div>
                     <label htmlFor="b2b-message" className={`text-xs font-semibold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Mensagem / Tamanho do lote</label>
-                    <textarea id="b2b-message" required name="message" rows={3} placeholder="Quantos cartões ou produtos você precisa?" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition resize-none`} />
+                    <textarea id="b2b-message" required name="message" rows={3} placeholder="Quantos cartões ou produtos você precisa?" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#28282c] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition resize-none`} />
                   </div>
                   <button type="submit" disabled={b2bStatus === 'sending'} className="w-full bg-ap-btn text-ap-btn-fg py-4 rounded-full text-sm font-bold hover:bg-ap-btn-hover transition disabled:opacity-60 disabled:cursor-not-allowed">
                     {b2bStatus === 'sending' ? 'Enviando...' : 'Enviar Proposta B2B'}
@@ -1625,7 +1625,7 @@ export default function LandingPage() {
 
         {/* --- Help & Support --- */}
         <LazyOnView id="ajuda" minHeight={1100}>
-        <section id="ajuda" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'}`}>
+        <section id="ajuda" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
                 <div className="text-center mb-16">
               <h2 className={`font-lobster text-6xl md:text-8xl leading-none ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -1653,9 +1653,9 @@ export default function LandingPage() {
                 const supportCard = (
                   <motion.div
                     whileHover={{ y: -8, scale: 1.02 }}
-                    className={`p-8 rounded-[32px] ${isDark ? 'bg-[#121212] border-white/5' : 'bg-[#fbfbfd] border-gray-100'} border flex flex-col items-center text-center group cursor-pointer hover:shadow-xl transition-all h-full`}
+                    className={`p-8 rounded-[32px] ${isDark ? 'bg-[#28282c] border-white/5' : 'bg-[#fbfbfd] border-gray-100'} border flex flex-col items-center text-center group cursor-pointer hover:shadow-xl transition-all h-full`}
                   >
-                    <div className={`w-20 h-20 rounded-3xl ${isDark ? 'bg-[#050505]' : 'bg-white'} shadow-sm flex items-center justify-center mb-6 text-[var(--accent-text)] group-hover:bg-ap-btn-hover group-hover:text-white transition-all duration-300`}>
+                    <div className={`w-20 h-20 rounded-3xl ${isDark ? 'bg-[#1d1d1f]' : 'bg-white'} shadow-sm flex items-center justify-center mb-6 text-[var(--accent-text)] group-hover:bg-ap-btn-hover group-hover:text-white transition-all duration-300`}>
                       {s.icon}
                     </div>
                     <h3 className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>{s.title}</h3>
@@ -1680,7 +1680,7 @@ export default function LandingPage() {
 
             {/* FAQ + definição — otimizado para AI Overviews (resposta clara + schema FAQPage) */}
             <div className="mt-20 max-w-3xl mx-auto" id="faq">
-              <div className={`mb-10 p-6 rounded-3xl border ${isDark ? 'bg-[#121212] border-white/10' : 'bg-[#f5f5f7] border-gray-100'}`}>
+              <div className={`mb-10 p-6 rounded-3xl border ${isDark ? 'bg-[#28282c] border-white/10' : 'bg-[#f5f5f7] border-gray-100'}`}>
                 <p className="eyebrow text-[var(--accent-text)] mb-2">O que é AirNext</p>
                 <p className={`ai-definition text-lg md:text-xl font-semibold leading-relaxed ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {AIRNEXT_DEFINITION}
@@ -1703,7 +1703,7 @@ export default function LandingPage() {
                 {AIRNEXT_FAQ.map((item, i) => (
                   <details
                     key={i}
-                    className={`group rounded-2xl ${isDark ? 'bg-[#121212] border-white/5 text-white' : 'bg-[#f5f5f7] border-gray-100 text-gray-900'} border px-6 py-5 cursor-pointer transition-all`}
+                    className={`group rounded-2xl ${isDark ? 'bg-[#28282c] border-white/5 text-white' : 'bg-[#f5f5f7] border-gray-100 text-gray-900'} border px-6 py-5 cursor-pointer transition-all`}
                     itemScope
                     itemProp="mainEntity"
                     itemType="https://schema.org/Question"
@@ -1729,7 +1729,7 @@ export default function LandingPage() {
         </LazyOnView>
 
         {/* --- Final CTA --- */}
-        <section className="acc-blue py-20 md:py-28 bg-black text-white relative overflow-hidden">
+        <section className="acc-blue py-20 md:py-28 bg-[#1d1d1f] text-white relative overflow-hidden">
           <div className="absolute inset-0 grid-pattern opacity-20" />
           
           
@@ -1771,7 +1771,7 @@ export default function LandingPage() {
       {/* --- Adaptive Elegant Footer --- */}
       <footer className={`py-16 md:py-20 border-t relative overflow-hidden transition-colors duration-500 ${
         isDark 
-          ? 'bg-[#030712] text-gray-400 border-gray-800' 
+          ? 'bg-[#1b2233] text-gray-400 border-gray-800' 
           : 'bg-[#f4f8fb] text-gray-600 border-sky-200/60'
       }`}>
         
@@ -1853,7 +1853,7 @@ export default function LandingPage() {
           {/* Environmental highlight bar */}
           <div className={`border rounded-2xl p-6 mb-10 flex flex-wrap items-center justify-center gap-6 md:gap-12 text-xs transition-colors ${
             isDark 
-              ? 'bg-[#0b1319] border-sky-500/20 text-sky-400' 
+              ? 'bg-[#1b2a33] border-sky-500/20 text-sky-400' 
               : 'bg-sky-50 border-sky-200/60 text-sky-700'
           }`}>
             <div className="flex items-center gap-2.5 font-semibold">
@@ -1896,7 +1896,7 @@ export default function LandingPage() {
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
-            className={`fixed bottom-0 inset-x-0 z-[100] p-4 md:p-6 ${isDark ? 'bg-[#0a0a0a] border-t border-white/10' : 'bg-white border-t border-gray-200'}`}
+            className={`fixed bottom-0 inset-x-0 z-[100] p-4 md:p-6 ${isDark ? 'bg-[#232326] border-t border-white/10' : 'bg-white border-t border-gray-200'}`}
           >
             <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-4">
               <p className={`text-sm flex-1 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
@@ -1933,7 +1933,7 @@ export default function LandingPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 50, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className={`w-full md:max-w-lg rounded-t-[32px] md:rounded-[32px] p-6 md:p-8 ${isDark ? 'bg-[#121212] text-white' : 'bg-white text-gray-900'}`}
+              className={`w-full md:max-w-lg rounded-t-[32px] md:rounded-[32px] p-6 md:p-8 ${isDark ? 'bg-[#28282c] text-white' : 'bg-white text-gray-900'}`}
             >
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-xl font-bold">Preferências de Cookies</h3>
@@ -2092,7 +2092,7 @@ function FuncionalidadesSection({ isDark }: { isDark: boolean }) {
   };
 
   return (
-    <section id="funcionalidades" className={`acc-blue py-20 md:py-28 transition-colors duration-500 overflow-hidden ${isDark ? 'bg-[#121212] text-white' : 'bg-white text-gray-900'}`}>
+    <section id="funcionalidades" className={`acc-blue py-20 md:py-28 transition-colors duration-500 overflow-hidden ${isDark ? 'bg-[#28282c] text-white' : 'bg-white text-gray-900'}`}>
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div className="max-w-2xl">
@@ -2137,7 +2137,7 @@ function FuncionalidadesSection({ isDark }: { isDark: boolean }) {
               <motion.div
                 key={f.id}
                 className={`snap-start flex-shrink-0 w-[78%] sm:w-[46%] lg:w-[28%] rounded-[28px] p-6 md:p-7 border transition-all duration-500 ${
-                  isDark ? 'bg-[#0a0a0a] border-white/10' : 'bg-[#fbfbfd] border-gray-100'
+                  isDark ? 'bg-[#232326] border-white/10' : 'bg-[#fbfbfd] border-gray-100'
                 }`}
                 animate={{
                   opacity: isFocused ? 1 : 0.45,
