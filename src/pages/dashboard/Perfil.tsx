@@ -28,7 +28,6 @@ import {
   Wifi,
   ArrowLeft,
   Sparkles,
-  Check,
   Lock,
   GripVertical,
   ChevronUp,
@@ -67,7 +66,7 @@ import { parseAgenda, fmtDuracao } from '../../lib/agendamentoPro';
 import { CatalogItem, parseCatalogo, formatBRL, parseCatalogConfig, pickWhatsapp } from '../../lib/catalogoPro';
 import { LAYOUT_OPTIONS, ProfileLayout } from '../../lib/layout';
 import { AVATAR_SHAPES, HEADER_STYLES, avatarRadius, normAvatarShape, normHeaderStyle } from '../../lib/avatarStyle';
-import { CARD_THEMES, CardTheme, isCardTheme, cardThemeClass, getCardThemeStyle } from '../../lib/cardThemes';
+import { CardTheme, isCardTheme, cardThemeClass, getCardThemeStyle } from '../../lib/cardThemes';
 import { FreeLink, FREE_LINK_CATEGORIES, MAX_FREE_LINKS, newFreeLink } from '../../lib/freeLinks';
 import { IconStudioPanel, SocialRow, IconLookEditor } from '../../components/profile/IconStudioPanel';
 import { StudioTile } from '../../components/profile/StudioTile';
@@ -80,19 +79,11 @@ import {
 /** Link livre + ajustes do Estúdio de Ícones (salvos junto, em link.look). */
 type FreeLinkEx = FreeLink & { look?: IconLook };
 import { FONT_OPTIONS, loadGoogleFont, getFontOption } from '../../lib/fonts';
-import { GRADIENT_OPTIONS as GRADIENTS, SOLID_COLOR_OPTIONS as SOLID_COLORS, EXTRA_SOLID_HEX, isLightBackground, getDefaultBackground, sanitizeCssBackground, isCssBackground, backgroundSamples } from '../../lib/background';
-import { ColorPicker } from '../../components/profile/ColorPicker';
-import { PaletteStudio, type IdentityChange } from '../../components/profile/PaletteStudio';
+import { isLightBackground, getDefaultBackground, sanitizeCssBackground, isCssBackground, backgroundSamples } from '../../lib/background';
+import { type IdentityChange } from '../../components/profile/PaletteStudio';
 import { resolveProfileColors, cardSurface, isThemeMode, type PaletteMeta } from '../../lib/profileTheme';
-import { BackgroundStudio } from '../../components/profile/BackgroundStudio';
+import { VisualStudio } from '../../components/profile/VisualStudio';
 import { normHex as normHexColor, readableText, worstContrast, ensureContrast } from '../../lib/palette';
-
-const BUTTON_STYLES = [
-  { id: 'rounded-full', label: 'Pílula' },
-  { id: 'rounded-2xl', label: 'Suave' },
-  { id: 'rounded-lg', label: 'Padrão' },
-  { id: 'rounded-none', label: 'Reto' },
-];
 
 const SOCIAL_NETWORKS = [
   ...EXTRA_NETWORKS.map(n => ({ id: n.id, label: n.label })),
@@ -966,21 +957,6 @@ export function SectionCard({
   );
 }
 
-/* ─── COLOR SWATCH FIELD (nome / bio / texto / botões / apps) ───────── */
-function ColorField({
-  label, hint, value, onChange, autoLabel = 'Automática', allowAuto = true, against, minContrast, autoPreview, suggestions,
-}: {
-  label: string; hint?: string; value: string; onChange: (v: string) => void; autoLabel?: string; allowAuto?: boolean;
-  against?: { hexes: string[]; label: string }; minContrast?: number; autoPreview?: string; suggestions?: string[];
-}) {
-  return (
-    <ColorPicker
-      label={label} hint={hint} value={value} onChange={onChange} autoLabel={autoLabel} allowAuto={allowAuto}
-      against={against} minContrast={minContrast} autoPreview={autoPreview} suggestions={suggestions}
-    />
-  );
-}
-
 /* ─── TOGGLE ─────────────────────────────────────────────── */
 function Toggle({ value, onChange, danger }: { value: boolean; onChange: (v: boolean) => void; danger?: boolean }) {
   return (
@@ -991,36 +967,8 @@ function Toggle({ value, onChange, danger }: { value: boolean; onChange: (v: boo
       onClick={() => onChange(!value)}
       className={`relative w-12 h-6 shrink-0 rounded-full shadow-inner transition-all duration-300 ${value ? (danger ? 'bg-gradient-to-r from-red-500 to-red-500 shadow-red-500/25' : 'bg-gradient-to-r from-neon-500 to-neon-500 shadow-neon-500/25') : 'bg-zinc-700/70'}`}
     >
-      <div className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow-md transition-transform duration-300 ease-out ${value ? 'translate-x-7' : 'translate-x-1'}`} />
+      <div className={`absolute left-0 top-1 h-4 w-4 rounded-full bg-white shadow-md transition-transform duration-300 ease-out ${value ? 'translate-x-7' : 'translate-x-1'}`} />
     </button>
-  );
-}
-
-/* ─── SEÇÃO COLAPSÁVEL (aparência compacta) ─────────────────
-   Mostra um cabeçalho clicável com uma prévia resumida; ao
-   clicar, expande e revela todos os controles completos. Isso
-   evita que a aba "Visual" fique gigante e difícil de rolar. */
-function CollapsibleSection({
-  title, subtitle, preview, defaultOpen = false, icon: Icon, children,
-}: { title: string; subtitle?: string; preview?: React.ReactNode; defaultOpen?: boolean; icon?: any; children: React.ReactNode }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div className={`rounded-2xl border transition-all duration-300 ${open ? 'border-white/15 bg-gradient-to-b from-white/[0.05] to-white/[0.02] shadow-lg shadow-neon-500/5' : 'border-white/8 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.03]'} overflow-hidden`}>
-      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center gap-3 p-4 text-left active:scale-[0.99] transition-transform">
-        {Icon && (
-          <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-300 ${open ? 'bg-white/[0.07] text-zinc-300' : 'bg-white/6 text-zinc-500'}`}>
-            <Icon className="h-4 w-4" />
-          </div>
-        )}
-        <div className="flex-1 min-w-0">
-          <p className="text-xs font-bold text-white">{title}</p>
-          {subtitle && <p className="text-[10.5px] text-zinc-500 mt-0.5 truncate">{subtitle}</p>}
-        </div>
-        {preview && <div className="shrink-0 flex items-center gap-1">{preview}</div>}
-        <ChevronRight className={`h-4 w-4 text-zinc-500 shrink-0 transition-transform duration-300 ${open ? 'rotate-90 text-zinc-300' : ''}`} />
-      </button>
-      {open && <div className="p-4 pt-1 space-y-4 border-t border-white/5 scale-in">{children}</div>}
-    </div>
   );
 }
 
@@ -1062,7 +1010,6 @@ export default function Perfil() {
   const [sosMode, setSosMode] = useState(false);
   const [verified, setVerified] = useState(false);
   const [wallpaperTab, setWallpaperTab] = useState<'gradient' | 'solid' | 'custom' | 'imagem'>('gradient');
-  const [showAdvancedColors, setShowAdvancedColors] = useState(false);
   const [bgOpen, setBgOpen] = useState(false);
   const [, setTextColor] = useState('');
   const [nameColor, setNameColor] = useState('');
@@ -1299,7 +1246,6 @@ export default function Perfil() {
   const autoTextHex = studioLight ? '#18181b' : '#ffffff';
   const logoColors: string[] = (Array.isArray(palette.colors) ? palette.colors : []).map((c: unknown) => normHexColor(String(c))).filter(Boolean).slice(0, 8);
   const brandColors: string[] = Array.from(new Set([primaryColor, secondaryColor, ...logoColors].map(c => normHexColor(String(c))).filter(Boolean))).slice(0, 8) as string[];
-  const buttonBaseHex = normHexColor(resolved.buttonColor) || '#4DB5FF';
   const hasImageBg = wallpaper.startsWith('http') || wallpaper.startsWith('data:');
   const manualOverrides = [nameColor, bioColor, mainTextColor, labelColor, buttonColor, appsColor].filter(Boolean).length + (wallpaper && !hasImageBg ? 1 : 0);
 
@@ -2004,326 +1950,68 @@ export default function Perfil() {
     );
     }
 
-    /* VISUAL */
+    /* VISUAL — Estúdio Visual (modelos + painéis). Estado continua aqui; ver components/profile/VisualStudio.tsx */
     if (sid === 'visual') return (
-      <div className="space-y-3">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-red-500/[0.07] to-red-500/[0.02] border border-red-500/15 shadow-sm shadow-red-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">🎨 Aparência</p>
-          <p className="text-[11px] text-zinc-500">Toque em cada seção para abrir e personalizar. Fica mais compacto e fácil de navegar.</p>
-        </div>
+      <VisualStudio c={{
+        cat,
+        logoUrl: form.foto || '',
+        previewName: (cat === 'BUSINESS' ? form.nomeEmpresa : '') || form.nome || '',
+        previewBio: form.bio || form.descricao || '',
+        primaryColor, secondaryColor, palette, resolved, logoColors, brandColors, studioLight, bgAgainst, autoTextHex,
+        hasImageBg, manualOverrides, applyIdentity, resetToAuto,
+        wallpaper, setWallpaper, changeWallpaper, wallpaperTab, setWallpaperTab,
+        openWallpaperUpload: () => openImageEditor('__wallpaperImage'),
+        fontFamily, setFontFamily,
+        nameColor, setNameColor, bioColor, setBioColor, mainTextColor, setMainTextColor, labelColor, setLabelColor,
+        buttonStyle, setButtonStyle, buttonColor, setButtonColor, appsColor, setAppsColor, linkStyle, setLinkStyle,
+        cardTheme, setCardTheme, opacity, setOpacity, blurAmount, setBlurAmount, borderRadius, setBorderRadius,
+        vcardCustom: !!(vcardNome || vcardTelefone),
+        vcardSlot: (
+          <div className="space-y-4">
 
-        {/* Identidade & Paleta — tema inteligente */}
-        <CollapsibleSection
-          title="Identidade & Paleta"
-          subtitle="Cores da marca + estilo: o resto se ajusta sozinho"
-          defaultOpen
-          preview={
-            <div className="flex -space-x-1.5">
-              <div className="w-6 h-6 rounded-full border-2 border-[#141416]" style={{ backgroundColor: primaryColor }} />
-              <div className="w-6 h-6 rounded-full border-2 border-[#141416]" style={{ backgroundColor: secondaryColor }} />
+            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
+              <p className="text-xs font-bold text-white mb-0.5">📇 Dados do Cartão de Contato</p>
+              <p className="text-[11px] text-zinc-500">
+                Preencha aqui o que deve ir no arquivo .vcf gerado quando o visitante toca em "Salvar Contato".
+                Campos deixados em branco usam automaticamente os dados já preenchidos no perfil (nome, telefone, e-mail etc).
+              </p>
             </div>
-          }
-        >
-          <PaletteStudio
-            logoUrl={form.foto || ''}
-            primary={primaryColor}
-            secondary={secondaryColor}
-            mode={resolved.mode}
-            fallbackMode={studioLight ? 'light' : 'dark'}
-            brand={logoColors}
-            onChange={applyIdentity}
-          />
-
-          {/* Estado + ajustes avançados */}
-          <div className={`mt-4 flex items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-[11.5px] ${manualOverrides ? 'bg-orange-500/10 text-orange-300' : 'bg-white/[0.03] text-zinc-400'}`}>
-            <span>{manualOverrides ? `${manualOverrides} ajuste(s) manual(is) de cor ativo(s).` : 'Nenhum ajuste manual: tudo automático e combinando.'}</span>
-            {manualOverrides > 0 && (
-              <button type="button" onClick={resetToAuto} className="shrink-0 rounded-lg bg-orange-500/20 px-2.5 py-1 font-bold text-orange-200 hover:bg-orange-500/30">Voltar ao automático</button>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowAdvancedColors(v => !v)}
-            className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-3 text-left text-[11.5px] font-bold text-zinc-300 hover:border-white/25"
-          >
-            {showAdvancedColors ? '▲ Ocultar ajustes avançados de cor' : '▼ Ajustes avançados de cor (textos, botões e apps)'}
-          </button>
-        </CollapsibleSection>
-
-        {/* Tema do card */}
-        <CollapsibleSection
-          title="Tema do Card"
-          subtitle={CARD_THEMES.find(t => t.id === cardTheme)?.label || 'Vidro'}
-        >
-          <div className="grid grid-cols-2 gap-2">
-            {CARD_THEMES.map(t => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setCardTheme(t.id)}
-                className={`p-2.5 rounded-2xl border-2 text-left transition-all ${cardTheme === t.id ? 'border-neon-500 bg-white/[0.07]' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
-              >
-                <div
-                  className="h-10 w-full rounded-xl mb-2"
-                  style={{
-                    ...getCardThemeStyle(t.id, { primary: primaryColor || '#4DB5FF', secondary: secondaryColor || '#4DB5FF', light: false }),
-                    ...(t.id === 'glass' ? { background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' } : {}),
-                    ...(t.id === 'minimal' ? { background: 'transparent' } : {}),
-                    ...(t.id === 'outline' ? { background: 'transparent' } : {}),
-                    ...(t.id === 'frosted' ? { background: 'rgba(255,255,255,0.14)' } : {}),
-                  }}
-                />
-                <p className="text-xs font-bold text-white">{t.label}</p>
-                <p className="text-[10px] text-zinc-500 mt-0.5 leading-snug">{t.desc}</p>
-              </button>
-            ))}
-          </div>
-          <p className="text-[10px] text-zinc-600 mt-2">Muda o material do card do seu perfil (moldura, brilho e botões). As cores vêm da sua paleta.</p>
-        </CollapsibleSection>
-
-        {/* Fonte */}
-        <CollapsibleSection
-          title="Fonte do Perfil"
-          subtitle={getFontOption(fontFamily).label}
-          preview={<span className="text-sm font-bold text-white" style={{ fontFamily: getFontOption(fontFamily).family }}>Aa</span>}
-        >
-          <div className="grid grid-cols-2 gap-2">
-            {FONT_OPTIONS.map(f => (
-              <button
-                key={f.id}
-                onClick={() => setFontFamily(f.id)}
-                className={`p-3 rounded-2xl border-2 text-left transition-all ${fontFamily === f.id ? 'border-neon-500 bg-white/[0.07]' : 'border-white/8 bg-white/[0.02] hover:border-white/20'}`}
-                style={{ fontFamily: f.family }}
-              >
-                <p className="text-base font-bold text-white leading-none">Aa</p>
-                <p className="text-[10px] text-zinc-500 mt-1.5 truncate">{f.label}</p>
-              </button>
-            ))}
-          </div>
-          <p className="text-[10px] text-zinc-600 mt-2">Aplicada em tempo real ao nome, textos e botões do perfil.</p>
-        </CollapsibleSection>
-
-        {/* Custom Background */}
-        <CollapsibleSection
-          title="Fundo"
-          defaultOpen
-          subtitle={hasImageBg ? 'Imagem' : wallpaper ? 'Cor ou degradê personalizado' : resolved.auto ? 'Automático (da sua marca)' : 'Automático (padrão da categoria)'}
-          preview={
-            wallpaper
-              ? (wallpaper.startsWith('http') || wallpaper.startsWith('data:')
-                  ? <div className="w-7 h-7 rounded-full border border-white/20 bg-cover bg-center" style={{ backgroundImage: `url(${wallpaper})` }} />
-                  : <div className={`w-7 h-7 rounded-full border border-white/20 ${isCssBackground(wallpaper) ? '' : wallpaper}`} style={isCssBackground(wallpaper) ? { background: sanitizeCssBackground(wallpaper) || undefined } : undefined} />)
-              : <div className="w-7 h-7 rounded-full border border-white/20 bg-zinc-800" />
-          }
-        >
-          {wallpaper && (
-            <button type="button" onClick={() => changeWallpaper('')} className="mb-3 text-[11px] font-bold text-neon-400 hover:text-neon-300">↺ Usar o fundo automático</button>
-          )}
-          <div className="flex gap-1 bg-white/[0.03] p-1 rounded-xl mb-3 border border-white/5">
-            {(['gradient', 'solid', 'custom', 'imagem'] as const).map(t => (
-              <button
-                key={t}
-                onClick={() => setWallpaperTab(t)}
-                className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-all ${wallpaperTab === t ? 'bg-white/10 text-white' : 'text-zinc-600 hover:text-zinc-400'}`}
-              >
-                {t === 'gradient' ? 'Gradientes' : t === 'solid' ? 'Cores' : t === 'custom' ? 'Personalizar' : 'Imagem'}
-              </button>
-            ))}
-          </div>
-
-          {wallpaperTab === 'custom' ? (
-            <BackgroundStudio value={wallpaper || resolved.wallpaper} onChange={changeWallpaper} suggestions={brandColors} />
-          ) : wallpaperTab === 'imagem' ? (
-            <div>
-              <button
-                onClick={() => openImageEditor('__wallpaperImage')}
-                className="relative group w-full h-32 rounded-2xl bg-white/[0.03] border-2 border-dashed border-white/10 flex flex-col items-center justify-center overflow-hidden hover:border-neon-500/50 transition-all"
-              >
-                {wallpaper && (wallpaper.startsWith('http') || wallpaper.startsWith('data:'))
-                  ? (<><img src={wallpaper} className="w-full h-full object-cover" /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-6 w-6 text-white" /></div></>)
-                  : (<><ImageIcon className="h-6 w-6 text-zinc-600 mb-1.5" /><span className="text-[11px] text-zinc-600">Enviar imagem de fundo · Retrato 9:16 recomendado</span></>)
-                }
-              </button>
-              {wallpaper && (wallpaper.startsWith('http') || wallpaper.startsWith('data:')) && (
-                <button onClick={() => changeWallpaper('')} className="mt-1.5 text-[11px] text-red-400 hover:text-red-300 transition-colors">Remover imagem de fundo</button>
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-5 gap-1.5">
-              <button
-                onClick={() => changeWallpaper('')}
-                className={`aspect-square rounded-xl flex items-center justify-center bg-zinc-900 border-2 transition-all ${!wallpaper ? 'border-neon-500' : 'border-white/5 hover:border-white/15'}`}
-              >
-                <span className="text-[8px] text-zinc-500 font-bold">Auto</span>
-              </button>
-              {(wallpaperTab === 'gradient' ? GRADIENTS : [...SOLID_COLORS, ...EXTRA_SOLID_HEX]).map(w => (
-                <button
-                  key={w.id}
-                  onClick={() => changeWallpaper(w.value)}
-                  className={`aspect-square rounded-xl overflow-hidden border-2 relative transition-all ${wallpaper === w.value ? 'border-neon-500 scale-[1.05]' : 'border-white/5 hover:border-white/15'}`}
-                >
-                  <div className={`absolute inset-0 ${isCssBackground(w.value) ? '' : w.value}`} style={isCssBackground(w.value) ? { background: w.value } : undefined} />
-                  {wallpaper === w.value && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Check className="h-3.5 w-3.5 text-white drop-shadow" />
-                    </div>
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
-        </CollapsibleSection>
-
-        {/* Colors */}
-        {showAdvancedColors && (
-        <CollapsibleSection
-          title="Cores & Textos"
-          subtitle="Avançado: nome, bio, textos e títulos"
-          preview={
-            <div className="flex -space-x-1.5">
-              <div className="w-6 h-6 rounded-full border-2 border-[#141416]" style={{ backgroundColor: primaryColor }} />
-              <div className="w-6 h-6 rounded-full border-2 border-[#141416]" style={{ backgroundColor: secondaryColor }} />
-            </div>
-          }
-        >
-          <div className="space-y-5 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-            <p className="text-xs font-bold text-white -mb-1">🎨 Cores do Texto</p>
-            <ColorField label="Cor do Nome" against={bgAgainst} autoPreview={autoTextHex} suggestions={brandColors} value={nameColor} onChange={setNameColor} hint="Aplica-se ao nome / nome da empresa exibido no topo do perfil." />
-            <ColorField label="Cor da Bio" against={bgAgainst} autoPreview={autoTextHex} suggestions={brandColors} value={bioColor} onChange={setBioColor} hint="Aplica-se à bio curta e à descrição abaixo do nome." />
-            <ColorField label="Cor do Texto Principal" against={bgAgainst} autoPreview={autoTextHex} suggestions={brandColors} value={mainTextColor} onChange={setMainTextColor} hint="Aplica-se aos textos de contato, mais informações e depoimentos." />
-            <ColorField label="Cor dos Títulos de Seção" against={bgAgainst} autoPreview={autoTextHex} suggestions={brandColors} value={labelColor} onChange={setLabelColor} hint='Aplica-se apenas aos títulos das seções (ex.: "Telefone", "Redes & Contato", "Mais Informações"), separado da cor dos valores preenchidos.' />
-          </div>
-        </CollapsibleSection>
-        )}
-
-        {/* Opacity & Blur */}
-        <CollapsibleSection
-          title="Opacidade & Desfoque"
-          subtitle={`Cartões ${opacity}% · Desfoque ${blurAmount}px`}
-        >
-          <div className="grid grid-cols-1 gap-4">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Opacidade do Fundo dos Cartões</p>
-                <span className="text-[11px] text-zinc-400 font-mono">{opacity}%</span>
-              </div>
-              <input type="range" min={10} max={100} value={opacity} onChange={e => setOpacity(Number(e.target.value))} className="w-full accent-neon-500" />
-            </div>
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Desfoque do Fundo</p>
-                <span className="text-[11px] text-zinc-400 font-mono">{blurAmount}px</span>
-              </div>
-              <input type="range" min={0} max={40} value={blurAmount} onChange={e => setBlurAmount(Number(e.target.value))} className="w-full accent-neon-500" />
-            </div>
-          </div>
-        </CollapsibleSection>
-
-        {/* Button style */}
-        <CollapsibleSection
-          title="Botões & Apps"
-          subtitle={BUTTON_STYLES.find(b => b.id === buttonStyle)?.label || 'Estilo dos botões'}
-          preview={<div className={`w-9 h-5 border-2 border-white/20 ${buttonStyle}`} style={{ backgroundColor: buttonColor || primaryColor }} />}
-        >
-          <div>
-            <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">Estilo dos Botões</p>
-            <div className="grid grid-cols-4 gap-2">
-              {BUTTON_STYLES.map(b => (
-                <button
-                  key={b.id}
-                  onClick={() => setButtonStyle(b.id)}
-                  className={`p-2.5 border-2 transition-all ${b.id} ${buttonStyle === b.id ? 'border-neon-500 bg-white/[0.07]' : 'border-white/5 bg-white/[0.02] hover:border-white/10'}`}
-                >
-                  <div className={`h-3 w-full bg-white/20 ${b.id} mb-1`} />
-                  <p className="text-[8px] text-zinc-500 font-bold">{b.label}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-5 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-            <p className="text-xs font-bold text-white -mb-1">🔘 Cores dos Botões &amp; Apps</p>
-            <ColorField label="Cor dos Botões" value={buttonColor} onChange={setButtonColor} autoLabel="Automática (combina com o tema)" against={bgAgainst} minContrast={3} autoPreview={resolved.theme?.buttonColor || primaryColor} suggestions={brandColors} hint="Aplica-se aos botões de ação (salvar contato, catálogo, avaliações etc). Se não escolher, usa a Cor Principal." />
-            <ColorField label="Cor dos Apps" value={appsColor} onChange={setAppsColor} suggestions={brandColors} hint="Aplica-se aos ícones de redes sociais (grade de aplicativos) do perfil." />
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-              <span className="text-[11px] leading-snug text-zinc-400">Texto do botão: automático, sempre legível sobre a cor escolhida.</span>
-              <span className="shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-bold" style={{ backgroundColor: buttonBaseHex, color: readableText(buttonBaseHex) }}>Salvar contato</span>
-            </div>
-          </div>
-        </CollapsibleSection>
-
-        {/* Border radius + Link style */}
-        <CollapsibleSection
-          title="Arredondamento & Layout dos Links"
-          subtitle={`${borderRadius}px · ${linkStyle === 'grid' ? 'Grade' : 'Lista'}`}
-        >
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Arredondamento</p>
-              <span className="text-[11px] text-zinc-400 font-mono">{borderRadius}px</span>
-            </div>
-            <input type="range" min={0} max={40} value={borderRadius} onChange={e => setBorderRadius(Number(e.target.value))} className="w-full accent-neon-500" />
-          </div>
-
-          <div className="p-4 bg-white/[0.02] border border-white/5 rounded-2xl flex items-center justify-between">
-            <div>
-              <p className="text-sm font-bold text-white">Layout dos Links</p>
-              <p className="text-[10px] text-zinc-600">Grade ou listagem vertical</p>
-            </div>
-            <div className="flex gap-0.5 bg-white/5 p-0.5 rounded-lg border border-white/5">
-              <button onClick={() => setLinkStyle('grid')} className={`px-3 py-1 rounded-md text-[10px] font-bold transition-all ${linkStyle === 'grid' ? 'bg-neon-600 text-white' : 'text-zinc-600 hover:text-zinc-400'}`}>Grade</button>
-              <button onClick={() => setLinkStyle('list')} className={`px-3 py-1 rounded-md text-[10px] font-bold transition-all ${linkStyle === 'list' ? 'bg-neon-600 text-white' : 'text-zinc-600 hover:text-zinc-400'}`}>Lista</button>
-            </div>
-          </div>
-        </CollapsibleSection>
-
-        {/* Salvar Contato (vCard) */}
-        <CollapsibleSection
-          title="Botão Salvar Contato"
-          subtitle={vcardNome || vcardTelefone ? 'Personalizado' : 'Usando dados padrão do perfil'}
-        >
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
-            <p className="text-xs font-bold text-white mb-0.5">📇 Dados do Cartão de Contato</p>
-            <p className="text-[11px] text-zinc-500">
-              Preencha aqui o que deve ir no arquivo .vcf gerado quando o visitante toca em "Salvar Contato".
-              Campos deixados em branco usam automaticamente os dados já preenchidos no perfil (nome, telefone, e-mail etc).
-            </p>
-          </div>
-          <FormField label="Nome completo">
-            <input className={inputCls} value={vcardNome} onChange={e => setVcardNome(e.target.value)} placeholder={form.nome || form.nomeEmpresa || 'Nome que aparecerá no contato salvo'} />
-          </FormField>
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Empresa">
-              <input className={inputCls} value={vcardEmpresa} onChange={e => setVcardEmpresa(e.target.value)} placeholder="Nome da empresa" />
+            <FormField label="Nome completo">
+              <input className={inputCls} value={vcardNome} onChange={e => setVcardNome(e.target.value)} placeholder={form.nome || form.nomeEmpresa || 'Nome que aparecerá no contato salvo'} />
             </FormField>
-            <FormField label="Cargo">
-              <input className={inputCls} value={vcardCargo} onChange={e => setVcardCargo(e.target.value)} placeholder="Cargo / função" />
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Empresa">
+                <input className={inputCls} value={vcardEmpresa} onChange={e => setVcardEmpresa(e.target.value)} placeholder="Nome da empresa" />
+              </FormField>
+              <FormField label="Cargo">
+                <input className={inputCls} value={vcardCargo} onChange={e => setVcardCargo(e.target.value)} placeholder="Cargo / função" />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Telefone principal">
+                <input className={inputCls} value={vcardTelefone} onChange={e => setVcardTelefone(e.target.value)} placeholder="(11) 99999-9999" />
+              </FormField>
+              <FormField label="Telefone secundário">
+                <input className={inputCls} value={vcardTelefone2} onChange={e => setVcardTelefone2(e.target.value)} placeholder="Opcional" />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="E-mail">
+                <input type="email" className={inputCls} value={vcardEmail} onChange={e => setVcardEmail(e.target.value)} placeholder="contato@email.com" />
+              </FormField>
+              <FormField label="Site">
+                <input className={inputCls} value={vcardSite} onChange={e => setVcardSite(e.target.value)} placeholder="https://" />
+              </FormField>
+            </div>
+            <FormField label="Endereço">
+              <input className={inputCls} value={vcardEndereco} onChange={e => setVcardEndereco(e.target.value)} placeholder="Endereço completo (opcional)" />
+            </FormField>
+            <FormField label="Observações">
+              <textarea className={textareaCls} value={vcardObservacoes} onChange={e => setVcardObservacoes(e.target.value)} placeholder="Nota extra salva junto ao contato (opcional)" />
             </FormField>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Telefone principal">
-              <input className={inputCls} value={vcardTelefone} onChange={e => setVcardTelefone(e.target.value)} placeholder="(11) 99999-9999" />
-            </FormField>
-            <FormField label="Telefone secundário">
-              <input className={inputCls} value={vcardTelefone2} onChange={e => setVcardTelefone2(e.target.value)} placeholder="Opcional" />
-            </FormField>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="E-mail">
-              <input type="email" className={inputCls} value={vcardEmail} onChange={e => setVcardEmail(e.target.value)} placeholder="contato@email.com" />
-            </FormField>
-            <FormField label="Site">
-              <input className={inputCls} value={vcardSite} onChange={e => setVcardSite(e.target.value)} placeholder="https://" />
-            </FormField>
-          </div>
-          <FormField label="Endereço">
-            <input className={inputCls} value={vcardEndereco} onChange={e => setVcardEndereco(e.target.value)} placeholder="Endereço completo (opcional)" />
-          </FormField>
-          <FormField label="Observações">
-            <textarea className={textareaCls} value={vcardObservacoes} onChange={e => setVcardObservacoes(e.target.value)} placeholder="Nota extra salva junto ao contato (opcional)" />
-          </FormField>
-        </CollapsibleSection>
-      </div>
+        ),
+      }} />
     );
     if (sid === 'social') return (
       <div className="space-y-3">
