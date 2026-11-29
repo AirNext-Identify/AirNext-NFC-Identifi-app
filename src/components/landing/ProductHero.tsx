@@ -42,7 +42,7 @@ export default function ProductHero({ images, name, isDark }: Props) {
   );
 
   return (
-    <div className={`w-full h-[52vh] md:h-[58vh] relative overflow-hidden ${isDark ? 'bg-[#1d1d1f]' : 'bg-white'}`}>
+    <div className={`w-full h-[52vh] md:h-[58vh] relative overflow-hidden ${isDark ? 'bg-[#050505]' : 'bg-white'}`}>
       <div className="absolute inset-x-0 top-[72px] bottom-20 px-4 md:px-8">
         {many ? (
           <div className="max-w-7xl mx-auto h-full">
@@ -63,7 +63,7 @@ export default function ProductHero({ images, name, isDark }: Props) {
       </div>
 
       {/* Degradê leve — o mesmo dos demais produtos */}
-      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${isDark ? 'from-[#1d1d1f]' : 'from-white'} via-transparent to-transparent`} />
+      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${isDark ? 'from-[#050505]' : 'from-white'} via-transparent to-transparent`} />
 
       <div className="pointer-events-none absolute top-6 left-6 z-10 flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/45 backdrop-blur-sm text-white">
         <Nfc size={13} />

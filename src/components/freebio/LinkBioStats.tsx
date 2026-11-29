@@ -57,12 +57,12 @@ export default function LinkBioStats({ productId, links, pro }: Props) {
 
   return (
     <div className="glass space-y-4 rounded-2xl p-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-bold text-white"><BarChart3 className="h-4 w-4 text-brand-400" /> Acessos</h2>
         {pro ? (
-          <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-white/5 p-1">
+          <div className="flex gap-1 rounded-xl bg-white/5 p-1">
             {RANGES.map(r => (
-              <button key={r.id} onClick={() => setRange(r.id)} className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${range === r.id ? 'bg-white text-zinc-900' : 'text-zinc-400'}`}>{r.label}</button>
+              <button key={r.id} onClick={() => setRange(r.id)} className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${range === r.id ? 'bg-white text-zinc-900' : 'text-zinc-400'}`}>{r.label}</button>
             ))}
           </div>
         ) : <span className="text-xs text-zinc-500">Últimos 30 dias</span>}
@@ -100,7 +100,7 @@ export default function LinkBioStats({ productId, links, pro }: Props) {
                 </Block>
                 <Block title="Cidades">
                   {s.cities.length === 0 ? <p className="text-sm text-zinc-500">Ainda sem dados.</p> : (
-                    <ul className="space-y-1 text-sm text-zinc-300">{s.cities.map(([c, n]) => <li key={c} className="flex justify-between gap-2"><span className="min-w-0 truncate">{c}</span><b className="text-white">{n}</b></li>)}</ul>
+                    <ul className="space-y-1 text-sm text-zinc-300">{s.cities.map(([c, n]) => <li key={c} className="flex justify-between"><span>{c}</span><b className="text-white">{n}</b></li>)}</ul>
                   )}
                 </Block>
               </div>
@@ -112,7 +112,7 @@ export default function LinkBioStats({ productId, links, pro }: Props) {
               </Block>
             </>
           ) : (
-            <div className="relative overflow-hidden rounded-xl border border-[#4DB5FF]/25">
+            <div className="relative overflow-hidden rounded-xl border border-brand-400/25">
               <div aria-hidden="true" className="pointer-events-none select-none space-y-3 p-4 opacity-40 blur-[3px]">
                 {['WhatsApp', 'Instagram', 'Cardápio'].map((n, i) => (
                   <div key={n}><div className="mb-1 flex justify-between text-xs text-zinc-300"><span>{n}</span><b>{120 - i * 35}</b></div><div className="h-2 rounded-full bg-white/10"><div className="h-full rounded-full bg-brand-500" style={{ width: `${90 - i * 28}%` }} /></div></div>
@@ -120,10 +120,10 @@ export default function LinkBioStats({ productId, links, pro }: Props) {
                 <div className="flex h-12 items-end gap-0.5">{[3, 5, 4, 8, 12, 9, 14, 10, 6, 5, 7, 4].map((h, i) => <div key={i} className="flex-1 rounded-t bg-brand-500" style={{ height: `${h * 7}%` }} />)}</div>
               </div>
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-zinc-950/55 p-4 text-center">
-                <Lock className="h-5 w-5 text-[#7CC8FF]" />
+                <Lock className="h-5 w-5 text-brand-300" />
                 <p className="text-sm font-semibold text-white">Veja onde cada pessoa clica</p>
                 <p className="max-w-xs text-xs text-zinc-300">Desempenho de cada botão, aparelhos, horários, cidades e períodos de até 365 dias.</p>
-                <Link to="/dashboard/pro" className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#4DB5FF] px-4 py-2 text-xs font-bold text-zinc-900"><Crown className="h-3.5 w-3.5" /> Liberar com o Pro</Link>
+                <Link to="/dashboard/pro" className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-4 py-2 text-xs font-bold text-zinc-900"><Crown className="h-3.5 w-3.5" /> Liberar com o Pro</Link>
               </div>
             </div>
           )}

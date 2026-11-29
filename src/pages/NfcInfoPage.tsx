@@ -31,7 +31,7 @@ const COMPARE = [
 const FAQ: [string, string][] = [
   ['O que significa NFC?', 'NFC vem de Near Field Communication, ou “comunicação por campo de proximidade”. É a mesma tecnologia do pagamento por aproximação no cartão e no celular.'],
   ['Meu celular lê NFC?', 'A maioria dos celulares vendidos nos últimos anos lê. No iPhone, a leitura é automática a partir do iPhone XS. No Android, o NFC precisa estar ligado nas configurações. Todo produto AirNext também tem QR Code de reserva.'],
-  ['Preciso de aplicativo ou plano?', 'Não é necessário instalar aplicativo para acessar o perfil: o celular abre direto no navegador. O link na bio tem plano Grátis e Pro, e quem compra um produto NFC AirNext ganha o primeiro mês do Pro.'],
+  ['Preciso de aplicativo ou mensalidade?', 'Não é necessário instalar aplicativo para acessar o perfil: o celular abre direto no navegador. O modelo básico da AirNext não exige mensalidade, conforme as condições do produto escolhido.'],
   ['O chip tem bateria?', 'Não. Ele é passivo: usa a energia do sinal do celular na hora da leitura, por isso não descarrega e não precisa de carregador.'],
   ['É seguro? Alguém pode copiar meus dados?', 'O chip guarda apenas um endereço (link) para o seu perfil. Seus dados ficam no perfil, e você decide o que mostrar. Como a leitura exige o celular a poucos centímetros, não funciona à distância.'],
   ['Posso mudar as informações depois?', 'Sim. O endereço no chip não muda, mas você edita o perfil quando quiser, e o toque seguinte já mostra a versão nova.'],
@@ -183,7 +183,7 @@ export default function NfcInfoPage() {
         {/* CTA */}
         <section className="mt-20 rounded-[32px] bg-[#f5f5f7] px-6 py-14 text-center sm:py-20">
           <h2 className="text-[30px] font-bold tracking-tight sm:text-[42px]">Quero conectar meu negócio ao digital</h2>
-          <p className="mx-auto mt-3 max-w-xl text-[17px] text-[#6e6e73]">Escolha o produto para o seu caso. Sem app e com 1º mês do Pro grátis.</p>
+          <p className="mx-auto mt-3 max-w-xl text-[17px] text-[#6e6e73]">Escolha o produto para o seu caso. Sem app e sem mensalidade.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link to="/loja" className="inline-flex h-12 items-center gap-2 rounded-full bg-ap-btn px-7 text-[16px] font-semibold text-ap-btn-fg transition hover:bg-ap-btn-hover active:scale-95">Ver coleção completa<ArrowRight size={16} /></Link>
             <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Olá! Tenho uma dúvida sobre NFC.')}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-[16px] font-semibold text-[#1d1d1f] ring-1 ring-black/15 transition hover:bg-white/70 active:scale-95"><MessageCircle size={17} />Tirar dúvidas</a>

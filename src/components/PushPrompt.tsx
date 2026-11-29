@@ -52,7 +52,7 @@ export default function PushPrompt() {
   };
 
   return (
-    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] left-4 right-4 sm:left-auto sm:right-6 sm:w-96 lg:bottom-6 z-[95] rounded-2xl border border-white/10 bg-surface-900 p-4 shadow-2xl">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-[95] rounded-2xl border border-white/10 bg-surface-900 p-4 shadow-2xl">
       <button onClick={dismiss} aria-label="Fechar" className="absolute right-2.5 top-2.5 rounded-full p-1 text-zinc-500 hover:bg-white/5">
         <X className="h-4 w-4" />
       </button>

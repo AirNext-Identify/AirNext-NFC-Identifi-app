@@ -1,15 +1,12 @@
+import ClaimForm from './ClaimForm';
 import BrandText from '../BrandText';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform,
+  motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform,
   type MotionValue,
 } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
-import { sanitizeSlug } from '../../lib/freeBio';
-import { setWantedSlug } from '../../lib/wantedSlug';
 import { QRCodeSVG } from 'qrcode.react';
-import { ArrowRight, Camera, ChevronDown, Globe, MessageCircle, Nfc, Play, Star, UserPlus } from 'lucide-react';
+import { Camera, ChevronDown, Globe, MessageCircle, Nfc, Play, Star, UserPlus } from 'lucide-react';
 
 /**
  * Hero da landing — "Seu link na bio, do seu jeito, com um toque."
@@ -273,111 +270,6 @@ function Ring({ p, start }: { p: MV; start: number }) {
 }
 
 /* ───────────── componente principal ───────────── */
-/* ───────────── "Quem já usa": a palavra troca sozinha ───────────── */
-const QUEM_USA = [
-  'influenciadores', 'criadores', 'restaurantes', 'bares', 'barbearias', 'nail designers',
-  'pizzarias', 'hamburguerias', 'professores', 'profissionais', 'empresas', 'artistas',
-];
-
-const QUEM_CHIPS = ['Criadores', 'Artistas', 'Empresas', 'Restaurantes', 'Professores', 'Barbearias', 'Profissionais'];
-
-/** Seção logo abaixo do hero: a palavra troca sozinha, com espaço para respirar. */
-export function QuemJaUsaSection() {
-  const reduce = !!useReducedMotion();
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (reduce) return;
-    const t = window.setInterval(() => setI(n => (n + 1) % QUEM_USA.length), 2200);
-    return () => window.clearInterval(t);
-  }, [reduce]);
-
-  return (
-    <section aria-label="Quem já usa" className="relative border-t border-black/5 bg-white px-6 py-16 sm:py-20 lg:py-28">
-      <div className="mx-auto max-w-3xl text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73] lg:text-xs">Quem já usa</p>
-        {/* Leitores de tela recebem a frase inteira; a palavra animada fica escondida deles. */}
-        <p className="sr-only">
-          O link na bio de criadores, artistas, empresas, restaurantes, professores e de quem mais tiver algo para mostrar.
-        </p>
-        <h2 aria-hidden className="mt-4 text-[clamp(1.75rem,6.4vw,3.25rem)] font-bold leading-[1.1] tracking-[-0.035em] text-[#1d1d1f]">
-          O link na bio de
-          <span className="relative mt-1 block h-[1.18em] overflow-hidden text-[#0071e3]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={QUEM_USA[i]}
-                className="absolute inset-x-0 top-0 block"
-                initial={reduce ? false : { y: '70%', opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={reduce ? { opacity: 0 } : { y: '-70%', opacity: 0 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {QUEM_USA[i]}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-        </h2>
-        <div aria-hidden className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-2 sm:mt-10 sm:gap-2.5">
-          {QUEM_CHIPS.map(c => (
-            <span key={c} className="rounded-full border border-black/10 bg-[#f5f5f7] px-3.5 py-1.5 text-[13px] font-medium text-[#424245] sm:text-sm">{c}</span>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────────── Cadastro direto no hero: escolhe o endereço e segue ───────────── */
-function ClaimAddress() {
-  const nav = useNavigate();
-  const { user } = useAuth();
-  const [slug, setSlug] = useState('');
-  const uid = useId();
-
-  const go = (e: React.FormEvent) => {
-    e.preventDefault();
-    // O endereço escolhido acompanha a pessoa até o cadastro e o assistente (/comecar).
-    setWantedSlug(slug);
-    nav(user ? '/comecar' : '/register');
-  };
-
-  return (
-    <form onSubmit={go} className="mx-auto mt-6 w-full max-w-md lg:mx-0 lg:mt-9 lg:max-w-xl" aria-label="Criar meu link">
-      <label htmlFor={uid} className="mb-1.5 block text-left text-[12px] font-semibold text-[#6e6e73] lg:text-sm">
-        Seu próximo endereço
-      </label>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
-        <div className="flex min-h-[48px] flex-1 items-center rounded-full border border-black/10 bg-white pl-4 pr-3 shadow-sm focus-within:border-[#0071e3] focus-within:ring-2 focus-within:ring-[#0071e3]/25">
-          <span className="select-none text-[15px] font-medium text-[#6e6e73]">{typeof window !== 'undefined' ? window.location.host : ''}/u/</span>
-          <input
-            id={uid}
-            value={slug}
-            onChange={(e) => setSlug(sanitizeSlug(e.target.value))}
-            placeholder="seu-nome"
-            inputMode="url"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            maxLength={30}
-            className="min-w-0 flex-1 bg-transparent py-3 text-[15px] font-semibold text-[#1d1d1f] placeholder:font-normal placeholder:text-[#a1a1a6] focus:outline-none"
-          />
-        </div>
-        <button
-          type="submit"
-          className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0071e3] px-6 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(0,113,227,0.8)] transition hover:bg-[#0077ed] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
-        >
-          Criar meu link
-          <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-        </button>
-      </div>
-    </form>
-  );
-}
-
-/** Linha do título: acende com o scroll no desktop; estática no celular. */
-function Line({ style, children }: { style?: { opacity: MV }; children: React.ReactNode }) {
-  return style ? <motion.span className="block" style={style}>{children}</motion.span> : <span className="block">{children}</span>;
-}
-
 export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -403,38 +295,8 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
   const chipY = useTransform(p, [0.62, 0.67], [10, 0]);
   const cueOp = useTransform(p, [0, 0.07], [1, 0]);
 
-  const renderText = (animated: boolean) => (
-    <div className="relative z-10 flex flex-col justify-center text-center lg:h-full lg:px-10 lg:pl-[max(2rem,5vw)] lg:text-left">
-              <p className="mx-auto mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-black/10 bg-black/[0.04] px-3.5 py-1.5 text-xs font-medium text-[#1d1d1f] backdrop-blur lg:mx-0 lg:mb-6 lg:text-sm">
-                <Nfc size={13} className="text-ap-link" /> Link na bio · NFC · QR Code
-              </p>
-
-              <h1 className="text-[clamp(1.75rem,min(8.4vw,4.9svh),3.6rem)] font-bold leading-[1.06] tracking-[-0.04em] lg:text-[clamp(2.4rem,3.9vw,4.1rem)]">
-                <Line style={animated ? { opacity: w1 } : undefined}>Sua identidade,</Line>
-                <Line style={animated ? { opacity: w2 } : undefined}>seus conteúdos e</Line>
-                <Line style={animated ? { opacity: w3 } : undefined}>seu público em um só lugar.</Line>
-                {animated && <span className="sr-only"> Página personalizada em árvore de links, com NFC e QR Code. Atendemos Balneário Camboriú, Itajaí e região.</span>}
-              </h1>
-
-              <p className="mx-auto mt-4 max-w-sm text-[15px] font-medium leading-snug text-[#424245] lg:mx-0 lg:mt-6 lg:max-w-md lg:text-lg lg:leading-relaxed">
-                Grátis para começar. Toque ou escaneie e seu perfil abre na hora, sem app.
-              </p>
-              {animated && <p className="ai-definition sr-only">
-                Uma página personalizada em árvore de links: WhatsApp, Instagram, Pix, cardápio, avaliações e o que mais você quiser. Quem toca no seu cartão NFC ou lê o QR Code abre tudo na hora, sem app e sem bateria.
-              </p>}
-
-              <ClaimAddress />
-
-              <a href="#entenda" className="mx-auto mt-5 inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[#0071e3] hover:underline lg:mx-0 lg:text-sm">
-                <Play size={13} aria-hidden="true" /> Ver como funciona
-              </a>
-            </div>
-  );
-
   return (
     <section id="top" aria-label="AirNext: seu link na bio com página personalizada, NFC e QR Code" className="acc-neon relative bg-[#fbfbfd] text-[#1d1d1f]">
-      <div className="relative px-6 pb-4 pt-[104px] sm:pt-[116px] lg:hidden">{renderText(false)}</div>
-
       <div ref={wrapRef} className={reduce ? 'relative' : 'relative h-[320svh] lg:h-[340svh]'}>
         <div className={`${reduce ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]'} overflow-hidden`}>
           {/* fundo */}
@@ -447,12 +309,38 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
             }}
           />
 
-          <div className="relative mx-auto grid h-full max-w-[1400px] grid-rows-[minmax(0,1fr)] pt-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1 lg:pt-0">
-            {/* texto (desktop: dentro do palco) */}
-            <div className="hidden lg:block lg:h-full">{renderText(true)}</div>
+          <div className="relative mx-auto grid h-full max-w-[1400px] grid-rows-[auto_minmax(0,1fr)] pt-[76px] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1 lg:pt-0">
+            {/* texto */}
+            <div className="relative z-10 flex flex-col justify-center px-6 pb-2 text-center lg:px-10 lg:pb-0 lg:pl-[max(2rem,5vw)] lg:text-left">
+              <p className="mx-auto mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-black/10 bg-black/[0.04] px-3.5 py-1.5 text-xs font-medium text-[#1d1d1f] backdrop-blur lg:mx-0 lg:mb-5 lg:text-sm">
+                <Nfc size={13} className="text-ap-link" /> Link na bio · NFC · QR Code
+              </p>
+
+              <h1 className="text-[clamp(2rem,min(9.5vw,5.6svh),4.6rem)] font-bold leading-[1.04] tracking-[-0.045em] lg:text-[clamp(2.8rem,4.7vw,4.9rem)]">
+                <motion.span className="block" style={{ opacity: w1 }}>Seu link na bio,</motion.span>
+                <motion.span className="block" style={{ opacity: w2 }}>completo e</motion.span>
+                <motion.span className="block" style={{ opacity: w3 }}>do seu jeito.</motion.span>
+                <span className="sr-only"> Página personalizada em árvore de links, com NFC e QR Code. Atendemos Balneário Camboriú, Itajaí e região.</span>
+              </h1>
+
+              <p className="mx-auto mt-3 max-w-md text-[16px] font-semibold leading-snug text-[#1d1d1f] lg:mx-0 lg:mt-6 lg:max-w-xl lg:text-xl">
+                Sua identidade, seus conteúdos e seu público em um só lugar.
+              </p>
+              <p className="mx-auto mt-1.5 max-w-md text-[14px] leading-snug text-[#6e6e73] lg:mx-0 lg:mt-2 lg:max-w-xl lg:text-lg">
+                Link em destaque, personalização e números de 30 dias já no Free.
+              </p>
+              <p className="ai-definition sr-only">
+                Uma página personalizada em árvore de links: WhatsApp, Instagram, Pix, cardápio, avaliações e o que mais você quiser. Quem toca no seu cartão NFC ou lê o QR Code abre tudo na hora, sem app e sem bateria.
+              </p>
+
+              <ClaimForm className="mx-auto mt-4 max-w-xl lg:mx-0 lg:mt-7" />
+              <a href="#entenda-recursos" className="mx-auto -mt-1 inline-flex w-fit items-center gap-1.5 text-[14px] font-medium text-[#0066cc] hover:underline lg:mx-0">
+                <Play size={13} /> Ver como funciona
+              </a>
+            </div>
 
             {/* cena 3D */}
-            <div ref={sceneRef} className="relative h-full min-h-0" role="img" aria-label="Um celular se aproxima de uma tag NFC com QR Code e abre o perfil digital AirNext na tela">
+            <div ref={sceneRef} className="relative min-h-0" role="img" aria-label="Um celular se aproxima de uma tag NFC com QR Code e abre o perfil digital AirNext na tela">
               <div
                 className="absolute left-1/2 top-1/2"
                 style={{ width: 0, height: 0, transform: `scale(${scale})`, perspective: 1700, perspectiveOrigin: '50% 50%' }}
@@ -498,7 +386,10 @@ export default function HeroScroll3D({ isDark: _isDark }: { isDark?: boolean }) 
         </div>
       </div>
 
-
+      {/* texto completo no celular (no palco, só cabe a versão curta) */}
+      <p className="ai-definition mx-auto max-w-xl px-6 pb-10 pt-6 text-center text-[15px] leading-relaxed text-[#6e6e73] md:hidden">
+        Uma página personalizada em árvore de links: WhatsApp, Instagram, Pix, cardápio, avaliações e o que mais você quiser. Quem toca no seu cartão NFC ou lê o QR Code abre tudo na hora, sem app e sem bateria.
+      </p>
     </section>
   );
 }

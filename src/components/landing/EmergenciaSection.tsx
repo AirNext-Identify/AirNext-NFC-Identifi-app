@@ -21,7 +21,7 @@ const TICKER = ['SOS', 'EMERGÊNCIA', 'PET PERDIDO', 'CRIANÇA PERDIDA', 'DADOS 
 export default function EmergenciaSection() {
   const reduce = useReducedMotion();
   return (
-    <section id="emergencias" data-nofx className="acc-red on-dark relative overflow-hidden bg-[#2c1217] text-white">
+    <section id="emergencias" data-nofx className="acc-red on-dark relative overflow-hidden bg-[#0a0204] text-white">
       {/* Faixa de alerta */}
       <div className="relative overflow-hidden border-y border-[#ff3b30]/40 bg-[#e11d2e] py-2.5">
         <div className={`flex w-max gap-10 whitespace-nowrap text-xs font-black tracking-[0.3em] text-white ${reduce ? '' : 'svc-marquee'}`}>
@@ -62,7 +62,7 @@ export default function EmergenciaSection() {
                 <span className="absolute h-96 w-96 rounded-full border border-[#ff3b30]/15" />
               </>
             )}
-            <div className="relative w-[250px] overflow-hidden rounded-[38px] border-[6px] border-[#1c1c1e] bg-[#35161c] shadow-[0_40px_90px_-30px_rgba(225,29,46,0.8)]">
+            <div className="relative w-[250px] overflow-hidden rounded-[38px] border-[6px] border-[#1c1c1e] bg-[#140507] shadow-[0_40px_90px_-30px_rgba(225,29,46,0.8)]">
               <div className="bg-gradient-to-b from-[#e11d2e] to-[#a3121f] px-4 pb-5 pt-9 text-center">
                 <AlertTriangle size={26} className="mx-auto" />
                 <p className="mt-1 text-lg font-black tracking-wide">EMERGÊNCIA</p>
@@ -91,7 +91,7 @@ export default function EmergenciaSection() {
           <AppleCarousel label="Emergências com AirNext" dark>
             {[
               ...CARDS.map(c => (
-                <div key={c.title} className="group flex w-full flex-col rounded-[28px] border border-[#ff3b30]/20 bg-gradient-to-b from-[#1a070a] to-[#2c1217] p-6 transition duration-300 hover:border-[#ff3b30]/60">
+                <div key={c.title} className="group flex w-full flex-col rounded-[28px] border border-[#ff3b30]/20 bg-gradient-to-b from-[#1a070a] to-[#0d0305] p-6 transition duration-300 hover:border-[#ff3b30]/60">
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e11d2e]/15 text-[#ff5a4d] transition group-hover:bg-[#e11d2e] group-hover:text-white">
                     <c.icon size={24} />
                   </span>

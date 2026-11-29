@@ -47,7 +47,7 @@ import {
   Signal,
   Megaphone,
   Newspaper
-, PawPrint, Plus, CalendarCheck, Pencil } from 'lucide-react';
+, PawPrint, Plus, CalendarCheck } from 'lucide-react';
 
 import { useToast } from '../../components/Toast';
 import { SegmentPicker } from '../../components/business/SegmentPicker';
@@ -3121,7 +3121,7 @@ export default function Perfil() {
   };
 
   return (
-    <div className="h-screen h-dvh lg:h-[calc(100dvh-3.5rem)] flex flex-col lg:flex-row bg-surface overflow-hidden">
+    <div className="h-screen h-dvh flex flex-col lg:flex-row bg-surface overflow-hidden">
       {/* Image Editor */}
       {imageEditorOpen && (
         <ImageUploadEditor
@@ -3150,24 +3150,24 @@ export default function Perfil() {
 
       {/* ── MOBILE HEADER ── */}
       <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-white/5 bg-surface/95 backdrop-blur-xl sticky top-0 z-40 shrink-0">
-        <button onClick={() => navigate('/dashboard')} aria-label="Voltar" className="flex h-12 w-12 items-center justify-center -ml-2 rounded-full hover:bg-white/5 text-zinc-300 transition-colors">
-          <ArrowLeft className="h-5 w-5" />
+        <button onClick={() => navigate('/dashboard')} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center -ml-2 rounded-full hover:bg-white/5 text-zinc-500 transition-colors">
+          <ArrowLeft className="h-4 w-4" />
         </button>
-        <div className="flex items-center gap-1 bg-white/5 p-1 rounded-full border border-white/10">
-          <button onClick={() => setMobileMode('edit')} aria-pressed={mobileMode === 'edit'} className={`flex min-h-[48px] items-center gap-2 px-5 sm:px-7 rounded-full text-sm sm:text-base font-bold transition-all ${mobileMode === 'edit' ? 'bg-white text-zinc-900 shadow' : 'text-zinc-400 hover:text-white'}`}><Pencil className="h-4 w-4" aria-hidden="true" /> Editar</button>
-          <button onClick={() => setMobileMode('preview')} aria-pressed={mobileMode === 'preview'} className={`flex min-h-[48px] items-center gap-2 px-5 sm:px-7 rounded-full text-sm sm:text-base font-bold transition-all ${mobileMode === 'preview' ? 'bg-white text-zinc-900 shadow' : 'text-zinc-400 hover:text-white'}`}><Eye className="h-4 w-4" aria-hidden="true" /> Preview</button>
+        <div className="flex items-center gap-0.5 bg-white/5 p-0.5 rounded-full border border-white/5">
+          <button onClick={() => setMobileMode('edit')} className={`min-h-[40px] px-4 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'edit' ? 'bg-white/15 text-white' : 'text-zinc-500'}`}>Editar</button>
+          <button onClick={() => setMobileMode('preview')} className={`min-h-[40px] px-4 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'preview' ? 'bg-white/15 text-white' : 'text-zinc-500'}`}>Preview</button>
         </div>
         <div className="flex items-center gap-1">
           {saveState === 'saved' && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
           {saveState === 'saving' && <Loader2 className="h-4 w-4 text-zinc-300 animate-spin" />}
-          <button onClick={handleSave} disabled={isSaving} aria-label="Salvar" className="bg-neon-600 disabled:opacity-50 text-white px-4 sm:px-5 rounded-full text-sm font-bold flex items-center gap-2 transition-all min-h-[48px]">
-            <Save className="h-4 w-4" /> <span className="hidden sm:inline">Salvar</span>
+          <button onClick={handleSave} disabled={isSaving} className="bg-neon-600 disabled:opacity-50 text-white px-3.5 py-3 rounded-full text-sm font-bold flex items-center gap-1 transition-all min-h-[48px]">
+            <Save className="h-3 w-3" />
           </button>
         </div>
       </header>
 
       {/* ── EDITOR PANEL ── */}
-      <aside className={`${mobileMode === 'preview' ? 'hidden' : 'flex'} lg:flex flex-1 lg:flex-none w-full sm:max-w-2xl sm:mx-auto lg:mx-0 lg:max-w-none lg:w-[440px] xl:w-[500px] 2xl:w-[580px] flex-col border-r border-white/5 overflow-hidden min-h-0`}>
+      <aside className={`${mobileMode === 'preview' ? 'hidden' : 'flex'} lg:flex flex-1 lg:flex-none w-full sm:max-w-2xl sm:mx-auto lg:mx-0 lg:max-w-none lg:w-[480px] xl:w-[540px] 2xl:w-[600px] flex-col border-r border-white/5 overflow-hidden min-h-0`}>
         {/* Desktop header */}
         <div className="hidden lg:flex items-center justify-between px-5 py-4 border-b border-white/5 shrink-0 bg-gradient-to-b from-white/[0.02] to-transparent">
           <div className="flex items-center gap-3">
@@ -3300,7 +3300,7 @@ export default function Perfil() {
       </aside>
 
       {/* ── PREVIEW PANEL ── */}
-      <div className={`${mobileMode === 'edit' ? 'hidden' : 'flex'} lg:flex flex-1 items-center justify-center bg-zinc-950 p-4 sm:p-6 xl:p-8 overflow-y-auto min-h-0 relative min-w-0`}>
+      <div className={`${mobileMode === 'edit' ? 'hidden' : 'flex'} lg:flex flex-1 items-center justify-center bg-zinc-950 p-4 sm:p-8 overflow-y-auto min-h-0 relative`}>
         {/* Ambient glow */}
         <div className="absolute inset-0 opacity-30 pointer-events-none">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-neon-600/20 blur-3xl" />

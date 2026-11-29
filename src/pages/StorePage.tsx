@@ -31,7 +31,7 @@ const TONES = {
   blue: 'from-zinc-300 to-[#0a6cf0]',
   teal: 'from-[#3ed6c4] to-[#12a190]',
   purple: 'from-[#c07bf0] to-[#8a3fd1]',
-  orange: 'from-[#FF8A1F] to-[#ff7a00]',
+  orange: 'from-[#2997ff] to-[#0071e3]',
 } as const;
 function AppIcon({ tone, size = 44, children }: { tone: keyof typeof TONES; size?: number; children: React.ReactNode }) {
   return (
@@ -91,7 +91,7 @@ export default function StorePage() {
 
   return (
     <>
-      <Seo title="Loja NFC: Placa de Avaliação Google, Cartão e Tag Pet | AirNext" description="Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão, frete grátis acima de R$150 e 1º mês do link na bio Pro grátis." path="/loja" />
+      <Seo title="Loja NFC: Placa de Avaliação Google, Cartão e Tag Pet | AirNext" description="Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão, frete grátis acima de R$150 e sem mensalidade." path="/loja" />
 
       {/* Topo */}
       <section className="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6 sm:pt-16">
@@ -101,7 +101,7 @@ export default function StorePage() {
           Compre o seu AirNext.
           <span className="block text-[#86868b]">Um toque e pronto.</span>
         </h1>
-        <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#6e6e73]">Placa de avaliação NFC Google, cartões, tags e pulseiras NFC. Sem app e sem bateria. Na compra de um produto NFC, o 1º mês do link na bio Pro é grátis.</p>
+        <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#6e6e73]">Placa de avaliação NFC Google, cartões, tags e pulseiras NFC. Sem app, sem bateria, sem mensalidade nos produtos.</p>
         <a href="#assinaturas" className="mt-3 inline-flex min-h-[44px] items-center text-[15px] font-medium text-[var(--accent-text)] hover:underline">Ver planos Grátis e Pro →</a>
 
         {/* Busca */}
@@ -141,7 +141,7 @@ export default function StorePage() {
             { tone: 'green', icon: <Truck size={21} />, t: 'Frete grátis', s: `Acima de R$ ${FREE_SHIPPING_FROM}` },
             { tone: 'blue', icon: <CreditCard size={21} />, t: 'Até 12x', s: 'No cartão de crédito' },
             { tone: 'teal', icon: <PixIcon size={21} />, t: 'Pix', s: 'Pagamento rápido' },
-            { tone: 'purple', icon: <ShieldCheck size={21} />, t: '1º mês do Pro grátis', s: 'Na compra de qualquer produto NFC' },
+            { tone: 'purple', icon: <ShieldCheck size={21} />, t: 'Produtos sem mensalidade', s: 'NFC: pague uma vez só' },
           ].map((v, n) => (
             <li key={v.t}>
               <Reveal delay={n * 0.06} className="flex h-full items-center gap-2.5 rounded-[20px] bg-white p-3 ring-1 ring-black/[0.06] shadow-[0_8px_24px_-16px_rgba(0,0,0,0.25)] sm:gap-3 sm:p-3.5">
@@ -161,7 +161,7 @@ export default function StorePage() {
               <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-ap-btn/35 blur-[100px]" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/3 h-64 w-64 rounded-full bg-ap-btn/25 blur-[100px]" />
               <div className="relative flex flex-col justify-center p-6 sm:p-12">
-                <p className="text-[12px] font-semibold uppercase tracking-wider text-[#FF8A1F]">Kit · Economize</p>
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-[#0071e3]">Kit · Economize</p>
                 <h2 className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.02em] sm:text-[40px]">{combo.name}</h2>
                 <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/65 sm:text-[16px]">{combo.desc}</p>
                 <p className="mt-5 text-[15px]">
@@ -231,7 +231,7 @@ export default function StorePage() {
               </div>
               <div>
                 <AppIcon tone="purple"><Smartphone size={22} /></AppIcon>
-                <h3 className="mt-4 text-[18px] font-semibold">Sem app e sem bateria</h3>
+                <h3 className="mt-4 text-[18px] font-semibold">Sem app e sem mensalidade</h3>
                 <p className="mt-2 text-[14px] leading-relaxed text-white/60">Seu perfil abre direto no celular de quem aproxima, e você edita quando quiser.</p>
               </div>
             </div>

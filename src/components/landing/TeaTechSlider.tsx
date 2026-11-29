@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Ear, HeartPulse, MessageCircle, PhoneCall, S
 const SLIDES = [
   { tone: 'from-zinc-600 to-zinc-900', icon: <Smartphone size={22} />, title: 'Um toque, sem app', text: 'O chip NFC é passivo: não tem bateria e não precisa de aplicativo. Basta aproximar um smartphone compatível para abrir o perfil na hora.' },
   { tone: 'from-[#3ed6c4] to-[#12a190]', icon: <MessageCircle size={22} />, title: 'Comunicação assistida', text: 'Explique como a pessoa se comunica, o que ajuda a acalmar e o que evitar, para que quem for ajudar saiba como agir.' },
-  { tone: 'from-[#FF8A1F] to-[#ff7a00]', icon: <Ear size={22} />, title: 'Sensibilidades sensoriais', text: 'Registre incômodos com barulho, luz ou toque, para que as pessoas ao redor ajustem o ambiente com mais cuidado.' },
+  { tone: 'from-[#2997ff] to-[#0071e3]', icon: <Ear size={22} />, title: 'Sensibilidades sensoriais', text: 'Registre incômodos com barulho, luz ou toque, para que as pessoas ao redor ajustem o ambiente com mais cuidado.' },
   { tone: 'from-[#ff6b6b] to-[#e0342f]', icon: <PhoneCall size={22} />, title: 'Contatos de emergência', text: 'Quem encontrar a pessoa em um momento de crise liga para a família ou o responsável com um único toque.' },
   { tone: 'from-[#4cd964] to-[#27ae4a]', icon: <HeartPulse size={22} />, title: 'Dados médicos vitais', text: 'Alergias, medicamentos e informações importantes ficam acessíveis, e você escolhe exatamente o que deseja mostrar.' },
   { tone: 'from-[#8e9aaf] to-[#5b6578]', icon: <SlidersHorizontal size={22} />, title: 'Você no controle', text: 'Atualize ou oculte informações quando quiser, direto no painel, sem precisar trocar o produto.' },

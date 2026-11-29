@@ -11,7 +11,7 @@ import { setAnalyticsConsent } from '../lib/analytics';
 import { COMBO_KIT_IMG, HUB_GALLERY, STAND_GALLERY, PET_GALLERY, PET_THOR_IMG, NFC_TAG_IMG } from '../lib/productImages';
 import { fmtPrice, priceLabel } from '../lib/price';
 import ProductHero from '../components/landing/ProductHero';
-import HeroScroll3D, { QuemJaUsaSection } from '../components/landing/HeroScroll3D';
+import HeroScroll3D from '../components/landing/HeroScroll3D';
 import TeaTechSlider from '../components/landing/TeaTechSlider';
 import { productImage } from '../lib/productShowcase';
 import { LOGO_ON_DARK, LOGO_ON_LIGHT } from '../components/BrandLogo';
@@ -21,21 +21,21 @@ import { useStore } from '../store/StoreContext';
 import { usePublicFeedbacks } from '../hooks/usePublicFeedbacks';
 import { useFeedbackTheme, FeedbackLink, GOOGLE_REVIEW_URL } from '../components/feedback';
 const ProductShowcase = lazy(() => import('../components/landing/ProductShowcase'));
-const LinkBioNfcSection = lazy(() => import('../components/landing/LinkBioNfcSection'));
+const GooglePlaquesSection = lazy(() => import('../components/landing/GooglePlaquesSection'));
 const PrivacyShowcaseSection = lazy(() => import('../components/landing/PrivacyShowcaseSection'));
 const AirNextHighlightsSection = lazy(() => import('../components/landing/AirNextHighlightsSection'));
+const ServicosSection = lazy(() => import('../components/landing/ServicosSection'));
 const PetStorySection = lazy(() => import('../components/landing/PetStorySection'));
 const TagShowcaseSection = lazy(() => import('../components/landing/TagShowcaseSection'));
-import { ParaQuemDropdown, ParaQuemAccordion } from '../components/landing/ParaQuemMenu';
-const CasosDeUsoSection = lazy(() => import('../components/landing/CasosDeUsoSection'));
 const InsightsSection = lazy(() => import('../components/landing/InsightsSection'));
 import {
-  ChevronRight, ShoppingBag, Nfc, QrCode, Check, ArrowRight, ArrowLeft,
-  Globe, MessageCircle, Camera, AtSign,
+  ChevronRight, ShoppingBag, Nfc, QrCode,
+  Shield, Check, ArrowRight, ArrowLeft,
+  Globe, MessageCircle, Camera, AtSign, Zap,
   Smartphone, Users, X, Play,
-  Leaf, Recycle, TreePine, Heart,
+  Leaf, Recycle, TreePine, Droplets, Heart,
   BookOpen, HelpCircle, LifeBuoy,
-  Rocket, Eye, Target, Search,
+  Rocket, Eye, Target, Plus, Minus, Trash2, Search,
   Baby, Puzzle, Briefcase, Sun, Moon, Sparkles, Star, UserRound,
   Palette, 
   CreditCard, KeyRound, Tag as TagIcon, PawPrint, Building2,
@@ -43,9 +43,11 @@ import {
   Watch,
   Square,
   
-  RectangleHorizontal, AlertTriangle,
+  RectangleHorizontal,
+  
+  Phone, Wifi, AlertTriangle,
   Ticket, EyeOff, Link2, Store, Gift,
-  IdCard
+  IdCard, Utensils,
 } from 'lucide-react';
 
 /**
@@ -234,10 +236,10 @@ export const PRODUCTS: Product[] = [
   {
     id: 'pet', name: 'AirNext Pet', tag: 'Pets', price: 79.9,
     desc: 'Identificação inteligente para pets.',
-    longDesc: 'Se o seu pet se perder, qualquer pessoa pode ler a tag com o celular e ver contatos de emergência, informações de saúde e veterinário. O perfil do seu pet pode ser atualizado sempre que algo mudar, sem trocar a tag. Sem bateria.',
+    longDesc: 'Se o seu pet se perder, qualquer pessoa pode ler a tag com o celular e ver contatos de emergência, informações de saúde e veterinário. O perfil do seu pet pode ser atualizado sempre que algo mudar, sem trocar a tag. Sem mensalidade, sem bateria.',
     img: PET_THOR_IMG,
     gallery: PET_GALLERY,
-    color: '#FF8A1F', icon: <PawPrint size={22} />,
+    color: '#2997ff', icon: <PawPrint size={22} />,
     formats: [ 'tag', 'chaveiro'], // todas as categorias disponíveis
     specs: ['Acabamento em Resina', 'Chip NFC', 'QR Code fixo vinculado ao perfil','IP68 · Submersível', 'Argola', 'Dados veterinários e +'],
   },
@@ -246,7 +248,7 @@ export const PRODUCTS: Product[] = [
     desc: 'Identificação digital para crianças.',
     longDesc: 'Segurança para crianças em parques, shoppings e eventos. Dados dos pais e contatos de emergência acessíveis por qualquer celular com um simples toque — sem apps.',
     img: 'https://images.pexels.com/photos/5275817/pexels-photo-5275817.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200',
-    color: '#FF8A1F', icon: <Baby size={22} />,
+    color: '#2997ff', icon: <Baby size={22} />,
     formats: [ 'pulseira'], // todas as categorias disponíveis
     specs: ['Silicone Hipoalergênico', 'Chip NFC', 'Nome e foto de identificação', 'Resistente à água', 'Contato dos responsáveis'],
   },
@@ -287,7 +289,7 @@ export const PRODUCTS: Product[] = [
     gallery: HUB_GALLERY,
     color: '#4285f4', icon: <Star size={22} />,
     formats: ['placa', 'display'],
-    specs: ['Link direto para avaliação no Google', 'Chip NFC + QR Code de apoio', 'Acrílico premium resistente', 'Sem app e sem bateria', 'Aumenta suas avaliações e sua reputação'],
+    specs: ['Link direto para avaliação no Google', 'Chip NFC + QR Code de apoio', 'Acrílico premium resistente', 'Sem app e sem mensalidade', 'Aumenta suas avaliações e sua reputação'],
   },
   {
     id: 'service', name: 'AirNext Service', tag: 'Estabelecimentos', price: 129.9, badge: 'Novo',
@@ -303,7 +305,7 @@ export const PRODUCTS: Product[] = [
     desc: 'Tag NFC universal para bagagens, mochilas, chaves e objetos do dia a dia.',
     longDesc: 'Compacta e resistente, a AirNext Tag identifica qualquer objeto — malas, mochilas, bicicletas, notebooks e muito mais. Quem encontrar aproxima o celular e acessa seus dados de contato na hora, sem precisar instalar nenhum aplicativo.',
     img: 'https://files.catbox.moe/ucabuc.png',
-    color: '#FF8A1F', icon: <TagIcon size={22} />,
+    color: '#2997ff', icon: <TagIcon size={22} />,
     formats: [ 'tag' ],
     specs: ['Base Acrílico Premium','Acabamento em Resina','Chip NFC', 'QR Code de backup', 'Resistente à água e riscos', 'Fácil de fixar em qualquer objeto', 'Ideal para bagagens, celulares e inúmeras possibilidades de uso no dia a dia.'],
   },
@@ -361,21 +363,29 @@ function loadMetaPixel(pixelId: string) {
   (window as any).fbq('track', 'PageView');
 }
 
+/** Avatar do mockup de "Casos de Uso": se a foto externa não carregar, cai para o ícone/iniciais
+ *  em vez de mostrar a imagem quebrada. */
+function DemoAvatar({ src, alt, fallback }: { src?: string; alt: string; fallback: React.ReactNode }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <>{fallback}</>;
+  return <img src={src} alt={alt} className="w-full h-full object-cover" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+}
+
 export default function LandingPage() {
   const { resolve: resolveImg, loading: imagesLoading } = useSiteImages();
   // Começa no modo escuro (preto). Se o visitante alternar o tema, a escolha é lembrada.
   const [isDark, setIsDark] = useState<boolean>(() => {
-    try { return localStorage.getItem('airnext-landing-theme') !== 'light'; } catch { return true; }
+    try { return localStorage.getItem('airnext-landing-theme') === 'dark'; } catch { return false; }
   });
   useEffect(() => {
     try { localStorage.setItem('airnext-landing-theme', isDark ? 'dark' : 'light'); } catch { /* ignore */ }
     // Fundo da página e barra do navegador acompanham o tema (evita flash branco nas bordas/overscroll).
     const root = document.documentElement;
     const prevBg = root.style.backgroundColor;
-    root.style.backgroundColor = isDark ? '#1d1d1f' : '';
+    root.style.backgroundColor = isDark ? '#000000' : '';
     const meta = document.querySelector('meta[name="theme-color"]');
     const prevMeta = meta?.getAttribute('content') ?? null;
-    meta?.setAttribute('content', isDark ? '#1d1d1f' : (prevMeta ?? '#ffffff'));
+    meta?.setAttribute('content', isDark ? '#000000' : (prevMeta ?? '#ffffff'));
     return () => {
       root.style.backgroundColor = prevBg;
       if (meta && prevMeta !== null) meta.setAttribute('content', prevMeta);
@@ -482,6 +492,7 @@ export default function LandingPage() {
   }, [anyOverlayOpen]);
 
   // Use Case Tab State
+  const [activeUseCase, setActiveUseCase] = useState(0);
 
   // "Veja como funciona na prática" — lightbox de imagem/vídeo, sem levar para produtos
 
@@ -729,15 +740,98 @@ export default function LandingPage() {
     },
   ];
 
+  // Use Cases details for simulator
+  const useCaseScenarios = [
+    {
+      title: 'Networking no Evento',
+      shortTitle: 'Networking',
+      icon: <Briefcase size={24} className="text-[var(--accent-text)]" />,
+      desc: 'Compartilhe seu portfólio, LinkedIn, e-mail e contato direto para a agenda do cliente.',
+      screen: {
+        bg: 'linear-gradient(135deg, #0f172a, #1e293b)',
+        avatarBg: 'linear-gradient(135deg, #3a3a3c, #1d1d1f)',
+        photo: 'https://marketplace.canva.com/R2ujw/MAG5zbR2ujw/1/tl/canva-retrato-de-uma-mulher-elegante-com-blusa-de-gola-alta-preta-MAG5zbR2ujw.jpg',
+        title: 'Ana Souza',
+        subtitle: 'Product Designer · São Paulo',
+        items: [
+          { label: 'WhatsApp', val: '(11) 98765-4321', color: 'bg-sky-500/20 text-sky-300', icon: <Phone size={14} /> },
+          { label: 'LinkedIn', val: 'linkedin.com/in/anasouza', color: 'bg-ap-btn/15 text-[var(--accent-text)]', icon: <Globe size={14} /> },
+          { label: 'Instagram', val: '@ana.design', color: 'bg-emerald-500/20 text-emerald-300', icon: <Camera size={14} /> }
+        ],
+        btn: 'Adicionar aos Contatos'
+      }
+    },
+    {
+      title: 'Pet Perdido na Rua',
+      shortTitle: 'Segurança Pet',
+      icon: <Heart size={24} className="text-red-300" />,
+      desc: 'Se o seu pet fugir, quem encontrá-lo pode ler a tag e ligar diretamente para você.',
+      screen: {
+        bg: 'linear-gradient(135deg, #052e16, #14532d)',
+        avatarBg: 'linear-gradient(135deg, #22c55e, #059669)',
+        photo: 'https://images.unsplash.com/photo-1552053831-71594a27632d?w=200&h=200&fit=crop',
+        title: 'Fred',
+        subtitle: 'Macho · Golden Retriever · 3 anos',
+        items: [
+          { label: 'Dono', val: 'Roberto Souza', color: 'bg-white/10 text-white', icon: <UserRound size={14} /> },
+          { label: 'Telefone', val: '(11) 99999-8888', color: 'bg-emerald-500/20 text-emerald-300', icon: <Phone size={14} /> },
+          { label: 'Clínica Vet', val: 'VetCare Jardins', color: 'bg-white/10 text-white', icon: <Building2 size={14} /> }
+        ],
+        btn: 'Ligar para o Dono'
+      }
+    },
+    {
+      title: 'Mesa de Restaurante',
+      shortTitle: 'Cardápio Digital',
+      icon: <QrCode size={24} className="text-sky-300" />,
+      desc: 'Centraliza cardápio digital, senha do Wi-Fi e demais informações da casa em um único toque — sem precisar chamar o garçom para perguntar.',
+      screen: {
+        bg: 'linear-gradient(135deg, #7c2d12, #451a03)',
+        avatarBg: 'linear-gradient(135deg, #2997ff, #0058b0)',
+        // Sem foto externa: o avatar do restaurante é o ícone (nunca quebra se um site de imagens sair do ar).
+        avatarIcon: <Utensils size={34} className="text-white" />,
+        title: 'Bistro Paris',
+        subtitle: 'Mesa 14 · Informações da casa',
+        items: [
+          { label: 'Wi-Fi da Casa', val: 'Senha: bistropass', color: 'bg-sky-500/20 text-sky-300', icon: <Wifi size={14} /> },
+          { label: 'Cardápio Digital', val: 'Ver menu completo', color: 'bg-white/10 text-white', icon: <BookOpen size={14} /> },
+          { label: 'Avaliar a Casa', val: 'Deixe sua avaliação', color: 'bg-white/10 text-white', icon: <Star size={14} /> }
+        ],
+        btn: 'Abrir Cardápio Digital'
+      }
+    },
+    {
+      title: 'Emergência de Saúde',
+      shortTitle: 'Saúde & SOS',
+      icon: <Shield size={24} className="text-red-300" />,
+      desc: 'Pulseiras de identificação com dados médicos cruciais, tipo sanguíneo e alergias.',
+      screen: {
+        bg: 'linear-gradient(135deg, #7f1d1d, #450a0a)',
+        avatarBg: 'linear-gradient(135deg, #ef4444, #b91c1c)',
+        photo: 'https://images.pexels.com/photos/13936039/pexels-photo-13936039.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop',
+        title: 'João Carlos',
+        subtitle: 'Ficha médica de emergência',
+        items: [
+          { label: 'Tipo Sanguíneo', val: 'O Positivo (O+)', color: 'bg-red-500/20 text-red-300', icon: <Droplets size={14} /> },
+          { label: 'Alergias', val: 'Penicilina, Glúten', color: 'bg-red-500/20 text-red-300', icon: <AlertTriangle size={14} /> },
+          { label: 'Contato SOS', val: 'Esposa: (11) 97777-6666', color: 'bg-white/10 text-white', icon: <Phone size={14} /> }
+        ],
+        btn: 'Contato de Emergência'
+      }
+    }
+  ];
 
   // Iniciais para o "avatar de perfil" do mockup — ex: "Ana Souza" -> "AS"
+  const getInitials = (name: string) =>
+    name.replace(/[^\p{L}\s]/gu, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'AN';
+
   // Filtered products for search
   const filteredProducts = searchQuery
     ? PRODUCTS.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.tag.toLowerCase().includes(searchQuery.toLowerCase()))
     : PRODUCTS;
 
   return (
-    <div style={{ '--accent-text': isDark ? '#ffffff' : '#0a0a0a', '--ap-btn': '#0071e3', '--ap-btn-hover': '#0077ed', '--ap-btn-fg': '#ffffff', '--ap-link': isDark ? '#2997ff' : '#0066cc', '--acc-neon-t': isDark ? '#2997ff' : '#0066cc', '--acc-orange-t': isDark ? '#FF8A1F' : '#B45300', '--acc-coral-t': isDark ? '#FF5A4D' : '#C4321E', '--acc-teal-t': isDark ? '#5CC8FF' : '#0B6E63', '--acc-blue-t': isDark ? '#4F8BFF' : '#1D4ED8', '--acc-red-t': isDark ? '#FF5A4D' : '#C4121F' } as React.CSSProperties} className={`ap-landing min-h-[100dvh] overflow-x-clip transition-colors duration-500 antialiased ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
+    <div style={{ '--accent-text': isDark ? '#ffffff' : '#0a0a0a', '--ap-btn': '#0071e3', '--ap-btn-hover': '#0077ed', '--ap-btn-fg': '#ffffff', '--ap-link': isDark ? '#2997ff' : '#0066cc', '--acc-neon-t': isDark ? '#2997ff' : '#0066cc', '--acc-orange-t': isDark ? '#2997ff' : '#0066cc', '--acc-coral-t': isDark ? '#2997ff' : '#0066cc', '--acc-teal-t': isDark ? '#2997ff' : '#0066cc', '--acc-blue-t': isDark ? '#4F8BFF' : '#1D4ED8', '--acc-red-t': isDark ? '#FF5A4D' : '#C4121F' } as React.CSSProperties} className={`ap-landing min-h-[100dvh] overflow-x-clip transition-colors duration-500 antialiased ${isDark ? 'bg-[#050505] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
 
       {/* A fonte da marca (Lobster) é carregada uma única vez, sem bloquear a renderização, em main.tsx. */}
 
@@ -762,7 +856,7 @@ export default function LandingPage() {
         className={`fixed z-50 inset-x-0 top-[var(--nav-top)] md:top-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[95%] md:max-w-7xl transition-[background-color,box-shadow,border-color] duration-300 group/nav
           bg-black/90 backdrop-blur-xl border-b border-white/10 pt-[env(safe-area-inset-top)] md:pt-0 md:border-b-0 md:rounded-full md:border ${
           scrolled
-            ? `${navDark ? 'md:bg-[#232326]/80 md:border-white/10' : 'md:bg-white/80 md:border-gray-200/70'} md:backdrop-blur-2xl md:shadow-md`
+            ? `${navDark ? 'md:bg-[#0a0a0a]/80 md:border-white/10' : 'md:bg-white/80 md:border-gray-200/70'} md:backdrop-blur-2xl md:shadow-md`
             : `${navDark ? 'md:bg-white/[0.04] md:border-white/10' : 'md:bg-white/50 md:border-gray-200/40'} md:backdrop-blur-md`
         }`}
       >
@@ -779,7 +873,6 @@ export default function LandingPage() {
             >
               <ShoppingBag size={14} aria-hidden="true" /> Loja
             </Link>
-            <ParaQuemDropdown dark={navDark} />
             {links.map(l => (
               <a
                 key={l.label}
@@ -799,7 +892,7 @@ export default function LandingPage() {
             <button
               onClick={() => setIsDark(!isDark)}
               className={`hidden md:flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border transition-all flex-shrink-0 ${
-                navDark ? 'bg-white/[0.06] border-white/10 text-orange-300 hover:bg-white/10' : 'bg-gray-900/[0.04] border-gray-200 text-gray-700 hover:bg-gray-900/[0.08]'
+                navDark ? 'bg-white/[0.06] border-white/10 text-sky-300 hover:bg-white/10' : 'bg-gray-900/[0.04] border-gray-200 text-gray-700 hover:bg-gray-900/[0.08]'
               }`}
               aria-label="Alternar tema"
             >
@@ -869,7 +962,7 @@ export default function LandingPage() {
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
-              className={`absolute bottom-0 inset-x-0 max-h-[90vh] overflow-y-auto ${isDark ? 'bg-[#28282c] text-white' : 'bg-white text-gray-900'} rounded-t-[32px] p-6 pb-12 shadow-2xl`}
+              className={`absolute bottom-0 inset-x-0 max-h-[90vh] overflow-y-auto ${isDark ? 'bg-[#121212] text-white' : 'bg-white text-gray-900'} rounded-t-[32px] p-6 pb-12 shadow-2xl`}
             >
               <div className="flex items-center justify-between mb-4 -mt-1 py-2">
                 <div className="w-10 opacity-0" /> {/* Spacer for centering */}
@@ -892,7 +985,7 @@ export default function LandingPage() {
                 }`}
               >
                 <span className="text-sm font-semibold flex items-center gap-2">
-                  {isDark ? <Sun size={16} className="text-orange-300" /> : <Moon size={16} />}
+                  {isDark ? <Sun size={16} className="text-sky-300" /> : <Moon size={16} />}
                   Modo {isDark ? 'Claro' : 'Escuro'}
                 </span>
                 <span className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition ${isDark ? 'bg-ap-btn' : 'bg-gray-300'}`}>
@@ -909,7 +1002,6 @@ export default function LandingPage() {
               </Link>
 
               <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto px-2 no-scrollbar">
-                <ParaQuemAccordion dark={isDark} onNavigate={() => setMobileOpen(false)} />
                 {links.map(l => (
                   <a key={l.label} href={l.href} onClick={(e) => goToSection(e, l.href)} className={`text-lg font-semibold py-3 border-b ${isDark ? 'border-white/10 text-white' : 'border-gray-100 text-gray-900'} flex items-center justify-between`}>
                     {l.label} <ChevronRight size={18} className={isDark ? 'text-gray-500' : 'text-gray-400'} />
@@ -938,7 +1030,7 @@ export default function LandingPage() {
       {/* Search Overlay */}
       <AnimatePresence>
         {searchOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`fixed inset-0 z-[100] ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'} overflow-y-auto p-6 md:p-12`}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`fixed inset-0 z-[100] ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'} overflow-y-auto p-6 md:p-12`}>
             <div className="max-w-4xl mx-auto">
               <div className={`flex items-center justify-between pb-6 border-b ${isDark ? 'border-white/10' : 'border-gray-200'} mb-8`}>
                 <div className="flex items-center gap-3 w-full max-w-lg">
@@ -961,7 +1053,7 @@ export default function LandingPage() {
                 <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
                   {filteredProducts.length > 0 ? (
                     filteredProducts.map(p => (
-                      <div key={p.id} onClick={() => { setSelectedProduct(p); setSearchOpen(false); }} className={`${isDark ? 'bg-[#28282c] border-white/5' : 'bg-gray-50 border-gray-100'} border rounded-3xl p-4 cursor-pointer hover:shadow-lg transition`}>
+                      <div key={p.id} onClick={() => { setSelectedProduct(p); setSearchOpen(false); }} className={`${isDark ? 'bg-[#121212] border-white/5' : 'bg-gray-50 border-gray-100'} border rounded-3xl p-4 cursor-pointer hover:shadow-lg transition`}>
                         <img loading="lazy" decoding="async" src={resolveImg(`search-${p.id}`, p.img)} alt={p.name} className="w-full aspect-[4/3] rounded-2xl object-cover mb-4" />
                         <h4 className="font-bold text-sm">{p.name}</h4>
                         <p className="text-xs text-gray-400 mt-1">{p.desc}</p>
@@ -980,10 +1072,11 @@ export default function LandingPage() {
       {/* Sacola e pedidos — mesma da Loja */}
       <SacolaDrawer isDark={isDark} lockScroll={false} />
 
+      
+
       <main>
         {/* --- Hero: palco 3D com scroll (celular se aproxima da tag NFC) --- */}
         <HeroScroll3D isDark={isDark} />
-        <QuemJaUsaSection />
 
         {/* --- Funcionalidades AirNext: galeria horizontal com barra de scroll --- */}
         <FuncionalidadesSection isDark={false} />
@@ -1018,7 +1111,7 @@ export default function LandingPage() {
           <div className="mt-8 md:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 px-5">
             <Link
               to="/o-que-e-nfc"
-              className="group relative inline-flex min-h-[54px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#0066ff] to-[#00a2ff] px-8 py-3 text-center text-[15px] md:text-[16px] font-bold leading-snug text-white shadow-[0_16px_40px_-12px_rgba(0,102,255,0.85),inset_0_1px_0_rgba(255,255,255,0.35)] ring-1 ring-white/20 transition duration-300 hover:brightness-110 hover:shadow-[0_20px_48px_-10px_rgba(0,102,255,0.95)] active:scale-95"
+              className="group relative inline-flex min-h-[52px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-white/15 bg-black/75 px-7 py-3 text-center text-[15px] md:text-[16px] font-semibold leading-snug text-white shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl transition duration-300 hover:bg-black/90 active:scale-95"
             >
               <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent" />
               <span className="relative">Descubra como o NFC conecta o físico ao digital</span>
@@ -1027,8 +1120,15 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* --- Link na bio (Grátis e Pro) + integração com o NFC --- */}
-        <LazyOnView id="link-na-bio"><LinkBioNfcSection isDark={isDark} /></LazyOnView>
+        {/* --- Plaquinhas de avaliação Google (em alta) --- */}
+        <LazyOnView id="plaquinhas-google"><GooglePlaquesSection
+          isDark={isDark}
+          whatsapp={AIRNEXT_WHATSAPP}
+          onBuy={() => { const hub = PRODUCTS.find(x => x.id === 'hubgoogle'); if (hub) setSelectedProduct(hub); }}
+        /></LazyOnView>
+
+        {/* --- Serviços: Google Meu Negócio, mapeamento, fotos, vídeos e mídias (slides) --- */}
+        <LazyOnView id="servicos" minHeight={800}><ServicosSection whatsapp={AIRNEXT_WHATSAPP} /></LazyOnView>
 
         {/* --- AirNext Pet: coleira inteligente, identificação digital e Modo SOS --- */}
         <LazyOnView id="coleira-pet"><PetStorySection
@@ -1053,7 +1153,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className={`fixed inset-0 z-[100] ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'} overflow-y-auto`}
+                className={`fixed inset-0 z-[100] ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'} overflow-y-auto`}
               >
                 <motion.div
                   initial={{ y: 40, opacity: 0 }}
@@ -1075,7 +1175,7 @@ export default function LandingPage() {
                   ) : (
                     <div className="w-full h-[50vh] md:h-[60vh] relative overflow-hidden">
                       <img loading="lazy" decoding="async" src={resolveImg(`modal-${selectedProduct.id}`, selectedProduct.img)} alt={selectedProduct.name} className="w-full h-full object-cover" />
-                      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${isDark ? 'from-[#1d1d1f]' : 'from-white'} via-transparent to-transparent`} />
+                      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${isDark ? 'from-[#050505]' : 'from-white'} via-transparent to-transparent`} />
                       <div className="pointer-events-none absolute top-6 left-6 z-10 flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/45 backdrop-blur-sm text-white">
                         <Nfc size={13} />
                         <BrandText className="text-xs tracking-wide translate-y-[1px]" />
@@ -1136,7 +1236,7 @@ export default function LandingPage() {
 
                     <div className="grid sm:grid-cols-2 gap-4 mb-12">
                       {selectedProduct.specs.map(s => (
-                        <div key={s} className={`flex items-center gap-3 p-4 ${isDark ? 'bg-[#28282c] border-white/5' : 'bg-gray-50 border-gray-100'} rounded-2xl border`}>
+                        <div key={s} className={`flex items-center gap-3 p-4 ${isDark ? 'bg-[#121212] border-white/5' : 'bg-gray-50 border-gray-100'} rounded-2xl border`}>
                           <Check size={18} className="text-sky-500 flex-shrink-0" />
                           <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{s}</span>
                         </div>
@@ -1161,12 +1261,122 @@ export default function LandingPage() {
         </AnimatePresence>
 
         {/* --- Interactive Use Cases Simulator Section --- */}
-        <LazyOnView id="casos-uso" minHeight={620}><CasosDeUsoSection isDark={isDark} /></LazyOnView>
+        <LazyOnView id="casos-uso" minHeight={900}>
+        <section id="casos-uso" className={`acc-teal py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'} border-y`}>
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="text-center mb-16">
+              <p className="eyebrow text-[var(--accent-text)] mb-3">Casos de Uso</p>
+              <h2 className={`h2-apple mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>Para cada momento, uma solução.</h2>
+              <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'} max-w-2xl mx-auto`}>
+                Explore o simulador interativo abaixo e veja como a tecnologia AirNext NFC se adapta perfeitamente a diferentes necessidades do dia a dia.
+              </p>
+            </div>
+
+            <div className="grid lg:grid-cols-5 gap-12 items-center">
+              {/* Simulator Options (Left) */}
+              <div className="lg:col-span-2 space-y-4">
+                {useCaseScenarios.map((s, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setActiveUseCase(i)}
+                    className={`w-full text-left p-6 rounded-3xl border transition-all duration-300 flex items-center gap-4 ${
+                      activeUseCase === i
+                        ? 'bg-white border-zinc-300 shadow-sm ring-1 ring-zinc-300'
+                        : isDark
+                          ? 'bg-[#121212] border-white/5 hover:bg-[#1a1a1a] hover:border-white/10'
+                          : 'bg-[#fbfbfd] border-gray-100 hover:bg-gray-50 hover:border-gray-200'
+                    }`}
+                  >
+                    <span className="w-12 h-12 rounded-2xl flex items-center justify-center bg-ap-btn/10 flex-shrink-0">
+                      {s.icon}
+                    </span>
+                    <div>
+                      <h3 className={`font-bold text-base mb-1 ${activeUseCase === i ? 'text-[var(--accent-text)]' : isDark ? 'text-white' : 'text-gray-900'}`}>{s.title}</h3>
+                      <p className={`text-xs ${isDark && activeUseCase !== i ? 'text-gray-400' : 'text-gray-500'} leading-relaxed line-clamp-2 min-h-[32px]`}>{s.desc}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Interactive Phone Mockup (Right) */}
+              <div className="lg:col-span-3 flex justify-center">
+                <div className="relative w-[310px] md:w-[360px] aspect-[9/18.5] rounded-[48px] p-[12px] bg-black shadow-2xl border border-white/10 flex flex-col justify-between overflow-hidden">
+                  
+                  {/* Dynamic screen background */}
+                  <div
+                    className="absolute inset-0 z-0 opacity-90 transition-all duration-500"
+                    style={{ background: useCaseScenarios[activeUseCase].screen.bg }}
+                  />
+
+                  {/* Phone notch */}
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-full z-20" />
+
+                  {/* Phone status bar */}
+                  <div className="relative z-10 pt-8 px-5 flex items-center justify-between text-white/80 text-[10px] font-semibold">
+                    <span>12:00</span>
+                    <div className="flex items-center gap-1.5">
+                      <Zap size={12} />
+                      <div className="w-5 h-2.5 rounded-[3px] border border-white/70 flex items-center p-[1px]">
+                        <div className="h-full w-[80%] bg-white rounded-[1px]" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Dynamic screen content */}
+                  <div className="relative z-10 flex-1 flex flex-col justify-between px-6 pt-10 pb-8 text-white">
+                    <div className="text-center">
+                      <motion.div
+                        key={activeUseCase}
+                        initial={{ scale: 0.5, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        className="relative w-20 h-20 mx-auto mb-4"
+                      >
+                        {/* Imagem de perfil real no mockup */}
+                        <div
+                          className="w-20 h-20 rounded-full overflow-hidden shadow-lg border-2 border-white/25 flex items-center justify-center text-2xl font-extrabold text-white"
+                          style={{ background: useCaseScenarios[activeUseCase].screen.avatarBg }}
+                        >
+                          <DemoAvatar
+                            key={activeUseCase}
+                            src={useCaseScenarios[activeUseCase].screen.photo}
+                            alt={useCaseScenarios[activeUseCase].screen.title}
+                            fallback={useCaseScenarios[activeUseCase].screen.avatarIcon ?? getInitials(useCaseScenarios[activeUseCase].screen.title)}
+                          />
+                        </div>
+                        {/* Selinho com o ícone do cenário, sobre o avatar */}
+                        <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#111] border-2 border-white/20 flex items-center justify-center shadow-md">
+                          {useCaseScenarios[activeUseCase].icon}
+                        </div>
+                      </motion.div>
+                      <h3 className="text-xl font-extrabold mb-1">{useCaseScenarios[activeUseCase].screen.title}</h3>
+                      <p className="text-xs text-[var(--accent-text)]/80 font-medium mb-8">{useCaseScenarios[activeUseCase].screen.subtitle}</p>
+
+                      <div className="space-y-3">
+                        {useCaseScenarios[activeUseCase].screen.items.map((item, idx) => (
+                          <div key={idx} className={`p-3.5 rounded-2xl flex items-center justify-between text-xs border border-white/5 shadow-sm ${item.color}`}>
+                            <span className="font-semibold flex items-center gap-2">{item.icon}{item.label}</span>
+                            <span className="font-bold">{item.val}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button className="w-full bg-white text-black py-4 rounded-full text-xs font-extrabold shadow-lg hover:bg-gray-100 transition active:scale-98">
+                      {useCaseScenarios[activeUseCase].screen.btn}
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        </LazyOnView>
 
         
         {/* --- Quem Usa Recomenda / Feedbacks Section --- */}
         {(fbSettings?.show_section === false || pubFeedbacks.length === 0) ? null : ((isDark: boolean) => (
-        <section id="feedbacks" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#28282c] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
+        <section id="feedbacks" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#fbfbfd] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
               <p className="eyebrow text-[var(--accent-text)] mb-3">{fbSettings?.eyebrow || 'Quem Usa Recomenda'}</p>
@@ -1194,7 +1404,7 @@ export default function LandingPage() {
             >
               {testimonialsList.map((t, i) => (
                 <SwiperSlide key={i} className="!h-auto">
-                  <div className={`p-8 rounded-[28px] ${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-100'} border h-[300px] shadow-sm flex flex-col justify-between hover:shadow-lg transition-all`}>
+                  <div className={`p-8 rounded-[28px] ${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'} border h-[300px] shadow-sm flex flex-col justify-between hover:shadow-lg transition-all`}>
                     <div>
                       <div className="flex mb-3">
                         {[...Array(t.rating)].map((_, j) => <Star key={j} size={12} className="text-orange-400" fill="#FF8A1F" />)}
@@ -1239,7 +1449,7 @@ export default function LandingPage() {
         {/* --- For Everyone --- */}
         <LazyOnView id="para-todos" minHeight={800}>
         {((isDark: boolean) => (
-        <section id="para-todos" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#28282c] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
+        <section id="para-todos" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
               <p className="eyebrow text-[var(--accent-text)] mb-3">Inclusão & Acessibilidade</p>
@@ -1256,7 +1466,7 @@ export default function LandingPage() {
                     activeEveryone === i
                       ? 'bg-ap-btn text-ap-btn-fg shadow-lg shadow-black/30'
                       : isDark
-                        ? 'bg-[#1d1d1f] text-gray-400 hover:text-white border border-white/10'
+                        ? 'bg-[#050505] text-gray-400 hover:text-white border border-white/10'
                         : 'bg-white text-gray-500 hover:bg-gray-100 border border-gray-200'
                   }`}
                 >
@@ -1265,7 +1475,7 @@ export default function LandingPage() {
               ))}
             </div>
 
-            <div className={`${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-100'} rounded-[40px] overflow-hidden shadow-sm border`}>
+            <div className={`${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'} rounded-[40px] overflow-hidden shadow-sm border`}>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeEveryone}
@@ -1285,7 +1495,7 @@ export default function LandingPage() {
                       <h3 className={`text-2xl md:text-3xl font-bold mb-6 leading-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>{everyoneData[activeEveryone].title}</h3>
                       <p className={`${isDark ? 'text-gray-400' : 'text-gray-500'} mb-8 leading-relaxed`}>{everyoneData[activeEveryone].text}</p>
 
-                      <div className={`${isDark ? 'bg-[#28282c] border-white/10' : 'bg-zinc-50 border-zinc-200'} rounded-2xl p-6 mb-8 border`}>
+                      <div className={`${isDark ? 'bg-[#121212] border-white/10' : 'bg-zinc-50 border-zinc-200'} rounded-2xl p-6 mb-8 border`}>
                         <p className="text-xs font-bold text-[var(--accent-text)] uppercase tracking-widest mb-2">Como adquirir e usar</p>
                         <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'} leading-relaxed`}>{everyoneData[activeEveryone].howTo}</p>
                       </div>
@@ -1322,7 +1532,7 @@ export default function LandingPage() {
 
         {/* --- Quem Somos --- */}
         <LazyOnView id="quem-somos" minHeight={700}>
-        <section id="quem-somos" className={`acc-blue py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'}`}>
+        <section id="quem-somos" className={`acc-blue py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
               <p className="eyebrow text-[var(--accent-text)] mb-3">Sobre nós</p>
@@ -1340,12 +1550,12 @@ export default function LandingPage() {
             >
               {[
                 { title: 'Nossa Missão', text: 'Conectar o mundo físico ao digital de forma invisível, rápida e segura.', icon: <Rocket size={40} />, color: '#2F6BFF' },
-                { title: 'Nossa Visão', text: 'Ser a ponte universal para troca de informações em tempo real no Brasil.', icon: <Eye size={40} />, color: '#FF8A1F' },
-                { title: 'Nosso Objetivo', text: 'Reduzir o lixo de papel em 90% na indústria de networking até 2030.', icon: <Target size={40} />, color: '#FF8A1F' },
+                { title: 'Nossa Visão', text: 'Ser a ponte universal para troca de informações em tempo real no Brasil.', icon: <Eye size={40} />, color: '#2997ff' },
+                { title: 'Nosso Objetivo', text: 'Reduzir o lixo de papel em 90% na indústria de networking até 2030.', icon: <Target size={40} />, color: '#2997ff' },
                 { title: 'Nossos Valores', text: 'Privacidade absoluta, sustentabilidade real e design centrado no ser humano.', icon: <Heart size={40} />, color: '#ff3b30' },
               ].map((s, i) => (
                 <SwiperSlide key={i}>
-                  <div className={`p-8 rounded-[32px] ${isDark ? 'bg-[#28282c] border-white/5' : 'bg-[#fbfbfd] border-gray-100'} border h-full flex flex-col items-center text-center hover:shadow-lg transition-all`}>
+                  <div className={`p-8 rounded-[32px] ${isDark ? 'bg-[#121212] border-white/5' : 'bg-[#fbfbfd] border-gray-100'} border h-full flex flex-col items-center text-center hover:shadow-lg transition-all`}>
                     <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-6" style={{ background: `${s.color}15`, color: s.color }}>
                       {s.icon}
                     </div>
@@ -1363,7 +1573,7 @@ export default function LandingPage() {
         {/* --- B2B & Wholesale Section --- */}
         <LazyOnView id="b2b" minHeight={800}>
         {((isDark: boolean) => (
-        <section id="b2b" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#28282c] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
+        <section id="b2b" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#121212] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               <div>
@@ -1373,27 +1583,27 @@ export default function LandingPage() {
                   Destaque a marca da sua empresa. Fornecemos cartões de visita corporativos digitais em grandes lotes, impressos com a sua identidade visual e logotipo.
                 </p>
                 <div className="grid sm:grid-cols-2 gap-6">
-                  <div className={`p-6 rounded-3xl border ${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-100'}`}>
+                  <div className={`p-6 rounded-3xl border ${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-100'}`}>
                     <h3 className={`font-bold text-base mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Dashboard Administrativo</h3>
                     <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Gerencie todos os perfis da sua equipe em um único painel e crie modelos corporativos.</p>
                   </div>
                   
                 </div>
               </div>
-              <div className={`${isDark ? 'bg-[#1d1d1f] border-white/10' : 'bg-white border-gray-200/60'} rounded-[40px] border p-8 md:p-12 shadow-sm`}>
+              <div className={`${isDark ? 'bg-[#050505] border-white/10' : 'bg-white border-gray-200/60'} rounded-[40px] border p-8 md:p-12 shadow-sm`}>
                 <h3 className={`text-2xl font-bold mb-6 ${isDark ? 'text-white' : 'text-gray-900'}`}>Fale com nosso time de vendas</h3>
                 <form onSubmit={handleB2bSubmit} className="space-y-4">
                   <div>
                     <label htmlFor="b2b-name" className={`text-xs font-semibold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Seu nome</label>
-                    <input id="b2b-name" required name="name" type="text" autoComplete="name" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#28282c] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
+                    <input id="b2b-name" required name="name" type="text" autoComplete="name" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
                   </div>
                   <div>
                     <label htmlFor="b2b-email" className={`text-xs font-semibold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>E-mail corporativo</label>
-                    <input id="b2b-email" required name="email" type="email" autoComplete="email" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#28282c] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
+                    <input id="b2b-email" required name="email" type="email" autoComplete="email" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition`} />
                   </div>
                   <div>
                     <label htmlFor="b2b-message" className={`text-xs font-semibold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Mensagem / Tamanho do lote</label>
-                    <textarea id="b2b-message" required name="message" rows={3} placeholder="Quantos cartões ou produtos você precisa?" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#28282c] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition resize-none`} />
+                    <textarea id="b2b-message" required name="message" rows={3} placeholder="Quantos cartões ou produtos você precisa?" className={`w-full mt-1 px-4 py-3 ${isDark ? 'bg-[#121212] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} border rounded-xl text-sm focus:outline-none focus:border-ap-btn focus:ring-2 focus:ring-ap-btn transition resize-none`} />
                   </div>
                   <button type="submit" disabled={b2bStatus === 'sending'} className="w-full bg-ap-btn text-ap-btn-fg py-4 rounded-full text-sm font-bold hover:bg-ap-btn-hover transition disabled:opacity-60 disabled:cursor-not-allowed">
                     {b2bStatus === 'sending' ? 'Enviando...' : 'Enviar Proposta B2B'}
@@ -1414,7 +1624,7 @@ export default function LandingPage() {
 
         {/* --- Help & Support --- */}
         <LazyOnView id="ajuda" minHeight={1100}>
-        <section id="ajuda" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'}`}>
+        <section id="ajuda" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#050505] text-white' : 'bg-white text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
                 <div className="text-center mb-16">
               <h2 className={`font-lobster text-6xl md:text-8xl leading-none ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -1442,9 +1652,9 @@ export default function LandingPage() {
                 const supportCard = (
                   <motion.div
                     whileHover={{ y: -8, scale: 1.02 }}
-                    className={`p-8 rounded-[32px] ${isDark ? 'bg-[#28282c] border-white/5' : 'bg-[#fbfbfd] border-gray-100'} border flex flex-col items-center text-center group cursor-pointer hover:shadow-xl transition-all h-full`}
+                    className={`p-8 rounded-[32px] ${isDark ? 'bg-[#121212] border-white/5' : 'bg-[#fbfbfd] border-gray-100'} border flex flex-col items-center text-center group cursor-pointer hover:shadow-xl transition-all h-full`}
                   >
-                    <div className={`w-20 h-20 rounded-3xl ${isDark ? 'bg-[#1d1d1f]' : 'bg-white'} shadow-sm flex items-center justify-center mb-6 text-[var(--accent-text)] group-hover:bg-ap-btn-hover group-hover:text-white transition-all duration-300`}>
+                    <div className={`w-20 h-20 rounded-3xl ${isDark ? 'bg-[#050505]' : 'bg-white'} shadow-sm flex items-center justify-center mb-6 text-[var(--accent-text)] group-hover:bg-ap-btn-hover group-hover:text-white transition-all duration-300`}>
                       {s.icon}
                     </div>
                     <h3 className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>{s.title}</h3>
@@ -1469,7 +1679,7 @@ export default function LandingPage() {
 
             {/* FAQ + definição — otimizado para AI Overviews (resposta clara + schema FAQPage) */}
             <div className="mt-20 max-w-3xl mx-auto" id="faq">
-              <div className={`mb-10 p-6 rounded-3xl border ${isDark ? 'bg-[#28282c] border-white/10' : 'bg-[#f5f5f7] border-gray-100'}`}>
+              <div className={`mb-10 p-6 rounded-3xl border ${isDark ? 'bg-[#121212] border-white/10' : 'bg-[#f5f5f7] border-gray-100'}`}>
                 <p className="eyebrow text-[var(--accent-text)] mb-2">O que é AirNext</p>
                 <p className={`ai-definition text-lg md:text-xl font-semibold leading-relaxed ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {AIRNEXT_DEFINITION}
@@ -1486,13 +1696,13 @@ export default function LandingPage() {
 
               <h3 className={`text-2xl font-bold mb-2 text-center ${isDark ? 'text-white' : 'text-gray-900'}`}>Perguntas frequentes</h3>
               <p className={`text-center text-sm mb-8 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                Respostas diretas sobre placa de avaliação NFC Google, cartão NFC, perfil digital, planos e compatibilidade.
+                Respostas diretas sobre placa de avaliação NFC Google, cartão NFC, perfil digital, mensalidade e compatibilidade.
               </p>
               <div className="space-y-3" itemScope itemType="https://schema.org/FAQPage">
                 {AIRNEXT_FAQ.map((item, i) => (
                   <details
                     key={i}
-                    className={`group rounded-2xl ${isDark ? 'bg-[#28282c] border-white/5 text-white' : 'bg-[#f5f5f7] border-gray-100 text-gray-900'} border px-6 py-5 cursor-pointer transition-all`}
+                    className={`group rounded-2xl ${isDark ? 'bg-[#121212] border-white/5 text-white' : 'bg-[#f5f5f7] border-gray-100 text-gray-900'} border px-6 py-5 cursor-pointer transition-all`}
                     itemScope
                     itemProp="mainEntity"
                     itemType="https://schema.org/Question"
@@ -1518,7 +1728,7 @@ export default function LandingPage() {
         </LazyOnView>
 
         {/* --- Final CTA --- */}
-        <section className="acc-blue py-20 md:py-28 bg-[#1d1d1f] text-white relative overflow-hidden">
+        <section className="acc-blue py-20 md:py-28 bg-airnext-deep relative overflow-hidden">
           <div className="absolute inset-0 grid-pattern opacity-20" />
           
           
@@ -1536,7 +1746,7 @@ export default function LandingPage() {
               className="text-lg text-gray-400 max-w-2xl mx-auto mb-10"
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.8, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              Junte-se a milhares de pessoas e negócios que já simplificaram suas conexões com a AirNext. Sem fios, sem fricção.
+              Junte-se a milhares de pessoas e negócios que já simplificaram suas conexões com a AirNext. Sem mensalidade, sem fios, sem fricção.
             </motion.p>
 
             <motion.div
@@ -1560,7 +1770,7 @@ export default function LandingPage() {
       {/* --- Adaptive Elegant Footer --- */}
       <footer className={`py-16 md:py-20 border-t relative overflow-hidden transition-colors duration-500 ${
         isDark 
-          ? 'bg-[#1b2233] text-gray-400 border-gray-800' 
+          ? 'bg-[#030712] text-gray-400 border-gray-800' 
           : 'bg-[#f4f8fb] text-gray-600 border-sky-200/60'
       }`}>
         
@@ -1584,7 +1794,7 @@ export default function LandingPage() {
                 <div className="flex gap-2">
                   {[
                     { Icon: MessageCircle, href: 'https://wa.me/5547996287761', label: 'WhatsApp', external: true },
-                    { Icon: Camera, href: 'https://www.instagram.com/airnext.com.br/', label: 'Instagram', external: true },
+                    { Icon: Camera, href: 'https://www.instagram.com/airnext.nfc/', label: 'Instagram', external: true },
                     { Icon: AtSign, href: 'mailto:contato@airnext.com.br', label: 'E-mail', external: false },
                     { Icon: Globe, href: 'https://airnext.com.br', label: 'Site AirNext', external: false },
                   ].map(({ Icon, href, label, external }) => (
@@ -1618,7 +1828,7 @@ export default function LandingPage() {
                 { label: 'Manuais', href: '#ajuda' }, { label: 'Suporte e tutoriais', href: '/suporte' }, { label: 'FAQ', href: '#faq' },
                 { label: 'Contato', href: '/contato' }, { label: 'WhatsApp', href: 'https://wa.me/5547996287761' },
                 { label: 'contato@airnext.com.br', href: 'mailto:contato@airnext.com.br' },
-                { label: 'Instagram @airnext.com.br', href: 'https://www.instagram.com/airnext.com.br/' },
+                { label: 'Instagram @airnext.nfc', href: 'https://www.instagram.com/airnext.nfc/' },
                 { label: 'Avaliar a AirNext no Google', href: GOOGLE_REVIEW_URL },
               ] },
             ].map(col => (
@@ -1642,7 +1852,7 @@ export default function LandingPage() {
           {/* Environmental highlight bar */}
           <div className={`border rounded-2xl p-6 mb-10 flex flex-wrap items-center justify-center gap-6 md:gap-12 text-xs transition-colors ${
             isDark 
-              ? 'bg-[#1b2a33] border-sky-500/20 text-sky-400' 
+              ? 'bg-[#0b1319] border-sky-500/20 text-sky-400' 
               : 'bg-sky-50 border-sky-200/60 text-sky-700'
           }`}>
             <div className="flex items-center gap-2.5 font-semibold">
@@ -1685,7 +1895,7 @@ export default function LandingPage() {
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
-            className={`fixed bottom-0 inset-x-0 z-[100] p-4 md:p-6 ${isDark ? 'bg-[#232326] border-t border-white/10' : 'bg-white border-t border-gray-200'}`}
+            className={`fixed bottom-0 inset-x-0 z-[100] p-4 md:p-6 ${isDark ? 'bg-[#0a0a0a] border-t border-white/10' : 'bg-white border-t border-gray-200'}`}
           >
             <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-4">
               <p className={`text-sm flex-1 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
@@ -1722,7 +1932,7 @@ export default function LandingPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 50, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className={`w-full md:max-w-lg rounded-t-[32px] md:rounded-[32px] p-6 md:p-8 ${isDark ? 'bg-[#28282c] text-white' : 'bg-white text-gray-900'}`}
+              className={`w-full md:max-w-lg rounded-t-[32px] md:rounded-[32px] p-6 md:p-8 ${isDark ? 'bg-[#121212] text-white' : 'bg-white text-gray-900'}`}
             >
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-xl font-bold">Preferências de Cookies</h3>
@@ -1804,13 +2014,13 @@ const FEATURES: AirNextFeature[] = [
     detail: 'Reúna quantos links quiser em um só lugar: WhatsApp, site, portfólio, cardápio digital, chave PIX, currículo — tudo a um toque de distância.',
   },
   {
-    id: 'redes', icon: <Share2 size={22} />, color: '#FF8A1F',
+    id: 'redes', icon: <Share2 size={22} />, color: '#2997ff',
     title: 'Redes Sociais & Apps',
     desc: 'Instagram, TikTok, LinkedIn e YouTube.',
     detail: 'Conecte suas redes sociais e apps favoritos direto no perfil, com ícones reconhecíveis — quem visita acessa seu conteúdo em um clique.',
   },
   {
-    id: 'avaliacoes', icon: <Star size={22} />, color: '#FF8A1F',
+    id: 'avaliacoes', icon: <Star size={22} />, color: '#2997ff',
     title: 'Avaliações',
     desc: 'Receba e exiba avaliações reais.',
     detail: 'Colete avaliações de clientes e contatos direto no seu perfil público, construindo reputação e confiança a cada nova interação.',
@@ -1840,7 +2050,7 @@ const FEATURES: AirNextFeature[] = [
     detail: 'Aproxime seu cartão, tag ou pulseira AirNext do celular da outra pessoa e o seu contato é salvo instantaneamente na agenda, sem instalar nenhum aplicativo.',
   },
   {
-    id: 'mais', icon: <Sparkles size={22} />, color: '#FF8A1F',
+    id: 'mais', icon: <Sparkles size={22} />, color: '#2997ff',
     title: 'E Muito Mais',
     desc: 'Estatísticas, temas e atualizações.',
     detail: 'Estatísticas de visualizações do seu perfil, temas exclusivos, múltiplos perfis na mesma conta, integração com WhatsApp Business e novidades constantes — tudo incluso.',
@@ -1881,7 +2091,7 @@ function FuncionalidadesSection({ isDark }: { isDark: boolean }) {
   };
 
   return (
-    <section id="funcionalidades" className={`acc-blue py-20 md:py-28 transition-colors duration-500 overflow-hidden ${isDark ? 'bg-[#28282c] text-white' : 'bg-white text-gray-900'}`}>
+    <section id="funcionalidades" className={`acc-blue py-20 md:py-28 transition-colors duration-500 overflow-hidden ${isDark ? 'bg-[#121212] text-white' : 'bg-white text-gray-900'}`}>
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div className="max-w-2xl">
@@ -1926,7 +2136,7 @@ function FuncionalidadesSection({ isDark }: { isDark: boolean }) {
               <motion.div
                 key={f.id}
                 className={`snap-start flex-shrink-0 w-[78%] sm:w-[46%] lg:w-[28%] rounded-[28px] p-6 md:p-7 border transition-all duration-500 ${
-                  isDark ? 'bg-[#232326] border-white/10' : 'bg-[#fbfbfd] border-gray-100'
+                  isDark ? 'bg-[#0a0a0a] border-white/10' : 'bg-[#fbfbfd] border-gray-100'
                 }`}
                 animate={{
                   opacity: isFocused ? 1 : 0.45,

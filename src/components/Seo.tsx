@@ -293,11 +293,20 @@ function routeDefaults(pathname: string): SeoProps {
   if (pathname.startsWith('/register')) {
     return { title: 'Criar conta', description: 'Cadastre-se na AirNext e ative seu perfil digital NFC.', noIndex: true };
   }
+  if (pathname.startsWith('/comecar')) {
+    return { title: 'Escolha seu endereço', description: 'Escolha o endereço do seu AirNext e comece grátis.', noIndex: true };
+  }
   if (pathname.startsWith('/ativar')) {
     return { title: 'Ativar produto', description: 'Ative seu cartão, tag ou pulseira AirNext.', noIndex: true };
   }
   if (pathname.startsWith('/dashboard') || pathname.startsWith('/admin') || pathname.startsWith('/onboarding')) {
     return { title: 'Painel', noIndex: true };
+  }
+  if (pathname.startsWith('/sobre')) {
+    return { title: 'Sobre a AirNext', description: 'Conheça a AirNext: cartões, tags e pulseiras NFC com perfil digital, QR Code de reserva e privacidade conforme a LGPD.' };
+  }
+  if (pathname.startsWith('/contato')) {
+    return { title: 'Contato', description: 'Fale com a AirNext por WhatsApp, e-mail ou telefone: vendas, suporte técnico e privacidade.' };
   }
   if (pathname.startsWith('/politica-de-privacidade')) {
     return { title: 'Política de Privacidade', description: 'Como a AirNext trata e protege seus dados pessoais (LGPD).' };

@@ -109,8 +109,7 @@ export default function DashboardLayout() {
     { key: 'conta', label: 'Conta', to: '/dashboard/conta', icon: UserCircle, active: isActive('/dashboard/conta') || isActive('/dashboard/suporte') },
   ];
   // No editor de perfil a tela já tem a própria barra de ações: esconde as abas lá.
-  const isEditor = loc.pathname.startsWith('/dashboard/perfil/');
-  const showTabs = !isEditor;
+  const showTabs = !loc.pathname.startsWith('/dashboard/perfil/');
   const sb = (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between px-5 pt-5 pb-6">
@@ -167,9 +166,9 @@ export default function DashboardLayout() {
       {/* Desktop sidebar */}
       <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col bg-surface-900 border-r border-white/5">{sb}</div>
 
-      <div className="lg:pl-60 flex flex-col min-h-screen min-w-0">
+      <div className="lg:pl-60 flex flex-col min-h-screen">
         {/* Top bar */}
-        <div className={`sticky top-0 z-40 h-14 items-center gap-3 border-b border-white/5 bg-surface/80 backdrop-blur-xl px-4 lg:px-8 ${isEditor ? 'hidden lg:flex' : 'flex'}`}>
+        <div className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-white/5 bg-surface/80 backdrop-blur-xl px-4 lg:px-8">
           <button className="lg:hidden p-2 -ml-2 text-zinc-500 hover:text-white transition-colors" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <div className="lg:hidden"><Logo size="sm" /></div>
           <div className="flex-1" />
@@ -216,14 +215,14 @@ export default function DashboardLayout() {
             )}
           </div>
         </div>
-        <main className={`min-w-0 flex-1 w-full ${isEditor ? '' : `px-4 py-6 sm:px-6 lg:px-8 lg:py-8 max-w-[1400px] mx-auto ${showTabs ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] lg:pb-8' : ''}`}`}><Outlet /></main>
+        <main className={`flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 max-w-[1400px] w-full mx-auto ${showTabs ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] lg:pb-8' : ''}`}><Outlet /></main>
       </div>
 
       {showTabs && <AppleTabBar items={tabs} />}
       <NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} />
       <PushPrompt />
       <WelcomeTour open={tourOpen} firstName={user?.firstName || user?.name?.split(' ')[0]} onClose={closeTour} />
-      {!tourOpen && !isEditor && <HelpFab pulse={!tourDone} onStartTour={() => setTourOpen(true)} />}
+      {!tourOpen && <HelpFab pulse={!tourDone} onStartTour={() => setTourOpen(true)} />}
     </div>
   );
 }

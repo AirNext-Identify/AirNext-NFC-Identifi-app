@@ -17,7 +17,7 @@ export const SITE_HOST = SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '')
 export const SITE_NAME = 'AirNext';
 export const SITE_TAGLINE = 'Conecta o físico ao digital';
 export const SITE_DESCRIPTION =
-  'Placa de avaliação NFC Google, cartão de visita NFC, tag NFC pet e pulseiras inteligentes. Atendemos Balneário Camboriú, Itajaí e região, com envio para todo o Brasil. Sem app. Link na bio com plano grátis e Pro, e 1º mês Pro grátis na compra de um produto NFC.';
+  'Placa de avaliação NFC Google, cartão de visita NFC, tag NFC pet e pulseiras inteligentes. Atendemos Balneário Camboriú, Itajaí e região, com envio para todo o Brasil. Sem app e sem mensalidade.';
 
 /** Título da página inicial para o Google (palavra principal + cidade, até ~60 caracteres). */
 export const SEO_HOME_TITLE = 'Placa de Avaliação NFC Google em Balneário Camboriú | AirNext';

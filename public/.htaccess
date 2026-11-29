@@ -1,6 +1,15 @@
 # AirNext — Hostinger (Apache/LiteSpeed)
 RewriteEngine On
 
+# 0) Domínio canônico: https://airnext.com.br/  —  www.airnext.com.br redireciona (301) para ele, sem ciclo.
+#    (HTTP→HTTPS: deixe o "Forçar HTTPS" do hPanel ligado. Uma regra aqui pode virar ciclo atrás da CDN da Hostinger;
+#     só ative a linha comentada abaixo depois de testar com `curl -I http://airnext.com.br/`.)
+RewriteCond %{HTTP_HOST} ^www\.airnext\.com\.br$ [NC]
+RewriteRule ^(.*)$ https://airnext.com.br/$1 [R=301,L]
+# RewriteCond %{HTTPS} off
+# RewriteCond %{HTTP:X-Forwarded-Proto} !https
+# RewriteRule ^(.*)$ https://airnext.com.br/$1 [R=301,L]
+
 # 0) (removido) O Instagram agora também segue o index.html na página inicial, com a og-image.png.
 
 # 1) Robôs de prévia (WhatsApp, Instagram/Facebook, Telegram, LinkedIn, X, Discord, iMessage…)
@@ -21,17 +30,33 @@ RewriteRule ^contato/?$ contato.md [L]
 # 3) Servidor MCP (JSON-RPC) em https://airnext.com.br/mcp  →  mcp.php
 RewriteRule ^mcp/?$ mcp.php [L]
 
-# 3.1) /loja/<produto> -> /produto/<produto> (301). Vale para TODOS os produtos:
-#      pro, pet, stand, kids, hubgoogle, tag e qualquer um que você criar no futuro.
-#      Assim links antigos/compartilhados como /loja/pro passam a funcionar.
-RewriteRule ^loja/([A-Za-z0-9_-]+)/?$ /produto/$1 [R=301,L]
+# 3.1) O endereço oficial de cada produto é a LOJA: /loja/<produto>.
+#      (Antes esta regra mandava /loja/<produto> → /produto/<produto>, o contrário do canonical do site: conflito.)
+#      Páginas estáticas antigas de SEO passam a levar para a loja (301).
+RewriteRule ^placa-google-avaliacao-nfc/?$ /loja/hubgoogle [R=301,L]
+RewriteRule ^cartao-nfc/?$ /loja/pro [R=301,L]
+RewriteRule ^tag-nfc-pet/?$ /loja/pet [R=301,L]
+RewriteRule ^coleira-inteligente-airnext/?$ /loja/pet [R=301,L]
+RewriteRule ^pulseira-nfc/?$ /loja/kids [R=301,L]
+RewriteRule ^stand-nfc-airnext/?$ /loja/stand [R=301,L]
+RewriteRule ^sobre-a-airnext/?$ /sobre [R=301,L]
+
+# 3.2) <head> próprio por rota: o prerender gera dist/_seo/<rota>.html (title, description, canonical, OG da própria página).
+#      Entregue na URL limpa (/contato, /loja/pro...), status 200, sem redirecionar para barra final.
+#      Ninguém acessa /_seo/... direto (evita conteúdo duplicado).
+RewriteCond %{THE_REQUEST} \s/_seo/ [NC]
+RewriteRule ^ - [R=404,L]
+RewriteCond %{REQUEST_URI} ^/(.+?)/?$
+RewriteCond %{DOCUMENT_ROOT}/_seo/%1.html -f
+RewriteRule ^ /_seo/%1.html [L]
 
 # 4) Site React (SPA): SÓ as rotas que existem abrem o index.html (status 200).
 #    Qualquer outro endereço que não seja arquivo/pasta real cai no ErrorDocument 404 (status 404 de verdade).
 #    ➜ Criou uma rota nova em src/App.tsx? Adicione o prefixo na lista abaixo.
+#    (confirmado, recuperar-senha, redefinir-senha e comecar existiam no React mas davam 404 ao abrir direto/F5 — links de e-mail incluídos.)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_URI} ^/(?:(?:loja|suporte|sobre|contato|o-que-e-nfc|politica-de-trocas-e-entregas|politica-de-privacidade|termos-de-uso|politica-de-cookies|login|register|onboarding|painel-imagens|ativar|a)/?|(?:produto|u|p|n|a|ativar)/[^/]+/?|(?:dashboard|admin|admin-legacy)(?:/.*)?)$ [NC]
+RewriteCond %{REQUEST_URI} ^/(?:(?:loja|suporte|sobre|contato|o-que-e-nfc|politica-de-trocas-e-entregas|politica-de-privacidade|termos-de-uso|politica-de-cookies|login|register|confirmado|recuperar-senha|redefinir-senha|comecar|onboarding|painel-imagens|ativar|a)/?|(?:loja|produto|u|p|n|a|ativar)/[^/]+/?|(?:dashboard|admin|admin-legacy)(?:/.*)?)$ [NC]
 RewriteRule ^ /index.html [L]
 
 # 5) Página 404 própria (estática, em português) — devolvida com status 404.
@@ -58,7 +83,7 @@ AddType "application/json; charset=UTF-8" .json
     Header setifempty Cache-Control "public, max-age=604800"
   </FilesMatch>
   # A página em si nunca fica presa em cache: assim cada deploy aparece na hora.
-  <FilesMatch "^index\.html$">
+  <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 

@@ -4,16 +4,16 @@ import { Link } from 'react-router-dom';
 
 import { useAuth } from '../../contexts/AuthContext';
 import { PRO_PRICE_LABEL, proWhatsappUrl } from '../../lib/freeBio';
-import { FREE_FEATURES, NFC_OPTIONAL_TEXT, PRO_FEATURES, PRO_MODULES, PRO_NFC_OFFER_TEXT, PRO_NFC_OFFER_TITLE } from '../../lib/proPlan';
+import { FREE_FEATURES, PRO_FEATURES } from '../../lib/proPlan';
 
 function PlanCard({ name, price, note, features, pro, children }: {
   name: string; price: string; note: string; features: [string, boolean][]; pro?: boolean; children: React.ReactNode;
 }) {
   return (
-    <div className={`flex flex-col rounded-[28px] p-6 sm:p-8 ${pro ? 'bg-black text-white ring-1 ring-white/10' : 'bg-white ring-1 ring-black/[0.06]'}`}>
+    <div className={`flex flex-col rounded-[28px] p-6 sm:p-8 ${pro ? 'bg-airnext-deep text-white' : 'bg-white ring-1 ring-black/[0.06]'}`}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="flex items-center gap-2 text-[21px] font-semibold tracking-tight">
-          {pro && <Crown className="h-5 w-5 text-[#4DB5FF]" aria-hidden="true" />}{name}
+          {pro && <Crown className="h-5 w-5 text-[#2997ff]" aria-hidden="true" />}{name}
         </h3>
         <p className="text-right">
           <span className="block text-[26px] font-bold leading-none tracking-tight">{price}</span>
@@ -57,7 +57,7 @@ export default function ProPlanSection() {
           <span className="block text-[#86868b]">{PRO_PRICE_LABEL} por mês.</span>
         </h2>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#6e6e73] sm:text-[17px]">
-          Links ilimitados, cardápio, catálogo e agendamento inteligentes, captação de leads, modo SOS Pet e Sênior, personalização completa e integração com o NFC. Você assina pelo WhatsApp e a AirNext libera o Pro na sua conta.
+          Mais links, redes sociais com ícones, sem a marca AirNext e relatório completo de acessos. Você assina pelo WhatsApp e a AirNext libera o Pro na sua conta.
         </p>
 
         <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -71,27 +71,16 @@ export default function ProPlanSection() {
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#4DB5FF] text-[16px] font-semibold text-black transition hover:brightness-110 active:scale-[0.98]"
+              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#0071e3] text-white hover:bg-[#0077ed] text-[16px] font-semibold transition hover:brightness-110 active:scale-[0.98]"
             >
               <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" /> Assinar pelo WhatsApp
             </a>
           </PlanCard>
         </div>
 
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="O que o Pro inclui">
-          {PRO_MODULES.map(m => (
-            <li key={m.key} className="rounded-[22px] bg-white p-5 ring-1 ring-black/[0.06]">
-              <p className="text-[15px] font-semibold text-[#1d1d1f]">{m.title}</p>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#6e6e73]">{m.text}</p>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-6 rounded-[22px] bg-[#4DB5FF]/10 p-5 ring-1 ring-[#4DB5FF]/30">
-          <p className="text-[15px] font-semibold text-[#1d1d1f]">{PRO_NFC_OFFER_TITLE}</p>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-[#515154]">{PRO_NFC_OFFER_TEXT}</p>
-          <p className="mt-2 text-[13px] leading-relaxed text-[#6e6e73]">{NFC_OPTIONAL_TEXT}</p>
-        </div>
+        <p className="mt-4 text-center text-[12.5px] text-[#6e6e73]">
+          O Pro é só digital: não inclui NFC nem plaquinha. Para NFC, escolha um produto acima.
+        </p>
       </motion.div>
     </section>
   );

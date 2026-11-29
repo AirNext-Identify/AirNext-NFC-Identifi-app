@@ -1,4 +1,8 @@
-// Gera páginas estáticas de SEO em dist/ após o `vite build`. Edite PAGES para mudar textos.
+// Roda após o `vite build` (npm run build). Faz DUAS coisas em dist/:
+//  1) páginas estáticas de SEO (PAGES abaixo, ex.: blog/...);
+//  2) um <head> PRÓPRIO para cada rota do React (/sobre, /contato, /loja/pro...), em dist/_seo/<rota>.html.
+//     Antes, todas essas rotas devolviam o index.html da home (title, canonical e og:url da home) até o JS rodar.
+//     O .htaccess entrega _seo/<rota>.html na URL limpa (sem barra final, status 200).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -8,6 +12,15 @@ const IG = 'https://www.instagram.com/airnext.nfc/';
 const EMAIL = 'contato@airnext.com.br';
 const LOCAL = ''; // Ex.: 'Itajaí, SC' — se preenchido, aparece nas páginas de produto.
 const OUT = path.resolve('dist');
+
+// Páginas SEO antigas de produto: o .htaccess as redireciona (301) para a loja, o endereço oficial de cada produto.
+// Por padrão NÃO são geradas (nem entram no sitemap). PRERENDER_LEGACY=1 volta a gerá-las.
+const REDIR = {
+  'cartao-nfc': '/loja/pro', 'tag-nfc-pet': '/loja/pet', 'coleira-inteligente-airnext': '/loja/pet',
+  'pulseira-nfc': '/loja/kids', 'placa-google-avaliacao-nfc': '/loja/hubgoogle', 'stand-nfc-airnext': '/loja/stand',
+  'sobre-a-airnext': '/sobre',
+};
+const LEGACY = process.env.PRERENDER_LEGACY === '1';
 
 const PAGES = [
   { slug: 'cartao-nfc', title: 'Cartão NFC Digital: cartão de visita com um toque | AirNext',
@@ -128,18 +141,92 @@ function render(p) {
 <div class="grid">${p.body.map(([h, t]) => `<article class="card"><h2>${esc(h)}</h2><p>${esc(t)}</p></article>`).join('')}</div>${gallery}
 ${p.faq ? '<h2 class="s">Perguntas frequentes</h2>' + p.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('') : ''}
 ${loc}<section class="cta"><h2>Fale com a AirNext</h2><p>Tire dúvidas e peça o seu em poucos minutos.</p><a class="btn" href="${WA}">Chamar no WhatsApp</a></section>
-<h2 class="s">Leia também</h2><div class="rel">${p.links.map(l => `<a href="/${l}/">${THUMB[l] ? img(THUMB[l], 'loading="lazy" decoding="async"') : ''}${esc(T[l])}<span>Ler agora</span></a>`).join('')}</div></main>
+<h2 class="s">Leia também</h2><div class="rel">${p.links.map(l => `<a href="${!LEGACY && REDIR[l] ? REDIR[l] : `/${l}/`}">${THUMB[l] ? img(THUMB[l], 'loading="lazy" decoding="async"') : ''}${esc(T[l])}<span>Ler agora</span></a>`).join('')}</div></main>
 <footer>© AirNext — Cartões, coleira inteligente, pet NFC, stand e pulseiras NFC. <a href="/">Página inicial</a> · <a href="mailto:${EMAIL}">${EMAIL}</a> · <a href="${IG}">Instagram @airnext.nfc</a></footer>
 <div class="sticky"><a class="btn" href="${WA}">Falar no WhatsApp</a></div></body></html>`;
 }
 
-for (const p of PAGES) {
+const LIVE = LEGACY ? PAGES : PAGES.filter((p) => !REDIR[p.slug]);
+for (const p of LIVE) {
   const dir = path.join(OUT, p.slug);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), render(p));
 }
+
+// ───────────────────────── <head> próprio para cada rota do React ─────────────────────────
+// Títulos/descrições espelham os <Seo> de cada página (src/components/Seo.tsx → routeDefaults e as próprias páginas).
+// Os de produto são LIDOS de src/config/productSeo.ts (fonte única), então não ficam desatualizados.
+const withBrand = (t) => (t.includes('AirNext') ? t : `${t} | AirNext`);
+const ROUTES = [
+  { path: '/loja', title: 'Loja NFC: Placa de Avaliação Google, Cartão e Tag Pet | AirNext', desc: 'Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão, frete grátis acima de R$150 e 1º mês do link na bio Pro grátis.' },
+  { path: '/o-que-e-nfc', title: withBrand('O que é NFC? Como funciona e para que serve'), desc: 'Entenda o que é NFC, como funciona no celular e como usar cartões, placas e tags NFC com QR Code para compartilhar contatos, Pix, Wi-Fi, Instagram e avaliações no Google.' },
+  { path: '/suporte', title: withBrand('Suporte e tutoriais'), desc: 'Vídeos tutoriais AirNext: ativar produto, NFC, personalizar perfil, pet, TEA e privacidade.' },
+  { path: '/sobre', title: 'Sobre a AirNext', desc: 'Conheça a AirNext: cartões, tags e pulseiras NFC com perfil digital, QR Code de reserva e privacidade conforme a LGPD.', md: '/sobre.md' },
+  { path: '/contato', title: withBrand('Contato'), desc: 'Fale com a AirNext por WhatsApp, e-mail ou telefone: vendas, suporte técnico e privacidade.', md: '/contato.md' },
+  { path: '/politica-de-privacidade', title: withBrand('Política de Privacidade'), desc: 'Como a AirNext trata e protege seus dados pessoais (LGPD).' },
+  { path: '/termos-de-uso', title: withBrand('Termos de Uso'), desc: 'Condições de uso da plataforma e dos produtos AirNext.' },
+  { path: '/politica-de-cookies', title: withBrand('Política de Cookies'), desc: 'Transparência sobre cookies e tecnologias semelhantes na AirNext.' },
+  { path: '/politica-de-trocas-e-entregas', title: withBrand('Entrega, trocas e devoluções'), desc: 'Frete grátis a partir de R$ 150, entrega em 3 a 10 dias úteis e 7 dias para desistir da compra. Veja a política da AirNext.' },
+];
+// Produtos: /loja/<id> (endereço oficial). Lê title/description de src/config/productSeo.ts.
+const PRODUCT_IDS = ['pro', 'pet', 'stand', 'hubgoogle', 'service', 'kids', 'senior', 'tea', 'tag', 'combo', 'corporate', 'evento'];
+try {
+  const src = fs.readFileSync(path.resolve('src/config/productSeo.ts'), 'utf8');
+  const rx = /^\s*(\w+):\s*\{\s*title:\s*'((?:[^'\\]|\\.)*)',\s*description:\s*'((?:[^'\\]|\\.)*)'/gm;
+  const found = {};
+  for (const m of src.matchAll(rx)) found[m[1]] = { title: m[2].replace(/\\'/g, "'"), desc: m[3].replace(/\\'/g, "'") };
+  for (const id of PRODUCT_IDS) {
+    if (!found[id]) { console.warn(`prerender: AVISO — sem SEO de produto para "${id}" em productSeo.ts; /loja/${id} fica sem <head> próprio.`); continue; }
+    ROUTES.push({ path: `/loja/${id}`, title: withBrand(`Comprar ${found[id].title}`), desc: found[id].desc });
+  }
+} catch (e) { console.warn('prerender: AVISO — não consegui ler src/config/productSeo.ts:', e.message); }
+
+const baseHtml = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
+let misses = 0;
+const swap = (html, re, to, label) => { if (!re.test(html)) { misses++; console.warn(`prerender: AVISO — não achei ${label} no index.html`); return html; } return html.replace(re, () => to); };
+
+function routeHtml(r) {
+  const url = `${SITE}${r.path}`;
+  const t = esc(r.title), d = esc(r.desc);
+  let h = baseHtml;
+  h = swap(h, /<title>[\s\S]*?<\/title>/, `<title>${t}</title>`, '<title>');
+  h = swap(h, /<meta\s+name="description"[^>]*>/, `<meta name="description" content="${d}" />`, 'meta description');
+  h = h.replace(/\s*<meta\s+name="keywords"[^>]*>/, ''); // keywords da home não valem para as outras páginas
+  h = swap(h, /<link\s+rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}" />`, 'canonical');
+  h = swap(h, /<meta\s+property="og:title"[^>]*>/, `<meta property="og:title" content="${t}" />`, 'og:title');
+  h = swap(h, /<meta\s+property="og:description"[^>]*>/, `<meta property="og:description" content="${d}" />`, 'og:description');
+  h = swap(h, /<meta\s+property="og:url"[^>]*>/, `<meta property="og:url" content="${url}" />`, 'og:url');
+  h = swap(h, /<meta\s+name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${t}" />`, 'twitter:title');
+  h = swap(h, /<meta\s+name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${d}" />`, 'twitter:description');
+  h = h.replace(/(<link\s+rel="alternate"\s+hreflang="[^"]+"\s+href=")[^"]*(")/g, (_, a, b) => a + url + b);
+  // versão Markdown: só existe para /sobre e /contato
+  h = r.md ? h.replace(/(<link\s+rel="alternate"\s+type="text\/markdown"\s+href=")[^"]*(")/, (_, a, b) => a + SITE + r.md + b)
+           : h.replace(/\s*<link\s+rel="alternate"\s+type="text\/markdown"[^>]*>/, '');
+  // JSON-LD: a lista de produtos é da home; as demais rotas ficam com Organization + WebSite (o React acrescenta o resto).
+  h = h.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (full, json) => {
+    try {
+      const g = JSON.parse(json);
+      g['@graph'] = (g['@graph'] || []).filter((n) => n['@type'] !== 'ItemList');
+      return `<script type="application/ld+json">${JSON.stringify(g)}</script>`;
+    } catch { return ''; }
+  });
+  // Conteúdo estático de #root (invisível até o React montar): título e resumo REAIS da própria rota + navegação.
+  const h1 = r.title.split('|')[0].trim();
+  const nav = baseHtml.match(/<footer[\s\S]*?<\/footer>/)?.[0] || '';
+  const body = `<main style="font-family:system-ui,sans-serif;color:#e5e7eb;background:#05070f;padding:24px"><h1>${esc(h1)}</h1><p>${d}</p><p><a href="/">AirNext</a> · <a href="/loja">Loja</a></p></main>${nav}`;
+  h = swap(h, /<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script|<\/body>))/, `<div id="root">${body}</div>`, '<div id="root">');
+  return h;
+}
+for (const r of ROUTES) {
+  const file = path.join(OUT, '_seo', `${r.path.slice(1)}.html`);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, routeHtml(r));
+}
+console.log(`prerender: ${ROUTES.length} rotas do React com <head> próprio em dist/_seo/` + (misses ? ` (${misses} aviso(s))` : ''));
+
+// ───────────────────────── sitemap: só os blog/guias gerados aqui (o resto vem de public/sitemap.xml) ─────────────────────────
 const smPath = path.join(OUT, 'sitemap.xml');
 let sm = fs.readFileSync(smPath, 'utf8');
-const entries = PAGES.map(p => `  <url>\n    <loc>${SITE}/${p.slug}/</loc>\n    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${p.kind === 'Produto' ? '0.8' : '0.6'}</priority>\n  </url>\n`).join('');
+const entries = LIVE.map(p => `  <url>\n    <loc>${SITE}/${p.slug}/</loc>\n    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${p.kind === 'Produto' ? '0.8' : '0.6'}</priority>\n  </url>\n`).join('');
 fs.writeFileSync(smPath, sm.replace('</urlset>', entries + '</urlset>'));
-console.log(`prerender: ${PAGES.length} páginas geradas`);
+console.log(`prerender: ${LIVE.length} páginas geradas` + (LEGACY ? ' (modo legado)' : ` (${PAGES.length - LIVE.length} páginas antigas puladas: redirecionadas para a loja)`));

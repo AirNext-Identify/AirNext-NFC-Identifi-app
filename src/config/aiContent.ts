@@ -54,9 +54,9 @@ export const AIRNEXT_FAQ: { question: string; answer: string }[] = [
       'Sim. O chip aponta para o seu perfil online. Você altera textos, fotos, links e ordem dos blocos no painel sempre que precisar; o produto físico e o QR Code permanecem os mesmos.',
   },
   {
-    question: 'Quanto custa o link na bio da AirNext?',
+    question: 'AirNext tem mensalidade?',
     answer:
-      'O link na bio tem plano Grátis (até 6 apps e links) e plano Pro por R$ 19,90 por mês, com links ilimitados, cardápio, catálogo inteligente, agendamento inteligente, captação de leads, modo SOS Pet, modo Sênior e personalização completa. Quem compra um produto AirNext NFC ganha o primeiro mês do Pro grátis. O produto NFC é opcional e vendido à parte.',
+      'O plano básico da AirNext não tem mensalidade. O perfil digital essencial é gratuito. Recursos avançados (analytics, domínio personalizado) são opcionais.',
   },
   {
     question: 'AirNext funciona em iPhone e Android?',
@@ -142,7 +142,7 @@ export function buildProductJsonLd() {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'BRL',
-      description: 'Link na bio grátis, com plano Pro opcional',
+      description: 'Plano básico do perfil digital sem mensalidade',
     },
     featureList: [
       'Cartão NFC e QR Code',

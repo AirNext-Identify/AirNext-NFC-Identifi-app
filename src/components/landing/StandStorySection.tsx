@@ -42,7 +42,7 @@ const CHAPTERS = [
     n: '04',
     eyebrow: 'Do jeito da sua marca',
     title: 'Acrílico premium, com a cara do seu negócio.',
-    text: 'Base de acrílico de acabamento brilhante e personalização com a sua logo. Um objeto elegante que combina com o ambiente e conversa com o cliente sem precisar de app ou bateria.',
+    text: 'Base de acrílico de acabamento brilhante e personalização com a sua logo. Um objeto elegante que combina com o ambiente e conversa com o cliente sem precisar de app, bateria ou mensalidade.',
     img: STAND_POSTO_IMG,
     alt: 'AirNext Stand de acrílico com acabamento premium',
   },
@@ -74,7 +74,7 @@ const IMPACT = [
 const INTEGRATIONS = [
   { icon: Star, name: 'Avaliações Google', text: 'Abre direto a tela de avaliar o seu negócio.', color: '#fbbc04' },
   { icon: Wifi, name: 'Wi-Fi', text: 'Conexão rápida para o cliente, sem digitar senha.', color: '#34c759' },
-  { icon: UtensilsCrossed, name: 'Cardápio e catálogo', text: 'Produtos e serviços sempre atualizados.', color: '#FF8A1F' },
+  { icon: UtensilsCrossed, name: 'Cardápio e catálogo', text: 'Produtos e serviços sempre atualizados.', color: '#2997ff' },
   { icon: Camera, name: 'Instagram', text: 'Seguidores novos a um toque de distância.', color: '#e1306c' },
   { icon: MessageCircle, name: 'WhatsApp', text: 'Atendimento e pedidos direto na conversa.', color: '#25d366' },
   { icon: Globe, name: 'Site', text: 'Leve o cliente para a página que importa.', color: '#2997ff' },
@@ -180,7 +180,7 @@ function StandChapters() {
   const [active, setActive] = useState(0);
 
   return (
-    <section className="acc-coral on-dark relative bg-[#1d1d1f] text-white py-14 md:py-28">
+    <section className="acc-coral on-dark relative bg-airnext-deep py-14 md:py-28">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-8 lg:gap-20">
         {/* Foto fixa (somente desktop) */}
         <div className="hidden lg:block lg:order-2">
@@ -357,7 +357,7 @@ function StandIntegrations({ whatsapp, onBuy }: Props) {
             Leve o AirNext Stand<br className="hidden sm:block" /> para o seu balcão.
           </h3>
           <p className="text-[19px] text-[#6e6e73] max-w-xl mx-auto mb-8 leading-snug">
-            Pagamento único no produto e sem app. Personalize com a sua logo e comece a receber avaliações no Google.
+            Pagamento único, sem app e sem mensalidade. Personalize com a sua logo e comece a receber avaliações no Google.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button

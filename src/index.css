@@ -840,3 +840,17 @@ html:not(.app-ready) body {
 .swiper-button-next::after, .swiper-button-prev::after { font-weight: 800; }
 .swiper-button-disabled { opacity: 0.35 !important; }
 
+
+
+/* ===== Paleta AirNext: nada de laranja/amarelo/coral nas seções =====
+   Mantemos os nomes das classes (.acc-orange etc.) para não mexer nas seções, mas todas
+   usam o azul AirNext. */
+.acc-orange, .acc-coral, .acc-teal { --accent-text: var(--acc-neon-t); --ap-btn:#0071e3; --ap-btn-hover:#0077ed; --ap-btn-fg:#fff; }
+.on-dark  { --acc-orange-t:#4DB5FF; --acc-coral-t:#4DB5FF; --acc-teal-t:#4DB5FF; }
+.on-light { --acc-orange-t:#0066cc; --acc-coral-t:#0066cc; --acc-teal-t:#0066cc; }
+
+/* Fundo azul AirNext (substitui o preto nas seções de destaque): mais claro, mesmo texto branco. */
+.bg-airnext-deep {
+  background: linear-gradient(180deg, #0a4f9e 0%, #0a5fbb 55%, #1478e0 100%);
+  color: #fff;
+}

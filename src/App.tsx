@@ -72,6 +72,7 @@ const AdminClients = lazy(() => import('./pages/admin/Clients'));
 const AdminPanel = lazy(() => import('./pages/admin/AdminPanel'));
 
 const Onboarding = lazy(() => import('./pages/Onboarding'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const NfcInfoPage = lazy(() => import('./pages/NfcInfoPage'));
 const ShippingReturnsPage = lazy(() => import('./pages/ShippingReturnsPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
@@ -184,7 +185,11 @@ function AuthenticatedRoutes() {
         <Route path="clientes" element={<AdminClients />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      {/* Sub-caminho desconhecido do painel: mantém o comportamento antigo (login → painel). */}
+      <Route path="/dashboard/*" element={<Navigate to="/dashboard" replace />} />
+
+      {/* Qualquer outro endereço inexistente: 404 de verdade (antes redirecionava para /login). */}
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

@@ -4,8 +4,8 @@ import ArrowCarousel from './ArrowCarousel';
 const CARDS = [
   { icon: <Lock size={96} strokeWidth={1} />, color: '#14B8A6', lead: 'Criptografia ponta a ponta.', text: 'Cada chip NFC é gravado com criptografia AES-256 e chaves no padrão oficial do fórum NFC, praticamente impossível de clonar.', chips: ['AES-256', 'NFC Forum'] },
   { icon: <Eye size={96} strokeWidth={1} />, color: '#34c759', lead: 'Você no controle total.', text: 'Ative, edite ou oculte qualquer link do seu perfil em segundos. Nada aparece sem a sua permissão.', chips: ['Perfil público', 'Oculto'] },
-  { icon: <Target size={96} strokeWidth={1} />, color: '#FF8A1F', lead: 'Zero rastreamento comercial.', text: 'Não vendemos, não compartilhamos e não monitoramos o comportamento de quem escaneia o seu perfil.', chips: ['0 anúncios', '0 venda de dados'] },
-  { icon: <Zap size={96} strokeWidth={1} />, color: '#FF8A1F', lead: 'Monitoramento 24/7.', text: 'Infraestrutura com detecção automática de anomalias e resposta a incidentes em tempo real, todos os dias.', chips: ['24/7', 'Tempo real'] },
+  { icon: <Target size={96} strokeWidth={1} />, color: '#2997ff', lead: 'Zero rastreamento comercial.', text: 'Não vendemos, não compartilhamos e não monitoramos o comportamento de quem escaneia o seu perfil.', chips: ['0 anúncios', '0 venda de dados'] },
+  { icon: <Zap size={96} strokeWidth={1} />, color: '#2997ff', lead: 'Monitoramento 24/7.', text: 'Infraestrutura com detecção automática de anomalias e resposta a incidentes em tempo real, todos os dias.', chips: ['24/7', 'Tempo real'] },
   { icon: <Shield size={96} strokeWidth={1} />, color: '#00b4d8', lead: 'Em conformidade com a LGPD.', text: 'Privacidade dos dados e 100% de controle do perfil, do cadastro à exclusão da conta.', chips: ['LGPD', '100% seu'] },
 ];
 

@@ -37,6 +37,7 @@ export default function StoreProductPage() {
   if (!product) {
     return (
       <section className="mx-auto max-w-xl px-4 py-32 text-center">
+        <Seo title="Produto não encontrado" description="Este produto não existe ou mudou de endereço." noIndex />
         <h1 className="text-[32px] font-bold tracking-tight">Produto não encontrado</h1>
         <p className="mt-2 text-[#6e6e73]">Ele pode ter saído da loja ou o endereço está incorreto.</p>
         <Link to="/loja" className="mt-8 inline-flex h-12 items-center rounded-full px-7 text-[16px] font-semibold text-ap-btn-fg bg-ap-btn hover:bg-ap-btn-hover">Voltar para a loja</Link>

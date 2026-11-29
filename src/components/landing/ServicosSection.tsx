@@ -14,7 +14,7 @@ interface Props {
 
 function GoogleVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-[300px] md:max-w-[360px]">
+    <div className="relative mx-auto w-full max-w-[420px]">
       <div className="overflow-hidden rounded-[32px] bg-white text-[#1d1d1f] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.65)]">
         <div className="relative h-28 bg-gradient-to-br from-[#2F6BFF] via-[#4F8BFF] to-[#7aa7ff]">
           <div className="absolute inset-0 opacity-30 [background:radial-gradient(circle_at_20%_20%,#fff,transparent_40%)]" />
@@ -23,7 +23,7 @@ function GoogleVisual() {
           </span>
         </div>
         <div className="px-5 pb-5">
-          <div className="-mt-7 flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-white bg-[#232326] text-lg font-black text-white shadow">S</div>
+          <div className="-mt-7 flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-white bg-[#0a0a0a] text-lg font-black text-white shadow">S</div>
           <h3 className="mt-3 text-xl font-bold tracking-tight">Sua Empresa</h3>
           <div className="mt-1 flex items-center gap-1.5 text-sm">
             <span className="font-bold">5,0</span>
@@ -49,7 +49,7 @@ function GoogleVisual() {
           <div className="mt-4 space-y-2">
             {['Horários e feriados', 'Fotos e vídeos', 'Serviços e produtos', 'Posts e novidades'].map(t => (
               <div key={t} className="flex items-center gap-2 text-[13px] font-medium">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0071e3] text-white"><Check size={12} /></span>
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2F6BFF] text-white"><Check size={12} /></span>
                 {t}
               </div>
             ))}
@@ -62,7 +62,7 @@ function GoogleVisual() {
 
 function MapVisual() {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[300px] md:max-w-[360px] overflow-hidden rounded-[32px] border border-white/10 bg-[#1b2b54] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.6)]">
+    <div className="relative mx-auto aspect-square w-full max-w-[440px] overflow-hidden rounded-[32px] border border-white/10 bg-[#0b1530] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.6)]">
       <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <pattern id="svc-grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -104,10 +104,10 @@ function PhotoVisual() {
     { l: 'Equipe', c: 'from-[#1e293b] to-[#475569]', span: '' },
     { l: 'Ambiente', c: 'from-[#4F8BFF] to-[#0f2a6b]', span: '' },
     { l: 'Detalhes', c: 'from-[#ff5a4d] to-[#a3170c]', span: '' },
-    { l: 'Interior', c: 'from-[#1f2b48] to-[#2F6BFF]', span: 'col-span-2' },
+    { l: 'Interior', c: 'from-[#0f172a] to-[#2F6BFF]', span: 'col-span-2' },
   ];
   return (
-    <div className="relative mx-auto w-full max-w-[300px] md:max-w-[360px]">
+    <div className="relative mx-auto w-full max-w-[440px]">
       <div className="grid grid-cols-3 grid-rows-4 gap-2.5">
         {tiles.map((t, i) => (
           <motion.div
@@ -133,7 +133,7 @@ function PhotoVisual() {
 function VideoVisual() {
   return (
     <div className="relative mx-auto w-[250px] sm:w-[270px]">
-      <div className="relative aspect-[9/16] overflow-hidden rounded-[38px] border-[6px] border-[#1c1c1e] bg-gradient-to-b from-[#2F6BFF] via-[#1b3fb0] to-[#172350] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.7)]">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-[38px] border-[6px] border-[#1c1c1e] bg-gradient-to-b from-[#2F6BFF] via-[#1b3fb0] to-[#050b1f] shadow-[0_40px_90px_-30px_rgba(47,107,255,0.7)]">
         <div className="absolute inset-0 opacity-30 [background:radial-gradient(circle_at_50%_30%,#fff,transparent_55%)]" />
         <div className="absolute left-1/2 top-2 h-5 w-20 -translate-x-1/2 rounded-full bg-black" />
         <div className="absolute inset-0 flex items-center justify-center">
@@ -161,10 +161,10 @@ function MediaVisual() {
   const posts = [
     { t: 'Novidade', d: 'Chegou coleção nova', c: 'from-[#2F6BFF] to-[#1b3fb0]', r: '-rotate-6', y: 'translate-y-0' },
     { t: 'Promoção', d: 'Só até domingo', c: 'from-[#ff5a4d] to-[#a3170c]', r: 'rotate-0', y: '-translate-y-3' },
-    { t: 'Evento', d: 'Sábado às 15h', c: 'from-[#1f2b48] to-[#2F6BFF]', r: 'rotate-6', y: 'translate-y-1' },
+    { t: 'Evento', d: 'Sábado às 15h', c: 'from-[#0f172a] to-[#2F6BFF]', r: 'rotate-6', y: 'translate-y-1' },
   ];
   return (
-    <div className="relative mx-auto flex w-full max-w-[300px] md:max-w-[360px] items-center justify-center py-6">
+    <div className="relative mx-auto flex w-full max-w-[460px] items-center justify-center py-6">
       <div className="grid w-full grid-cols-3 gap-3">
         {posts.map((p, i) => (
           <motion.div
@@ -280,10 +280,10 @@ export default function ServicosSection({ whatsapp }: Props) {
       id="servicos"
       ref={sectionRef}
       data-nofx
-      className="acc-blue on-light relative overflow-hidden bg-gradient-to-b from-white to-[#f5f8ff] py-12 text-[#0f1b3d] md:py-16"
+      className="acc-blue on-dark relative overflow-hidden bg-[#030712] py-20 text-white md:py-28"
     >
-      <motion.div style={{ y: reduce ? 0 : glowY }} className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-[#2F6BFF]/12 blur-[120px]" />
-      <motion.div style={{ y: reduce ? 0 : glowY2 }} className="pointer-events-none absolute -right-40 bottom-0 h-[460px] w-[460px] rounded-full bg-[#4F8BFF]/12 blur-[120px]" />
+      <motion.div style={{ y: reduce ? 0 : glowY }} className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-[#2F6BFF]/25 blur-[120px]" />
+      <motion.div style={{ y: reduce ? 0 : glowY2 }} className="pointer-events-none absolute -right-40 bottom-0 h-[460px] w-[460px] rounded-full bg-[#4F8BFF]/15 blur-[120px]" />
 
       <div className="relative mx-auto max-w-7xl px-5 md:px-6">
         <motion.div
@@ -291,17 +291,17 @@ export default function ServicosSection({ whatsapp }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto mb-6 max-w-2xl text-center md:mb-8"
+          className="mx-auto mb-10 max-w-3xl text-center md:mb-14"
         >
-          <p className="mb-3 inline-flex rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0071e3] shadow-sm ring-1 ring-black/5">Serviços AirNext</p>
-          <h2 className="text-[clamp(1.6rem,5.6vw,2.6rem)] font-bold leading-[1.1] tracking-[-0.03em]">Sua loja bem encontrada, bem vista e bem lembrada.</h2>
-          <p className="mx-auto mt-3 max-w-xl text-[15px] text-[#5b6788]">
-            Google, mapa, fotos, vídeos e posts do seu negócio, que cuidamos por você.
+          <p className="eyebrow mb-3 text-[#4F8BFF]">Serviços AirNext</p>
+          <h2 className="h2-apple">Sua loja bem encontrada, bem vista e bem lembrada.</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base text-gray-400 md:text-lg">
+            Além dos produtos NFC, cuidamos da presença do seu negócio no Google: perfil, mapa, fotos, vídeos e postagens.
           </p>
         </motion.div>
 
         {/* Abas com progresso */}
-        <div role="tablist" aria-label="Serviços" className="mb-6 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] md:mb-8 md:justify-center [&::-webkit-scrollbar]:hidden">
+        <div role="tablist" aria-label="Serviços" className="mb-8 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] md:mb-12 md:justify-center [&::-webkit-scrollbar]:hidden">
           {SLIDES.map((s, i) => {
             const active = i === index;
             return (
@@ -311,7 +311,7 @@ export default function ServicosSection({ whatsapp }: Props) {
                 aria-selected={active}
                 onClick={() => go(i)}
                 className={`relative shrink-0 overflow-hidden rounded-full border px-4 py-2.5 text-[13px] font-semibold transition md:px-5 ${
-                  active ? 'border-[#0071e3] bg-[#0071e3] text-white shadow-[0_10px_24px_-10px_rgba(0,113,227,0.9)]' : 'border-black/5 bg-white text-[#0f1b3d] hover:bg-[#eef3ff]'
+                  active ? 'border-[#2F6BFF] bg-[#2F6BFF]/15 text-white' : 'border-white/10 text-gray-400 hover:border-white/25 hover:text-white'
                 }`}
               >
                 {s.tab}
@@ -319,7 +319,7 @@ export default function ServicosSection({ whatsapp }: Props) {
                   <span
                     key={`${index}-${playing ? 'p' : 's'}`}
                     onAnimationEnd={next}
-                    className="svc-progress absolute inset-x-0 bottom-0 h-[3px] origin-left bg-white/70"
+                    className="svc-progress absolute inset-x-0 bottom-0 h-[3px] origin-left bg-[#4F8BFF]"
                     style={{ animationDuration: `${AUTOPLAY_SECONDS}s`, animationPlayState: playing ? 'running' : 'paused' }}
                   />
                 )}
@@ -350,16 +350,16 @@ export default function ServicosSection({ whatsapp }: Props) {
                 if (info.offset.x < -70) next();
                 else if (info.offset.x > 70) prev();
               }}
-              className="grid touch-pan-y items-center gap-6 rounded-[32px] border border-white bg-white p-5 shadow-[0_40px_80px_-40px_rgba(0,60,160,0.4)] ring-1 ring-black/5 sm:p-8 lg:grid-cols-2 lg:gap-12"
+              className="grid touch-pan-y items-center gap-10 lg:grid-cols-2 lg:gap-16"
             >
               <div className="order-2 text-center lg:order-1 lg:text-left">
-                <p className="mb-2 text-[12px] font-bold uppercase tracking-[0.12em] text-[#0071e3]">{slide.eyebrow}</p>
-                <h3 className="text-2xl font-bold leading-[1.12] tracking-tight md:text-4xl">{slide.title}</h3>
-                <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-[#5b6788] lg:mx-0">{slide.text}</p>
-                <ul className="mx-auto mt-4 hidden max-w-xl space-y-2.5 text-left sm:block lg:mx-0">
+                <p className="eyebrow mb-3 text-[#4F8BFF]">{slide.eyebrow}</p>
+                <h3 className="text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl">{slide.title}</h3>
+                <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-gray-400 md:text-lg lg:mx-0">{slide.text}</p>
+                <ul className="mx-auto mt-6 max-w-xl space-y-3 text-left lg:mx-0">
                   {slide.points.map(p => (
-                    <li key={p} className="flex items-start gap-3 text-[15px] text-[#0f1b3d]">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0071e3] text-white"><Check size={12} /></span>
+                    <li key={p} className="flex items-start gap-3 text-[15px] text-gray-200">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2F6BFF] text-white"><Check size={12} /></span>
                       {p}
                     </li>
                   ))}
@@ -371,26 +371,26 @@ export default function ServicosSection({ whatsapp }: Props) {
         </div>
 
         {/* Controles + CTA */}
-        <div className="mt-8 flex flex-col items-center gap-5 md:mt-10">
+        <div className="mt-12 flex flex-col items-center gap-6 md:mt-16">
           <div className="flex items-center gap-4">
-            <button onClick={prev} aria-label="Slide anterior" className="flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white text-[#0f1b3d] transition hover:bg-[#eef3ff] active:scale-95"><ChevronLeft size={20} /></button>
+            <button onClick={prev} aria-label="Slide anterior" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:bg-white/10 active:scale-95"><ChevronLeft size={20} /></button>
             <div className="flex items-center gap-1.5" aria-hidden="true">
               {SLIDES.map((s, i) => (
-                <span key={s.id} className={`h-1.5 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-[#0071e3]' : 'w-1.5 bg-[#0071e3]/25'}`} />
+                <span key={s.id} className={`h-1.5 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-[#4F8BFF]' : 'w-1.5 bg-white/25'}`} />
               ))}
             </div>
-            <button onClick={next} aria-label="Próximo slide" className="flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white text-[#0f1b3d] transition hover:bg-[#eef3ff] active:scale-95"><ChevronRight size={20} /></button>
+            <button onClick={next} aria-label="Próximo slide" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:bg-white/10 active:scale-95"><ChevronRight size={20} /></button>
           </div>
           <div className="flex flex-col items-center gap-3 sm:flex-row">
             <a
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-gradient-to-r from-[#0066ff] to-[#00a2ff] px-8 text-[15px] font-bold text-white shadow-[0_14px_40px_-12px_rgba(0,102,255,0.8)] transition hover:bg-[#4F8BFF] active:scale-95"
+              className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#2F6BFF] px-8 text-[15px] font-semibold text-white shadow-[0_14px_40px_-12px_rgba(47,107,255,0.8)] transition hover:bg-[#4F8BFF] active:scale-95"
             >
               <MessageCircle size={18} /> Quero esse serviço
             </a>
-            <Link to="/contato" className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-black/10 bg-white px-7 text-[15px] font-semibold text-[#0f1b3d] transition hover:bg-[#eef3ff]">
+            <Link to="/contato" className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-white/15 px-7 text-[15px] font-semibold text-white transition hover:bg-white/10">
               Falar com a equipe <ArrowRight size={16} />
             </Link>
           </div>

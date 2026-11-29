@@ -13,8 +13,7 @@ import { normalizeFreeLink, type FreeLink } from './freeLinks';
 export const FREE_BIO_LOTE = 'LINK_BIO_GRATIS';
 export const PRO_BIO_LOTE = 'LINK_BIO_PRO';
 export const FREE_BIO_MAX_LINKS = 6;
-/** Pro: sem limite de apps e links. */
-export const PRO_BIO_MAX_LINKS = Number.POSITIVE_INFINITY;
+export const PRO_BIO_MAX_LINKS = 30;
 export const PRO_PRICE_CENTS = 1990;
 export const PRO_PRICE_LABEL = 'R$ 19,90';
 /** WhatsApp da AirNext: o Pro é liberado manualmente depois do pagamento combinado por aqui. */
@@ -31,57 +30,21 @@ export function proWhatsappUrl(i: { slug?: string; email?: string; name?: string
 }
 export const FREE_BIO_MAX_NAME = 60;
 export const FREE_BIO_MAX_BIO = 200;
-export const FREE_BIO_MAX_CARGO = 60;
 
-/** Chaves extras do plano Pro (redes sociais). Mantidas iguais à função link_bio_clean no banco. */
-export const PRO_BIO_EXTRA_KEYS = ['instagram', 'whatsapp', 'tiktok', 'youtube', 'facebook', 'linkedin', 'twitter', 'spotify', 'site'] as const;
+/** Chaves extras do plano Pro (capa/topo e redes sociais). Mantidas iguais à função link_bio_clean no banco. */
+export const PRO_BIO_EXTRA_KEYS = ['capa', '__headerStyle', 'instagram', 'whatsapp', 'tiktok', 'youtube', 'facebook', 'linkedin', 'twitter', 'spotify', 'site'] as const;
 
 /** Mantida igual à lista do trigger no banco. */
 export const FREE_BIO_ALLOWED_KEYS = [
-  'nome', 'cargo', 'bio', 'foto', 'capa', 'linksLivres',
+  'nome', 'bio', 'foto', 'linksLivres',
   '__freeBio', '__primaryColor', '__secondaryColor', '__wallpaper',
-  '__buttonColor', '__buttonStyle', '__palette', '__layout',
+  '__buttonColor', '__buttonStyle', '__palette', '__avatarShape',
 ] as const;
 
 export type FreeBioButtonStyle = 'pill' | 'round' | 'square';
 
-/** Como os links e apps são organizados na página (como no Linktree). */
-export type LinksLayout = 'list' | 'cards' | 'grid' | 'icons';
-/** Forma da foto de perfil. */
-export type PhotoShape = 'round' | 'squircle' | 'square';
-export interface FreeBioLayout { links?: LinksLayout; photo?: PhotoShape }
-
-export const LINKS_LAYOUTS: { id: LinksLayout; name: string; hint: string }[] = [
-  { id: 'list', name: 'Lista', hint: 'Botões largos, um embaixo do outro' },
-  { id: 'cards', name: 'Cartões', hint: 'Ícone, título e destino em cada linha' },
-  { id: 'grid', name: 'Grade', hint: '2 por linha, ícone grande no topo' },
-  { id: 'icons', name: 'Ícones', hint: 'Só os ícones, bem compacto' },
-];
-export const PHOTO_SHAPES: { id: PhotoShape; name: string }[] = [
-  { id: 'round', name: 'Redonda' },
-  { id: 'squircle', name: 'Suave' },
-  { id: 'square', name: 'Quadrada' },
-];
-export const PHOTO_RADIUS: Record<PhotoShape, string> = { round: '9999px', squircle: '32%', square: '14px' };
-
-/** Valores seguros (o que vier fora da lista cai no padrão). */
-export function resolveLayout(d: { __layout?: FreeBioLayout }): Required<FreeBioLayout> {
-  const l = d.__layout;
-  return {
-    links: LINKS_LAYOUTS.some(x => x.id === l?.links) ? (l!.links as LinksLayout) : 'list',
-    photo: PHOTO_SHAPES.some(x => x.id === l?.photo) ? (l!.photo as PhotoShape) : 'round',
-  };
-}
-
-/** Rodapé da marca: link com UTM e Instagram oficial da AirNext. */
-export const AIRNEXT_BRAND_URL = 'https://airnext-xi.vercel.app/?utm_source=link_bio&utm_medium=gratis&utm_campaign=marca_rodape';
-export const AIRNEXT_INSTAGRAM_URL = 'https://www.instagram.com/airnext.com.br/';
-export const AIRNEXT_INSTAGRAM_HANDLE = '@airnext.com.br';
-
 export interface FreeBioData {
   nome?: string;
-  /** Cargo ou profissão, aparece abaixo do nome. */
-  cargo?: string;
   bio?: string;
   foto?: string;
   capa?: string;
@@ -93,8 +56,10 @@ export interface FreeBioData {
   __buttonColor?: string;
   __buttonStyle?: FreeBioButtonStyle;
   __palette?: PaletteMeta;
-  /** Organização dos links e forma da foto. */
-  __layout?: FreeBioLayout;
+  /** Formato da foto: 'circle' | 'rounded' | 'portrait' (todos os planos). */
+  __avatarShape?: string;
+  /** Topo: 'clean' (Clássico, grátis) | 'hero' (Capa, Pro) | 'cover' (Banner, Pro). */
+  __headerStyle?: string;
   /** Só Pro: redes sociais (usuário, número ou link). */
   instagram?: string; whatsapp?: string; tiktok?: string; youtube?: string; facebook?: string;
   linkedin?: string; twitter?: string; spotify?: string; site?: string;
@@ -193,6 +158,16 @@ export function resolveFreeBioTheme(d: FreeBioData): FreeBioTheme {
   };
 }
 
+export type BioHeader = 'clean' | 'hero' | 'cover';
+
+/** Topo efetivo: no grátis é sempre Clássico; "Capa" precisa de foto e "Banner" mostra a faixa. */
+export function resolveBioHeader(d: FreeBioData, pro: boolean): BioHeader {
+  if (!pro) return 'clean';
+  if (d.__headerStyle === 'hero') return d.foto ? 'hero' : d.capa ? 'cover' : 'clean';
+  if (d.__headerStyle === 'cover') return 'cover';
+  return 'clean';
+}
+
 export const BUTTON_RADIUS: Record<FreeBioButtonStyle, string> = { pill: '9999px', round: '18px', square: '6px' };
 
 export const newBioLink = (): FreeLink => ({
@@ -204,3 +179,6 @@ export const newBioLink = (): FreeLink => ({
 });
 
 export { normalizeFreeLink };
+
+/** Endereço curto exibido na landing. O link público real hoje é /u/seu-nome (veja o LEIA-ME). */
+export const SHORT_DOMAIN = 'onne.link';

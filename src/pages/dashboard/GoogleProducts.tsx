@@ -36,7 +36,7 @@ function ScanStats({ stat }: { stat?: ScanStat }) {
   return (
     <div>
       <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5">Escaneamentos</p>
-      <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2 text-center">
+      <div className="grid grid-cols-4 gap-2 text-center">
         {[
           { l: 'Total', v: total },
           { l: '7 dias', v: stat?.last_7d ?? 0 },
@@ -97,7 +97,7 @@ function GoogleCard({ p, stat }: { p: Product; stat?: ScanStat }) {
           <p className="font-semibold text-white text-sm">Plaquinha AirNext Google</p>
           <p className="text-white/50 text-xs font-mono">{p.activationCode}</p>
         </div>
-        <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold ${blocked ? 'bg-zinc-500/20 text-zinc-300' : 'bg-emerald-500/20 text-emerald-400'}`}>
+        <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${blocked ? 'bg-zinc-500/20 text-zinc-300' : 'bg-emerald-500/20 text-emerald-400'}`}>
           {blocked ? 'Bloqueada' : 'Ativa'}
         </span>
       </div>
@@ -118,9 +118,9 @@ function GoogleCard({ p, stat }: { p: Product; stat?: ScanStat }) {
               </div>
               {value.trim() && !valid && <p className="text-[11px] text-orange-300">{GOOGLE_URL_HELP}</p>}
               {error && <p className="text-[12px] text-red-400">{error}</p>}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex gap-2">
                 <button onClick={save} disabled={!valid || busy}
-                  className="flex-1 min-w-[8rem] flex items-center justify-center gap-1.5 disabled:opacity-40 text-ap-btn-fg text-sm font-semibold py-3 rounded-xl transition-colors bg-ap-btn hover:bg-ap-btn-hover">
+                  className="flex-1 flex items-center justify-center gap-1.5 disabled:opacity-40 text-ap-btn-fg text-sm font-semibold py-3 rounded-xl transition-colors bg-ap-btn hover:bg-ap-btn-hover">
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Salvar
                 </button>
                 <button onClick={() => { setEditing(false); setValue(p.redirectUrl || ''); setError(''); }} disabled={busy}
@@ -138,7 +138,7 @@ function GoogleCard({ p, stat }: { p: Product; stat?: ScanStat }) {
 
         <ScanStats stat={stat} />
 
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-zinc-500">
+        <div className="flex items-center justify-between text-[11px] text-zinc-500">
           <span>Ativada em {formatDate(p.activatedAt)}</span>
           <span>Sem prazo de validade</span>
         </div>
@@ -185,7 +185,7 @@ export default function GoogleProducts() {
   }, [googleProducts.length]);
 
   return (
-    <div className="space-y-6 w-full min-w-0 max-w-6xl mx-auto">
+    <div className="space-y-6 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-white">AirNext Google</h1>
@@ -205,7 +205,7 @@ export default function GoogleProducts() {
       ) : (
         <>
           <GoogleAnalytics products={googleProducts} />
-          <div className="grid gap-4 md:grid-cols-2 items-start">
+          <div className="grid gap-4 md:grid-cols-2">
             {googleProducts.map(p => <GoogleCard key={p.id} p={p} stat={stats[p.id]} />)}
           </div>
         </>

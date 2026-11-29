@@ -81,7 +81,7 @@ function ProfileGlass({ isDark, compact = false }: { isDark: boolean; compact?: 
   return (
     <div
       className={`relative w-full overflow-hidden rounded-[24px] md:rounded-[28px] p-3.5 md:p-4 text-white border shadow-2xl backdrop-blur-2xl
-      ${isDark ? 'bg-zinc-900/75 border-white/15 shadow-black/50' : 'bg-[#1a2641]/90 border-white/10 shadow-black/25'}`}
+      ${isDark ? 'bg-zinc-900/75 border-white/15 shadow-black/50' : 'bg-[#0b1326]/90 border-white/10 shadow-black/25'}`}
     >
       <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-ap-btn/40 blur-3xl pointer-events-none" />
       <div className="relative flex items-center gap-3">
@@ -134,7 +134,7 @@ export default function HeroShowcase({ isDark }: Props) {
       {/* brilho de fundo */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/4 h-2/3 -z-0">
         <div className={`absolute left-[10%] top-0 w-[45%] h-full rounded-full blur-[110px] ${isDark ? 'bg-ap-btn/25' : 'bg-ap-btn/15'}`} />
-        <div className={`absolute right-[8%] top-10 w-[38%] h-3/4 rounded-full blur-[110px] ${isDark ? 'bg-[#FF8A1F]/15' : 'bg-[#FF8A1F]/10'}`} />
+        <div className={`absolute right-[8%] top-10 w-[38%] h-3/4 rounded-full blur-[110px] ${isDark ? 'bg-[#2997ff]/15' : 'bg-[#2997ff]/10'}`} />
       </div>
 
       <div className="relative grid grid-cols-2 gap-3 sm:gap-4 md:flex md:items-end md:gap-5 lg:gap-7">
@@ -197,7 +197,7 @@ export default function HeroShowcase({ isDark }: Props) {
 
         {/* 2b — perfil (celular): card compacto ao lado da tag */}
         <motion.div {...reveal(0.35)} className="col-span-1 md:hidden flex">
-          <div className="w-full flex flex-col justify-between gap-3 rounded-[28px] bg-[#1a2641] text-white p-4 ring-1 ring-white/10 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.55)]">
+          <div className="w-full flex flex-col justify-between gap-3 rounded-[28px] bg-[#0b1326] text-white p-4 ring-1 ring-white/10 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.55)]">
             <ProfileGlass isDark compact />
             <div>
               <p className="text-[26px] font-bold leading-none tracking-tight flex items-center gap-1.5">
@@ -211,7 +211,7 @@ export default function HeroShowcase({ isDark }: Props) {
         {/* 3 — Anúncio Pet com NFC */}
         <motion.div {...reveal(0.4)} className="col-span-2 md:col-span-1 md:w-[35%]">
           <Tilt>
-            <a href="#produtos" aria-label="Garanta já a sua tag AirNext Pet" className={`group block aspect-[4/5] ${tile} bg-[#16254d]`}>
+            <a href="#produtos" aria-label="Garanta já a sua tag AirNext Pet" className={`group block aspect-[4/5] ${tile} bg-[#06122b]`}>
               <img
                 src={PET_TAG_AD_IMG}
                 srcSet={`${petAd540} 540w, ${petAd828} 828w, ${PET_TAG_AD_IMG} 1080w`}
@@ -240,7 +240,7 @@ export default function HeroShowcase({ isDark }: Props) {
           { icon: <Nfc size={14} />, label: 'NFC + QR Code' },
           { icon: <Zap size={14} />, label: 'Sem app, sem bateria' },
           { icon: <QrCode size={14} />, label: 'Perfil sempre atualizado' },
-          { icon: <ShieldCheck size={14} />, label: 'Link na bio + NFC' },
+          { icon: <ShieldCheck size={14} />, label: 'Sem mensalidade' },
         ].map(b => (
           <li
             key={b.label}

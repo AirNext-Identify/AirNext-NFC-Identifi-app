@@ -12,7 +12,7 @@ interface Props {
   onBuy: () => void;
 }
 
-const GOLD = '#FF8A1F';
+const GOLD = '#2997ff';
 
 /** Cenários de uso: o visitante escolhe onde a tag está e vê o que quem acha enxerga. */
 const SCENARIOS = [
@@ -63,7 +63,7 @@ export default function TagDemoSection({ whatsapp, image, onBuy }: Props) {
   const waLink = `https://wa.me/${whatsapp}?text=${encodeURIComponent('Olá! Quero saber mais sobre a AirNext Tag.')}`;
 
   return (
-    <section id="tag-demo" className="acc-coral on-dark relative overflow-hidden bg-[#212126] py-20 text-white md:py-28">
+    <section id="tag-demo" className="acc-coral on-dark relative overflow-hidden bg-[#07070a] py-20 text-white md:py-28">
       <div
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full opacity-25 blur-3xl"
@@ -161,7 +161,7 @@ export default function TagDemoSection({ whatsapp, image, onBuy }: Props) {
 
           {/* Celular */}
           <div className="order-3 flex justify-center">
-            <div className="relative h-[400px] w-[220px] overflow-hidden rounded-[34px] border-[6px] border-zinc-800 bg-zinc-800 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/10">
+            <div className="relative h-[400px] w-[220px] overflow-hidden rounded-[34px] border-[6px] border-zinc-800 bg-zinc-950 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/10">
               <div className="absolute left-1/2 top-1.5 z-20 h-4 w-16 -translate-x-1/2 rounded-full bg-black" />
               <AnimatePresence mode="wait">
                 {step !== 'read' ? (

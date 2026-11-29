@@ -1,253 +1,191 @@
-import { useCallback, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import {
-  BarChart3, ChevronLeft, ChevronRight, Clock, Eye, Globe2, MousePointerClick, Smartphone, Sparkles, Users,
-} from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { BarChart3, Globe2, Clock, Smartphone, MousePointerClick, Users, Eye, Sparkles } from 'lucide-react';
 
 /**
- * Estatísticas: carrossel clicável com um painel ilustrativo que flutua em 3D
- * (inclina com o mouse/dedo). Os números são apenas exemplo.
+ * "Veja quantos visitam e onde cada um clica": explica as estatísticas do perfil
+ * com um painel ilustrativo (SVG + CSS) ao lado. Os números do painel são apenas exemplo.
  */
 
 const KPIS = [
   { label: 'Visitas', value: '12.480', delta: '+18%', icon: Eye },
-  { label: 'Únicos', value: '8.214', delta: '+11%', icon: Users },
+  { label: 'Visitantes únicos', value: '8.214', delta: '+11%', icon: Users },
   { label: 'Cliques', value: '3.906', delta: '+24%', icon: MousePointerClick },
 ];
+
 const BUTTONS = [
   { label: 'Chamar no WhatsApp', value: 1482, pct: 100 },
   { label: 'Instagram', value: 964, pct: 65 },
   { label: 'Como chegar', value: 733, pct: 49 },
   { label: 'Ver cardápio', value: 512, pct: 35 },
 ];
-const COUNTRIES = [
-  { label: 'Brasil', pct: 82 },
-  { label: 'Portugal', pct: 9 },
-  { label: 'Estados Unidos', pct: 5 },
-  { label: 'Outros', pct: 4 },
+
+const BASIC = ['Últimos 30 dias', 'Total de visitas', 'Total de cliques'];
+const ADVANCED = [
+  { icon: Globe2, label: 'Origens e países' },
+  { icon: Smartphone, label: 'Aparelhos' },
+  { icon: Clock, label: 'Horários' },
+  { icon: BarChart3, label: 'Até 365 dias ou todo o histórico' },
 ];
-const HOURS = [12, 18, 26, 34, 48, 62, 78, 100, 84, 66, 52, 40];
-const LINE = 'M0,96 C28,90 48,70 76,74 C104,78 120,44 150,48 C180,52 196,26 226,30 C256,34 272,12 300,8';
-const AREA = `${LINE} L300,120 L0,120 Z`;
 
-const SLIDES = [
-  { id: 'visitas', tab: 'Visitas', icon: Eye, title: 'Quem visita seu perfil', text: 'Visitas, visitantes únicos e cliques dos últimos 30 dias.' },
-  { id: 'botoes', tab: 'Botões', icon: MousePointerClick, title: 'O que mais é clicado', text: 'O desempenho de cada botão, para escolher o próximo destaque.' },
-  { id: 'origem', tab: 'Origem', icon: Globe2, title: 'De onde vêm e em quê', text: 'Países, origens e aparelhos de quem abre o seu link.' },
-  { id: 'horarios', tab: 'Horários', icon: Clock, title: 'Quando chamam mais', text: 'Os horários de pico, de 30 dias até todo o histórico.' },
-] as const;
-
-function SlideBody({ id, reduce }: { id: (typeof SLIDES)[number]['id']; reduce: boolean }) {
-  if (id === 'visitas') {
-    return (
-      <div>
-        <div className="grid grid-cols-3 gap-2">
-          {KPIS.map(({ label, value, delta, icon: Icon }) => (
-            <div key={label} className="rounded-2xl bg-[#f1f5fd] p-3">
-              <Icon size={13} className="text-[#2f5bff]" aria-hidden="true" />
-              <p className="mt-1.5 text-[19px] font-bold tracking-tight text-[#0f1b3d] sm:text-[22px]">{value}</p>
-              <p className="text-[10.5px] text-[#5b6788]">{label}</p>
-              <p className="mt-0.5 text-[10.5px] font-bold text-[#2f5bff]">{delta}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-2.5 rounded-2xl bg-[#f1f5fd] p-3">
-          <p className="mb-1 text-[11px] font-semibold text-[#5b6788]">Visitas por dia</p>
-          <svg viewBox="0 0 300 120" className="h-auto w-full" aria-hidden="true">
-            <defs>
-              <linearGradient id="insA" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2f5bff" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="#2f5bff" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path d={AREA} fill="url(#insA)" />
-            <motion.path d={LINE} fill="none" stroke="#2f5bff" strokeWidth="3" strokeLinecap="round" initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: 'easeInOut' }} />
-          </svg>
-        </div>
-      </div>
-    );
-  }
-  if (id === 'botoes') {
-    return (
-      <ul className="space-y-3.5 rounded-2xl bg-[#f1f5fd] p-4">
-        {BUTTONS.map((b, i) => (
-          <li key={b.label}>
-            <div className="mb-1 flex justify-between text-[13px] text-[#0f1b3d]">
-              <span className="font-medium">{b.label}</span>
-              <span className="font-bold tabular-nums">{b.value.toLocaleString('pt-BR')}</span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-[#dbe4fb]">
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-[#2f5bff] to-[#7aa2ff]" initial={reduce ? false : { width: 0 }} animate={{ width: `${b.pct}%` }} transition={{ duration: 0.8, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-  if (id === 'origem') {
-    return (
-      <div className="grid gap-2.5 sm:grid-cols-[1.2fr_1fr]">
-        <ul className="space-y-3 rounded-2xl bg-[#f1f5fd] p-4">
-          {COUNTRIES.map((c, i) => (
-            <li key={c.label}>
-              <div className="mb-1 flex justify-between text-[12.5px] text-[#0f1b3d]"><span>{c.label}</span><b>{c.pct}%</b></div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-[#dbe4fb]">
-                <motion.div className="h-full rounded-full bg-[#2f5bff]" initial={reduce ? false : { width: 0 }} animate={{ width: `${c.pct}%` }} transition={{ duration: 0.8, delay: i * 0.08 }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-center gap-3 rounded-2xl bg-[#0f1b3d] p-4 text-white sm:flex-col sm:items-start sm:justify-center">
-          <Smartphone size={20} className="text-[#7aa2ff]" aria-hidden="true" />
-          <div>
-            <p className="text-3xl font-bold leading-none">78%</p>
-            <p className="mt-1 text-[12px] text-white/65">acessam pelo celular</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="rounded-2xl bg-[#f1f5fd] p-4">
-      <div className="flex h-[132px] items-end gap-1.5">
-        {HOURS.map((h, i) => (
-          <motion.span key={i} className={`flex-1 rounded-t-md ${h === 100 ? 'bg-[#2f5bff]' : 'bg-[#b9c9f7]'}`} initial={reduce ? false : { height: 0 }} animate={{ height: `${h}%` }} transition={{ duration: 0.7, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }} />
-        ))}
-      </div>
-      <div className="mt-2 flex justify-between text-[10.5px] text-[#5b6788]"><span>8h</span><span>14h</span><span>20h</span></div>
-    </div>
-  );
-}
+const AREA = 'M0,150 C40,140 70,110 110,118 C150,126 175,70 220,78 C262,86 285,40 330,48 C370,56 395,22 440,18 L440,190 L0,190 Z';
+const LINE = 'M0,150 C40,140 70,110 110,118 C150,126 175,70 220,78 C262,86 285,40 330,48 C370,56 395,22 440,18';
 
 export default function InsightsSection() {
-  const reduce = !!useReducedMotion();
-  const [[index, dir], setPage] = useState<[number, number]>([0, 0]);
-  const stageRef = useRef<HTMLDivElement>(null);
-
-  const go = useCallback((n: number) => setPage(([cur]) => { const m = (n + SLIDES.length) % SLIDES.length; return [m, m >= cur ? 1 : -1]; }), []);
-  const slide = SLIDES[index];
-
-  // inclinação 3D com o ponteiro
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const rotY = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 140, damping: 18 });
-  const rotX = useSpring(useTransform(my, [-0.5, 0.5], [8, -8]), { stiffness: 140, damping: 18 });
-  const onMove = (e: React.PointerEvent) => {
-    if (reduce || e.pointerType === 'touch') return;
-    const r = stageRef.current?.getBoundingClientRect();
-    if (!r) return;
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
-  };
-  const onLeave = () => { mx.set(0); my.set(0); };
+  const reduce = useReducedMotion();
 
   return (
-    <section id="estatisticas" className="relative overflow-hidden bg-[#eef3ff] py-14 text-[#0f1b3d] md:py-20">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-0 h-[360px] w-[360px] rounded-full bg-[#2f5bff]/15 blur-[110px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 h-[320px] w-[320px] rounded-full bg-[#7aa2ff]/25 blur-[110px]" />
+    <section id="estatisticas" className="relative overflow-hidden bg-gradient-to-b from-white to-[#eef5ff] py-16 text-[#1d1d1f] sm:py-20 md:py-28">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 h-[420px] w-[420px] rounded-full bg-[#2997ff]/20 blur-[110px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[380px] w-[380px] rounded-full bg-[#0071e3]/10 blur-[110px]" />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-        {/* texto + abas */}
-        <div className="text-center lg:text-left">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#2f5bff] shadow-sm">
-            <Sparkles size={12} aria-hidden="true" /> Estatísticas
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        {/* Texto */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <p className="mb-4 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#0071e3]">
+            <Sparkles size={14} aria-hidden="true" /> Estatísticas
           </p>
-          <h2 className="text-[clamp(1.7rem,6vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.03em]">
-            Veja quem visita e <span className="text-[#2f5bff]">onde cada um clica.</span>
+          <h2 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-tight sm:text-4xl md:text-5xl">
+            Veja quantos visitam e <span className="text-[#0071e3]">onde cada um clica.</span>
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-[#5b6788] lg:mx-0">
-            Dados claros para escolher o próximo destaque.
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-[#6e6e73] sm:text-lg">
+            Veja visitas, visitantes únicos, cliques e o desempenho de cada botão. Use o que aprende para escolher o próximo destaque.
           </p>
 
-          <div role="tablist" aria-label="Estatísticas" className="mt-6 flex flex-wrap justify-center gap-2 lg:justify-start">
-            {SLIDES.map((s, i) => {
-              const Icon = s.icon;
-              const active = i === index;
-              return (
-                <button
-                  key={s.id}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => go(i)}
-                  className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition active:scale-95 ${active ? 'bg-[#2f5bff] text-white shadow-[0_10px_24px_-10px_rgba(47,91,255,0.9)]' : 'bg-white text-[#0f1b3d] hover:bg-[#f6f8ff]'}`}
-                >
-                  <Icon size={14} aria-hidden="true" /> {s.tab}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* palco 3D */}
-        <div className="mx-auto w-full max-w-[460px]">
-          <div ref={stageRef} onPointerMove={onMove} onPointerLeave={onLeave} className="relative px-2 py-4" style={{ perspective: 1100 }}>
-            <motion.div style={{ rotateX: reduce ? 0 : rotX, rotateY: reduce ? 0 : rotY, transformStyle: 'preserve-3d' }} className="relative">
-              <motion.div
-                animate={reduce ? undefined : { y: [0, -8, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <motion.div
-                  drag={reduce ? false : 'x'}
-                  dragDirectionLock
-                  dragConstraints={{ left: 0, right: 0 }}
-                  dragElastic={0.2}
-                  onDragEnd={(_, i) => { if (i.offset.x < -60) go(index + 1); else if (i.offset.x > 60) go(index - 1); }}
-                  className="touch-pan-y rounded-[28px] border border-white bg-white p-4 shadow-[0_40px_80px_-30px_rgba(47,91,255,0.55),0_12px_24px_-12px_rgba(15,27,61,0.18)] sm:p-5"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <div>
-                      <p className="text-[15px] font-bold leading-tight">{slide.title}</p>
-                      <p className="mt-0.5 text-[12px] leading-snug text-[#5b6788]">{slide.text}</p>
-                    </div>
-                    <span className="ml-2 shrink-0 rounded-full bg-[#eef3ff] px-2.5 py-1 text-[10.5px] font-bold text-[#2f5bff]">30 dias</span>
-                  </div>
-                  <div className="min-h-[210px]">
-                    <AnimatePresence mode="wait" initial={false} custom={dir}>
-                      <motion.div
-                        key={slide.id}
-                        initial={reduce ? false : { opacity: 0, x: dir >= 0 ? 36 : -36 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={reduce ? undefined : { opacity: 0, x: dir >= 0 ? -36 : 36 }}
-                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <SlideBody id={slide.id} reduce={reduce} />
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-                </motion.div>
-              </motion.div>
-
-              {/* cartões flutuando à frente */}
-              <motion.div
-                aria-hidden="true"
-                style={{ translateZ: 60 }}
-                animate={reduce ? undefined : { y: [0, 6, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -right-1 -top-3 flex items-center gap-1.5 rounded-2xl bg-[#0f1b3d] px-3 py-2 text-[12px] font-semibold text-white shadow-xl sm:-right-4"
-              >
-                <BarChart3 size={14} className="text-[#7aa2ff]" /> +24% cliques
-              </motion.div>
-              <motion.div
-                aria-hidden="true"
-                style={{ translateZ: 80 }}
-                animate={reduce ? undefined : { y: [0, -6, 0] }}
-                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-                className="absolute -bottom-3 -left-1 flex items-center gap-1.5 rounded-2xl bg-white px-3 py-2 text-[12px] font-semibold shadow-xl ring-1 ring-black/5 sm:-left-4"
-              >
-                <Smartphone size={14} className="text-[#2f5bff]" /> 78% pelo celular
-              </motion.div>
-            </motion.div>
-          </div>
-
-          <div className="mt-4 flex items-center justify-center gap-4">
-            <button onClick={() => go(index - 1)} aria-label="Anterior" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f1b3d] shadow-sm transition hover:bg-[#f6f8ff] active:scale-90"><ChevronLeft size={18} /></button>
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              {SLIDES.map((s, i) => <span key={s.id} className={`h-1.5 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-[#2f5bff]' : 'w-1.5 bg-[#2f5bff]/25'}`} />)}
+          <div className="mt-9 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/[0.06] sm:p-6">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0071e3]/10 text-[#0071e3]">
+                <BarChart3 size={20} aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-bold">Visão rápida</h3>
+              <ul className="mt-3 space-y-2 text-[15px] text-[#515154]">
+                {BASIC.map(t => (
+                  <li key={t} className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0071e3]" /> {t}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <button onClick={() => go(index + 1)} aria-label="Próximo" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f1b3d] shadow-sm transition hover:bg-[#f6f8ff] active:scale-90"><ChevronRight size={18} /></button>
+
+            <div className="rounded-3xl bg-gradient-to-b from-[#e8f2ff] to-white p-5 shadow-sm ring-1 ring-[#0071e3]/25 sm:p-6">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0071e3] text-white">
+                <Globe2 size={20} aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-bold">Visão completa</h3>
+              <ul className="mt-3 space-y-2 text-[15px] text-[#515154]">
+                {ADVANCED.map(({ icon: Icon, label }) => (
+                  <li key={label} className="flex items-center gap-2">
+                    <Icon size={15} className="shrink-0 text-[#0071e3]" aria-hidden="true" /> {label}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <p className="mt-3 text-center text-[11px] text-[#5b6788]/80">Painel ilustrativo, com dados de exemplo.</p>
-        </div>
+        </motion.div>
+
+        {/* Painel ilustrativo */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 40, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="relative"
+          role="img"
+          aria-label="Painel de estatísticas com visitas, visitantes únicos, cliques e desempenho por botão (exemplo ilustrativo)"
+        >
+          <div className="rounded-[28px] bg-white p-4 shadow-[0_40px_100px_-40px_rgba(0,113,227,0.45)] ring-1 ring-black/[0.06] sm:rounded-[32px] md:p-6">
+            <div className="mb-5 flex items-center justify-between">
+              <div className="flex gap-1.5" aria-hidden="true">
+                <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
+                <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
+                <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
+              </div>
+              <span className="rounded-full bg-[#f5f5f7] px-3 py-1 text-[11px] font-semibold text-[#6e6e73]">Últimos 30 dias</span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 md:gap-3">
+              {KPIS.map(({ label, value, delta, icon: Icon }) => (
+                <div key={label} className="min-w-0 rounded-2xl bg-[#f5f8fd] p-3 md:p-4">
+                  <Icon size={14} className="text-[#0071e3]" aria-hidden="true" />
+                  <p className="mt-2 truncate text-base font-bold tracking-tight sm:text-lg md:text-2xl">{value}</p>
+                  <p className="text-[10px] leading-tight text-[#6e6e73] md:text-xs">{label}</p>
+                  <p className="mt-1 text-[10px] font-semibold text-emerald-600 md:text-xs">{delta}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 rounded-2xl bg-[#f5f8fd] p-4">
+              <p className="mb-2 text-xs font-semibold text-[#6e6e73]">Visitas por dia</p>
+              <svg viewBox="0 0 440 190" className="h-auto w-full" aria-hidden="true">
+                <defs>
+                  <linearGradient id="insFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#2997ff" stopOpacity="0.45" />
+                    <stop offset="100%" stopColor="#2997ff" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {[40, 90, 140].map(y => (
+                  <line key={y} x1="0" x2="440" y1={y} y2={y} stroke="#0071e3" strokeOpacity="0.12" />
+                ))}
+                <motion.path
+                  d={AREA}
+                  fill="url(#insFill)"
+                  initial={reduce ? false : { opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1, delay: 0.5 }}
+                />
+                <motion.path
+                  d={LINE}
+                  fill="none"
+                  stroke="#0071e3"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  initial={reduce ? false : { pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.6, ease: 'easeInOut' }}
+                />
+              </svg>
+            </div>
+
+            <div className="mt-3 rounded-2xl bg-[#f5f8fd] p-4">
+              <p className="mb-3 text-xs font-semibold text-[#6e6e73]">Desempenho de cada botão</p>
+              <ul className="space-y-3">
+                {BUTTONS.map((b, i) => (
+                  <li key={b.label}>
+                    <div className="mb-1 flex justify-between text-[13px]">
+                      <span className="truncate pr-2 text-[#1d1d1f]">{b.label}</span>
+                      <span className="font-semibold tabular-nums">{b.value.toLocaleString('pt-BR')}</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-[#dbe9fb]">
+                      <motion.div
+                        className="h-full rounded-full bg-gradient-to-r from-[#0071e3] to-[#2997ff]"
+                        initial={reduce ? false : { width: 0 }}
+                        whileInView={{ width: `${b.pct}%` }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 1, delay: 0.3 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <motion.div
+            animate={reduce ? undefined : { y: [0, -8, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -left-4 top-1/3 hidden items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm shadow-xl ring-1 ring-black/[0.06] xl:flex"
+          >
+            <Smartphone size={16} className="text-[#0071e3]" aria-hidden="true" />
+            <span><b>78%</b> pelo celular</span>
+          </motion.div>
+          <p className="mt-3 text-center text-xs text-[#86868b]">Painel ilustrativo, com dados de exemplo.</p>
+        </motion.div>
       </div>
     </section>
   );

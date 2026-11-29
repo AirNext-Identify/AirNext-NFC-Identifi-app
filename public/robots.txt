@@ -7,5 +7,6 @@ Disallow: /onboarding
 Disallow: /ativar
 Disallow: /n/
 Disallow: /a/
+Disallow: /_seo/
 
 Sitemap: https://airnext.com.br/sitemap.xml

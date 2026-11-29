@@ -76,47 +76,47 @@ export default function StartPage() {
   const useNfc = () => { setWantedSlug(slug); nav(`/ativar?slug=${encodeURIComponent(slug)}`); };
 
   return (
-    <div className="ap-dark relative min-h-screen overflow-hidden bg-zinc-950 px-5 py-10 text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[620px] -translate-x-1/2 rounded-full bg-brand-600/25 blur-[120px]" />
+    <div className="ap-light relative min-h-screen overflow-hidden bg-gradient-to-b from-white via-[#f3f8ff] to-white px-4 py-8 text-[#1d1d1f] sm:px-5 sm:py-10">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[620px] -translate-x-1/2 rounded-full bg-brand-400/20 blur-[110px]" />
       <div className="relative mx-auto flex max-w-xl flex-col">
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-2" aria-label={`Passo ${step} de 2`}>
-            {[1, 2].map(n => <span key={n} className={`h-1.5 w-12 rounded-full ${n <= step ? 'bg-brand-500' : 'bg-white/15'}`} />)}
+            {[1, 2].map(n => <span key={n} className={`h-1.5 w-12 rounded-full ${n <= step ? 'bg-brand-500' : 'bg-black/10'}`} />)}
           </div>
-          <Link to="/dashboard" onClick={() => setWantedSlug(slug)} className="text-sm text-zinc-500 hover:text-white">Ir para o painel</Link>
+          <Link to="/dashboard" onClick={() => setWantedSlug(slug)} className="text-sm text-[#6e6e73] hover:text-[#1d1d1f]">Ir para o painel</Link>
         </div>
 
         <AnimatePresence mode="wait">
           {step === 1 ? (
             <motion.section key="s1" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.3 }}>
               <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Escolha o nome do seu AirNext</h1>
-              <p className="mt-3 text-zinc-400">É o endereço que você vai colocar na bio, no cartão e onde quiser. Curto e fácil de lembrar.</p>
+              <p className="mt-3 text-[#6e6e73]">É o endereço que você vai colocar na bio, no cartão e onde quiser. Curto e fácil de lembrar.</p>
 
               <div className="mt-8">
                 <label htmlFor="st-slug" className="sr-only">Endereço</label>
-                <div className={`flex items-center gap-1 rounded-2xl border bg-white/5 px-4 transition ${check === 'ok' ? 'border-emerald-500/60' : check === 'bad' ? 'border-red-500/60' : 'border-white/10 focus-within:border-white/30'}`}>
-                  <span className="max-w-[45%] shrink-0 truncate text-sm text-zinc-500">{window.location.host}/u/</span>
+                <div className={`flex items-center gap-1 rounded-2xl border bg-white px-4 shadow-sm transition ${check === 'ok' ? 'border-emerald-500/60' : check === 'bad' ? 'border-red-500/60' : 'border-black/10 focus-within:border-brand-500'}`}>
+                  <span className="shrink-0 text-sm text-[#86868b]">{window.location.host}/u/</span>
                   <input
                     id="st-slug" autoFocus value={slug} onChange={e => setSlug(sanitizeSlug(e.target.value))}
                     onKeyDown={e => { if (e.key === 'Enter') goNext(); }}
                     placeholder="seu-nome" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                    className="min-w-0 flex-1 bg-transparent py-4 text-lg font-semibold text-white placeholder:text-zinc-700 focus:outline-none"
+                    className="min-w-0 flex-1 bg-transparent py-4 text-lg font-semibold text-[#1d1d1f] placeholder:text-[#c7c7cc] focus:outline-none"
                   />
                   <span className="flex h-6 w-6 items-center justify-center" aria-live="polite">
                     {check === 'checking' && <Loader2 className="h-4 w-4 animate-spin text-zinc-500" />}
-                    {check === 'ok' && <Check className="h-5 w-5 text-emerald-400" />}
-                    {check === 'bad' && <X className="h-5 w-5 text-red-400" />}
+                    {check === 'ok' && <Check className="h-5 w-5 text-emerald-500" />}
+                    {check === 'bad' && <X className="h-5 w-5 text-red-500" />}
                   </span>
                 </div>
-                <p className={`mt-2 min-h-[20px] text-sm ${check === 'ok' ? 'text-emerald-400' : 'text-red-400'}`}>
+                <p className={`mt-2 min-h-[20px] text-sm ${check === 'ok' ? 'text-emerald-600' : 'text-red-500'}`}>
                   {check === 'ok' ? 'Disponível! Esse endereço é seu.' : reason}
                 </p>
 
                 {suggestions.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <span className="self-center text-xs text-zinc-600">Sugestões:</span>
+                    <span className="self-center text-xs text-[#86868b]">Sugestões:</span>
                     {suggestions.map(s => (
-                      <button key={s} onClick={() => setSlug(s)} className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-zinc-300 hover:bg-white/10">{s}</button>
+                      <button key={s} onClick={() => setSlug(s)} className="rounded-full border border-black/10 bg-white px-3 py-1.5 text-sm text-[#424245] hover:bg-black/5">{s}</button>
                     ))}
                   </div>
                 )}
@@ -129,16 +129,16 @@ export default function StartPage() {
             </motion.section>
           ) : (
             <motion.section key="s2" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.3 }}>
-              <button onClick={() => setStep(1)} className="mb-5 inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-white"><ArrowLeft className="h-4 w-4" /> Trocar endereço</button>
-              <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Como você quer usar o <span className="break-all text-brand-400">/{slug}</span>?</h1>
-              <p className="mt-3 text-zinc-400">Dá para começar de graça e evoluir quando quiser.</p>
+              <button onClick={() => setStep(1)} className="mb-5 inline-flex items-center gap-1.5 text-sm text-[#6e6e73] hover:text-[#1d1d1f]"><ArrowLeft className="h-4 w-4" /> Trocar endereço</button>
+              <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Como você quer usar o <span className="text-brand-500">/{slug}</span>?</h1>
+              <p className="mt-3 text-[#6e6e73]">Dá para começar de graça e evoluir quando quiser.</p>
 
-              {error && <div className="mt-5 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">{error}</div>}
+              {error && <div className="mt-5 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-600">{error}</div>}
 
               <div className="mt-7 space-y-3">
-                <Option icon={<Sparkles className="h-5 w-5" />} title="Começar grátis" desc="Link na bio com foto, capa, cores e até 6 apps e links de qualquer tipo. Produto NFC é opcional, à parte." cta="Criar grátis" busy={busy === 'free'} disabled={!!busy} onClick={() => createBio('free')} />
-                <Option highlight icon={<Crown className="h-5 w-5" />} title="AirNext Pro" badge={`${PRO_PRICE_LABEL}/mês`} desc="Links ilimitados, cardápio, catálogo e agendamento inteligentes, leads, modo SOS Pet e Sênior, sem marca AirNext." cta="Quero o Pro" busy={busy === 'pro'} disabled={!!busy} onClick={() => createBio('pro')} />
-                <Option icon={<Nfc className="h-5 w-5" />} title="Tenho um produto AirNext" desc="Cartão, plaquinha, pulseira ou chaveiro com NFC. Ative com o código e ganhe o 1º mês do Pro grátis." cta="Ativar produto" disabled={!!busy} onClick={useNfc} />
+                <Option icon={<Sparkles className="h-5 w-5" />} title="Começar grátis" desc="Link na bio com foto, capa, cores e até 6 links. Sem NFC." cta="Criar grátis" busy={busy === 'free'} disabled={!!busy} onClick={() => createBio('free')} />
+                <Option highlight icon={<Crown className="h-5 w-5" />} title="AirNext Pro" badge={`${PRO_PRICE_LABEL}/mês`} desc="Sem marca AirNext, até 30 links e redes sociais com ícones." cta="Quero o Pro" busy={busy === 'pro'} disabled={!!busy} onClick={() => createBio('pro')} />
+                <Option icon={<Nfc className="h-5 w-5" />} title="Tenho um produto AirNext" desc="Cartão, plaquinha, pulseira ou chaveiro com NFC. Ative com o código." cta="Ativar produto" disabled={!!busy} onClick={useNfc} />
               </div>
             </motion.section>
           )}
@@ -154,17 +154,17 @@ function Option({ icon, title, desc, cta, onClick, busy, disabled, badge, highli
 }) {
   return (
     <button onClick={onClick} disabled={disabled}
-      className={`group flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition active:scale-[0.99] disabled:opacity-60 ${highlight ? 'border-[#4DB5FF]/40 bg-gradient-to-r from-[#4DB5FF]/10 to-transparent hover:border-[#7CC8FF]/70' : 'border-white/10 bg-white/[0.04] hover:border-white/30'}`}>
-      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${highlight ? 'bg-[#4DB5FF] text-zinc-900' : 'bg-white/10 text-white'}`}>{icon}</span>
-      <span className="min-w-0 flex-1">
+      className={`group flex w-full flex-wrap items-center gap-3 rounded-2xl border p-4 text-left sm:flex-nowrap sm:gap-4 transition active:scale-[0.99] disabled:opacity-60 ${highlight ? 'border-brand-400/50 bg-gradient-to-r from-[#e8f2ff] to-white hover:border-brand-500' : 'border-black/10 bg-white shadow-sm hover:border-brand-400'}`}>
+      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${highlight ? 'bg-brand-500 text-white' : 'bg-[#e8f2ff] text-brand-600'}`}>{icon}</span>
+      <span className="min-w-0 flex-1 basis-[55%] sm:basis-auto">
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-bold">{title}</span>
-          {badge && <span className="rounded-full bg-[#4DB5FF]/20 px-2 py-0.5 text-[11px] font-bold text-[#7CC8FF]">{badge}</span>}
+          {badge && <span className="rounded-full bg-brand-500/10 px-2 py-0.5 text-[11px] font-bold text-brand-600">{badge}</span>}
         </span>
-        <span className="mt-0.5 block text-sm text-zinc-400">{desc}</span>
+        <span className="mt-0.5 block text-sm text-[#6e6e73]">{desc}</span>
       </span>
-      <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-400">
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><span className="max-[400px]:hidden">{cta}</span> <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></>}
+      <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-600">
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>{cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></>}
       </span>
     </button>
   );

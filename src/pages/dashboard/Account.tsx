@@ -83,7 +83,7 @@ export default function Account() {
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Cabeçalho */}
       <div className="flex items-center gap-4">
-        <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-full flex items-center justify-center text-ap-btn-fg text-2xl font-semibold shadow-lg shadow-black/25 bg-ap-btn hover:bg-ap-btn-hover">
+        <div className="h-16 w-16 rounded-full flex items-center justify-center text-ap-btn-fg text-2xl font-semibold shadow-lg shadow-black/25 bg-ap-btn hover:bg-ap-btn-hover">
           {initials}
         </div>
         <div className="min-w-0">
@@ -182,7 +182,7 @@ export default function Account() {
 
         {error && <div role="alert" className="rounded-2xl bg-[#ff453a]/10 border border-[#ff453a]/25 px-4 py-3 text-sm text-[#ff6961]">{error}</div>}
 
-        <div className="flex items-center justify-center gap-3 sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
+        <div className="flex items-center justify-end gap-3 sticky bottom-24 lg:bottom-4">
           <button type="submit" disabled={saving || !dirty} className="apple-btn !w-auto px-8 shadow-xl shadow-black/40">
             {saving ? <><Loader2 className="h-4 w-4 animate-spin" />Salvando...</> : 'Salvar alterações'}
           </button>
@@ -194,24 +194,24 @@ export default function Account() {
         <h2 className="text-lg font-semibold text-white mb-4">Segurança e privacidade</h2>
         <div className="divide-y divide-white/8">
           <button onClick={resetPw} disabled={resetBusy} className="w-full flex items-center gap-3 py-3.5 text-left hover:opacity-90 disabled:opacity-60">
-            <KeyRound className="h-5 w-5 shrink-0 text-ap-link" />
-            <span className="flex-1 min-w-0"><span className="block text-sm font-medium text-white">Alterar senha</span><span className="block text-xs text-[#a1a1a6]">Enviamos um link de redefinição para o seu e-mail</span></span>
+            <KeyRound className="h-5 w-5 text-ap-link" />
+            <span className="flex-1"><span className="block text-sm font-medium text-white">Alterar senha</span><span className="block text-xs text-[#a1a1a6]">Enviamos um link de redefinição para o seu e-mail</span></span>
             {resetBusy && <Loader2 className="h-4 w-4 animate-spin text-[#a1a1a6]" />}
           </button>
           <Link to="/politica-de-privacidade" className="flex items-center gap-3 py-3.5 hover:opacity-90">
-            <ShieldCheck className="h-5 w-5 shrink-0 text-ap-link" />
+            <ShieldCheck className="h-5 w-5 text-ap-link" />
             <span className="flex-1 text-sm font-medium text-white">Política de Privacidade</span>
           </Link>
           <Link to="/termos-de-uso" className="flex items-center gap-3 py-3.5 hover:opacity-90">
-            <FileText className="h-5 w-5 shrink-0 text-ap-link" />
+            <FileText className="h-5 w-5 text-ap-link" />
             <span className="flex-1 text-sm font-medium text-white">Termos de Uso</span>
           </Link>
           <Link to="/dashboard/suporte" className="flex items-center gap-3 py-3.5 hover:opacity-90">
-            <LifeBuoy className="h-5 w-5 shrink-0 text-ap-link" />
-            <span className="flex-1 min-w-0"><span className="block text-sm font-medium text-white">Suporte</span><span className="block text-xs text-[#a1a1a6]">Alterar e-mail, exportar ou excluir seus dados</span></span>
+            <LifeBuoy className="h-5 w-5 text-ap-link" />
+            <span className="flex-1"><span className="block text-sm font-medium text-white">Suporte</span><span className="block text-xs text-[#a1a1a6]">Alterar e-mail, exportar ou excluir seus dados</span></span>
           </Link>
           <button onClick={() => { logout(); nav('/'); }} className="w-full flex items-center gap-3 py-3.5 text-left text-[#ff6961] hover:opacity-90">
-            <LogOut className="h-5 w-5 shrink-0" />
+            <LogOut className="h-5 w-5" />
             <span className="text-sm font-medium">Sair da conta</span>
           </button>
         </div>

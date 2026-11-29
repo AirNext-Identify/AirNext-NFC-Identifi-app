@@ -254,7 +254,7 @@ export default function SupportPage() {
 
   /* ─── MAIN MENU ─────────────────────────────────────── */
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
+    <div className="max-w-2xl mx-auto space-y-5">
       <div className="text-center">
         <h1 className="text-xl font-bold text-white">Central de Suporte</h1>
         <p className="text-zinc-500 text-sm mt-1">Como podemos ajudar você?</p>
@@ -267,11 +267,11 @@ export default function SupportPage() {
         <div className="h-12 w-12 rounded-2xl bg-emerald-500/20 flex items-center justify-center shrink-0 group-hover:bg-emerald-500/30 transition-colors">
           <MessageCircle className="h-6 w-6 text-emerald-400" />
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1">
           <p className="font-bold text-white text-sm">Falar com Suporte via WhatsApp</p>
           <p className="text-xs text-zinc-500 mt-0.5">Atendimento rápido e personalizado</p>
         </div>
-        <ExternalLink className="h-4 w-4 shrink-0 text-zinc-600 group-hover:text-emerald-400 transition-colors" />
+        <ExternalLink className="h-4 w-4 text-zinc-600 group-hover:text-emerald-400 transition-colors" />
       </a>
 
       {/* Vídeo: como ativar */}
@@ -280,15 +280,15 @@ export default function SupportPage() {
         <div className="h-12 w-12 rounded-2xl bg-white/[0.07] flex items-center justify-center shrink-0 group-hover:bg-neon-500/30 transition-colors">
           <PlayCircle className="h-6 w-6 text-zinc-300" />
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1">
           <p className="font-bold text-white text-sm">Vídeo: como ativar seu AirNext</p>
           <p className="text-xs text-zinc-500 mt-0.5">Passo a passo em 42 segundos</p>
         </div>
-        <ExternalLink className="h-4 w-4 shrink-0 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
+        <ExternalLink className="h-4 w-4 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
       </button>
 
       {/* Options grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         {[
           { label: 'Perguntas Frequentes', icon: HelpCircle, desc: 'Respostas rápidas', color: 'text-neon-400', bg: 'bg-white/[0.07]', action: () => setView('faq') },
           { label: 'Reportar Problema', icon: AlertTriangle, desc: 'Algo não está certo', color: 'text-red-400', bg: 'bg-red-500/10', action: () => setView('report') },
@@ -311,14 +311,14 @@ export default function SupportPage() {
       {/* User info */}
       {user && (
         <div className="glass rounded-2xl p-4 flex items-center gap-3 border border-white/5">
-          <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br from-neon-500 to-neon-500 flex items-center justify-center text-black font-black text-sm">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-neon-500 to-neon-500 flex items-center justify-center text-black font-black text-sm">
             {user.name?.[0]?.toUpperCase() || '?'}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white truncate">{user.name}</p>
             <p className="text-xs text-zinc-500 truncate">{user.email}</p>
           </div>
-          <span className="shrink-0 text-[9px] font-bold px-2 py-1 bg-white/[0.07] text-neon-400 rounded-full border border-white/15">
+          <span className="text-[9px] font-bold px-2 py-1 bg-white/[0.07] text-neon-400 rounded-full border border-white/15">
             {user.role}
           </span>
         </div>

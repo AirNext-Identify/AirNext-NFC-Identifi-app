@@ -71,19 +71,19 @@ export default function GoogleAnalytics({ products }: { products: Product[] }) {
   return (
     <div className="glass rounded-2xl p-4 sm:p-5 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="h-9 w-9 shrink-0 rounded-xl bg-orange-400/15 flex items-center justify-center"><BarChart3 className="h-4.5 w-4.5 text-orange-300" /></span>
-          <div className="min-w-0">
+        <div className="flex items-center gap-2.5">
+          <span className="h-9 w-9 rounded-xl bg-orange-400/15 flex items-center justify-center"><BarChart3 className="h-4.5 w-4.5 text-orange-300" /></span>
+          <div>
             <h2 className="text-base font-bold text-white leading-tight">Acessos ao seu link</h2>
             <p className="text-[12px] text-zinc-500">Quantas pessoas abriram a avaliação pelo QR Code ou pelo toque NFC.</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           {products.length > 1 && (
             <select
               value={productId}
               onChange={e => setProductId(e.target.value)}
-              className="min-w-0 max-w-full bg-white/10 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none"
+              className="bg-white/10 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none"
             >
               <option value="all" className="text-black">Todas as plaquinhas</option>
               {products.map(p => <option key={p.id} value={p.id} className="text-black">{p.activationCode}</option>)}
@@ -111,7 +111,7 @@ export default function GoogleAnalytics({ products }: { products: Product[] }) {
         <>
           {/* Indicadores */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-white/[0.04] rounded-xl p-3.5 min-w-0">
+            <div className="bg-white/[0.04] rounded-xl p-3.5">
               <p className="text-[11px] text-zinc-500">Acessos no período</p>
               <p className="text-2xl font-black text-white mt-0.5">{stats.total.toLocaleString('pt-BR')}</p>
               <p className={`text-[11px] mt-1 inline-flex items-center gap-1 ${stats.delta === null || stats.delta > 0 ? 'text-[#3B9EFF]' : stats.delta < 0 ? 'text-[#FF453A]' : 'text-zinc-500'}`}>
@@ -163,7 +163,7 @@ export default function GoogleAnalytics({ products }: { products: Product[] }) {
           </div>
 
           {stats.total > 0 && (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-5 lg:grid-cols-3">
               {/* NFC x QR */}
               <div>
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-2">Como acessaram</p>
