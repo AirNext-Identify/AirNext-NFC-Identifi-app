@@ -5,6 +5,10 @@ Disallow: /dashboard
 Disallow: /painel-imagens
 Disallow: /onboarding
 Disallow: /ativar
+Disallow: /comecar
+Disallow: /confirmado
+Disallow: /recuperar-senha
+Disallow: /redefinir-senha
 Disallow: /n/
 Disallow: /a/
 Disallow: /_seo/

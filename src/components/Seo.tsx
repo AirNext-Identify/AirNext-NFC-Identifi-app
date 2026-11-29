@@ -280,6 +280,9 @@ export function SeoManager() {
   return <Seo {...routeSeo} path={location.pathname} />;
 }
 
+/** "/sobre" casa com "/sobre" e "/sobre/x", mas não com "/sobre-nada" (startsWith puro casava). */
+const isRoute = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+
 function routeDefaults(pathname: string): SeoProps {
   if (pathname === '/' || pathname === '') {
     return {
@@ -287,42 +290,59 @@ function routeDefaults(pathname: string): SeoProps {
       description: SITE_DESCRIPTION,
     };
   }
-  if (pathname.startsWith('/login')) {
+
+  // Telas que dependem de conta, de link de e-mail ou de leitura de placa: nunca devem aparecer no Google.
+  // (Antes só login, register, ativar, dashboard, admin e onboarding tinham noindex; as demais caíam no padrão "index".)
+  if (isRoute(pathname, '/login')) {
     return { title: 'Entrar', description: 'Acesse sua conta AirNext.', noIndex: true };
   }
-  if (pathname.startsWith('/register')) {
+  if (isRoute(pathname, '/register')) {
     return { title: 'Criar conta', description: 'Cadastre-se na AirNext e ative seu perfil digital NFC.', noIndex: true };
   }
-  if (pathname.startsWith('/comecar')) {
-    return { title: 'Escolha seu endereço', description: 'Escolha o endereço do seu AirNext e comece grátis.', noIndex: true };
+  if (isRoute(pathname, '/recuperar-senha') || isRoute(pathname, '/redefinir-senha')) {
+    return { title: 'Recuperar senha', description: 'Redefina a senha da sua conta AirNext.', noIndex: true };
   }
-  if (pathname.startsWith('/ativar')) {
+  if (isRoute(pathname, '/confirmado') || isRoute(pathname, '/comecar')) {
+    return { title: 'Começar', description: 'Monte seu perfil digital AirNext.', noIndex: true };
+  }
+  if (isRoute(pathname, '/ativar') || isRoute(pathname, '/a') || isRoute(pathname, '/n')) {
     return { title: 'Ativar produto', description: 'Ative seu cartão, tag ou pulseira AirNext.', noIndex: true };
   }
-  if (pathname.startsWith('/dashboard') || pathname.startsWith('/admin') || pathname.startsWith('/onboarding')) {
+  if (
+    isRoute(pathname, '/dashboard') || isRoute(pathname, '/admin') || isRoute(pathname, '/admin-legacy') ||
+    isRoute(pathname, '/onboarding') || isRoute(pathname, '/painel-imagens')
+  ) {
     return { title: 'Painel', noIndex: true };
   }
-  if (pathname.startsWith('/sobre')) {
+
+  // Páginas públicas (mesmos títulos e descrições que o prerender grava em dist/_seo/).
+  if (pathname === '/loja') {
+    return { title: 'Loja NFC: Placa de Avaliação Google, Cartão e Tag Pet', description: 'Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão, frete grátis acima de R$150 e 1º mês do link na bio Pro grátis.' };
+  }
+  if (isRoute(pathname, '/o-que-e-nfc')) {
+    return { title: 'O que é NFC? Como funciona e para que serve', description: 'Entenda o que é NFC, como funciona no celular e como usar cartões, placas e tags NFC com QR Code para compartilhar contatos, Pix, Wi-Fi, Instagram e avaliações no Google.' };
+  }
+  if (isRoute(pathname, '/suporte')) {
+    return { title: 'Suporte e tutoriais', description: 'Vídeos tutoriais AirNext: ativar produto, NFC, personalizar perfil, pet, TEA e privacidade.' };
+  }
+  if (isRoute(pathname, '/sobre')) {
     return { title: 'Sobre a AirNext', description: 'Conheça a AirNext: cartões, tags e pulseiras NFC com perfil digital, QR Code de reserva e privacidade conforme a LGPD.' };
   }
-  if (pathname.startsWith('/contato')) {
+  if (isRoute(pathname, '/contato')) {
     return { title: 'Contato', description: 'Fale com a AirNext por WhatsApp, e-mail ou telefone: vendas, suporte técnico e privacidade.' };
   }
-  if (pathname.startsWith('/politica-de-privacidade')) {
+  if (isRoute(pathname, '/politica-de-trocas-e-entregas')) {
+    return { title: 'Entrega, trocas e devoluções', description: 'Frete grátis a partir de R$ 150, entrega em 3 a 10 dias úteis e 7 dias para desistir da compra. Veja a política da AirNext.' };
+  }
+  if (isRoute(pathname, '/politica-de-privacidade')) {
     return { title: 'Política de Privacidade', description: 'Como a AirNext trata e protege seus dados pessoais (LGPD).' };
   }
-  if (pathname.startsWith('/termos-de-uso')) {
+  if (isRoute(pathname, '/termos-de-uso')) {
     return { title: 'Termos de Uso', description: 'Condições de uso da plataforma e dos produtos AirNext.' };
   }
-  if (pathname.startsWith('/politica-de-cookies')) {
+  if (isRoute(pathname, '/politica-de-cookies')) {
     return { title: 'Política de Cookies', description: 'Transparência sobre cookies e tecnologias semelhantes na AirNext.' };
   }
-  if (pathname.startsWith('/u/') || pathname.startsWith('/p/')) {
-    return {
-      title: 'Perfil AirNext',
-      description: 'Perfil digital AirNext — contatos e informações em um toque.',
-      type: 'profile',
-    };
-  }
+  // Perfis públicos (/u/ e /p/) nem chegam aqui: o SeoManager devolve null e o próprio perfil monta o <Seo brandless />.
   return { title: SITE_NAME, description: SITE_DESCRIPTION };
 }

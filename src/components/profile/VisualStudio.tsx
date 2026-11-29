@@ -1,8 +1,10 @@
 /**
  * Estúdio Visual do perfil — substitui a antiga aba "Visual" (lista de seções colapsáveis).
  *
- * Ideia (inspirada em Linktree / onne.link):
- *  1. MODELOS: looks completos e já combinados; um toque aplica cores + fundo + fonte + botões + cartão.
+ * Visual no estilo Linktree: galeria de TEMAS em miniaturas de celular, prévia centralizada
+ * (avatar, nome, bio, ícones e botões empilhados) e uma lista de atalhos para personalizar.
+ *
+ *  1. TEMAS: looks completos e já combinados; um toque aplica cores + fundo + fonte + botões + cartão.
  *  2. ATALHOS: Fundo · Cores · Textos · Botões · Cartão · Contato. Cada um abre um painel (bottom sheet)
  *     só com o que importa, com uma prévia ao vivo fixa no topo — o cliente vê o efeito enquanto edita.
  *  3. DIAGNÓSTICO: avisa quando uma cor manual ficaria ilegível e corrige com um toque.
@@ -10,7 +12,7 @@
  * Não cria campos novos nem mexe na estrutura dos passos: todo estado continua no Perfil.tsx e é só
  * recebido/atualizado por aqui (`ctx`). O que o perfil público lê (`__wallpaper`, `__buttonStyle`…) não muda.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X, Check, Palette, Image as ImageIcon, Type, MousePointerClick, Layers, Contact, Camera,
@@ -95,7 +97,7 @@ const BUTTON_FORMATS = [
 
 const FORMAT_LABEL = (id: string) => BUTTON_FORMATS.find(b => b.id === id)?.label || 'Suave';
 
-/* ─── prévia ao vivo ───────────────────────────────────────── */
+/* ─── prévia ao vivo (layout Linktree: tudo centralizado, botões empilhados) ─── */
 
 function LookPreview({ c, compact = false }: { c: VisualStudioCtx; compact?: boolean }) {
   const wp = c.resolved.wallpaper || '';
@@ -104,8 +106,9 @@ function LookPreview({ c, compact = false }: { c: VisualStudioCtx; compact?: boo
   const bgClass = isImg || css ? '' : (wp || getDefaultBackground(c.cat));
   const light = isLightBackground(wp || getDefaultBackground(c.cat));
   const text = light ? '#18181b' : '#ffffff';
-  const sub = light ? '#52525b' : 'rgba(255,255,255,0.7)';
-  const cardBg = light ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)';
+  const sub = light ? '#52525b' : 'rgba(255,255,255,0.72)';
+  const cardBg = light ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.12)';
+  const cardBorder = light ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.16)';
   const btn = normHex(c.resolved.buttonColor) || '#4DB5FF';
   const apps = normHex(c.resolved.appsColor);
   const font = getFontOption(c.fontFamily).family;
@@ -114,37 +117,41 @@ function LookPreview({ c, compact = false }: { c: VisualStudioCtx; compact?: boo
     ? { backgroundImage: `url(${wp})`, backgroundSize: 'cover', backgroundPosition: 'center' }
     : css ? { background: css } : {};
   const AppIcons = [Phone, Mail, Globe, MapPin];
+  const links = compact ? ['Salvar contato', 'WhatsApp'] : ['Salvar contato', 'WhatsApp', 'Instagram'];
+  const avatar = compact ? 'h-12 w-12' : 'h-20 w-20';
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-white/10 ${bgClass}`} style={{ ...bgStyle, fontFamily: font }}>
+    <div className={`relative overflow-hidden rounded-[28px] border border-white/10 ${bgClass}`} style={{ ...bgStyle, fontFamily: font }}>
       {isImg && <div className="absolute inset-0 bg-black/45" />}
-      <div className={`relative flex items-center gap-3.5 ${compact ? 'p-3' : 'p-4'}`}>
-        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border-2" style={{ borderColor: c.resolved.primary, backgroundColor: cardBg }}>
+      <div className={`relative mx-auto flex w-full max-w-[300px] flex-col items-center text-center ${compact ? 'gap-1.5 px-4 py-4' : 'gap-2.5 px-5 py-7'}`}>
+        <div className={`${avatar} shrink-0 overflow-hidden rounded-full border-2`} style={{ borderColor: c.resolved.primary, backgroundColor: cardBg }}>
           {c.logoUrl
             ? <img src={c.logoUrl} alt="" className="h-full w-full object-cover" />
-            : <div className="flex h-full w-full items-center justify-center text-lg font-bold" style={{ color: text }}>{(c.previewName || 'A').slice(0, 1).toUpperCase()}</div>}
+            : <div className="flex h-full w-full items-center justify-center text-xl font-bold" style={{ color: text }}>{(c.previewName || 'A').slice(0, 1).toUpperCase()}</div>}
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold leading-tight" style={{ color: c.nameColor || text }}>{c.previewName || 'Seu nome'}</p>
-          <p className="truncate text-[11px] leading-snug" style={{ color: c.bioColor || sub }}>{c.previewBio || 'Sua bio aparece aqui'}</p>
+        <div className="w-full min-w-0">
+          <p className={`truncate font-bold leading-tight ${compact ? 'text-[13px]' : 'text-base'}`} style={{ color: c.nameColor || text }}>{c.previewName || 'Seu nome'}</p>
+          <p className={`${compact ? 'truncate' : 'line-clamp-2'} text-[11px] leading-snug`} style={{ color: c.bioColor || sub }}>{c.previewBio || 'Sua bio aparece aqui'}</p>
         </div>
-      </div>
-      <div className={`relative flex items-center gap-2 ${compact ? 'px-3 pb-3' : 'px-4 pb-4'}`}>
-        <span
-          className={`flex-1 truncate px-3 py-2 text-center text-[11px] font-bold shadow ${c.buttonStyle || 'rounded-2xl'}`}
-          style={{ backgroundColor: btn, color: readableText(btn) }}
-        >
-          Salvar contato
-        </span>
-        {AppIcons.map((Icon, i) => (
-          <span
-            key={i}
-            className="flex h-9 w-9 shrink-0 items-center justify-center"
-            style={{ backgroundColor: apps ? `${apps}33` : cardBg, borderRadius: radius, color: apps || text }}
-          >
-            <Icon className="h-4 w-4" />
-          </span>
-        ))}
+        <div className="flex items-center justify-center gap-2">
+          {AppIcons.map((Icon, i) => (
+            <span key={i} className={`flex ${compact ? 'h-7 w-7' : 'h-8 w-8'} items-center justify-center`}
+              style={{ backgroundColor: apps ? `${apps}33` : cardBg, borderRadius: radius, color: apps || text }}>
+              <Icon className="h-3.5 w-3.5" />
+            </span>
+          ))}
+        </div>
+        <div className="mt-1 flex w-full flex-col gap-2">
+          {links.map((label, i) => (
+            <span key={label}
+              className={`block w-full truncate px-4 py-2.5 text-center text-[12px] font-bold shadow-sm ${c.buttonStyle || 'rounded-2xl'}`}
+              style={i === 0
+                ? { backgroundColor: btn, color: readableText(btn) }
+                : { backgroundColor: cardBg, color: text, border: `1px solid ${cardBorder}` }}>
+              {label}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -153,24 +160,27 @@ function LookPreview({ c, compact = false }: { c: VisualStudioCtx; compact?: boo
 /* ─── bottom sheet ─────────────────────────────────────────── */
 
 function Sheet({ title, onClose, preview, children }: { title: string; onClose: () => void; preview?: ReactNode; children: ReactNode }) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
 
   return createPortal(
-    <div className="fixed inset-0 z-[250]" role="dialog" aria-modal="true" aria-label={title}>
+    // A camada inteira não captura toque: no desktop a página (e a prévia do celular) continua usável ao lado do painel.
+    <div className="pointer-events-none fixed inset-0 z-[250]" role="dialog" aria-modal="true" aria-label={title}>
       <style>{'@keyframes vsSheetUp{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}'}</style>
-      {/* No desktop o telefone fica ao lado: sem escurecer a tela. No celular, escurece de leve. */}
-      <div className="absolute inset-0 bg-black/40 lg:bg-transparent lg:pointer-events-none" onClick={onClose} />
+      {/* No celular escurece de leve e fecha ao tocar fora. No desktop não escurece. */}
+      <div className="pointer-events-auto absolute inset-0 bg-black/40 lg:pointer-events-none lg:bg-transparent" onClick={onClose} />
       <div
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141416] shadow-2xl shadow-black/60 lg:left-0 lg:right-auto lg:mx-0 lg:max-h-[calc(100dvh-4.5rem)] lg:w-[480px] lg:max-w-none lg:rounded-tl-none xl:w-[540px] 2xl:w-[600px]"
+        className="pointer-events-auto absolute inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141416] shadow-2xl shadow-black/60 lg:left-0 lg:right-auto lg:mx-0 lg:max-h-[calc(100dvh-4.5rem)] lg:w-[480px] lg:max-w-none lg:rounded-tl-none xl:w-[540px] 2xl:w-[600px]"
         style={{ animation: 'vsSheetUp .22s ease-out' }}
       >
         <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-white/15 lg:hidden" />
         <div className="flex shrink-0 items-center justify-between px-5 pb-2 pt-3">
-          <p className="text-base font-bold text-white">{title}</p>
+          <p className="text-base font-extrabold tracking-tight text-white">{title}</p>
           <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-zinc-300 hover:bg-white/10">
             <X className="h-4 w-4" />
           </button>
@@ -220,31 +230,33 @@ function Range({ label, value, unit, min, max, onChange }: { label: string; valu
   );
 }
 
-/** Miniatura de um modelo pronto. */
-function PresetCard({ p, active, onPick }: { p: VisualPreset; active: boolean; onPick: () => void }) {
+/** Miniatura de tema (estilo Linktree): mini-celular com avatar e botões empilhados; nome embaixo. */
+function ThemeCard({ p, active, onPick }: { p: VisualPreset; active: boolean; onPick: () => void }) {
   const css = sanitizeCssBackground(p.wallpaper) || '#111';
-  const btn = normHex(p.primary) || '#4DB5FF';
   const light = isLightBackground(p.wallpaper);
   const font = getFontOption(p.fontFamily).family;
+  // Se a cor da marca some no fundo do tema (ex.: laranja sobre laranja), a miniatura usa uma cor legível.
+  const ends = p.wallpaper.match(/#[0-9a-fA-F]{6}/g) || [];
+  const brand = normHex(p.primary) || '#4DB5FF';
+  const btn = ends.length && worstContrast(brand, ends) < 1.6 ? (light ? '#18181b' : '#ffffff') : brand;
+  const soft = light ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.16)';
+  const ink = light ? '#18181b' : '#ffffff';
   return (
-    <button
-      type="button"
-      onClick={onPick}
-      aria-pressed={active}
-      className={`relative w-[104px] shrink-0 snap-start overflow-hidden rounded-2xl border-2 text-left transition-all active:scale-[0.97] ${active ? 'border-neon-500 shadow-lg shadow-neon-500/20' : 'border-white/10 hover:border-white/30'}`}
-    >
-      <div className="flex h-[132px] flex-col items-center justify-center gap-1.5 px-2" style={{ background: css, fontFamily: font }}>
-        <span className="h-7 w-7 rounded-full border-2" style={{ borderColor: btn, backgroundColor: light ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.14)' }} />
-        <span className="text-[10px] font-bold" style={{ color: light ? '#18181b' : '#fff' }}>Aa Seu nome</span>
-        <span className={`w-full py-1 text-center text-[8px] font-bold ${p.buttonStyle}`} style={{ backgroundColor: btn, color: readableText(btn) }}>Botão</span>
-        <span className={`w-full py-1 text-center text-[8px] font-bold ${p.buttonStyle}`} style={{ backgroundColor: light ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.12)', color: light ? '#18181b' : '#fff' }}>Link</span>
-      </div>
-      <div className="bg-[#141416] px-2 py-1.5">
-        <p className="truncate text-[11px] font-bold text-white">{p.nome}</p>
-      </div>
-      {active && (
-        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-neon-500 text-white"><Check className="h-3 w-3" /></span>
-      )}
+    <button type="button" onClick={onPick} aria-pressed={active} title={p.desc} className="group min-w-0 text-left outline-none">
+      <span
+        className={`relative flex aspect-[3/4.2] w-full flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border-2 px-3 transition-all group-active:scale-[0.97] ${active ? 'border-white shadow-lg shadow-black/40 ring-2 ring-neon-500' : 'border-white/10 group-hover:border-white/35 group-focus-visible:border-white/60'}`}
+        style={{ background: css, fontFamily: font }}
+      >
+        <span className="h-8 w-8 rounded-full border-2" style={{ borderColor: btn, backgroundColor: soft }} />
+        <span className="text-[11px] font-bold leading-none" style={{ color: ink }}>Aa</span>
+        <span className={`h-3.5 w-full ${p.buttonStyle}`} style={{ backgroundColor: btn }} />
+        <span className={`h-3.5 w-full ${p.buttonStyle}`} style={{ backgroundColor: soft }} />
+        <span className={`h-3.5 w-full ${p.buttonStyle}`} style={{ backgroundColor: soft }} />
+        {active && (
+          <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-black shadow"><Check className="h-3 w-3" strokeWidth={3} /></span>
+        )}
+      </span>
+      <span className="mt-1.5 block truncate px-0.5 text-[12px] font-bold text-white">{p.nome}</span>
     </button>
   );
 }
@@ -257,6 +269,7 @@ export function VisualStudio({ c }: { c: VisualStudioCtx }) {
   const [open, setOpen] = useState<SheetId | null>(null);
   const [bgTone, setBgTone] = useState<'all' | 'dark' | 'light'>('all');
   const [showTextColors, setShowTextColors] = useState(false);
+  const [showAllThemes, setShowAllThemes] = useState(false);
   const close = () => setOpen(null);
 
   /* modelo ativo = tudo igual ao de algum modelo */
@@ -266,8 +279,11 @@ export function VisualStudio({ c }: { c: VisualStudioCtx }) {
     && p.fontFamily === c.fontFamily && p.buttonStyle === c.buttonStyle && p.cardTheme === c.cardTheme,
   );
 
+  // Se o tema ativo está além dos 6 primeiros, a lista já abre completa (senão a pessoa não veria qual está aplicado).
+  const themesExpanded = showAllThemes || (!!activePreset && VISUAL_PRESETS.indexOf(activePreset) >= 6);
+
   const applyPreset = (p: VisualPreset) => {
-    if (c.hasImageBg && !window.confirm('Este modelo troca a imagem de fundo atual. Continuar?')) return;
+    if (c.hasImageBg && !window.confirm('Este tema troca a imagem de fundo atual. Continuar?')) return;
     // 1) identidade (limpa ajustes manuais de cor → tudo volta a combinar) 2) peças do modelo por cima
     c.applyIdentity({ primary: p.primary, secondary: p.secondary, mode: p.mode, colors: c.logoColors, source: 'preset' });
     c.setWallpaper(p.wallpaper);
@@ -348,23 +364,29 @@ export function VisualStudio({ c }: { c: VisualStudioCtx }) {
         </div>
       )}
 
-      {/* modelos */}
+      {/* temas */}
       <div>
-        <div className="mb-2.5 flex items-end justify-between">
+        <div className="mb-3 flex items-end justify-between gap-3">
           <div>
-            <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Sparkles className="h-3.5 w-3.5 text-neon-400" /> Modelos</p>
-            <p className="mt-0.5 text-[11px] text-zinc-500">Um toque aplica cores, fundo, fonte e botões já combinados.</p>
+            <p className="flex items-center gap-1.5 text-base font-extrabold tracking-tight text-white"><Sparkles className="h-4 w-4 text-neon-400" /> Temas</p>
+            <p className="mt-0.5 text-[11.5px] text-zinc-500">Um toque aplica cores, fundo, fonte e botões já combinados.</p>
           </div>
-          {!activePreset && <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold text-zinc-400">Personalizado</span>}
+          {!activePreset && <span className="shrink-0 rounded-full bg-white/[0.07] px-2.5 py-1 text-[10px] font-bold text-zinc-300">Personalizado</span>}
         </div>
-        <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-2 hide-scrollbar" style={{ scrollbarWidth: 'none' }}>
-          {VISUAL_PRESETS.map(p => <PresetCard key={p.id} p={p} active={activePreset?.id === p.id} onPick={() => applyPreset(p)} />)}
+        <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4">
+          {(themesExpanded ? VISUAL_PRESETS : VISUAL_PRESETS.slice(0, 6)).map(p => <ThemeCard key={p.id} p={p} active={activePreset?.id === p.id} onPick={() => applyPreset(p)} />)}
         </div>
+        {VISUAL_PRESETS.length > 6 && (
+          <button type="button" onClick={() => setShowAllThemes(v => !v)}
+            className="mt-4 w-full rounded-full border border-white/12 bg-white/[0.04] py-3 text-[12px] font-bold text-white transition-colors hover:bg-white/[0.09] active:scale-[0.99]">
+            {themesExpanded ? 'Mostrar menos' : `Ver todos os temas (${VISUAL_PRESETS.length})`}
+          </button>
+        )}
       </div>
 
       {/* atalhos */}
       <div>
-        <p className="mb-2.5 text-sm font-bold text-white">Personalizar</p>
+        <p className="mb-3 text-base font-extrabold tracking-tight text-white">Personalizar</p>
         <div className="grid gap-2.5 sm:grid-cols-2">
           <Tile icon={ImageIcon} title="Fundo" summary={bgSummary} onClick={() => setOpen('fundo')}
             thumb={<span className="h-full w-full" style={c.hasImageBg ? { backgroundImage: `url(${c.resolved.wallpaper})`, backgroundSize: 'cover' } : (isCssBackground(c.resolved.wallpaper) ? { background: c.resolved.wallpaper } : { background: c.studioLight ? '#e5e7eb' : '#18181b' })} />} />
@@ -489,10 +511,10 @@ export function VisualStudio({ c }: { c: VisualStudioCtx }) {
         <Sheet title="Botões e apps" onClose={close} preview={preview}>
           <div>
             <p className={labelCls}>Formato dos botões</p>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {BUTTON_FORMATS.map(b => (
-                <button key={b.id} type="button" onClick={() => c.setButtonStyle(b.id)} className={`p-2.5 ${optCls(c.buttonStyle === b.id)}`}>
-                  <div className={`mb-1.5 h-4 w-full ${b.id}`} style={{ backgroundColor: btnHex }} />
+                <button key={b.id} type="button" onClick={() => c.setButtonStyle(b.id)} aria-pressed={c.buttonStyle === b.id} className={`p-2.5 ${optCls(c.buttonStyle === b.id)}`}>
+                  <div className={`mb-1.5 flex h-8 w-full items-center justify-center text-[10px] font-bold ${b.id}`} style={{ backgroundColor: btnHex, color: readableText(btnHex) }}>Link</div>
                   <p className="text-center text-[10px] font-bold text-zinc-400">{b.label}</p>
                 </button>
               ))}

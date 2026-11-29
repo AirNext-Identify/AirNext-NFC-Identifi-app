@@ -1,37 +1,32 @@
-# AirNext — atualização de SEO, privacidade e Instagram
+# AirNext — correções + Estúdio Visual (pacote único)
 
-Copie cada arquivo para o mesmo caminho do projeto (`src/...` e `api/og.mjs`).
-`mudancas.patch` mostra linha por linha o que mudou nos arquivos de `src/`.
+Copie cada arquivo para o mesmo caminho do projeto (a estrutura desta pasta já é a do projeto).
 
-## O que mudou
-| Arquivo | Mudança |
+## Correções do site (SEO, 404, loja)
+
+| Arquivo | O que muda |
 |---|---|
-| `src/config/legal.ts` | Instagram correto (`@airnext.nfc`) + `instagramHandle` |
-| `src/pages/ContactPage.tsx`, `LandingPage.tsx` | Instagram correto (link e texto) |
-| `src/config/productSeo.ts` (novo) | Título, descrição, preço e JSON-LD (Product + BreadcrumbList) por produto |
-| `src/pages/ProductDetailPage.tsx` | Usa o SEO por produto; "produto não encontrado" com noindex |
-| `src/pages/StoreProductPage.tsx` | Título "Comprar ..." para não repetir o da página /produto |
-| `src/components/Seo.tsx` | Remove SearchAction (a busca não existe); JSON-LD da home não vaza para outras rotas; canonical sem barra final; aceita `jsonLd` |
-| `src/config/seo.ts` | Palavras-chave reais (sem "Google Preferred Sources"); prop `jsonLd` |
-| `src/pages/PublicProfile.tsx` | KIDS, SENIOR, TEA e PET com `noindex` |
-| `api/og.mjs` | Corrige XSS; prévia sem marca AirNext nos perfis (igual ao Seo.tsx); sem nome/foto em KIDS/SENIOR/TEA; páginas de produto |
+| `src/pages/NotFoundPage.tsx` | 404 real no React, `noindex`, agora no estilo Linktree (avatar, título e links empilhados) |
+| `src/App.tsx` | curinga `*` mostra a 404 (antes ia para `/login`); `/dashboard/*` continua indo para `/dashboard`; **novo:** `/produto/:id` encaminha para `/loja/:id` (endereço oficial) |
+| `src/pages/StoreProductPage.tsx` | `/loja/<inexistente>` com `noindex`; **novo:** `key={id}` — formato, quantidade, FAQ e foto não ficam do produto anterior ao navegar entre produtos |
+| `src/components/Seo.tsx` | `/sobre` e `/contato` com título próprio; **novo:** `noindex` também em `/comecar`, `/confirmado`, `/recuperar-senha`, `/redefinir-senha`, `/painel-imagens`, `/a/…`, `/n/…`; casamento de rota por segmento (`/sobre-x` não vira `/sobre`); defaults de `/loja`, `/o-que-e-nfc`, `/suporte` e `/politica-de-trocas-e-entregas` iguais aos do prerender |
+| `scripts/prerender.mjs` | sem alteração (já gera o `<head>` de 21 rotas em `dist/_seo/`) |
+| `public/.htaccess` | **novo:** as páginas de `_seo/` recebem também o cabeçalho `Link` e o `Vary: Accept` |
+| `public/robots.txt` | **novo:** `Disallow` nas telas de conta/e-mail (`/comecar`, `/confirmado`, `/recuperar-senha`, `/redefinir-senha`) |
+| `public/sitemap.xml` | sem alteração |
 
-## vercel.json (não veio no zip): rewrite para as prévias
-```json
-{
-  "rewrites": [
-    { "source": "/produto/:slug", "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(facebookexternalhit|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Googlebot|bingbot).*" }], "destination": "/api/og?type=produto&slug=:slug" },
-    { "source": "/u/:slug", "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(facebookexternalhit|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot).*" }], "destination": "/api/og?type=u&slug=:slug" },
-    { "source": "/p/:slug", "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(facebookexternalhit|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot).*" }], "destination": "/api/og?type=p&slug=:slug" }
-  ]
-}
-```
-Não inclua "Instagram" nem "FBAV" no filtro: são navegadores internos usados por pessoas.
+## Estúdio Visual
 
-## Antes de publicar
-1. O `legal.ts` diz que o site fica na Hostinger e o `catalog.ts` cita `public/mcp.php`. `api/og.mjs` + `vercel.json` só funcionam na Vercel. Confirme onde o site roda.
-2. Confirme os valores de `category` no banco (usei PERSONAL, BUSINESS, PET, KIDS, SENIOR, TEA, que vi no código).
-3. `TWITTER_HANDLE = '@airnext'` em `seo.ts`: confirme que é seu; senão deixe vazio.
-4. `src/config/routesMeta.ts` não é usado em nenhum lugar (código morto).
-5. Títulos e preços de `api/og.mjs` são cópia de `productSeo.ts` e `catalog.ts`.
-6. Procure o Instagram antigo no que não veio no zip: `grep -rn "instagram.com/airnext.com.br" public`.
+| Arquivo | O que muda |
+|---|---|
+| `src/components/profile/VisualStudio.tsx` | visual estilo Linktree: galeria de **Temas** em miniaturas de celular (6 + "Ver todos"), prévia centralizada com botões empilhados, amostras reais de formato de botão. Painel lateral no desktop não bloqueia mais a página. Esc sem re-assinar o listener a cada render. Contrato com o `Perfil.tsx` **inalterado** |
+| `src/lib/visualPresets.ts` | +3 temas (Lavanda, Menta, Neon) — 16 no total |
+| `src/components/profile/ColorPicker.tsx` | Esc salvava a cor *inicial* em "usadas recentemente" (closure velha); tipagem do `readRecent` |
+| `src/components/profile/IconStudioPanel.tsx` | cor repetida na paleta (`#4DB5FF` duas vezes → chave duplicada no React); interruptor com degradê sem efeito |
+| `src/pages/dashboard/Perfil.tsx` | **uma linha:** "Salvar contato" só aparecia como *Personalizado* se nome ou telefone fossem preenchidos; agora considera todos os campos do vCard |
+
+## Depois de publicar
+
+- Apague `public/htaccess` (sem ponto; fica público em `/htaccess`), **purgue o cache da CDN da Hostinger** e não rode `patch-index.mjs` (reintroduz `/produto/` no `index.html`).
+- Se `ProductDetailPage.tsx` não for mais usado em nenhum outro lugar, pode apagá-lo.
+- O `.htaccess` ainda deixa `/produto/<id>` abrir o `index.html` (para o React encaminhar). Se preferir um 301 do servidor, troque por `RewriteRule ^produto/([^/]+)/?$ /loja/$1 [R=301,L]`.

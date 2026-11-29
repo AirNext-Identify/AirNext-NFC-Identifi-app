@@ -1965,7 +1965,7 @@ export default function Perfil() {
         nameColor, setNameColor, bioColor, setBioColor, mainTextColor, setMainTextColor, labelColor, setLabelColor,
         buttonStyle, setButtonStyle, buttonColor, setButtonColor, appsColor, setAppsColor, linkStyle, setLinkStyle,
         cardTheme, setCardTheme, opacity, setOpacity, blurAmount, setBlurAmount, borderRadius, setBorderRadius,
-        vcardCustom: !!(vcardNome || vcardTelefone),
+        vcardCustom: [vcardNome, vcardEmpresa, vcardCargo, vcardTelefone, vcardTelefone2, vcardEmail, vcardSite, vcardEndereco, vcardObservacoes].some(v => !!(v || '').trim()),
         vcardSlot: (
           <div className="space-y-4">
 

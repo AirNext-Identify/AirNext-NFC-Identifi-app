@@ -37,7 +37,7 @@ const RECENT_KEY = 'airnext-recent-colors';
 function readRecent(): string[] {
   try {
     const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-    return Array.isArray(raw) ? raw.map((c: unknown) => normHex(String(c))).filter(Boolean).slice(0, 8) : [];
+    return Array.isArray(raw) ? raw.map((c: unknown) => normHex(String(c))).filter((c): c is string => !!c).slice(0, 8) : [];
   } catch {
     return [];
   }
@@ -104,6 +104,9 @@ function PickerSheet({
   const changed = useRef(false);
 
   const current = hsvToHex(h, s, v);
+  // Sempre a cor atual: o listener de Esc é criado uma vez só e não pode enxergar `current` antigo.
+  const currentRef = useRef(current);
+  currentRef.current = current;
 
   const emit = useCallback((nh: number, ns: number, nv: number) => {
     setH(nh); setS(ns); setV(nv);
@@ -125,17 +128,18 @@ function PickerSheet({
   const sv = useDrag((x, y) => emit(h, x, 1 - y));
   const hue = useDrag(x => emit(x * 360, s, v));
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+  const closeRef = useRef<() => void>(() => {});
   const close = () => {
-    if (changed.current) pushRecent(current);
+    if (changed.current) pushRecent(currentRef.current);
     onClose();
   };
+  closeRef.current = close;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const eyeDropper = typeof window !== 'undefined' && (window as any).EyeDropper
     ? async () => {

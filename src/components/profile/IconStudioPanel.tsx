@@ -6,7 +6,7 @@ import {
   type IconLook, type IconStudioConfig, type TileSize, type TileStyle, type TileShape,
 } from '../../lib/iconStudio';
 
-const SWATCHES = ['#ffffff', '#111827', '#4DB5FF', '#4DB5FF', '#FF5A4D', '#ef4444', '#f97316', '#FF8A1F', '#22c55e', '#14b8a6'];
+const SWATCHES = ['#ffffff', '#111827', '#4DB5FF', '#8b5cf6', '#FF5A4D', '#ef4444', '#f97316', '#FF8A1F', '#22c55e', '#14b8a6'];
 
 const chipCls = (on: boolean) =>
   `px-3 py-2 rounded-xl text-[11px] font-bold border transition-all ${on
@@ -48,7 +48,7 @@ function MiniColor({ label, value, onChange, autoLabel = 'Auto' }: { label: stri
 function Switch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={() => onChange(!value)}
-      className={`relative h-6 w-12 shrink-0 rounded-full transition-colors ${value ? 'bg-gradient-to-r from-neon-500 to-neon-500' : 'bg-zinc-700/70'}`}>
+      className={`relative h-6 w-12 shrink-0 rounded-full transition-colors ${value ? 'bg-neon-500' : 'bg-zinc-700/70'}`}>
       <span className={`absolute left-0 top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${value ? 'translate-x-7' : 'translate-x-1'}`} />
     </button>
   );

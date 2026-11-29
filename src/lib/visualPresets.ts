@@ -1,5 +1,5 @@
 /**
- * Modelos prontos do Estúdio Visual (estilo Linktree / onne.link).
+ * Temas prontos do Estúdio Visual (estilo Linktree / onne.link).
  *
  * Um modelo é um "look" COMPLETO e já combinado: cores da marca, fundo, fonte, formato dos botões,
  * material do cartão e arredondamento. Um toque aplica tudo junto — por isso nenhuma peça fica
@@ -43,5 +43,8 @@ export const VISUAL_PRESETS: VisualPreset[] = [
   { id: 'candy', nome: 'Candy', desc: 'Rosa e lilás leves e divertidos', mode: 'light', primary: '#db2777', secondary: '#a855f7', wallpaper: g(160, '#fff1f6', '#f5e8ff'), fontFamily: 'urbanist', buttonStyle: 'rounded-full', cardTheme: 'gradient', borderRadius: 28, opacity: 80, blur: 8 },
   { id: 'corporativo', nome: 'Corporativo', desc: 'Sóbrio, azul-marinho e reto', mode: 'light', primary: '#1e3a8a', secondary: '#2563eb', wallpaper: g(160, '#f8fafc', '#e2e8f0'), fontFamily: 'inter', buttonStyle: 'rounded-lg', cardTheme: 'solid', borderRadius: 12, opacity: 95, blur: 0 },
   { id: 'areia', nome: 'Areia', desc: 'Tons quentes e naturais', mode: 'light', primary: '#92400e', secondary: '#d97706', wallpaper: g(160, '#fffbeb', '#fde8c8'), fontFamily: 'fraunces', buttonStyle: 'rounded-2xl', cardTheme: 'minimal', borderRadius: 16, opacity: 85, blur: 0 },
+  { id: 'lavanda', nome: 'Lavanda', desc: 'Lilás suave, botão em pílula', mode: 'light', primary: '#7c3aed', secondary: '#a78bfa', wallpaper: g(160, '#f5f3ff', '#ddd6fe'), fontFamily: 'plus-jakarta', buttonStyle: 'rounded-full', cardTheme: 'solid', borderRadius: 26, opacity: 90, blur: 0 },
+  { id: 'menta', nome: 'Menta', desc: 'Verde fresco e leve', mode: 'light', primary: '#047857', secondary: '#10b981', wallpaper: g(160, '#ecfdf5', '#bbf7d0'), fontFamily: 'outfit', buttonStyle: 'rounded-2xl', cardTheme: 'solid', borderRadius: 20, opacity: 90, blur: 0 },
+  { id: 'neon', nome: 'Neon', desc: 'Preto com verde-limão, contorno', mode: 'dark', primary: '#a3e635', secondary: '#bef264', wallpaper: g(160, '#050505', '#111111'), fontFamily: 'space-grotesk', buttonStyle: 'rounded-lg', cardTheme: 'outline', borderRadius: 12, opacity: 85, blur: 0 },
   { id: 'preto-branco', nome: 'Preto & Branco', desc: 'Contraste máximo, sem curvas', mode: 'dark', primary: '#ffffff', secondary: '#a1a1aa', wallpaper: '#000000', fontFamily: 'space-grotesk', buttonStyle: 'rounded-none', cardTheme: 'outline', borderRadius: 0, opacity: 90, blur: 0 },
 ];

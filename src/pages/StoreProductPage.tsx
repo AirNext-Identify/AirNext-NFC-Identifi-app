@@ -26,8 +26,16 @@ const STEPS = [
   { i: Wifi, t: 'Aproxime', s: 'Um toque no celular ou o QR Code abre o seu perfil.' },
 ];
 
+/**
+ * `key={id}`: ao ir de um produto para outro (ex.: "Você também pode gostar") a página não remonta sozinha,
+ * então formato escolhido, quantidade, FAQ aberto e foto da galeria ficavam do produto anterior.
+ */
 export default function StoreProductPage() {
   const { id } = useParams<{ id: string }>();
+  return <ProductView key={id} id={id} />;
+}
+
+function ProductView({ id }: { id?: string }) {
   const { add, imgFor } = useStore();
   const product = PRODUCTS.find((p) => p.id === id);
   const [formatId, setFormatId] = useState<string | null>(null);

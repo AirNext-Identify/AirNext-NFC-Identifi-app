@@ -93,6 +93,13 @@ AddType "application/json; charset=UTF-8" .json
     Header merge Vary "Accept"
   </FilesMatch>
 
+  # As páginas de dist/_seo/ são cópias do index.html entregues na URL limpa (/contato, /loja/pro...):
+  # sem isto elas perdiam o cabeçalho Link e o Vary, que o bloco acima só aplica ao arquivo index.html.
+  <If "%{REQUEST_URI} =~ m#^/_seo/.+\.html$#">
+    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </.well-known/ai-catalog.json>; rel=\"describedby\"; type=\"application/json\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/json\""
+    Header merge Vary "Accept"
+  </If>
+
   # A mesma URL tem duas versões (HTML e Markdown): caches precisam saber que dependem do Accept.
   <FilesMatch "\.md$">
     Header merge Vary "Accept"

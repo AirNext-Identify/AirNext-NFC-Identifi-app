@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { supabase } from './lib/supabase';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -20,7 +20,6 @@ import { prefetchPublicProfile } from './lib/publicApi';
 const DashboardLayout = lazy(() => import('./components/DashboardLayout'));
 const AdminLayout = lazy(() => import('./components/AdminLayout'));
 const ImageAdmin = lazy(() => import('./pages/ImageAdmin'));
-const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
 const StoreShell = lazy(() => import('./store/StoreShell'));
 const StorePage = lazy(() => import('./pages/StorePage'));
 const StoreProductPage = lazy(() => import('./pages/StoreProductPage'));
@@ -92,6 +91,12 @@ function LoadingScreen() {
       </div>
     </div>
   );
+}
+
+/** O endereço oficial de cada produto é /loja/<produto>; o antigo /produto/<produto> só encaminha (evita página duplicada). */
+function ProductRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={id ? `/loja/${encodeURIComponent(id)}` : '/loja'} replace />;
 }
 
 function Protected({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
@@ -264,8 +269,8 @@ export default function App() {
               {/* Landing page institucional (site AirNect) */}
               <Route path="/" element={<LandingPage />} />
 
-              {/* Página "Saiba mais" de cada produto */}
-              <Route path="/produto/:id" element={<ProductDetailPage />} />
+              {/* Endereço antigo "Saiba mais" → loja (mantém links antigos funcionando) */}
+              <Route path="/produto/:id" element={<ProductRedirect />} />
               <Route path="/loja" element={<StoreShell />}>
                 <Route index element={<StorePage />} />
                 <Route path=":id" element={<StoreProductPage />} />
