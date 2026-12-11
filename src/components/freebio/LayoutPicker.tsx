@@ -16,13 +16,20 @@ interface Props {
 }
 
 /** Miniatura de cada organização (barras = links), para o cliente ver como vai ficar. */
-function Thumb({ id }: { id: LinksLayout }) {
+export function Thumb({ id }: { id: LinksLayout }) {
   const bar = 'bg-current opacity-70';
   const dot = 'rounded-[30%] bg-current opacity-80';
   if (id === 'list') {
     return (
       <div className="flex w-full flex-col gap-1">
         {[0, 1, 2].map(i => <div key={i} className={`h-[9px] w-full rounded-full ${bar}`} />)}
+      </div>
+    );
+  }
+  if (id === 'wide') {
+    return (
+      <div className="flex w-full flex-col gap-1">
+        {[0, 1].map(i => <div key={i} className={`h-[15px] w-full rounded-full ${bar}`} />)}
       </div>
     );
   }

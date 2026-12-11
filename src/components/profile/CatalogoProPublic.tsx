@@ -16,7 +16,11 @@ type Props = {
   light?: boolean;         // fundo claro?
   radius?: number;
   titulo?: string;
+  /** Alinhamento do título da seção (Estúdio → Seções). Sem valor, mantém o padrão. */
+  titleAlign?: 'left' | 'center' | 'right';
   config?: Partial<CatalogConfig> | null;
+  /** 'grid' = vitrine de loja (2 por linha, foto grande em cima), como a aba Shop do Linktree. */
+  layout?: 'list' | 'grid';
 };
 
 const CLIENTE_KEY = 'airnext:cliente';
@@ -498,7 +502,7 @@ function CheckoutSheet({
 /* ─── catálogo (lista) ──────────────────────────────────────── */
 
 export default function CatalogoProPublic({
-  items, phone, storeName, accent = '#22c55e', light = false, radius = 16, titulo = 'Cardápio', config,
+  items, phone, storeName, accent = '#22c55e', light = false, radius = 16, titulo = 'Cardápio', titleAlign, config, layout = 'list',
 }: Props) {
   const cfg = useMemo(() => parseCatalogConfig(config), [config]);
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -550,7 +554,7 @@ export default function CatalogoProPublic({
 
   return (
     <section className="space-y-4">
-      <h3 className={`text-sm font-bold uppercase tracking-wider ${text}`}>{titulo}</h3>
+      <h3 className={`text-sm font-bold uppercase tracking-wider ${text}`} style={titleAlign ? { textAlign: titleAlign } : undefined}>{titulo}</h3>
 
       {grupos.length > 1 && (
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -567,7 +571,49 @@ export default function CatalogoProPublic({
       {grupos.map(g => (
         <div key={g.categoria} id={`cat-${g.categoria}`} className="scroll-mt-4 space-y-2.5">
           {grupos.length > 1 && <p className={`text-xs font-semibold ${sub}`}>{g.categoria}</p>}
-          {g.itens.map(i => {
+          {layout === 'grid' ? (
+            <div className="grid grid-cols-2 gap-3">
+              {g.itens.map(i => {
+                const hasOpts = i.opcoes.some(o => o.nome.trim());
+                const price = fromPrice(i);
+                const n = inCart(i.id);
+                return (
+                  <button
+                    key={i.id}
+                    type="button"
+                    onClick={() => setDetail(i)}
+                    aria-label={`Ver ${i.nome}`}
+                    className="group relative flex min-w-0 flex-col overflow-hidden text-left transition active:scale-[0.97]"
+                    style={{ background: card, borderRadius: radius + 6, boxShadow: i.destaque ? `0 0 0 1.5px ${accent}` : `inset 0 0 0 1px ${light ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)'}` }}
+                  >
+                    <span className="relative block aspect-[4/5] w-full overflow-hidden" style={{ background: light ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)' }}>
+                      {i.imagem ? (
+                        <img src={i.imagem} alt="" loading="lazy" decoding="async" className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${i.disponivel ? '' : 'opacity-50 grayscale'}`} />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center"><ShoppingBag className={`h-9 w-9 ${sub}`} aria-hidden /></span>
+                      )}
+                      {i.tag && <span className="absolute left-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-bold shadow" style={{ background: accent, color: onAcc }}>{i.tag}</span>}
+                      {!i.disponivel && <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-[11px] font-bold text-white">Esgotado</span>}
+                      {n > 0 && <span className="absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[11px] font-bold shadow" style={{ background: accent, color: onAcc }}>{n}</span>}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 p-3">
+                      <span className={`line-clamp-2 text-[14px] font-semibold leading-tight ${text}`}>{i.nome}</span>
+                      <span className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
+                        {i.precoPromo != null && i.preco != null ? (
+                          <>
+                            <span className="text-[13px] font-bold" style={{ color: accent }}>{formatBRL(i.precoPromo)}</span>
+                            <span className={`text-[11px] line-through ${sub}`}>{formatBRL(i.preco)}</span>
+                          </>
+                        ) : price > 0 ? (
+                          <span className={`text-[13px] ${sub}`}>{hasOpts ? 'a partir de ' : ''}{formatBRL(price)}</span>
+                        ) : null}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : g.itens.map(i => {
             const hasOpts = i.opcoes.some(o => o.nome.trim());
             const price = fromPrice(i);
             const n = inCart(i.id);

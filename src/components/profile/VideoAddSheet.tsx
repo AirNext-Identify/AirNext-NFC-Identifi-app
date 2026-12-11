@@ -55,7 +55,7 @@ export function VideoAddSheet({ open, userId, onClose, onAdd }: VideoAddSheetPro
   const row = 'flex w-full items-center gap-3.5 px-4 min-h-[64px] text-left active:bg-white/[0.06] transition-colors disabled:opacity-50';
 
   return (
-    <div className="fixed inset-0 z-[250] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="Adicionar vídeo">
+    <div className="fixed inset-0 z-[300] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="Adicionar vídeo">
       <button type="button" aria-label="Fechar" onClick={close} className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200" />
       <div className="relative w-full max-w-md rounded-t-[28px] bg-[#1c1c1e] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-[28px] animate-in slide-in-from-bottom-8 duration-300">
         <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-white/20 sm:hidden" />

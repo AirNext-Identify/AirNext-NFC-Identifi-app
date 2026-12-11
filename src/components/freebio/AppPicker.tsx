@@ -81,7 +81,7 @@ export default function AppPicker({ used, max, onAddApp, onAddStudio }: Props) {
         )}
       </div>
 
-      {full && <p className="text-xs font-semibold text-amber-400">Você chegou ao limite de {max} links do seu plano.</p>}
+      {full && <p className="text-xs font-semibold text-rose-400">Você chegou ao limite de {max} links do seu plano.</p>}
 
       {!searching && (
         <div>

@@ -140,16 +140,16 @@ export function LegalLayout({
       </header>
 
       <section className="mx-auto max-w-3xl px-5 pb-10 pt-16 text-center sm:px-8 sm:pt-24">
-        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
           {LEGAL_CONFIG.companyName}
         </p>
         <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 sm:text-5xl sm:leading-[1.1]">
           {title}
         </h1>
-        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-500 sm:text-lg">
+        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-700 sm:text-lg">
           {subtitle}
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-zinc-400">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-zinc-600">
           <span>Última atualização: {lastUpdated}</span>
           <span className="hidden h-1 w-1 rounded-full bg-zinc-300 sm:inline-block" />
           <span>Versão: {version}</span>
@@ -162,8 +162,8 @@ export function LegalLayout({
           onClick={() => setMobileOpen((v) => !v)}
           className="flex w-full items-center justify-between rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-left text-sm font-medium text-zinc-800 shadow-sm"
         >
-          <span className="flex items-center gap-2"><ListTree className="h-4 w-4 text-zinc-400" />{activeLabel}</span>
-          <ChevronDown className={cn('h-4 w-4 text-zinc-400 transition', mobileOpen && 'rotate-180')} />
+          <span className="flex items-center gap-2"><ListTree className="h-4 w-4 text-zinc-600" />{activeLabel}</span>
+          <ChevronDown className={cn('h-4 w-4 text-zinc-600 transition', mobileOpen && 'rotate-180')} />
         </button>
         {mobileOpen && (
           <div className="mt-2 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg">
@@ -176,7 +176,7 @@ export function LegalLayout({
                   'block w-full px-4 py-3 text-left text-sm transition',
                   active === s.id
                     ? 'bg-zinc-50 font-semibold text-zinc-900'
-                    : 'text-zinc-600 hover:bg-zinc-50'
+                    : 'text-zinc-800 hover:bg-zinc-50'
                 )}
               >
                 {s.label}
@@ -198,7 +198,7 @@ export function LegalLayout({
                   'flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm transition',
                   active === s.id
                     ? 'bg-zinc-900 font-medium text-white'
-                    : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900'
+                    : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900'
                 )}
               >
                 {s.label}
@@ -212,7 +212,7 @@ export function LegalLayout({
 
       <section className="border-t border-zinc-200 bg-[#fafafa]">
         <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-400">Outros documentos</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-600">Outros documentos</h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {OTHER_DOCS.filter((d) => d.to !== location.pathname.replace(/\/$/, '')).map((d) => (
               <Link
@@ -222,9 +222,9 @@ export function LegalLayout({
               >
                 <p className="flex items-center justify-between text-sm font-semibold text-zinc-900">
                   {d.label}
-                  <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-1 group-hover:text-zinc-900" />
+                  <ArrowRight className="h-4 w-4 text-zinc-600 transition group-hover:translate-x-1 group-hover:text-zinc-900" />
                 </p>
-                <p className="mt-1 text-sm text-zinc-500">{d.text}</p>
+                <p className="mt-1 text-sm text-zinc-700">{d.text}</p>
               </Link>
             ))}
             <Link
@@ -233,9 +233,9 @@ export function LegalLayout({
             >
               <p className="flex items-center justify-between text-sm font-semibold text-zinc-900">
                 Suporte e tutoriais
-                <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-1 group-hover:text-zinc-900" />
+                <ArrowRight className="h-4 w-4 text-zinc-600 transition group-hover:translate-x-1 group-hover:text-zinc-900" />
               </p>
-              <p className="mt-1 text-sm text-zinc-500">Vídeos curtos para ativar e usar seu produto.</p>
+              <p className="mt-1 text-sm text-zinc-700">Vídeos curtos para ativar e usar seu produto.</p>
             </Link>
           </div>
         </div>
@@ -260,9 +260,9 @@ export function LegalLayout({
               <p className="text-lg font-semibold tracking-tight text-zinc-900">
                 {LEGAL_CONFIG.companyName}
               </p>
-              <p className="mt-1 text-sm text-zinc-500">{LEGAL_CONFIG.tagline}</p>
+              <p className="mt-1 text-sm text-zinc-700">{LEGAL_CONFIG.tagline}</p>
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-zinc-500">
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-zinc-700">
               <Link to="/politica-de-privacidade" className="hover:text-zinc-900">
                 Privacidade
               </Link>
@@ -289,7 +289,7 @@ export function LegalLayout({
               </a>
             </div>
           </div>
-          <p className="mt-10 text-xs text-zinc-400">
+          <p className="mt-10 text-xs text-zinc-600">
             © {new Date().getFullYear()} {LEGAL_CONFIG.legalName}. Todos os direitos reservados.
           </p>
         </div>
@@ -312,8 +312,8 @@ export function LegalSectionBlock({
   return (
     <section id={id} className="scroll-mt-28">
       <h2 className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">{title}</h2>
-      {lead && <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-500">{lead}</p>}
-      <div className="mt-8 space-y-6 text-[15px] leading-[1.75] text-zinc-600">{children}</div>
+      {lead && <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-700">{lead}</p>}
+      <div className="mt-8 space-y-6 text-[15px] leading-[1.75] text-zinc-800">{children}</div>
     </section>
   );
 }
@@ -337,7 +337,7 @@ export function LegalCard({
         )}
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold text-zinc-900">{title}</h3>
-          <div className="mt-2 text-sm leading-relaxed text-zinc-500">{children}</div>
+          <div className="mt-2 text-sm leading-relaxed text-zinc-700">{children}</div>
         </div>
       </div>
     </div>
@@ -364,7 +364,7 @@ export function LegalAccordion({
             >
               {item.title}
               <ChevronDown
-                className={cn('h-4 w-4 shrink-0 text-zinc-400 transition', isOpen && 'rotate-180')}
+                className={cn('h-4 w-4 shrink-0 text-zinc-600 transition', isOpen && 'rotate-180')}
               />
             </button>
             <div
@@ -374,7 +374,7 @@ export function LegalAccordion({
               )}
             >
               <div className="overflow-hidden">
-                <div className="px-5 pb-5 text-sm leading-relaxed text-zinc-500 sm:px-6">
+                <div className="px-5 pb-5 text-sm leading-relaxed text-zinc-700 sm:px-6">
                   {item.content}
                 </div>
               </div>

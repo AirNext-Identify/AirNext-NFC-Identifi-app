@@ -5,6 +5,7 @@ import { EMPTY_CHECKOUT, validateCheckout, toShippingAddress, type CheckoutInfo 
 import { useSiteImages } from '../hooks/useSiteImages';
 import { productImage } from '../lib/productShowcase';
 import { fmtPrice } from '../lib/price';
+import { metaTrack } from '../lib/metaPixel';
 
 export const WHATSAPP = '5547996287761';
 import { FREE_SHIPPING_FROM } from '../config/policy';
@@ -89,6 +90,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const add = useCallback((product: Product, formatId?: string, qty = 1) => {
     if (product.price <= 0) return;
+    metaTrack('AddToCart', { content_ids: [product.id], content_name: product.name, content_type: 'product', value: product.price * qty, currency: 'BRL' });
     const fid = product.combo ? 'combo' : formatId || product.formats[0];
     const key = `${product.id}::${fid}`;
     setStored((prev) => {
@@ -151,6 +153,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       shippingAddress: toShippingAddress(info),
       notes: info.obs,
     });
+    metaTrack('Lead', { value: subtotal, currency: 'BRL', num_items: count, content_name: 'Pedido via WhatsApp' });
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     setOrderNumber(number);
     setStored([]);

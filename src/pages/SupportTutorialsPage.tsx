@@ -9,6 +9,9 @@ import { Seo } from '../components/Seo';
 import { AIRNEXT_FAQ } from '../config/aiContent';
 import ativarVideo from '../assets/airnext/ativar-airnext.mp4';
 import ativarPoster from '../assets/airnext/ativar-airnext-poster.jpg';
+import painelVideo from '../assets/airnext/painel-airnext.mp4';
+import painelPoster from '../assets/airnext/painel-airnext-poster.jpg';
+import { MacbookPlayer } from '../components/landing/MacbookVideoSection';
 import { COMBO_KIT_IMG, GOOGLE_SHOWCASE, STAND_GOOGLE_NFC_IMG } from '../lib/productImages';
 
 type Tutorial = {
@@ -48,6 +51,25 @@ const TUTORIALS: Tutorial[] = [
       'Aguarde a validação e escolha a categoria do seu perfil.',
       'Pronto: seu perfil digital está no ar, com link próprio para compartilhar.',
       'Compartilhe por aproximação (NFC) ou pelo QR Code.',
+    ],
+  },
+  {
+    id: 'painel',
+    poster: painelPoster,
+    title: 'Tour pelo painel AirNext',
+    description: 'Do início às estatísticas: perfis, ativação, planos, conta e suporte, em um passeio guiado.',
+    category: 'Painel',
+    duration: '2 min 10 s',
+    videoUrl: painelVideo,
+    icon: Users,
+    steps: [
+      'Início: veja seus produtos ativos, acessos e atalhos.',
+      'Ativar produto: informe o código para criar um novo perfil.',
+      'Meus perfis: gerencie cada perfil e compartilhe o link.',
+      'Editar perfil: dados, links, contato, loja, design e publicação.',
+      'AirNext Pro: acompanhe a validade dos planos e renove.',
+      'Minha conta e Suporte: contatos, ajuda e sugestões.',
+      'Estatísticas: acompanhe visitas e interações dos seus perfis.',
     ],
   },
   {
@@ -209,16 +231,16 @@ export default function SupportTutorialsPage() {
             Aprenda a ativar, personalizar e usar seus produtos — em vídeos curtos, no ritmo da AirNext.
           </p>
           <div className="mx-auto mt-8 flex max-w-md items-center gap-2 rounded-full bg-white px-4 py-3 shadow-xl">
-            <Search size={18} className="text-gray-400 shrink-0" />
+            <Search size={18} className="text-gray-600 shrink-0" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar: ativar, NFC, pet, privacidade..."
-              className="w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
+              className="w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-600"
               aria-label="Buscar tutoriais"
             />
             {query && (
-              <button type="button" onClick={() => setQuery('')} aria-label="Limpar busca" className="text-gray-400 hover:text-gray-700">
+              <button type="button" onClick={() => setQuery('')} aria-label="Limpar busca" className="text-gray-600 hover:text-gray-700">
                 <X size={16} />
               </button>
             )}
@@ -227,6 +249,17 @@ export default function SupportTutorialsPage() {
       </section>
 
       <main className="relative z-10 max-w-6xl mx-auto px-6 -mt-6 pb-24">
+        {/* Destaque: tour pelo painel num MacBook */}
+        <section className="mb-14 rounded-[32px] bg-white px-4 py-10 shadow-[0_30px_60px_-40px_rgba(0,0,0,0.35)] ring-1 ring-black/5 sm:px-10 sm:py-14" aria-labelledby="painel-tour-title">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 id="painel-tour-title" className="text-[clamp(1.5rem,4.6vw,2.4rem)] font-bold leading-[1.1] tracking-[-0.03em]">Tour pelo painel AirNext</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-gray-600">Em 2 minutos você vê onde ativar produtos, editar perfis, acompanhar planos e pedir ajuda.</p>
+          </div>
+          <div className="mx-auto mt-10 max-w-[820px] px-3">
+            <MacbookPlayer />
+          </div>
+        </section>
+
         {/* Filtros (rolam na horizontal no celular) */}
         <div className="-mx-6 px-6 mb-10 flex gap-2 overflow-x-auto py-2 sm:flex-wrap sm:justify-center sm:overflow-visible">
           {CATEGORIES.map((c) => (
@@ -249,7 +282,7 @@ export default function SupportTutorialsPage() {
         {list.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-gray-300 bg-white p-12 text-center">
             <p className="text-gray-700 font-semibold">Nenhum tutorial encontrado</p>
-            <p className="mt-1 text-sm text-gray-500">Tente outra palavra ou limpe os filtros.</p>
+            <p className="mt-1 text-sm text-gray-700">Tente outra palavra ou limpe os filtros.</p>
             <button
               type="button"
               onClick={() => { setQuery(''); setFilter('Todos'); }}
@@ -292,12 +325,12 @@ export default function SupportTutorialsPage() {
                       <span className="w-7 h-7 rounded-lg bg-ap-btn/10 text-ap-link flex items-center justify-center">
                         <Icon size={14} />
                       </span>
-                      <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{t.category}</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">{t.category}</span>
                     </div>
                     <h2 className="text-[17px] font-semibold text-gray-900 leading-snug mb-1.5 group-hover:text-ap-link transition-colors">
                       {t.title}
                     </h2>
-                    <p className="text-sm text-gray-500 leading-relaxed line-clamp-2">{t.description}</p>
+                    <p className="text-sm text-gray-700 leading-relaxed line-clamp-2">{t.description}</p>
                   </div>
                 </button>
               );
@@ -322,11 +355,11 @@ export default function SupportTutorialsPage() {
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-gray-900 hover:bg-gray-50 transition"
                   >
                     {f.question}
-                    <ChevronDown size={16} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={16} className={`shrink-0 text-gray-600 transition-transform ${open ? 'rotate-180' : ''}`} />
                   </button>
                   <div className={`grid transition-all duration-300 ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                     <div className="overflow-hidden">
-                      <p className="px-5 pb-5 text-sm leading-relaxed text-gray-500">{f.answer}</p>
+                      <p className="px-5 pb-5 text-sm leading-relaxed text-gray-700">{f.answer}</p>
                     </div>
                   </div>
                 </div>
@@ -337,7 +370,7 @@ export default function SupportTutorialsPage() {
 
         {/* Contato */}
         <div className="mt-16 text-center">
-          <p className="text-sm text-gray-500 mb-4">Ainda precisa de ajuda?</p>
+          <p className="text-sm text-gray-700 mb-4">Ainda precisa de ajuda?</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
               href="mailto:contato@airnext.com.br"
@@ -354,12 +387,12 @@ export default function SupportTutorialsPage() {
               <MessageCircle size={15} /> WhatsApp
             </a>
           </div>
-          <p className="mt-4 text-xs text-gray-400">
-            <Link to="/politica-de-privacidade" className="hover:text-gray-600 underline-offset-2 hover:underline">Privacidade</Link>
+          <p className="mt-4 text-xs text-gray-600">
+            <Link to="/politica-de-privacidade" className="hover:text-gray-900 underline-offset-2 hover:underline">Privacidade</Link>
             {' · '}
-            <Link to="/termos-de-uso" className="hover:text-gray-600 underline-offset-2 hover:underline">Termos de uso</Link>
+            <Link to="/termos-de-uso" className="hover:text-gray-900 underline-offset-2 hover:underline">Termos de uso</Link>
             {' · '}
-            <Link to="/politica-de-cookies" className="hover:text-gray-600 underline-offset-2 hover:underline">Cookies</Link>
+            <Link to="/politica-de-cookies" className="hover:text-gray-900 underline-offset-2 hover:underline">Cookies</Link>
           </p>
         </div>
       </main>

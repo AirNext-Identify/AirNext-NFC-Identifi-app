@@ -89,13 +89,13 @@ export function PixEditor({ value, onChange, city, onCityChange, receiverName, q
         </div>
 
         {value.trim() && (
-          <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold ${info.valid ? 'text-emerald-300' : 'text-orange-300'}`}>
+          <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold ${info.valid ? 'text-emerald-300' : 'text-rose-300'}`}>
             {info.valid ? <Check className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
             <span>{info.valid ? `${info.label} válido` : info.label || 'Confira a chave'}</span>
             {info.valid && info.type === 'phone' && <span className="text-xs font-normal text-zinc-400">· enviado como {info.normalized}</span>}
           </div>
         )}
-        {note && <p className={`text-sm leading-snug rounded-2xl px-4 py-3 ${note.type === 'ok' ? 'bg-emerald-500/15 text-emerald-200' : 'bg-orange-500/15 text-orange-200'}`}>{note.text}</p>}
+        {note && <p className={`text-sm leading-snug rounded-2xl px-4 py-3 ${note.type === 'ok' ? 'bg-emerald-500/15 text-emerald-200' : 'bg-rose-500/15 text-rose-200'}`}>{note.text}</p>}
       </div>
 
       {(info.valid || qrImage) && (
@@ -185,7 +185,7 @@ export function WifiEditor(p: WifiEditorProps) {
         style={{ backgroundColor: IOS_BLUE }}>
         <ClipboardPaste className="h-5 w-5 shrink-0" /><span className="truncate">Colar dados do QR do roteador</span>
       </button>
-      {note && <p className={`text-[13px] leading-snug rounded-xl px-4 py-3 ${note.type === 'ok' ? 'bg-emerald-500/15 text-emerald-200' : 'bg-orange-500/15 text-orange-200'}`}>{note.text}</p>}
+      {note && <p className={`text-[13px] leading-snug rounded-xl px-4 py-3 ${note.type === 'ok' ? 'bg-emerald-500/15 text-emerald-200' : 'bg-rose-500/15 text-rose-200'}`}>{note.text}</p>}
 
       {/* Lista agrupada, como em Ajustes do iOS */}
       <div className={iosGroup}>
@@ -217,7 +217,7 @@ export function WifiEditor(p: WifiEditorProps) {
         <div role="radiogroup" aria-label="Segurança" className="grid grid-cols-3 rounded-[10px] bg-white/[0.08] p-0.5">
           {([['WPA', 'WPA/WPA2'], ['WEP', 'WEP'], ['nopass', 'Sem senha']] as const).map(([id, label]) => (
             <button key={id} type="button" role="radio" aria-checked={p.security === id} onClick={() => p.onSecurity(id)}
-              className={`min-h-[36px] rounded-[8px] text-[13px] font-semibold transition-all ${p.security === id ? 'bg-white text-black shadow-sm' : 'text-zinc-300'}`}>
+              className={`min-h-[36px] rounded-[8px] text-[13px] font-semibold transition-all ${p.security === id ? 'bg-[#4DB5FF] text-[#09090b] shadow-sm' : 'text-zinc-300'}`}>
               {label}
             </button>
           ))}

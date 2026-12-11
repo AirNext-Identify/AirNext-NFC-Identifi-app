@@ -92,7 +92,7 @@ const MODELS: Model[] = [
   {
     id: 'saude', tab: 'Saúde', icon: HeartPulse, title: 'Emergência de saúde',
     text: 'Pulseira com tipo sanguíneo, alergias e contatos, disponível para quem socorrer.',
-    theme: { bg: '#fff5f5', text: '#3b0a0a', sub: '#8a4b4b', card: '#ffffff', accent: '#dc2626', onAccent: '#ffffff' },
+    theme: { bg: '#f2f7ff', text: '#0a1f44', sub: '#4b5f8a', card: '#ffffff', accent: '#0071e3', onAccent: '#ffffff' },
     name: 'Carlos Mendes', role: 'Ficha de emergência', avatar: HeartPulse,
     rows: [
       { icon: Droplet, label: 'Tipo sanguíneo', sub: 'O positivo', primary: true },
@@ -110,7 +110,7 @@ function Screen({ m }: { m: Model }) {
       <div className="absolute left-1/2 top-1.5 z-10 h-3.5 w-14 -translate-x-1/2 rounded-full bg-[#1d1d1f]" />
       <div className="absolute inset-0 overflow-hidden px-3 pt-8">
         {m.alert && (
-          <div className="mb-2 flex items-center gap-2 rounded-xl bg-red-600 px-2.5 py-2 text-white shadow-lg shadow-red-600/30">
+          <div className="mb-2 flex items-center gap-2 rounded-xl bg-blue-600 px-2.5 py-2 text-white shadow-lg shadow-blue-600/30">
             <AlertTriangle size={14} />
             <div><p className="text-[10px] font-black uppercase leading-tight">{m.alert.title}</p><p className="text-[8.5px] leading-tight opacity-90">{m.alert.sub}</p></div>
           </div>

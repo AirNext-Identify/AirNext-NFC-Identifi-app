@@ -182,6 +182,9 @@ export type AdminModule =
   | 'financeiro'
   | 'stickers'
   | 'feedbacks'
+  | 'reports'
+  | 'verifications'
+  | 'proRequests'
   | 'products'
   | 'lots'
   | 'google'
@@ -195,6 +198,6 @@ export type AdminModule =
 
 /** Módulos válidos do painel (usado para abrir direto por #endereço e no botão voltar do navegador). */
 export const ADMIN_MODULES: AdminModule[] = [
-  'dashboard', 'orders', 'financeiro', 'feedbacks', 'customers', 'products', 'lots', 'nfc',
+  'dashboard', 'orders', 'financeiro', 'feedbacks', 'reports', 'verifications', 'proRequests', 'customers', 'products', 'lots', 'nfc',
   'labels', 'stickers', 'validity', 'notifications', 'analytics', 'guide', 'settings',
 ];

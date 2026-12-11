@@ -19,6 +19,14 @@ import {
   type ConsentStatus,
 } from '../lib/consents';
 import { mapProduct } from '../lib/mapProduct';
+import {
+  ACCOUNT_NOT_FOUND_MESSAGE,
+  accountIsMissing,
+  clearGoogleIntent,
+  isGoogleLoginAttempt,
+  setGoogleIntent,
+  wasJustCreatedByGoogle,
+} from '../lib/accountExists';
 import { accountFromMetadata, accountToMetadata, type AccountInput } from '../lib/account';
 import { GOOGLE_URL_HELP, isValidGoogleReviewUrl, normalizeGoogleReviewUrl } from '../lib/googleReview';
 import { getPublicProfile, recordVisit } from '../lib/publicApi';
@@ -99,7 +107,7 @@ interface Ctx {
   updateAccount: (account: AccountInput) => Promise<{ ok: boolean; error?: any }>;
   /** Envia e-mail de redefinição de senha para o e-mail da conta. */
   sendPasswordReset: () => Promise<{ ok: boolean; error?: any }>;
-  loginWithGoogle: () => Promise<any>;
+  loginWithGoogle: (intent?: 'login' | 'register') => Promise<any>;
   logout: () => Promise<void>;
 
   /**
@@ -266,6 +274,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Id do usuário cujos dados já foram carregados nesta sessão. Evita recarregar tudo (e resetar
   // o editor de perfil) quando o Supabase reemite SIGNED_IN/TOKEN_REFRESHED ao voltar para a aba.
   const loadedUserIdRef = useRef<string | null>(null);
+  const googleGateRef = useRef<{ id: string; rejected: Promise<boolean> } | null>(null);
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
@@ -309,7 +318,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+    if (error) {
+      const invalid = error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message);
+      if (invalid && (await accountIsMissing(email))) {
+        const notFound: any = new Error(ACCOUNT_NOT_FOUND_MESSAGE);
+        notFound.blocked = true;
+        throw notFound;
+      }
+      throw error;
+    }
 
     // Só clientes (USER) têm status comercial em customer_profiles — admin
     // nunca é bloqueado por essa tabela. Checa ANTES de devolver o login
@@ -390,7 +407,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // o mesmo botão "Entrar com Google" funciona certo tanto pra clientes
   // quanto para admins, sem precisar saber o role de antemão (impossível,
   // já que nesse ponto o navegador ainda nem foi pro Google).
-  const loginWithGoogle = useCallback(async () => {
+  const loginWithGoogle = useCallback(async (intent: 'login' | 'register' = 'login') => {
+    setGoogleIntent(intent);
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -448,19 +466,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadUserData = useCallback(async (userId: string) => {
     const BASE_COLS = 'id, code, user_id, status, activated_at, expires_at, created_at, category, slug, theme, visibility, lote_name, product_type, profile_data, media_carousel, stats';
-    let { data: prods, error: prodErr } = await supabase
+    const load = (cols: string): PromiseLike<{ data: any; error: any }> => supabase
       .from('products')
-      .select(`${BASE_COLS}, product_line, redirect_url`)
+      .select(cols)
       .eq('user_id', userId)
       .order('created_at', { ascending: false });
+    // verified/verified_at: sql/34_verificacao_contas.sql. Cada coluna nova tem fallback para o banco ainda não migrado.
+    let { data: prods, error: prodErr } = await load(`${BASE_COLS}, product_line, redirect_url, verified, verified_at`);
+    if (prodErr && /verified/i.test(prodErr.message || '')) {
+      ({ data: prods, error: prodErr } = await load(`${BASE_COLS}, product_line, redirect_url`));
+    }
     if (prodErr) {
       // Banco ainda sem a migração sql/10_airnext_google.sql (colunas product_line /
       // redirect_url ausentes): não derruba o dashboard, carrega como antes.
-      const legacy = await supabase
-        .from('products')
-        .select(BASE_COLS)
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
+      const legacy = await load(BASE_COLS);
       prods = legacy.data as any;
       prodErr = legacy.error;
     }
@@ -477,7 +496,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const mapped = prods.map(mapProduct);
+    const mapped: Product[] = (prods as any[]).map(mapProduct);
     // Plaquinhas AirNext Google não têm perfil/categoria: ficam fora de `products`
     // (perfis, estatísticas, editor) e vão para `googleProducts`.
     setAllProducts(mapped.filter(p => p.productLine !== 'GOOGLE'));
@@ -1061,6 +1080,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      // "Entrar com o Google" não pode recriar uma conta excluída (ou nunca cadastrada).
+      if (u.role === 'USER' && (isGoogleLoginAttempt() || googleGateRef.current?.id === u.id)) {
+        if (googleGateRef.current?.id !== u.id) {
+          const sessionUser = session.user;
+          googleGateRef.current = {
+            id: u.id,
+            rejected: (async () => {
+              const unregistered =
+                wasJustCreatedByGoogle(sessionUser) &&
+                !sessionUser.user_metadata?.consent_accepted &&
+                !(await hasCurrentRequiredConsents(sessionUser.id));
+              if (unregistered) {
+                const { error } = await supabase.rpc('delete_my_account');
+                if (error) console.error('Falha ao desfazer a conta criada pelo Google:', error);
+              }
+              clearGoogleIntent();
+              return unregistered;
+            })(),
+          };
+        }
+        const rejected = await googleGateRef.current.rejected;
+        if (cancelled) return;
+        if (rejected) {
+          setUser(null);
+          setBlockedReason(ACCOUNT_NOT_FOUND_MESSAGE);
+          setLoading(false);
+          setTimeout(() => { void supabase.auth.signOut({ scope: 'local' }); }, 0);
+          return;
+        }
+      }
+
       // Cobre login social (Google) e restauração de sessão existente (F5),
       // casos que não passam pela checagem síncrona feita em login(). Sem
       // isso, um cliente bloqueado DEPOIS de já estar logado continuaria
@@ -1121,6 +1171,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; sub.subscription.unsubscribe(); };
   }, [loadUserData, recordLoginNotification, checkAccountBlocked]);
 
+
+  // Conta excluída em outro aparelho ou pelo admin: o token salvo ainda não venceu,
+  // então confirma no servidor e encerra a sessão.
+  useEffect(() => {
+    if (!user?.id) return;
+    let active = true;
+
+    const verify = async () => {
+      if (document.visibilityState === 'hidden') return;
+      const { error } = await supabase.auth.getUser();
+      if (!active || error?.code !== 'user_not_found') return;
+      setBlockedReason(ACCOUNT_NOT_FOUND_MESSAGE);
+      await logout();
+    };
+
+    void verify();
+    document.addEventListener('visibilitychange', verify);
+    const timer = window.setInterval(verify, 60_000);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', verify);
+      window.clearInterval(timer);
+    };
+  }, [user?.id, logout]);
 
   // ─── Realtime filtrado no servidor ──────────────────────────────────────
   // Antes: o canal escutava TODO insert na tabela `visits` (de QUALQUER

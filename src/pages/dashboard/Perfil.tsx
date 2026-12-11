@@ -1,7 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { FX_OPTIONS } from '../../lib/attention';
+import { SAVE_ICONS, type SaveBtnConfig } from '../../components/profile/FloatingSaveButton';
 import { parseServicos } from '../../utils/servicos';
-import { useParams, useNavigate, Navigate } from 'react-router-dom';
-import { isLinkBio } from '../../lib/freeBio';
+import { useParams, useNavigate } from 'react-router-dom';
+import { isFreeBio, isProBio } from '../../lib/freeBio';
+import EditorFrame, { SaveControl, type FrameGroup } from '../../components/editor/EditorFrame';
+import LivePreview from '../../components/editor/LivePreview';
+import { Block, Panel, inputCls as uiInputCls } from '../../components/freebio/editor/ui';
+import LogoAvatarStudio from '../../components/profile/LogoAvatarStudio';
+import { readActiveLogo, frameless, framed } from '../../lib/logoAvatar';
+import { withTimeout } from '../../lib/async';
 import { useAuth, ProfileTheme } from '../../contexts/AuthContext';
 
 import {
@@ -22,6 +30,7 @@ import {
   ChevronLeft,
   ChevronRight,
   AlertTriangle,
+  BarChart3,
   Eye,
   EyeOff,
   Phone,
@@ -46,7 +55,12 @@ import {
   Signal,
   Megaphone,
   Newspaper
-, PawPrint, Plus, CalendarCheck } from 'lucide-react';
+, PawPrint, Plus, CalendarCheck, Pencil, Boxes, MapPin as MapPinIcon } from 'lucide-react';
+import CustomBlocksEditor from '../../components/dashboard/CustomBlocksEditor';
+import LocationBanner, { type MapaConfig } from '../../components/profile/LocationBanner';
+import { fromBlockId, isCustomBlockId, normalizeBlocks, toBlockId, type CustomBlock } from '../../lib/customBlocks';
+import ResetDesignButton from '../../components/ResetDesignButton';
+import { coverFadeStyle } from '../../lib/coverFade';
 
 import { useToast } from '../../components/Toast';
 import { SegmentPicker } from '../../components/business/SegmentPicker';
@@ -70,6 +84,17 @@ import { CardTheme, isCardTheme, cardThemeClass, getCardThemeStyle } from '../..
 import { FreeLink, FREE_LINK_CATEGORIES, MAX_FREE_LINKS, newFreeLink } from '../../lib/freeLinks';
 import { IconStudioPanel, SocialRow, IconLookEditor } from '../../components/profile/IconStudioPanel';
 import { StudioTile } from '../../components/profile/StudioTile';
+import SocialModels from '../../components/profile/SocialModels';
+import ProfileBanner from '../../components/profile/ProfileBanner';
+import BannerStudio from '../../components/profile/BannerStudio';
+import AppPicker from '../../components/freebio/AppPicker';
+import LinksAppsManager, { type NetDef } from '../../components/dashboard/LinksAppsManager';
+import ProfileCategoryPicker from '../../components/dashboard/ProfileCategoryPicker';
+import { Clock as TabClock, Wifi as TabWifi, Wallet as TabWallet, CalendarCheck as TabCal, FileText as TabAbout } from 'lucide-react';
+import { APP_BY_ID, type AppDef } from '../../lib/appsCatalog';
+import { spotifyHint } from '../../lib/mediaEmbed';
+import { parseBanner, hasBanner, bannerRatio } from '../../lib/banner';
+import { activeSocialModel, SPACING_PX } from '../../lib/iconStudio';
 import {
   EXTRA_NETWORKS, EXTRA_BY_ID, DEFAULT_STUDIO, parseStudio, resolveLook, sortByStudioOrder,
   visibleFreeLinksPro, featuredButtonStyle,
@@ -77,13 +102,24 @@ import {
 } from '../../lib/iconStudio';
 
 /** Link livre + ajustes do Estúdio de Ícones (salvos junto, em link.look). */
-type FreeLinkEx = FreeLink & { look?: IconLook };
+type FreeLinkEx = FreeLink & { look?: IconLook; app?: string };
 import { FONT_OPTIONS, loadGoogleFont, getFontOption } from '../../lib/fonts';
 import { isLightBackground, getDefaultBackground, sanitizeCssBackground, isCssBackground, backgroundSamples } from '../../lib/background';
 import { type IdentityChange } from '../../components/profile/PaletteStudio';
 import { resolveProfileColors, cardSurface, isThemeMode, type PaletteMeta } from '../../lib/profileTheme';
 import { VisualStudio } from '../../components/profile/VisualStudio';
+import VerificationCard from '../../components/dashboard/VerificationCard';
+import { VerifiedBadge } from '../../components/VerifiedBadge';
+import { readProDesign, packProDesign } from '../../lib/proDesign';
+import type { BioDesign } from '../../lib/bioDesign';
 import { normHex as normHexColor, readableText, worstContrast, ensureContrast } from '../../lib/palette';
+
+/** Música e vídeo: nos perfis com Links livres, o banner com player vem de lá (um só lugar, sem duplicar). Quem já tem valor continua vendo o campo. */
+/** Blocos que podem ir para a aba Shop (vitrine, catálogos, promoções…). */
+const ProfileInsights = lazy(() => import('./Statistics'));
+const SHOP_BLOCKS = ['vitrine', 'catalogo', 'catalogoPro', 'promocoes', 'pagamento'];
+
+const MEDIA_NETWORKS = ['youtube', 'spotify', 'applemusic', 'soundcloud'];
 
 const SOCIAL_NETWORKS = [
   ...EXTRA_NETWORKS.map(n => ({ id: n.id, label: n.label })),
@@ -294,19 +330,34 @@ const PAYMENT_METHOD_OPTIONS = [
 
 const HAS_SOS = ['PET', 'KIDS', 'SENIOR', 'TEA'];
 const HAS_TESTIMONIALS = ['BUSINESS'];
+/** Perfil pessoal no plano Pro libera TODOS os recursos do Business (catálogo, agenda, horários, Pix, Wi-Fi, promoções…). */
+const hasBizFeatures = (cat: string, pro: boolean) => cat === 'BUSINESS' || (cat === 'PERSONAL' && pro);
+
+const LinkBioEditorPanel = lazy(() => import('../../components/freebio/editor/EditorShell'));
 
 const STEPS = [
   { id: 'foto', label: 'Fotos', icon: Camera },
   { id: 'info', label: 'Dados', icon: User },
+  { id: 'sobre', label: 'Sobre', icon: TabAbout },
   { id: 'visual', label: 'Visual', icon: Palette },
   { id: 'social', label: 'Redes', icon: Link2 },
+  { id: 'links', label: 'Links e Apps', icon: Link2 },
+  { id: 'blocos', label: 'Meus blocos', icon: Boxes },
+  { id: 'agendamento', label: 'Agendamento', icon: TabCal },
+  { id: 'horarios', label: 'Horários', icon: TabClock },
+  { id: 'wifi', label: 'Wi-Fi', icon: TabWifi },
+  { id: 'pix', label: 'Pix', icon: TabWallet },
   { id: 'midia', label: 'Galeria', icon: ImageIcon },
+  { id: 'shop', label: 'Shop', icon: ShoppingBag },
   { id: 'novidades', label: 'Destaques', icon: Sparkles },
   { id: 'depoimentos', label: 'Avaliações', icon: Quote },
   { id: 'organizar', label: 'Organizar', icon: LayoutGrid },
   { id: 'sos', label: 'SOS', icon: AlertTriangle },
+  { id: 'insights', label: 'Insights', icon: BarChart3 },
   { id: 'publicar', label: 'Publicar', icon: Globe },
 ];
+const MODERN_ONLY = ['sobre', 'links', 'agendamento', 'horarios', 'wifi', 'pix'];
+const LEGACY_ONLY = ['foto', 'social'];
 
 /* ─── BLOCOS DO PERFIL (grid arrastável, estilo Apple) ───── */
 type BlockDef = { id: string; label: string; icon: any; catFilter?: (cat: string) => boolean };
@@ -316,6 +367,7 @@ const BLOCK_DEFS: BlockDef[] = [
   { id: 'social', label: 'Redes & Contato', icon: Link2 },
   { id: 'linksLivres', label: 'Links livres', icon: Link2, catFilter: c => FREE_LINK_CATEGORIES.includes(c) },
   { id: 'contato', label: 'Informações de Contato', icon: Phone },
+  { id: 'mapa', label: 'Mapa de localização', icon: MapPinIcon },
   { id: 'vitrine', label: 'Galeria em Destaque', icon: Film },
   { id: 'maisInfo', label: 'Mais Informações', icon: Info },
   { id: 'sobreEmpresa', label: 'Sobre a Empresa', icon: ShoppingBag, catFilter: c => c === 'BUSINESS' },
@@ -337,587 +389,22 @@ const BLOCK_DEFS: BlockDef[] = [
 const DEFAULT_BLOCK_ORDER = BLOCK_DEFS.map(b => b.id);
 
 /* ─── PHONE PREVIEW ─────────────────────────────────────── */
-function PhonePreview({
-  form, mediaItems, mediaItems2, mediaVitrine, vitrineTitulo, depoimentos, atracoes, promocoes, noticias, wifiSsid, pixQrImage, catalogoPro = [],
-  blockOrder, hiddenBlocks, hiddenFields, primaryColor, secondaryColor, borderRadius, buttonStyle,
-  wallpaper, nameColor, bioColor, buttonColor, appsColor, fontFamily, linkStyle,
-  verified, sosMode, cat, cardTheme,
-}: any) {
-  const wallpaperValue: string = wallpaper || '';
-  const isImageWallpaper = wallpaperValue.startsWith('http') || wallpaperValue.startsWith('data:');
-  const customBg = isImageWallpaper ? null : sanitizeCssBackground(wallpaperValue);
-  const bgClass = isImageWallpaper || customBg ? '' : (wallpaperValue || getDefaultBackground(cat));
-  const isLight = isLightBackground(wallpaperValue || getDefaultBackground(cat));
-  const btnFg = readableText(normHexColor(buttonColor || primaryColor) || '#4DB5FF');
-  // Cor da marca como texto: ajustada para ler bem sobre o fundo (igual ao perfil público).
-  const accentText = ensureContrast(normHexColor(primaryColor) || '#4DB5FF', backgroundSamples(wallpaperValue || getDefaultBackground(cat)), 4.5);
-  const t = isLight
-    ? { text: 'text-zinc-900', sub: 'text-zinc-500' }
-    : { text: 'text-white', sub: 'text-zinc-400' };
-  const bgStyle: { backgroundImage?: string; backgroundSize?: string; backgroundPosition?: string; background?: string } = isImageWallpaper
-    ? { backgroundImage: `url(${wallpaperValue})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-    : customBg ? { background: customBg } : {};
-  const nameStyle = nameColor ? { color: nameColor } : undefined;
-  const bioStyle = bioColor ? { color: bioColor } : undefined;
-  const cardBg = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.07)';
-  const br = `${borderRadius || 16}px`;
-  // Mesma regra do perfil público: nome do negócio, responsável e cargo são independentes e ocultáveis.
-  const hid = (k: string) => Array.isArray(hiddenFields) && hiddenFields.includes(k);
-  const isBiz = cat === 'BUSINESS';
-  const showNome = !!form.nome && !hid('nome');
-  const showEmpresa = !!form.nomeEmpresa && !hid('nomeEmpresa');
-  const title = isBiz
-    ? (showEmpresa ? form.nomeEmpresa : showNome ? form.nome : '')
-    : (showNome ? form.nome : showEmpresa ? form.nomeEmpresa : '');
-  const name = title || 'Seu Nome';
-  const person = isBiz && showEmpresa && showNome ? form.nome : '';
-  const bio = (form.bio && !hid('bio') ? form.bio : '') || (form.descricao && !hid('descricao') ? form.descricao : '');
-  const cargo = form.cargo && !hid('cargo') ? form.cargo : '';
-  const studio = parseStudio(form.__iconStudio);
-  const socials = sortByStudioOrder(
-    SOCIAL_NETWORKS.map(s => s.id).filter(k => (form[k] || form[k + 'Tutor']) && !hid(k)),
-    studio?.ordem,
-  );
-  const tilePx = studio ? ({ sm: [16, 8], md: [19, 10], lg: [24, 13] } as const)[studio.tamanho] : ([19, 10] as const);
-
-  const fontStack = getFontOption(fontFamily).family;
-
-  return (
-    <div className={`min-h-full ${bgClass} ${t.text} flex flex-col items-center relative overflow-hidden`} style={{ ...bgStyle, fontFamily: fontStack }}>
-      {isImageWallpaper && <div className="absolute inset-0 bg-black/40 pointer-events-none" />}
-      {sosMode && (
-        <div className="w-full py-1 bg-red-500 text-white text-center text-[7px] font-black uppercase tracking-wider animate-pulse">
-          🚨 {cat === 'PET' ? 'PET DESAPARECIDO' : cat === 'KIDS' ? 'CRIANÇA PERDIDA' : 'EMERGÊNCIA'}
-        </div>
-      )}
-
-      <div className="relative w-full flex flex-col items-center px-4 pt-8 pb-6 text-center">
-        {(() => {
-          const shape = normAvatarShape(form.__avatarShape);
-          const hs0 = normHeaderStyle(form.__headerStyle);
-          const hs = hs0 === 'hero' && !form.foto ? 'cover' : hs0;
-          if (hs === 'hero') return (
-            <div className="w-full aspect-[4/5] -mx-4 -mt-8 mb-3 overflow-hidden relative">
-              <img src={form.foto} className="w-full h-full object-cover object-top" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-            </div>
-          );
-          if (hs === 'cover' && form.capa) return (
-            <div className="w-full aspect-[3/1] -mx-4 -mt-8 mb-4 overflow-hidden relative">
-              <img src={form.capa} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-            </div>
-          );
-          return null;
-        })()}
-
-        <div className={`relative mb-2 z-10 ${normHeaderStyle(form.__headerStyle) === 'hero' && form.foto ? 'hidden' : ''}`}>
-          <div
-            className={`${normAvatarShape(form.__avatarShape) === 'portrait' ? 'w-20 h-24' : 'w-20 h-20'} ${normHeaderStyle(form.__headerStyle) === 'clean' ? 'scale-110 my-1' : ''} border-[3px] shadow-2xl flex items-center justify-center overflow-hidden`}
-            style={{ borderRadius: avatarRadius(normAvatarShape(form.__avatarShape), br), borderColor: isLight ? '#fff' : 'rgba(255,255,255,0.2)', background: `linear-gradient(135deg, ${primaryColor || '#4DB5FF'}, ${secondaryColor || '#4DB5FF'})` }}
-          >
-            {form.foto
-              ? <img src={form.foto} className="w-full h-full object-cover" />
-              : <span className="text-2xl font-black text-white">{(name[0] || 'A').toUpperCase()}</span>
-            }
-          </div>
-          {verified && (
-            <div className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-neon-500 border-2 flex items-center justify-center shadow"
-              style={{ borderColor: isLight ? '#fff' : '#09090b' }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="4" className="w-2.5 h-2.5"><polyline points="20 6 9 17 4 12" /></svg>
-            </div>
-          )}
-        </div>
-
-        <p className="text-sm font-black leading-tight" style={nameStyle}>{name}</p>
-        {(person || cargo || (cat === 'PET' && form.raca) || (cat === 'TEA' && form.grauSuporte)) && (
-          <p className="text-[8px] font-semibold uppercase tracking-wider mt-0.5" style={{ color: accentText }}>
-            {[person, cargo].filter(Boolean).join(' · ') || (cat === 'PET' ? [form.raca, form.idade].filter(Boolean).join(' · ') : form.grauSuporte)}
-          </p>
-        )}
-        {cat === 'BUSINESS' && getSegmentDisplayName(getSegment(form.__segment), form.__segmentOutro) && (
-          <p className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full text-[7px] font-bold" style={{ color: accentText, backgroundColor: `${primaryColor || '#4DB5FF'}22` }}>
-            {getSegmentDisplayName(getSegment(form.__segment), form.__segmentOutro)}
-          </p>
-        )}
-        {bio && <p className={`text-[8px] mt-1 line-clamp-2 px-2 ${t.sub}`} style={bioStyle}>{bio}</p>}
-      </div>
-
-      {/* ── BLOCOS NA MESMA ORDEM/VISIBILIDADE DO PERFIL PÚBLICO ──
-          Antes esta mini-prévia só mostrava mídia + redes + botão de
-          WhatsApp fixos: reordenar blocos, ocultar seções, preencher
-          Wi-Fi/Pix/Depoimentos/Catálogo/Sobre a Empresa não refletia aqui.
-          Agora ela usa o MESMO blockOrder/hiddenBlocks do editor. */}
-      <div
-        className={`flex flex-col gap-3 px-3 pt-4 pb-6 mx-2 w-[calc(100%-1rem)] ${cardThemeClass(cardTheme)}`}
-        style={{
-          borderRadius: `${(borderRadius || 16) + 4}px`,
-          ...getCardThemeStyle(cardTheme, { primary: primaryColor || '#4DB5FF', secondary: secondaryColor || '#4DB5FF', light: isLight, surface: cardSurface(wallpaperValue || getDefaultBackground(cat), isLight) }),
-        }}
-      >
-        {(() => {
-          const cardBgSoft = isLight ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.045)';
-          const galeria2 = Array.isArray(mediaItems2) ? mediaItems2.filter((m: any) => m?.url) : [];
-          const deps: any[] = Array.isArray(depoimentos) ? depoimentos.filter(t => t.texto) : [];
-          const atracoesArr: any[] = Array.isArray(atracoes) ? atracoes.filter((a: any) => a?.titulo) : [];
-          const promocoesArr: any[] = Array.isArray(promocoes) ? promocoes.filter((p: any) => p?.titulo) : [];
-          const noticiasArr: any[] = Array.isArray(noticias) ? noticias.filter((n: any) => n?.titulo) : [];
-
-          const midiaBlock = mediaItems?.length > 0 ? (
-            <div className="w-full flex gap-1 overflow-hidden">
-              {mediaItems.slice(0, 3).map((m: any) => (
-                <div key={m.id} className="shrink-0 w-20 aspect-video bg-zinc-800 overflow-hidden" style={{ borderRadius: `${(borderRadius || 16) / 3}px` }}>
-                  {m.type === 'image' && <img src={m.url} className="w-full h-full object-cover" />}
-                  {m.type === 'video' && (
-                    <div className="relative w-full h-full flex items-center justify-center bg-zinc-900 text-[8px] text-zinc-300">
-                      {videoPosterOf(m) && <img src={videoPosterOf(m)} className="absolute inset-0 w-full h-full object-cover" />}
-                      <span className="relative">▶</span>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : null;
-
-          const vitrineArr: any[] = Array.isArray(mediaVitrine) ? mediaVitrine.filter((m: any) => m?.url) : [];
-          const vitrineBlock = vitrineArr.length > 0 ? (
-            <div className="w-full">
-              <p className="text-[9px] font-bold mb-1.5 tracking-tight">{(vitrineTitulo || '').trim() || 'Galeria'}</p>
-              <div className="flex gap-1.5 overflow-hidden">
-                {vitrineArr.slice(0, 2).map((m: any, i: number) => (
-                  <div key={m.id} className="relative shrink-0 w-[78%] aspect-[4/5] bg-zinc-800 overflow-hidden" style={{ borderRadius: `${Math.min(borderRadius || 16, 24) / 1.4}px`, opacity: i === 0 ? 1 : 0.55 }}>
-                    {m.type === 'image'
-                      ? <img src={m.url} className="w-full h-full object-cover" />
-                      : <>
-                          {videoPosterOf(m) && <img src={videoPosterOf(m)} className="absolute inset-0 w-full h-full object-cover" />}
-                          <span className="absolute inset-0 flex items-center justify-center"><span className="h-5 w-5 rounded-full bg-white/30 text-[8px] flex items-center justify-center text-white">▶</span></span>
-                        </>}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null;
-
-          const socialBlock = socials.length > 0 && studio ? (
-            <div
-              className={linkStyle === 'grid' ? (studio.mostrarNomes ? 'grid gap-1' : 'flex flex-wrap justify-center gap-1.5') : 'space-y-1'}
-              style={linkStyle === 'grid' && studio.mostrarNomes ? { gridTemplateColumns: `repeat(${studio.colunas}, minmax(0, 1fr))` } : undefined}
-            >
-              {socials.slice(0, linkStyle === 'grid' ? 10 : 4).map(s => {
-                const own = studio.redes[s];
-                const tile = (
-                  <StudioTile netKey={s} look={resolveLook(studio, own)} primary={primaryColor || '#4DB5FF'} secondary={secondaryColor || '#4DB5FF'} light={isLight} size={studio.tamanho} boxPx={tilePx[0]} iconPx={tilePx[1]} />
-                );
-                const name = own?.rotulo || SOCIAL_NETWORKS.find(n => n.id === s)?.label || s;
-                if (!studio.mostrarNomes && linkStyle === 'grid') return <span key={s}>{tile}</span>;
-                return (
-                  <div
-                    key={s}
-                    className={`flex items-center border ${linkStyle === 'list' ? 'gap-2 px-2 py-1.5' : 'flex-col justify-center gap-0.5 py-1'}`}
-                    style={{ backgroundColor: appsColor ? `${appsColor}26` : cardBg, borderColor: 'rgba(255,255,255,0.05)', borderRadius: br }}
-                  >
-                    {tile}
-                    <span className="text-[6px] font-bold truncate max-w-full px-0.5">{name}</span>
-                  </div>
-                );
-              })}
-            </div>
-          ) : socials.length > 0 ? (
-            <div className={linkStyle === 'grid' ? 'grid grid-cols-4 gap-1' : 'space-y-1'}>
-              {socials.slice(0, linkStyle === 'grid' ? 8 : 4).map(s => (
-                <div
-                  key={s}
-                  className={`flex items-center ${linkStyle === 'list' ? 'gap-2 px-2 py-1.5' : 'aspect-square justify-center'} border`}
-                  style={{ backgroundColor: appsColor ? `${appsColor}26` : cardBg, borderColor: 'rgba(255,255,255,0.05)', borderRadius: br }}
-                >
-                  {EXTRA_BY_ID[s]
-                    ? <StudioTile netKey={s} look={resolveLook(null)} primary={primaryColor || '#4DB5FF'} secondary={secondaryColor || '#4DB5FF'} light={isLight} size="sm" boxPx={14} iconPx={9} />
-                    : <BrandIcon name={s} className="w-3 h-3" />}
-                  {linkStyle === 'list' && <span className="text-[7px] font-bold capitalize truncate">{s}</span>}
-                </div>
-              ))}
-            </div>
-          ) : null;
-
-          const freeLinksPrev = FREE_LINK_CATEGORIES.includes(cat) ? visibleFreeLinksPro(form.linksLivres) : [];
-          const linksLivresBlock = freeLinksPrev.length > 0 ? (
-            <div className="space-y-1">
-              {freeLinksPrev.slice(0, 5).map(l => {
-                const fb = featuredButtonStyle(l.look, buttonColor || primaryColor || '#4DB5FF');
-                return (
-                  <div
-                    key={l.id}
-                    className="pp-social-chip flex items-center gap-2 px-2 py-1.5"
-                    style={l.destaque
-                      ? { background: fb.background, color: fb.color, borderRadius: br }
-                      : { backgroundColor: appsColor ? `${appsColor}26` : cardBg, borderRadius: br }}
-                  >
-                    <StudioTile look={resolveLook(studio, l.look)} primary={primaryColor || '#4DB5FF'} secondary={secondaryColor || '#4DB5FF'} light={isLight} size="sm" boxPx={15} iconPx={8} legacyEmoji={l.icone} />
-                    <span className="text-[7px] font-bold truncate">{l.titulo}</span>
-                  </div>
-                );
-              })}
-            </div>
-          ) : null;
-
-          const petStatsBlock = cat === 'PET' ? (() => {
-            const stats = [
-              { key: 'idade', label: 'Idade' },
-              { key: 'peso', label: 'Peso' },
-              { key: 'raca', label: 'Raça' },
-              { key: 'sexo', label: 'Sexo' },
-              { key: 'cor', label: 'Pelagem' },
-            ].filter(s => form[s.key] && !hid(s.key));
-            if (stats.length === 0 && !form.tutor) return null;
-            return (
-              <div className="space-y-1.5">
-                <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>Resumo do pet</p>
-                {stats.length > 0 && (
-                  <div className="grid grid-cols-2 gap-1">
-                    {stats.map(s => (
-                      <div key={s.key} className="px-2 py-1.5 text-center" style={{ backgroundColor: cardBgSoft, borderRadius: br, border: `1px solid ${primaryColor || '#4DB5FF'}28` }}>
-                        <p className="text-[6px] font-bold uppercase opacity-60">{s.label}</p>
-                        <p className="text-[8px] font-black mt-0.5">{form[s.key]}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {form.tutor && (
-                  <div className="px-2 py-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                    <p className="text-[6px] font-bold uppercase opacity-60">Tutor</p>
-                    <p className="text-[8px] font-bold">{form.tutor}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })() : null;
-
-          const contatoKeys = ['telefone', 'whatsappTutor', 'telefoneResponsavel', 'telefoneResp1', 'email', 'site', 'endereco'];
-          const contatoBlock = contatoKeys.some(k => form[k] && !hid(k)) ? (
-            <div className="space-y-1">
-              <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>Contato</p>
-              {[
-                { key: 'telefone', label: 'Telefone' },
-                { key: 'whatsappTutor', label: 'WhatsApp Tutor' },
-                { key: 'telefoneResponsavel', label: 'Tel. Responsável' },
-                { key: 'telefoneResp1', label: 'Tel. Responsável' },
-                { key: 'email', label: 'E-mail' },
-                { key: 'site', label: 'Website' },
-                { key: 'endereco', label: 'Localização' },
-              ].filter(f => form[f.key] && !hid(f.key)).map(f => (
-                <div key={f.key} className="flex items-center gap-1.5 px-2 py-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                  <span className="text-[7px] font-bold uppercase tracking-wide" style={{ color: accentText }}>{f.label}:</span>
-                  <span className="text-[7px] truncate flex-1">{form[f.key]}</span>
-                </div>
-              ))}
-            </div>
-          ) : null;
-
-          const maisInfoBlock = (() => {
-            // Campos já cobertos por header/contato/blocos dedicados — não duplicar
-            const skip = new Set([
-              'nome', 'nomeEmpresa', 'cargo', 'bio', 'descricao', 'servicos', 'dataFundacao', 'catalogo', 'chavePix',
-              'telefone', 'email', 'emailContato', 'cnpj', 'razaoSocial', 'site', 'endereco', 'whatsapp',
-              'whatsappTutor', 'foto', 'capa', 'googleReview',
-              // TEA: já no cartão de apoio
-              'grauSuporte', 'comoAjudar',
-              // PET: já no resumo rápido
-              ...(cat === 'PET' ? ['idade', 'peso', 'raca', 'sexo', 'cor'] : []),
-              ...SOCIAL_NETWORKS.map(s => s.id),
-            ]);
-            const extra = (FIELDS[cat] || []).filter(f => form[f.key] && !skip.has(f.key) && !hid(f.key));
-            if (extra.length === 0) return null;
-            return (
-              <div className="space-y-1">
-                <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>
-                  {cat === 'PET' ? 'Saúde & detalhes' : cat === 'TEA' ? 'Informações essenciais' : cat === 'KIDS' ? 'Sobre a criança' : 'Mais Informações'}
-                </p>
-                <div className={extra.length > 2 ? 'grid grid-cols-2 gap-1' : 'space-y-1'}>
-                  {extra.map(f => (
-                    <div key={f.key} className="flex flex-col gap-0.5 px-2 py-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                      <span className="text-[6px] font-bold uppercase tracking-wide" style={{ color: accentText }}>{f.label}</span>
-                      <span className="text-[7px] font-semibold line-clamp-2 leading-snug">{String(form[f.key])}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })();
-
-          const sobreEmpresaBlock = (cat === 'BUSINESS' && (form.descricao || form.dataFundacao || parseServicos(form.servicos).length > 0 || galeria2.length > 0)) ? (
-            <div
-              className="relative overflow-hidden px-3 py-3.5"
-              style={{ borderRadius: br, background: isLight ? `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}12, ${secondaryColor || '#4DB5FF'}12)` : `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}22, ${secondaryColor || '#4DB5FF'}18)`, border: `1px solid ${primaryColor || '#4DB5FF'}30` }}
-            >
-              <p className={`text-[7px] font-bold uppercase tracking-widest ${t.sub}`}>Sobre a Empresa</p>
-              {form.dataFundacao && <p className="text-[7px] font-semibold mt-0.5" style={{ color: accentText }}>Desde {form.dataFundacao}</p>}
-              {form.descricao && (
-                <p className="text-[7px] mt-1.5 leading-relaxed line-clamp-4 pl-1.5" style={{ borderLeft: `2px solid ${primaryColor || '#4DB5FF'}50` }}>{form.descricao}</p>
-              )}
-              {parseServicos(form.servicos).length > 0 && (
-                <div className="flex flex-wrap gap-0.5 mt-1.5">
-                  {parseServicos(form.servicos).slice(0, 6).map(sv => (
-                    <span key={sv} className="px-1 py-[1px] rounded-full text-[6px] font-semibold" style={{ background: `${primaryColor || '#4DB5FF'}22`, color: accentText }}>{sv}</span>
-                  ))}
-                </div>
-              )}
-              {galeria2.length > 0 && (
-                <div className="grid grid-cols-3 gap-1 mt-2">
-                  {galeria2.slice(0, 6).map((m: any) => (
-                    <div key={m.id} className="relative aspect-square overflow-hidden" style={{ borderRadius: `${(borderRadius || 16) / 3}px` }}>
-                      {m.type === 'image'
-                        ? <img src={m.url} className="w-full h-full object-cover" />
-                        : <div className="w-full h-full bg-zinc-900 flex items-center justify-center text-[6px] text-zinc-400">▶</div>}
-                      {m.caption && (
-                        <div className="absolute inset-x-0 bottom-0 p-0.5" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.7), transparent)' }}>
-                          <p className="text-white text-[5px] font-semibold leading-none line-clamp-1">{m.caption}</p>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ) : null;
-
-          const atracoesBlockPreview = (cat === 'BUSINESS' && atracoesArr.length > 0) ? (
-            <div className="space-y-1">
-              <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>Destaques</p>
-              <div className="flex gap-1.5 overflow-hidden">
-                {atracoesArr.slice(0, 2).map(a => (
-                  <div key={a.id} className="relative shrink-0 w-16 aspect-[4/5] overflow-hidden" style={{ borderRadius: `${(borderRadius || 16) / 3}px` }}>
-                    {a.imagem ? <img src={a.imagem} className="w-full h-full object-cover" /> : <div className="w-full h-full" style={{ background: `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}, ${secondaryColor || '#4DB5FF'})` }} />}
-                    <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.75), transparent 55%)' }} />
-                    <p className="absolute bottom-1 left-1 right-1 text-white text-[6px] font-bold leading-tight line-clamp-2">{a.titulo}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null;
-
-          const promocoesBlockPreview = (cat === 'BUSINESS' && promocoesArr.length > 0) ? (() => {
-            const p = promocoesArr[0];
-            return (
-              <div className="space-y-1">
-                <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>Promoções</p>
-                <div className="overflow-hidden" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                  {p.imagem && <div className="w-full aspect-video overflow-hidden"><img src={p.imagem} className="w-full h-full object-cover" /></div>}
-                  <div className="p-2">
-                    <p className="text-[7px] font-bold line-clamp-1">{p.titulo}</p>
-                    {(p.precoDe || p.precoPor) && (
-                      <div className="flex items-baseline gap-1 mt-0.5">
-                        {p.precoDe && <span className="text-[6px] line-through opacity-60">{p.precoDe}</span>}
-                        {p.precoPor && <span className="text-[8px] font-black" style={{ color: accentText }}>{p.precoPor}</span>}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })() : null;
-
-          const noticiasBlockPreview = (cat === 'BUSINESS' && noticiasArr.length > 0) ? (() => {
-            const n = noticiasArr[0];
-            return (
-              <div className="space-y-1">
-                <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>Novidades</p>
-                <div className="flex items-center gap-2 px-2 py-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                  <div className="shrink-0 w-8 h-8 rounded overflow-hidden bg-zinc-800">
-                    {n.imagem ? <img src={n.imagem} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-[8px]">📰</div>}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[7px] font-bold line-clamp-1">{n.titulo}</p>
-                    {n.data && <p className="text-[6px] opacity-60">{n.data}</p>}
-                  </div>
-                </div>
-              </div>
-            );
-          })() : null;
-
-          const catalogoBlock = (cat === 'BUSINESS' && form.catalogo) ? (
-            <div className="w-full py-2 flex items-center justify-center gap-1.5" style={{ backgroundColor: buttonColor || primaryColor || '#4DB5FF', borderRadius: br }}>
-              <span className="text-[8px] font-bold" style={{ color: btnFg }}>{(form.__catalogoBotao || '').trim() || 'Ver Catálogo'}</span>
-            </div>
-          ) : null;
-
-          const agendaPrev = parseAgenda(form.__agendamento);
-          const agendaPrevItems = agendaPrev.servicos.filter(s => s.nome.trim());
-          const agendamentoBlock = ((cat === 'BUSINESS' || cat === 'PERSONAL') && agendaPrevItems.length > 0) ? (
-            <div className="space-y-1">
-              <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>{agendaPrev.titulo}</p>
-              {agendaPrevItems.slice(0, 2).map(s => (
-                <div key={s.id} className="flex items-center justify-between gap-2 p-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                  <span className="text-[7px] font-bold line-clamp-1">{s.nome}</span>
-                  <span className="text-[7px] opacity-70 shrink-0">{fmtDuracao(s.duracao)}</span>
-                </div>
-              ))}
-              <div className="w-full py-1.5 text-center" style={{ backgroundColor: buttonColor || primaryColor || '#4DB5FF', borderRadius: br }}>
-                <span className="text-[7px] font-bold" style={{ color: btnFg }}>Agendar horário</span>
-              </div>
-            </div>
-          ) : null;
-
-          const catalogoProItems = (catalogoPro as CatalogItem[]).filter(i => i.nome.trim());
-          const catalogoProBlock = (cat === 'BUSINESS' && catalogoProItems.length > 0) ? (
-            <div className="space-y-1">
-              <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>{(form.__catalogoTitulo || '').trim() || 'Cardápio'}</p>
-              {catalogoProItems.slice(0, 3).map(i => (
-                <div key={i.id} className="flex items-center justify-between gap-2 p-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                  <span className="text-[7px] font-bold line-clamp-1">{i.nome}</span>
-                  <span className="text-[7px] opacity-70 shrink-0">{formatBRL(i.precoPromo ?? i.preco)}</span>
-                </div>
-              ))}
-              {catalogoProItems.length > 3 && <p className={`text-[6px] ${t.sub}`}>+{catalogoProItems.length - 3} itens</p>}
-            </div>
-          ) : null;
-
-          const avaliacaoGoogleBlock = (cat === 'BUSINESS' && form.googleReview) ? (
-            <div className="w-full py-2 flex items-center justify-center gap-1.5 bg-white border border-zinc-200" style={{ borderRadius: br }}>
-              <BrandIcon name="google" className="w-3 h-3" />
-              <span className="text-[8px] font-bold text-zinc-700">Avalie-nos no Google</span>
-            </div>
-          ) : null;
-
-          const depoimentosBlock = deps.length > 0 ? (
-            <div className="space-y-1">
-              <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>O que dizem de nós</p>
-              <div className="p-2.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                {!!deps[0].estrelas && (
-                  <div className="flex gap-0.5 mb-1">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <span key={i} className={`text-[7px] ${i < deps[0].estrelas ? 'text-orange-400' : 'text-zinc-600'}`}>★</span>
-                    ))}
-                  </div>
-                )}
-                <p className="text-[7px] italic line-clamp-3">&ldquo;{deps[0].texto}&rdquo;</p>
-                <div className="flex items-center gap-1.5 mt-1.5">
-                  <div className="w-5 h-5 rounded-full overflow-hidden flex items-center justify-center text-[6px] font-bold text-white shrink-0" style={{ background: `linear-gradient(135deg, ${primaryColor || '#4DB5FF'}, ${secondaryColor || '#4DB5FF'})` }}>
-                    {deps[0].foto ? <img src={deps[0].foto} className="w-full h-full object-cover" alt="" /> : (deps[0].nome?.[0]?.toUpperCase() || '?')}
-                  </div>
-                  <p className="text-[6px] font-bold opacity-70 truncate">{deps[0].nome}{deps[0].cargo ? ` · ${deps[0].cargo}` : ''}</p>
-                </div>
-              </div>
-            </div>
-          ) : null;
-
-          const wifiBlock = (cat === 'BUSINESS' && wifiSsid) ? (
-            <div className="w-full flex items-center gap-2 px-2.5 py-2" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-              <span className="text-[8px]">📶</span>
-              <span className="text-[7px] font-bold flex-1 truncate">{wifiSsid}</span>
-            </div>
-          ) : null;
-
-          const pixBlock = (form.chavePix || pixQrImage) ? (
-            <div className="w-full flex items-center gap-2 px-2.5 py-2" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-              <span className="text-[8px]">💰</span>
-              <span className="text-[7px] font-bold flex-1 truncate">Pagar via Pix</span>
-            </div>
-          ) : null;
-
-          const apoioTEABlock = (cat === 'TEA' && (form.grauSuporte || form.comoAjudar || form.gatilhos || form.estrategiasAcalmar || form.sensibilidades || form.nivelComunicacao)) ? (
-            <div
-              className="relative overflow-hidden px-3 py-3 space-y-1.5"
-              style={{ borderRadius: br, background: isLight ? `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}10, ${secondaryColor || '#4DB5FF'}10)` : `linear-gradient(155deg, ${primaryColor || '#4DB5FF'}20, ${secondaryColor || '#4DB5FF'}16)`, border: `1px solid ${primaryColor || '#4DB5FF'}30` }}
-            >
-              <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>🧩 Cartão de Apoio · TEA</p>
-              {form.grauSuporte && <p className="text-[8px] font-black" style={{ color: accentText }}>{form.grauSuporte}</p>}
-              {form.nivelComunicacao && <p className="text-[7px] opacity-80">Comunicação: {form.nivelComunicacao}</p>}
-              {form.comoAjudar && <p className="text-[7px] leading-relaxed line-clamp-2">{form.comoAjudar}</p>}
-              {form.gatilhos && <p className="text-[6px] opacity-70 line-clamp-1">Gatilhos: {form.gatilhos}</p>}
-              {form.estrategiasAcalmar && <p className="text-[6px] opacity-70 line-clamp-1">Acalmar: {form.estrategiasAcalmar}</p>}
-            </div>
-          ) : null;
-
-          const whatsappBlock = (form.whatsapp || form.whatsappTutor || form.telefone || form.telefoneResponsavel || form.telefoneResp1) ? (
-            <div
-              className={`w-full py-2 flex items-center justify-center gap-1.5 shadow ${buttonStyle || 'rounded-2xl'}`}
-              style={{ backgroundColor: buttonColor || primaryColor || '#4DB5FF', borderRadius: br }}
-            >
-              <span className="text-[8px] font-bold" style={{ color: btnFg }}>
-                {cat === 'PET' ? 'Falar com o tutor' : cat === 'TEA' || cat === 'KIDS' ? 'Contatar responsável' : 'Botão de Contato'}
-              </span>
-            </div>
-          ) : null;
-
-          const segPreview = cat === 'BUSINESS' ? getSegment(form.__segment) : undefined;
-          const segPresetPreview = getSegmentPreset(segPreview);
-          const segRows = segPreview ? segPresetPreview.fields.filter(f => form[f.key]) : [];
-          const segmentoInfoBlock = segRows.length > 0 ? (
-            <div className="space-y-1">
-              <p className={`text-[6px] font-bold uppercase tracking-widest ${t.sub}`}>{segPresetPreview.detailsTitle}</p>
-              <div className="space-y-1">
-                {segRows.map(f => (
-                  <div key={f.key} className="flex flex-col gap-0.5 px-2 py-1.5" style={{ backgroundColor: cardBgSoft, borderRadius: br }}>
-                    <span className="text-[6px] font-bold uppercase tracking-wide" style={{ color: accentText }}>{f.label}</span>
-                    <span className="text-[7px] font-semibold line-clamp-2 leading-snug">{String(form[f.key])}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null;
-
-          const BLOCK_MAP: Record<string, any> = {
-            segmentoInfo: segmentoInfoBlock,
-            midia: midiaBlock,
-            vitrine: vitrineBlock,
-            petStats: petStatsBlock,
-            social: socialBlock,
-            linksLivres: linksLivresBlock,
-            contato: contatoBlock,
-            maisInfo: maisInfoBlock,
-            sobreEmpresa: sobreEmpresaBlock,
-            atracoes: atracoesBlockPreview,
-            promocoes: promocoesBlockPreview,
-            noticias: noticiasBlockPreview,
-            catalogo: catalogoBlock,
-            catalogoPro: catalogoProBlock,
-            agendamento: agendamentoBlock,
-            avaliacaoGoogle: avaliacaoGoogleBlock,
-            depoimentos: depoimentosBlock,
-            wifi: wifiBlock,
-            pix: pixBlock,
-            apoioTEA: apoioTEABlock,
-          };
-
-          const order: string[] = Array.isArray(blockOrder) && blockOrder.length ? blockOrder : DEFAULT_BLOCK_ORDER;
-          const hidden: string[] = Array.isArray(hiddenBlocks) ? hiddenBlocks : [];
-          const orderedIds = [...new Set([...order, ...DEFAULT_BLOCK_ORDER])].filter(id => !hidden.includes(id));
-
-          return (
-            <>
-              {orderedIds.map(id => BLOCK_MAP[id] ? <div key={id}>{BLOCK_MAP[id]}</div> : null)}
-              {whatsappBlock}
-            </>
-          );
-        })()}
-
-        <div className="flex flex-col items-center mt-1">
-          <div className="bg-white p-1 rounded shadow" style={{ borderRadius: `${(borderRadius || 16) / 2}px` }}>
-            <QRCodeSVG value="airnext.com" size={28} />
-          </div>
-          <p className="text-[6px] opacity-20 mt-1 tracking-[.2em] font-bold uppercase">AirNext</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ─── FORM FIELD ─────────────────────────────────────────── */
 function FormField({ label, hint, icon: Icon, children }: { label: string; hint?: string; icon?: any; children: React.ReactNode }) {
   return (
-    <div className="group/field">
-      <label className="flex items-center gap-1.5 text-[11.5px] font-bold text-zinc-500 uppercase tracking-wider mb-2.5 transition-colors group-focus-within/field:text-neon-400">
-        {Icon && <Icon className="h-3.5 w-3.5" />}
+    <div>
+      <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-400">
+        {Icon && <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
         {label}
       </label>
       {children}
-      {hint && <p className="text-[11px] text-zinc-600 mt-2 leading-relaxed">{hint}</p>}
+      {hint && <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">{hint}</p>}
     </div>
   );
 }
 
-const inputCls = "w-full bg-white/[0.04] border border-white/10 rounded-2xl px-[18px] py-3.5 text-white text-[15px] placeholder:text-zinc-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-white/20 hover:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-neon-500/15 focus:border-neon-500/50 focus:bg-white/[0.06] transition-all duration-200";
-const textareaCls = `${inputCls} resize-none min-h-[110px] leading-relaxed`;
+const inputCls = uiInputCls;
+const textareaCls = `${inputCls} min-h-[110px] resize-none leading-relaxed`;
 
 /* ─── CARTÃO DE SEÇÃO PREMIUM (agrupa campos relacionados) ───
    Wrapper visual usado para transformar blocos soltos de campos
@@ -967,7 +454,7 @@ function Toggle({ value, onChange, danger }: { value: boolean; onChange: (v: boo
       onClick={() => onChange(!value)}
       className={`relative w-12 h-6 shrink-0 rounded-full shadow-inner transition-all duration-300 ${value ? (danger ? 'bg-gradient-to-r from-red-500 to-red-500 shadow-red-500/25' : 'bg-gradient-to-r from-neon-500 to-neon-500 shadow-neon-500/25') : 'bg-zinc-700/70'}`}
     >
-      <div className={`absolute left-0 top-1 h-4 w-4 rounded-full bg-white shadow-md transition-transform duration-300 ease-out ${value ? 'translate-x-7' : 'translate-x-1'}`} />
+      <div className={`absolute left-0 top-1 h-4 w-4 rounded-full bg-[#ffffff] shadow-md transition-transform duration-300 ease-out ${value ? 'translate-x-7' : 'translate-x-1'}`} />
     </button>
   );
 }
@@ -982,7 +469,6 @@ export default function Perfil() {
   const product = products.find(p => p.id === productId);
 
   const [step, setStep] = useState(0);
-  const [mobileMode, setMobileMode] = useState<'edit' | 'preview'>('edit');
   const [isSaving, setIsSaving] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [imageEditorOpen, setImageEditorOpen] = useState(false);
@@ -1008,7 +494,8 @@ export default function Perfil() {
   const [buttonStyle, setButtonStyle] = useState('rounded-2xl');
   const [linkStyle, setLinkStyle] = useState<'grid' | 'list'>('grid');
   const [sosMode, setSosMode] = useState(false);
-  const [verified, setVerified] = useState(false);
+  // Selo azul: somente leitura aqui. É concedido por um administrador (products.verified); o cliente só pede em “Verificação da conta”.
+  const verified = product?.verified === true;
   const [wallpaperTab, setWallpaperTab] = useState<'gradient' | 'solid' | 'custom' | 'imagem'>('gradient');
   const [bgOpen, setBgOpen] = useState(false);
   const [, setTextColor] = useState('');
@@ -1044,10 +531,39 @@ export default function Perfil() {
   const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
   const [catalogoPro, setCatalogoPro] = useState<CatalogItem[]>([]);
   const [blockOrder, setBlockOrder] = useState<string[]>(DEFAULT_BLOCK_ORDER);
+  const [customBlocks, setCustomBlocks] = useState<CustomBlock[]>([]);
   const [hiddenBlocks, setHiddenBlocks] = useState<string[]>([]);
   const [hiddenFields, setHiddenFields] = useState<string[]>([]);
   const [segmentOpen, setSegmentOpen] = useState(false);
   const [segmentOrderApplied, setSegmentOrderApplied] = useState(false);
+
+  // Alterações não salvas: compara o estado editável com o que foi carregado/salvo por último.
+  const [loadedId, setLoadedId] = useState('');
+  const [baseline, setBaseline] = useState<{ id: string; snapshot: string } | null>(null);
+  const snapshot = JSON.stringify([
+    form, mediaItems, mediaItems2, mediaVitrine, vitrineTitulo, theme, wallpaper, primaryColor, secondaryColor, blurAmount, opacity,
+    borderRadius, buttonStyle, linkStyle, sosMode, nameColor, bioColor, mainTextColor, labelColor, buttonColor, appsColor,
+    vcardNome, vcardEmpresa, vcardCargo, vcardTelefone, vcardTelefone2, vcardEmail, vcardSite, vcardEndereco, vcardObservacoes,
+    layout, cardTheme, fontFamily, wifiSsid, wifiPassword, wifiQrImage, wifiSecurity, wifiHidden, wifiColor, pixQrImage,
+    businessHours, horariosAlwaysOpen, horariosDisplayMode, horariosDescricao, paymentMethods, catalogoPro, blockOrder, hiddenBlocks, hiddenFields, customBlocks,
+  ]);
+  useEffect(() => {
+    if (loadedId && baseline?.id !== loadedId) setBaseline({ id: loadedId, snapshot });
+  }, [loadedId, baseline, snapshot]);
+  const dirty = !!baseline && baseline.id === product?.id && baseline.snapshot !== snapshot;
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+  // Salvamento automático: 3 s depois da última alteração (o botão Salvar continua valendo como "salvar agora").
+  // Se der erro, para de tentar sozinho e o botão vira "Tentar de novo".
+  useEffect(() => {
+    if (!dirty || isSaving || saveState === 'error') return;
+    const t = window.setTimeout(() => { void handleSave({ silent: true }); }, 3000);
+    return () => window.clearTimeout(t);
+  }, [dirty, snapshot, isSaving, saveState]);
 
   // Pré-carrega todas as fontes do catálogo (usadas nos botões do seletor
   // de Fonte, na aba Visual) para que cada opção já mostre sua própria
@@ -1066,7 +582,8 @@ export default function Perfil() {
     const wanted = new URLSearchParams(window.location.search).get('tab') || saved;
     if (!wanted) return;
     const c = product.category || 'PERSONAL';
-    const steps = STEPS.filter(st => (st.id !== 'sos' || HAS_SOS.includes(c)) && (st.id !== 'depoimentos' || HAS_TESTIMONIALS.includes(c)) && (st.id !== 'novidades' || c === 'BUSINESS'));
+    const bizC = hasBizFeatures(c, isProBio(product));
+    const steps = STEPS.filter(st => (st.id !== 'sos' || HAS_SOS.includes(c)) && (st.id !== 'depoimentos' || HAS_TESTIMONIALS.includes(c) || bizC) && (st.id !== 'novidades' || bizC) && (st.id !== 'shop' || bizC || c === 'PERSONAL'));
     const idx = steps.findIndex(st => st.id === wanted);
     if (idx >= 0) setStep(idx);
   }, [product]);
@@ -1098,7 +615,7 @@ export default function Perfil() {
       setVcardSite(data.__vcard?.site || '');
       setVcardEndereco(data.__vcard?.endereco || '');
       setVcardObservacoes(data.__vcard?.observacoes || '');
-      setLayout((data.__layout as ProfileLayout) || 'center');
+      setLayout(typeof data.__layout === 'string' ? (data.__layout as ProfileLayout) : 'center'); // no link na bio Pro antigo, __layout era um objeto de design
       setCardTheme(isCardTheme(data.__cardTheme) ? data.__cardTheme : 'glass');
       setFontFamily(data.__fontFamily || 'inter');
       setWifiSsid(data.__wifiSsid || '');
@@ -1122,7 +639,6 @@ export default function Perfil() {
       setButtonStyle(data.__buttonStyle || 'rounded-2xl');
       setLinkStyle(data.__linkStyle || 'grid');
       setSosMode(data.__sosMode || false);
-      setVerified(data.__verified || false);
       setMediaItems(product.mediaCarousel || []);
       // BUGFIX: "Sobre a Empresa" (galeria2/mediaCarousel2) é persistido dentro
       // de profile_data (é assim que PublicProfile.tsx já lê: d.mediaCarousel2),
@@ -1133,31 +649,41 @@ export default function Perfil() {
       setMediaVitrine(Array.isArray(data.mediaVitrine) ? data.mediaVitrine : []);
       setVitrineTitulo(typeof data.__vitrineTitulo === 'string' ? data.__vitrineTitulo : '');
       const cat0 = product.category || 'PERSONAL';
-      const allowedIds = BLOCK_DEFS.filter(b => !b.catFilter || b.catFilter(cat0)).map(b => b.id);
-      const savedOrder: string[] = Array.isArray(data.__blockOrder) ? data.__blockOrder.filter((id: string) => allowedIds.includes(id)) : [];
-      const missing = allowedIds.filter(id => !savedOrder.includes(id));
+      const bizC0 = hasBizFeatures(cat0, isProBio(product));
+      const allowedIds = BLOCK_DEFS.filter(b => !b.catFilter || b.catFilter(bizC0 ? 'BUSINESS' : cat0)).map(b => b.id);
+      const loadedCustom = normalizeBlocks(data.__customBlocks);
+      setCustomBlocks(loadedCustom);
+      const customIds = new Set(loadedCustom.map(b => b.id));
+      // Blocos personalizados mantêm a posição salva; os que ainda não têm posição vão ao fim.
+      const savedOrder: string[] = Array.isArray(data.__blockOrder) ? data.__blockOrder.filter((id: string) => allowedIds.includes(id) || (isCustomBlockId(id) && customIds.has(fromBlockId(id)))) : [];
+      const missing = [...allowedIds.filter(id => !savedOrder.includes(id)), ...loadedCustom.map(b => toBlockId(b.id)).filter(id => !savedOrder.includes(id))];
       // Perfil sem ordem própria e com ramo definido começa pela ordem sugerida do ramo;
       // quem já personalizou a ordem mantém exatamente a que salvou.
-      const seg0 = cat0 === 'BUSINESS' ? getSegment(data.__segment) : undefined;
-      setBlockOrder(savedOrder.length ? [...savedOrder, ...missing] : suggestBlockOrder(seg0, allowedIds));
+      const seg0 = bizC0 ? getSegment(data.__segment) : undefined;
+      setBlockOrder(savedOrder.length ? [...savedOrder, ...missing] : [...suggestBlockOrder(seg0, allowedIds), ...loadedCustom.map(b => toBlockId(b.id))]);
       setHiddenBlocks(Array.isArray(data.__hiddenBlocks) ? data.__hiddenBlocks : []);
       setHiddenFields(Array.isArray(data.__hiddenFields) ? data.__hiddenFields : []);
+      setLoadedId(product.id);
     }
   }, [product?.id]);
 
   // Navegação do Estúdio: aba ativa sempre visível, conteúdo volta ao topo e a etapa fica salva por produto.
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const stepScrollRef = useRef<HTMLDivElement>(null);
   const stepIdRef = useRef('');
   useEffect(() => {
-    tabRefs.current[step]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-    stepScrollRef.current?.scrollTo({ top: 0 });
     if (product?.id && stepIdRef.current) {
       try { sessionStorage.setItem(`perfil-step:${product.id}`, stepIdRef.current); } catch { /* storage indisponível */ }
     }
   }, [step, product?.id]);
 
-  if (product && isLinkBio(product)) return <Navigate to="/dashboard/link-bio" replace />;
+  // Link na bio GRÁTIS: mesmo editor e mesma rota, com o painel enxuto, onde os recursos Pro ficam bloqueados.
+  // Link na bio PRO: abre este editor completo (catálogo, agendamento, horários, Pix, Wi-Fi, galeria etc.).
+  if (product && isFreeBio(product)) {
+    return (
+      <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-neon-500" /></div>}>
+        <LinkBioEditorPanel key={product.id} product={product} />
+      </Suspense>
+    );
+  }
 
   if (!product) return (
     <div className="min-h-screen flex items-center justify-center bg-surface">
@@ -1169,9 +695,10 @@ export default function Perfil() {
   );
 
   const cat = product.category || 'PERSONAL';
+  const biz = hasBizFeatures(cat, isProBio(product));
   const catLabel = { PERSONAL: 'Personal', BUSINESS: 'Business', PET: 'Pet', KIDS: 'Kids', SENIOR: 'Senior', TEA: 'TEA' }[cat] || cat;
   const visibility = product.visibility || 'public';
-  const segment = cat === 'BUSINESS' ? getSegment(form.__segment) : undefined;
+  const segment = biz ? getSegment(form.__segment) : undefined;
   const segmentPreset = getSegmentPreset(segment);
   const baseFields = FIELDS[cat] || FIELDS.PERSONAL;
   // Só troca o texto dos rótulos (catálogo e agendamento) conforme o ramo; as chaves salvas não mudam.
@@ -1180,10 +707,21 @@ export default function Perfil() {
       : f.key === 'linkAgendamento' ? { ...f, label: segmentPreset.bookingFieldLabel } : f)
     : baseFields;
   const hasSOS = HAS_SOS.includes(cat);
-  const hasTestimonials = HAS_TESTIMONIALS.includes(cat);
-  const activeSteps = STEPS.filter(s => (s.id !== 'sos' || hasSOS) && (s.id !== 'depoimentos' || hasTestimonials) && (s.id !== 'novidades' || cat === 'BUSINESS'));
+  const hasTestimonials = HAS_TESTIMONIALS.includes(cat) || biz;
+  const activeSteps = STEPS.filter(s => (s.id !== 'sos' || hasSOS) && (s.id !== 'depoimentos' || hasTestimonials) && (s.id !== 'blocos' || FREE_LINK_CATEGORIES.includes(cat)) && (s.id !== 'novidades' || biz) && (s.id !== 'shop' || biz || cat === 'PERSONAL') && (FREE_LINK_CATEGORIES.includes(cat) ? !LEGACY_ONLY.includes(s.id) : !MODERN_ONLY.includes(s.id)) && (!['horarios', 'wifi'].includes(s.id) || biz));
 
   const setField = (k: string, v: any) => setForm(prev => ({ ...prev, [k]: v }));
+  const patchForm = (p: Record<string, any>) => setForm(prev => ({ ...prev, ...p }));
+
+  /** Volta o visual ao padrão (cores, fundo, botões, layout, fontes). O conteúdo do perfil não é apagado. */
+  const resetDesign = () => {
+    setTheme('escuro'); setWallpaper(''); setPrimaryColor('#4DB5FF'); setSecondaryColor('#4DB5FF');
+    setBlurAmount(0); setOpacity(90); setBorderRadius(20); setButtonStyle('rounded-2xl'); setLinkStyle('grid');
+    setTextColor(''); setNameColor(''); setBioColor(''); setMainTextColor(''); setLabelColor(''); setButtonColor(''); setAppsColor('');
+    setLayout('center'); setCardTheme('glass'); setFontFamily('inter');
+    setForm(prev => { const n = { ...prev }; delete n.__palette; delete n.__iconStudio; delete n.__banner; delete n.__headerStyle; return n; });
+    toast.show('Aparência redefinida. Toque em Salvar para confirmar.', 'success');
+  };
 
   const handleBlockDrop = (sourceId: string, targetId: string) => {
     if (sourceId === targetId) return;
@@ -1197,10 +735,14 @@ export default function Perfil() {
       return next;
     });
   };
+  // Em Organizar, as seções da loja têm aba própria: mover só troca de lugar com vizinhos do mesmo grupo.
+  const [orgTab, setOrgTab] = useState<'perfil' | 'shop'>('perfil');
   const moveBlock = (id: string, dir: -1 | 1) =>
     setBlockOrder(prev => {
       const i = prev.indexOf(id);
-      const j = i + dir;
+      const sameGroup = (x: string) => SHOP_BLOCKS.includes(x) === SHOP_BLOCKS.includes(id);
+      let j = i + dir;
+      while (j >= 0 && j < prev.length && !sameGroup(prev[j])) j += dir;
       if (i === -1 || j < 0 || j >= prev.length) return prev;
       const next = [...prev];
       [next[i], next[j]] = [next[j], next[i]];
@@ -1300,6 +842,11 @@ export default function Perfil() {
   const addFreeLink = () => { if (linksLivres.length < MAX_FREE_LINKS) setField('linksLivres', [...linksLivres, newFreeLink()]); };
   const updateFreeLink = (id: string, patch: Partial<FreeLinkEx>) => setField('linksLivres', linksLivres.map(l => l.id === id ? { ...l, ...patch } : l));
   const removeFreeLink = (id: string) => setField('linksLivres', linksLivres.filter(l => l.id !== id));
+  const appendLink = (extra: Partial<FreeLinkEx>) => {
+    if (linksLivres.length < MAX_FREE_LINKS) setField('linksLivres', [...linksLivres, { ...newFreeLink(), ...extra }]);
+  };
+  const addAppLink = (app: AppDef) => appendLink({ titulo: app.label, app: app.id, look: { icone: `brand:${app.id}` } });
+  const addIconLink = (icon: string, titulo: string) => appendLink({ titulo, look: { icone: `lucide:${icon}` } });
   const moveFreeLink = (id: string, dir: -1 | 1) => {
     const i = linksLivres.findIndex(l => l.id === id);
     const j = i + dir;
@@ -1326,10 +873,9 @@ export default function Perfil() {
   const togglePaymentMethod = (id: string) =>
     setPaymentMethods(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
-  const handleSave = async () => {
-    setIsSaving(true);
-    setSaveState('saving');
-    const result = await updateProfile(product.id, {
+  const savingRef = useRef(false);
+  // Tudo que vai para o perfil publicado: usado ao salvar E para desenhar a prévia (mesmos dados).
+  const buildProfilePayload = () => ({
       ...form,
       __wallpaper: wallpaper,
       __textColor: nameColor, // mantém compatibilidade com leitores antigos do campo
@@ -1351,6 +897,7 @@ export default function Perfil() {
         observacoes: vcardObservacoes,
       },
       __layout: layout,
+      ...(isProBio(product) ? { __fullProfile: true } : {}),
       __cardTheme: cardTheme,
       __fontFamily: fontFamily,
       __wifiSsid: wifiSsid,
@@ -1374,30 +921,59 @@ export default function Perfil() {
       __buttonStyle: buttonStyle,
       __linkStyle: linkStyle,
       __sosMode: sosMode,
-      __verified: verified,
       __blockOrder: blockOrder,
       __hiddenBlocks: hiddenBlocks,
+      __customBlocks: customBlocks,
       __hiddenFields: hiddenFields,
       mediaCarousel: mediaItems,
       mediaCarousel2: mediaItems2,
       mediaVitrine,
       __vitrineTitulo: vitrineTitulo.trim(),
-    });
-    await updateTheme(product.id, theme);
-    setIsSaving(false);
-    if (result?.ok !== false) {
+  });
+
+  const handleSave = async (opts?: { silent?: boolean }) => {
+    // Um toque só: ignora cliques repetidos enquanto grava (e nunca deixa o botão preso).
+    if (savingRef.current) return;
+    savingRef.current = true;
+    const savedSnapshot = snapshot; // o que está na tela agora; edições feitas durante a gravação continuam "não salvas"
+    setIsSaving(true);
+    setSaveState('saving');
+    let ok = false;
+    try {
+    const result = await withTimeout(updateProfile(product.id, buildProfilePayload()));
+    ok = result?.ok !== false;
+    // O tema é secundário: se falhar, o perfil já foi salvo e não deve travar nem acusar erro.
+    if (ok) { try { await withTimeout(updateTheme(product.id, theme), 15000); } catch (e) { console.error('Falha ao salvar o tema:', e); } }
+    } catch (e) {
+      console.error('Falha ao salvar o perfil:', e);
+      ok = false;
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+    if (ok) {
+      setBaseline({ id: product.id, snapshot: savedSnapshot });
       setSaveState('saved');
-      toast.show('Perfil salvo! ✨', 'success');
-      setTimeout(() => setSaveState('idle'), 3000);
+      if (!opts?.silent) toast.show('Perfil salvo! ✨', 'success');
+      setTimeout(() => setSaveState(s => (s === 'saved' ? 'idle' : s)), 3000);
     } else {
       setSaveState('error');
-      toast.show('Erro ao salvar. Tente novamente.', 'error');
-      setTimeout(() => setSaveState('idle'), 3000);
+      if (!opts?.silent) toast.show('Não foi possível salvar. Confira a conexão e tente de novo.', 'error');
     }
   };
 
   const openImageEditor = (key: string) => { setImageEditorKey(key); setImageEditorOpen(true); };
-  const handleImageSave = (url: string) => {
+  const handleImageSave = (url: string, meta?: { aspect: number; coverH?: number; coverBlend?: number }) => {
+    // Capa/fundo: guarda a altura da divisão e a mistura escolhidas no mockup (mesmo lugar do Visual > Capa).
+    if (meta && (meta.coverH !== undefined || meta.coverBlend !== undefined)) {
+      setForm(prev => {
+        const cur = (prev.__design && typeof prev.__design === 'object' ? prev.__design : {}) as Record<string, any>;
+        const next: Record<string, any> = { ...cur };
+        if (meta.coverH !== undefined) { next.coverH = meta.coverH > 0 ? meta.coverH : undefined; next.coverTop = undefined; } // a altura do editor já é a total
+        if (meta.coverBlend !== undefined) next.coverBlend = meta.coverBlend;
+        return { ...prev, __design: packProDesign(next) };
+      });
+    }
     if (imageEditorKey === '__galeria') {
       setMediaItems(prev => [...prev, { id: `m${Date.now()}`, type: 'image', url }]);
     } else if (imageEditorKey === '__vitrine') {
@@ -1410,6 +986,8 @@ export default function Perfil() {
       setPixQrImage(url);
     } else if (imageEditorKey === '__wifiQr') {
       setWifiQrImage(url);
+    } else if (imageEditorKey.startsWith('__linkImg__')) {
+      updateFreeLink(imageEditorKey.replace('__linkImg__', ''), { imagem: url });
     } else if (imageEditorKey.startsWith('__atracaoImg__')) {
       updateAtracao(imageEditorKey.replace('__atracaoImg__', ''), { imagem: url });
     } else if (imageEditorKey.startsWith('__promocaoImg__')) {
@@ -1439,6 +1017,16 @@ export default function Perfil() {
     __wifiQr: { aspect: 1, title: 'QR Code do Wi-Fi', helperText: 'Envie o print/foto do QR do seu roteador, se preferir' },
   };
   const getImageEditorConfig = (key: string) => {
+    if (key === 'capa' && readProDesign(form).coverH > 0) {
+      const h = readProDesign(form).coverH + readProDesign(form).coverTop;
+      const aspect = Math.min(4, Math.max(0.35, 420 / h));
+      return { aspect, title: 'Foto da Capa', helperText: `Altura personalizada (${h}px) · use pelo menos 1200px de largura` };
+    }
+    if (key === 'capa' && biz) {
+      const banner = parseBanner(form.__banner);
+      return { aspect: bannerRatio(banner), title: 'Foto do Banner', helperText: `Formato ${banner.formato} · use pelo menos 1200px de largura` };
+    }
+    if (key.startsWith('__linkImg__')) return { aspect: 1, title: 'Imagem do ícone do link', helperText: 'Quadrada (1:1) · aparece no lugar do ícone' };
     if (key.startsWith('__atracaoImg__')) return { aspect: 4 / 5, title: 'Foto do Destaque', helperText: 'Retrato (4:5) · recomendado 1000×1250px' };
     if (key.startsWith('__promocaoImg__')) return { aspect: 16 / 9, title: 'Foto da Promoção', helperText: 'Formato largo (16:9) · recomendado 1200×675px' };
     if (key.startsWith('__catalogoFoto__')) return { aspect: 1, title: 'Foto extra do Produto', helperText: 'Quadrada (1:1) · aparece na aba de detalhes' };
@@ -1447,47 +1035,41 @@ export default function Perfil() {
     return IMAGE_EDITOR_CONFIG[key] || { aspect: 1, title: 'Imagem', helperText: '' };
   };
 
-  const isLastStep = step === activeSteps.length - 1;
-  const currentStep = activeSteps[step];
+  // Se a lista de passos encolheu (ex.: categoria mudou e o passo salvo não existe mais), cai no primeiro em vez de mostrar tela vazia.
+  const currentStep = activeSteps[step] || activeSteps[0];
   stepIdRef.current = currentStep?.id || '';
 
-  // Status real de cada etapa (true = preenchida, false = falta, null = sem critério / opcional).
-  const SOCIAL_KEYS = ['whatsapp', 'instagram', 'telefone', 'email', 'site', 'tiktok', 'youtube', 'facebook', 'linkedin', 'twitter', 'spotify'];
-  const stepFilled = (id: string): boolean | null => {
-    switch (id) {
-      case 'foto': return !!form.foto;
-      case 'info': return !!(String(form.nome || '').trim() || String(form.nomeEmpresa || '').trim());
-      case 'social': return SOCIAL_KEYS.some(k => String(form[k] || '').trim());
-      case 'midia': return mediaItems.length > 0;
-      case 'novidades': return atracoes.length + promocoes.length + noticias.length > 0;
-      case 'depoimentos': return depoimentos.length > 0;
-      default: return null;
-    }
-  };
-  const trackedSteps = activeSteps.filter(s => stepFilled(s.id) !== null);
-  const filledSteps = trackedSteps.filter(s => stepFilled(s.id)).length;
-  const completePct = trackedSteps.length ? Math.round((filledSteps / trackedSteps.length) * 100) : 100;
-  const nextStepLabel = activeSteps[step + 1]?.label;
-  const NEXT_STEP_TEXT: Record<string, string> = {
-    foto: 'Adicionar sua foto',
-    info: 'Preencher nome e descrição',
-    social: 'Adicionar contatos e redes',
-    midia: 'Adicionar fotos ou vídeos',
-    novidades: 'Criar um destaque',
-    depoimentos: 'Adicionar uma avaliação',
-  };
-  const checklist = trackedSteps.map(st => ({ id: st.id, text: NEXT_STEP_TEXT[st.id] || st.label, done: !!stepFilled(st.id), index: activeSteps.findIndex(x => x.id === st.id) }));
+  const modernCat = FREE_LINK_CATEGORIES.includes(cat);
+  const renderSimpleField = (f: { key: string; label: string; type?: string; placeholder?: string }) => (
+    <FormField key={f.key} label={f.label}>
+      {f.type === 'textarea'
+        ? <textarea value={form[f.key] || ''} onChange={e => setField(f.key, e.target.value)} placeholder={f.placeholder} className={textareaCls} rows={3} />
+        : <input type={f.type || 'text'} value={form[f.key] || ''} onChange={e => setField(f.key, e.target.value)} placeholder={f.placeholder} className={inputCls} />}
+    </FormField>
+  );
+  // Tudo que o visitante pode tocar: redes, contatos e campos que antes ficavam em “Dados”.
+  const LINK_NETWORKS: NetDef[] = [
+    ...SOCIAL_NETWORKS.filter(n => !(MEDIA_NETWORKS.includes(n.id) && !form[n.id])).map(n => ({ id: n.id, label: n.label, placeholder: EXTRA_BY_ID[n.id]?.placeholder })),
+    { id: 'telefone', label: 'Telefone', placeholder: '(11) 99999-9999', plain: true },
+    { id: 'email', label: 'E-mail', placeholder: 'contato@empresa.com', plain: true },
+    { id: 'site', label: 'Site', placeholder: 'https://seusite.com', plain: true },
+    ...(biz ? [
+      { id: 'catalogo', label: 'Catálogo', placeholder: 'https://…', plain: true },
+      { id: 'emailContato', label: 'E-mail que recebe mensagens', placeholder: 'atendimento@empresa.com', plain: true },
+      { id: 'googleReview', label: 'Avaliação Google', placeholder: 'https://g.page/r/SEU-CODIGO/review', plain: true },
+    ] : []),
+  ];
 
   /* ─── STEP RENDERS ─── */
   const renderStep = () => {
     const sid = currentStep?.id;
 
     /* FOTO */
-    if (sid === 'foto') return (
+    const renderFotoEl = (withVerification: boolean) => (
       <div className="space-y-5">
         {/* Avatar Upload */}
-        <div>
-          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Foto de Perfil</p>
+        <Block title="Foto de Perfil">
+          
           <div className="flex items-center gap-4">
             <button
               onClick={() => openImageEditor('foto')}
@@ -1499,7 +1081,7 @@ export default function Perfil() {
               }
             </button>
             <div className="flex-1">
-              <p className="text-sm font-bold text-white">{form.foto ? 'Foto adicionada ✓' : 'Sem foto'}</p>
+              <p className="text-sm font-bold text-white">{form.foto ? 'Foto adicionada' : 'Sem foto'}</p>
               <p className="text-[11px] text-zinc-600 mt-1">Toque para adicionar ou alterar. Recomendamos quadrado, mínimo 400×400px.</p>
               {form.foto && (
                 <button onClick={() => setField('foto', '')} className="mt-2 text-[11px] text-red-400 hover:text-red-300 transition-colors">
@@ -1508,11 +1090,21 @@ export default function Perfil() {
               )}
             </div>
           </div>
-        </div>
+        </Block>
+
+        {/* Logo no lugar da foto: enviar, remover fundo, tamanho e posição */}
+        <LogoAvatarStudio
+          form={form}
+          patch={patchForm}
+          shape={normAvatarShape(form.__avatarShape)}
+          headerStyle={normHeaderStyle(form.__headerStyle)}
+          primary={primaryColor || '#4DB5FF'}
+          secondary={secondaryColor || '#4DB5FF'}
+        />
 
         {/* Cover Upload */}
-        <div>
-          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Foto de Capa</p>
+        <Block title="Foto de Capa">
+          
           <button
             onClick={() => openImageEditor('capa')}
             className="relative group w-full aspect-[3/1] rounded-2xl bg-white/[0.03] border-2 border-dashed border-white/10 flex flex-col items-center justify-center overflow-hidden hover:border-neon-500/50 transition-all"
@@ -1523,11 +1115,22 @@ export default function Perfil() {
             }
           </button>
           {form.capa && <button onClick={() => setField('capa', '')} className="mt-1.5 text-[11px] text-red-400 hover:text-red-300 transition-colors">Remover capa</button>}
-        </div>
+        </Block>
+
+        {biz && (
+          <BannerStudio
+            value={form.__banner}
+            capa={form.capa}
+            primary={primaryColor}
+            secondary={secondaryColor}
+            // Modelo e altura só aparecem no layout "Banner": escolher aqui já o ativa.
+            onChange={next => setForm(prev => ({ ...prev, __banner: next, __headerStyle: 'cover' }))}
+          />
+        )}
 
         {/* Layout do topo + formato da foto */}
-        <div>
-          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Layout do topo</p>
+        <Block title="Layout do topo">
+          
           <div className="grid grid-cols-3 gap-2">
             {HEADER_STYLES.map(opt => {
               const on = normHeaderStyle(form.__headerStyle) === opt.id;
@@ -1547,16 +1150,16 @@ export default function Perfil() {
                     <span className="absolute inset-x-3 bottom-1.5 h-1 rounded bg-white/40" />
                   </span>
                   <span className="text-[11px] font-bold leading-tight text-white">{opt.label}</span>
-                  {needsFoto && <span className="text-[9px] leading-tight text-amber-400">precisa de foto</span>}
+                  {needsFoto && <span className="text-[9px] leading-tight text-rose-300">precisa de foto</span>}
                 </button>
               );
             })}
           </div>
           <p className="mt-2 text-[11px] text-zinc-600">{HEADER_STYLES.find(o => o.id === normHeaderStyle(form.__headerStyle))?.desc}</p>
-        </div>
+        </Block>
 
-        <div>
-          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Formato da foto</p>
+        <Block title="Formato da foto">
+          
           <div className="grid grid-cols-3 gap-2">
             {AVATAR_SHAPES.map(opt => {
               const on = normAvatarShape(form.__avatarShape) === opt.id;
@@ -1579,22 +1182,140 @@ export default function Perfil() {
             })}
           </div>
           <p className="mt-2 text-[11px] text-zinc-600">{AVATAR_SHAPES.find(o => o.id === normAvatarShape(form.__avatarShape))?.desc}</p>
-        </div>
+        </Block>
 
-        {/* Verified badge */}
-        <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-white/[0.07] flex items-center justify-center">
-              <CheckCircle2 className="h-5 w-5 text-zinc-300" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-white">Emblema Verificado</p>
-              <p className="text-[10px] text-zinc-600">Selo azul na foto de perfil</p>
-            </div>
-          </div>
-          <Toggle value={verified} onChange={setVerified} />
-        </div>
+        {/* Verificação da conta: solicitação enviada para análise administrativa (nada é automático) */}
+        {withVerification && <VerificationCard product={product} />}
       </div>
+    );
+    if (sid === 'foto') return renderFotoEl(true);
+
+    /* DADOS (Profissional/Business): só o essencial. Contatos e links ficam em “Links e Apps”. */
+    if (sid === 'info' && modernCat) {
+      const TIPOS = ['MEI', 'Autônomo', 'Empreendedor', 'Empresa (Ltda/SA)', 'Profissional liberal'];
+      const card = 'rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4';
+      const tipo: string = form.__tipoNegocio || '';
+      return (
+        <div className="space-y-5">
+          <div className={card}>
+            <div><p className="text-sm font-bold text-white">Identificação</p><p className="text-xs text-zinc-500">É o que aparece como título do seu perfil.</p></div>
+            <FormField label="Nome do perfil"><input className={inputCls} value={form.nome || ''} onChange={e => setField('nome', e.target.value)} placeholder={biz ? 'Seu nome ou do responsável' : 'Seu nome'} /></FormField>
+            {biz && <FormField label="Nome da empresa"><input className={inputCls} value={form.nomeEmpresa || ''} onChange={e => setField('nomeEmpresa', e.target.value)} placeholder="Ex: Barbearia Alpha" /></FormField>}
+          </div>
+
+          {biz && (
+            <div className={card}>
+              <div><p className="text-sm font-bold text-white">Dados da empresa</p><p className="text-xs text-zinc-500">CNPJ e razão social aparecem no rodapé do perfil.</p></div>
+              <FormField label="Razão social"><input className={inputCls} value={form.razaoSocial || ''} onChange={e => setField('razaoSocial', e.target.value)} placeholder="Empresa Comércio e Serviços Ltda" /></FormField>
+              <FormField label="CNPJ"><input className={inputCls} inputMode="numeric" value={form.cnpj || ''} onChange={e => setField('cnpj', e.target.value)} placeholder="00.000.000/0000-00" /></FormField>
+              <div>
+                <p className="mb-1.5 text-[11px] font-bold text-zinc-400">Tipo</p>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de negócio">
+                  {TIPOS.map(t => (
+                    <button key={t} type="button" aria-pressed={tipo === t} onClick={() => setField('__tipoNegocio', tipo === t ? '' : t)}
+                      className={`min-h-[40px] rounded-full border px-3.5 text-xs font-bold transition-all ${tipo === t ? 'border-neon-500/70 bg-neon-500/15 text-white' : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25'}`}>{t}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Data de fundação"><input className={inputCls} value={form.dataFundacao || ''} onChange={e => setField('dataFundacao', e.target.value)} placeholder="Ex: 2019 ou 03/2019" /></FormField>
+                <FormField label="Clientes já atendidos"><input className={inputCls} value={form.numeroClientes || ''} onChange={e => setField('numeroClientes', e.target.value)} placeholder="Ex: 500+" /></FormField>
+              </div>
+            </div>
+          )}
+
+          <div className={card}>
+            <div><p className="text-sm font-bold text-white">Categoria</p><p className="text-xs text-zinc-500">Escolha uma em destaque ou toque na lupa para pesquisar.</p></div>
+            <ProfileCategoryPicker
+              segment={form.__segment} categoria={form.__categoriaPerfil}
+              onPickSegment={id => { setForm(prev => ({ ...prev, __segment: id, __categoriaPerfil: '' })); setSegmentOrderApplied(false); }}
+              onPickCategoria={label => setForm(prev => ({ ...prev, __categoriaPerfil: label, __segment: '' }))}
+              onClear={() => setForm(prev => ({ ...prev, __categoriaPerfil: '', __segment: '' }))}
+            />
+            {segment && (
+              <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4">
+                <span className="text-sm font-semibold text-zinc-200">Ocultar categoria na página</span>
+                <Toggle value={!!form.__hideSegment} onChange={v => setField('__hideSegment', v)} />
+              </label>
+            )}
+          </div>
+
+          <div>
+            <p className="mb-2 text-sm font-bold text-white">Verificação</p>
+            <VerificationCard product={product} />
+          </div>
+        </div>
+      );
+    }
+
+    /* SOBRE: texto do perfil (sem nenhum link) */
+    if (sid === 'sobre') return (
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
+          {fields.filter(f => ['bio', 'descricao', 'servicos', 'especialidade', 'endereco'].includes(f.key)).map(renderSimpleField)}
+        </div>
+        {fields.some(f => f.key === 'endereco') && (() => {
+          const mapa: MapaConfig = (form.__mapa && typeof form.__mapa === 'object' ? form.__mapa : {}) as MapaConfig;
+          const setMapa = (p: Partial<MapaConfig>) => setField('__mapa', { ...mapa, ...p });
+          const addr = ((mapa.endereco || '').trim() || (form.endereco || '').trim());
+          return (
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-white">Mapa interativo no perfil</p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-zinc-500">Mostra só o mapa (banner) dentro da página, sem botões. Digite o endereço completo (rua, número, cidade).</p>
+                </div>
+                <Toggle value={!!mapa.on} onChange={v => setMapa({ on: v })} />
+              </div>
+              {mapa.on && (
+                <>
+                  <FormField label="Endereço do mapa" hint="Rua, número, bairro e cidade. Se deixar vazio, usa o endereço do perfil.">
+                    <input className={inputCls} value={mapa.endereco || ''} maxLength={160} onChange={e => setMapa({ endereco: e.target.value })} placeholder={(form.endereco || '').trim() || 'Ex.: Av. Atlântica, 1000 - Balneário Camboriú, SC'} />
+                  </FormField>
+                  {addr.length < 5 ? (
+                    <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-300">Digite o endereço acima para o mapa aparecer.</p>
+                  ) : (
+                    <>
+                      <LocationBanner preview address={addr} cfg={mapa} light={false} accent={primaryColor} radius={20} />
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                          <div className="mb-1.5 flex items-center justify-between text-xs"><span className="font-semibold text-zinc-300">Zoom</span><span className="font-mono text-zinc-400">{mapa.zoom ?? 16}</span></div>
+                          <input type="range" min={11} max={19} value={mapa.zoom ?? 16} onChange={e => setMapa({ zoom: Number(e.target.value) })} aria-label="Zoom do mapa" className="h-2 w-full cursor-pointer accent-[#4DB5FF]" />
+                          <p className="mt-1 text-[11px] text-zinc-500">Menor = região; maior = rua.</p>
+                        </div>
+                        <div>
+                          <p className="mb-1.5 text-xs font-semibold text-zinc-300">Visão</p>
+                          <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1">
+                            {([[false, 'Mapa'], [true, 'Satélite']] as const).map(([v, l]) => (
+                              <button key={l} type="button" onClick={() => setMapa({ sat: v })} aria-pressed={!!mapa.sat === v}
+                                className={`min-h-[40px] rounded-lg text-xs font-bold transition ${!!mapa.sat === v ? 'bg-white text-zinc-900' : 'text-zinc-400 hover:text-white'}`}>{l}</button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })()}
+      </div>
+    );
+
+    /* LINKS E APPS: uma lista só, com busca */
+    if (sid === 'links') return (
+      <LinksAppsManager
+        form={form} setField={setField}
+        links={linksLivres}
+        networks={LINK_NETWORKS}
+        studio={studio} setNetLook={setNetLook}
+        primary={primaryColor} secondary={secondaryColor} light={studioLight}
+        inputCls={inputCls}
+        onAddBlank={addFreeLink} onAddApp={addAppLink} onAddStudio={addIconLink}
+        onUpdate={updateFreeLink} onRemove={removeFreeLink} onMove={moveFreeLink}
+        onPickImage={id => openImageEditor(`__linkImg__${id}`)}
+      />
     );
 
     /* INFO — agrupamento inteligente por categoria */
@@ -1629,22 +1350,22 @@ export default function Perfil() {
         </FormField>
       );
       return (
-      <div className="space-y-3">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#4DB5FF]/[0.12] to-[#4DB5FF]/[0.04] border border-[#4DB5FF]/25 shadow-sm shadow-neon-500/10">
-          <p className="text-xs font-bold text-white mb-0.5">Informações · {catLabel}</p>
-          <p className="text-[11px] text-zinc-400">
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">Informações · {catLabel}</p>
+          <p className="text-xs leading-relaxed text-zinc-500">
             {cat === 'PET' ? 'Organize os dados do pet em blocos claros — identidade, tutor, saúde e busca.'
               : cat === 'TEA' ? 'Preencha por prioridade: quem é, quem contatar e como ajudar.'
               : cat === 'KIDS' ? 'Dados da criança, responsáveis e saúde em seções separadas.'
               : 'Preencha os dados que aparecerão no perfil.'}
           </p>
         </div>
-        {cat === 'BUSINESS' && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-orange-500/[0.08] to-orange-500/[0.02] border border-orange-500/20 space-y-3">
+        {biz && (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-white mb-0.5">Ramo de atividade</p>
-                <p className="text-[11px] text-zinc-400">
+                <p className="text-sm font-bold text-white">Ramo de atividade</p>
+                <p className="text-xs leading-relaxed text-zinc-500">
                   {segment
                     ? <>Seu perfil está adaptado para <strong className="text-zinc-200">{getSegmentDisplayName(segment, form.__segmentOutro) || segment.label}</strong>.</>
                     : 'Escolha o ramo do negócio para adaptar títulos, ordem e campos do perfil.'}
@@ -1661,6 +1382,24 @@ export default function Perfil() {
                 </button>
               )}
             </div>
+            {segment && (
+              <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4">
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-zinc-200">Ocultar categoria na página</span>
+                  <span className="mt-0.5 block text-xs text-zinc-500">O selo com o ramo some do perfil público. A adaptação dos blocos continua.</span>
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={!!form.__hideSegment}
+                  aria-label="Ocultar categoria na página"
+                  onClick={() => setField('__hideSegment', !form.__hideSegment)}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${form.__hideSegment ? 'bg-emerald-500' : 'bg-zinc-700'}`}
+                >
+                  <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-[#ffffff] shadow transition-all ${form.__hideSegment ? 'left-[22px]' : 'left-0.5'}`} />
+                </button>
+              </label>
+            )}
             {(segmentOpen || !segment) && (
               <SegmentPicker
                 value={form.__segment}
@@ -1686,10 +1425,10 @@ export default function Perfil() {
           </div>
         )}
 
-        {cat === 'BUSINESS' && segment && segmentPreset.fields.length > 0 && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 space-y-3">
+        {biz && segment && segmentPreset.fields.length > 0 && (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
             <div>
-              <p className="text-xs font-bold text-white mb-0.5">{segmentPreset.detailsTitle}</p>
+              <p className="text-sm font-bold text-white">{segmentPreset.detailsTitle}</p>
               <p className="text-[11px] text-zinc-500">Campos opcionais específicos de {getSegmentDisplayName(segment, form.__segmentOutro) || segment.label.toLowerCase()}. Aparecem no perfil só quando preenchidos.</p>
             </div>
             {segmentPreset.fields.map(f => (
@@ -1706,7 +1445,7 @@ export default function Perfil() {
           const groupFields = fields.filter(f => g.keys.includes(f.key));
           if (groupFields.length === 0) return null;
           return (
-            <div key={g.title} className={`p-3.5 rounded-2xl bg-gradient-to-br border space-y-3 ${g.accent}`}>
+            <div key={g.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
               <div>
                 <p className="text-xs font-bold text-white">{g.title}</p>
                 <p className="text-[11px] text-zinc-500 mt-0.5">{g.hint}</p>
@@ -1714,10 +1453,10 @@ export default function Perfil() {
               {groupFields.map(renderField)}
             </div>
           );
-        }) : cat === 'BUSINESS' ? (
+        }) : biz ? (
           <>
             {/* O negócio é o título principal; o responsável e o cargo ficam em seção própria — nenhum substitui o outro. */}
-            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-neon-500/[0.1] to-white/[0.02] border border-white/15 space-y-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-xs font-bold text-white">Negócio</p>
@@ -1727,7 +1466,7 @@ export default function Perfil() {
               </div>
               {fields.filter(f => ['nomeEmpresa', 'dataFundacao'].includes(f.key)).map(renderField)}
             </div>
-            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-neon-500/[0.1] to-white/[0.02] border border-white/15 space-y-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
               <div>
                 <p className="text-xs font-bold text-white">Responsável</p>
                 <p className="text-[11px] text-zinc-500 mt-0.5">Aparece logo abaixo do nome do negócio. Você pode ocultar em Organizar → Campos individuais.</p>
@@ -1738,6 +1477,21 @@ export default function Perfil() {
           </>
         ) : fields.map(renderField)}
 
+
+
+
+
+
+      </div>
+    );
+    }
+
+    if (sid === 'pix') return (
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">Pix</p>
+          <p className="text-xs leading-relaxed text-zinc-500">Sua chave Pix e o QR Code para receber pagamentos.</p>
+        </div>
         {fields.some(f => f.key === 'chavePix') && (
           <PixEditor
             value={form.chavePix || ''}
@@ -1750,8 +1504,15 @@ export default function Perfil() {
             onRemoveQr={() => setPixQrImage('')}
           />
         )}
-
-        {cat === 'BUSINESS' && (
+      </div>
+    );
+    if (sid === 'wifi') return (
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">Wi-Fi</p>
+          <p className="text-xs leading-relaxed text-zinc-500">Rede e senha para o cliente conectar com um toque.</p>
+        </div>
+        {biz && (
           <WifiEditor
             ssid={wifiSsid} onSsid={setWifiSsid}
             password={wifiPassword} onPassword={setWifiPassword}
@@ -1763,17 +1524,36 @@ export default function Perfil() {
             onRemoveQr={() => setWifiQrImage('')}
           />
         )}
-
-        {cat === 'BUSINESS' && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-orange-500/[0.07] to-orange-500/[0.02] border border-orange-500/15 shadow-sm shadow-orange-500/5 space-y-3">
+      </div>
+    );
+    if (sid === 'horarios') return (
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">Horários de atendimento</p>
+          <p className="text-xs leading-relaxed text-zinc-500">Dias e horários em que você atende.</p>
+        </div>
+        {biz && (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-orange-500/15 flex items-center justify-center shrink-0">
                 <Clock className="h-4 w-4 text-orange-400" />
               </div>
               <div>
-                <p className="text-xs font-bold text-white mb-0.5">Horário de Funcionamento</p>
+                <p className="text-sm font-bold text-white">Horário de Funcionamento</p>
                 <p className="text-[11px] text-zinc-500">O perfil mostra automaticamente "Aberto agora" ou "Fechado agora" com base nesses horários.</p>
               </div>
+            </div>
+
+            {/* Mostrar / ocultar o horário no perfil público */}
+            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/8 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-white">Mostrar horário no perfil</p>
+                <p className="text-[10px] text-zinc-600">Desligado, o horário e o “Aberto/Fechado” somem do perfil público. Os dados ficam guardados.</p>
+              </div>
+              <Toggle
+                value={!hiddenFields.includes('horarios')}
+                onChange={v => setHiddenFields(prev => (v ? prev.filter(k => k !== 'horarios') : prev.includes('horarios') ? prev : [...prev, 'horarios']))}
+              />
             </div>
 
             {/* Sempre aberto */}
@@ -1846,43 +1626,77 @@ export default function Perfil() {
             )}
           </div>
         )}
+      </div>
+    );
+    if (sid === 'agendamento') return (
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">Agendamento inteligente</p>
+          <p className="text-xs leading-relaxed text-zinc-500">Deixe o cliente marcar horário direto pelo seu perfil.</p>
+        </div>
+        {(biz || cat === 'PERSONAL') && (
+          <div className="space-y-4">
+            <div>
+              <p className="text-base font-bold text-white">Agendamento Inteligente</p>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-500">Escolha a categoria, cadastre serviços e horários. O cliente marca e confirma pelo WhatsApp.</p>
+            </div>
+            <AgendamentoProEditor
+              config={agenda}
+              onChange={c => setField('__agendamento', c)}
+              segmentId={form.__segment}
+              perfilWhatsapp={pickWhatsapp(form.whatsapp, form.telefone, vcardTelefone, vcardTelefone2)}
+            />
+          </div>
+        )}
+      </div>
+    );
 
-        {cat === 'BUSINESS' && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/[0.07] to-emerald-500/[0.02] border border-emerald-500/15 shadow-sm shadow-emerald-500/5 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0">
-                <CreditCard className="h-4 w-4 text-emerald-400" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white mb-0.5">Formas de Pagamento Aceitas</p>
-                <p className="text-[11px] text-zinc-500">Selecione as opções que seu negócio aceita.</p>
-              </div>
+    /* SHOP — tudo da loja num lugar só: catálogo, promoções, galeria em destaque e pagamento. Vira a aba "Shop" na página. */
+    if (sid === 'shop') {
+      const abas: { on?: boolean; homeLabel?: string; shopLabel?: string } = form.__abas && typeof form.__abas === 'object' ? form.__abas : {};
+      const setAbas = (patch: Partial<typeof abas>) => setField('__abas', { ...abas, ...patch });
+      return (
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold text-white">🛍 Aba “Shop” na página</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
+                Ligado (padrão), logo depois da bio a página ganha o seletor <b className="text-zinc-300">{(abas.homeLabel || '').trim() || 'Links'} | {(abas.shopLabel || '').trim() || 'Shop'}</b> (igual ao Linktree). Tudo desta seção sai da página inicial e fica só na aba da loja. Só aparece quando houver algo na loja. Desligado, tudo aparece junto na página.
+              </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {PAYMENT_METHOD_OPTIONS.map(m => {
-                const active = paymentMethods.includes(m.id);
-                return (
-                  <button
-                    key={m.id}
-                    onClick={() => togglePaymentMethod(m.id)}
-                    className={`text-[11px] font-bold px-3 py-2 rounded-xl border transition-all active:scale-95 ${active ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-white/[0.03] border-white/10 text-zinc-500'}`}
-                  >
-                    {m.label}
-                  </button>
-                );
-              })}
+            <button role="switch" aria-checked={abas.on !== false} aria-label="Ativar a aba Shop" onClick={() => setAbas({ on: abas.on === false ? true : false })} className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${abas.on !== false ? 'bg-neon-500' : 'bg-white/10'}`}>
+              <span className={`absolute top-1 h-4 w-4 rounded-full bg-[#ffffff] shadow transition-transform ${abas.on !== false ? 'translate-x-6' : 'translate-x-1'}`} />
+            </button>
+          </div>
+          {abas.on !== false && (
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Nome da 1ª aba" hint='Vazio = "Links".'>
+                <input type="text" maxLength={14} value={abas.homeLabel ?? ''} onChange={e => setAbas({ homeLabel: e.target.value })} placeholder="Links" className={inputCls} />
+              </FormField>
+              <FormField label="Nome da aba da loja" hint='Vazio = "Shop".'>
+                <input type="text" maxLength={14} value={abas.shopLabel ?? ''} onChange={e => setAbas({ shopLabel: e.target.value })} placeholder="Shop" className={inputCls} />
+              </FormField>
             </div>
+          )}
+        </div>
+
+        {biz && (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
+            <FormField label={segmentPreset.catalogFieldLabel} hint="Se você já tem um catálogo ou loja online, cole o link aqui. Ele vira um botão na aba Shop.">
+              <input type="url" value={form.catalogo ?? ''} onChange={e => setField('catalogo', e.target.value)} placeholder="https://..." className={inputCls} />
+            </FormField>
           </div>
         )}
 
-        {cat === 'BUSINESS' && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-red-500/[0.07] to-red-500/[0.02] border border-red-500/15 shadow-sm shadow-red-500/5 space-y-3">
+        {biz && (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-red-500/15 flex items-center justify-center shrink-0">
                 <ShoppingBag className="h-4 w-4 text-red-400" />
               </div>
               <div>
-                <p className="text-xs font-bold text-white mb-0.5">Catálogo Profissional</p>
+                <p className="text-sm font-bold text-white">Catálogo Profissional</p>
                 <p className="text-[11px] text-zinc-500">Cardápio ou vitrine com fotos, preços e pedido pelo WhatsApp (usa o WhatsApp comercial do perfil).</p>
               </div>
             </div>
@@ -1927,445 +1741,7 @@ export default function Perfil() {
           </div>
         )}
 
-        {(cat === 'BUSINESS' || cat === 'PERSONAL') && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-white/[0.07] flex items-center justify-center shrink-0">
-                <CalendarCheck className="h-4 w-4 text-zinc-300" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white mb-0.5">Agendamento Inteligente</p>
-                <p className="text-[11px] text-zinc-500">Para qualquer atendimento: escolha a categoria, personalize os textos e o cliente marca o horário e confirma pelo WhatsApp.</p>
-              </div>
-            </div>
-            <AgendamentoProEditor
-              config={agenda}
-              onChange={c => setField('__agendamento', c)}
-              segmentId={form.__segment}
-              perfilWhatsapp={pickWhatsapp(form.whatsapp, form.telefone, vcardTelefone, vcardTelefone2)}
-            />
-          </div>
-        )}
-      </div>
-    );
-    }
-
-    /* VISUAL — Estúdio Visual (modelos + painéis). Estado continua aqui; ver components/profile/VisualStudio.tsx */
-    if (sid === 'visual') return (
-      <VisualStudio c={{
-        cat,
-        logoUrl: form.foto || '',
-        previewName: (cat === 'BUSINESS' ? form.nomeEmpresa : '') || form.nome || '',
-        previewBio: form.bio || form.descricao || '',
-        primaryColor, secondaryColor, palette, resolved, logoColors, brandColors, studioLight, bgAgainst, autoTextHex,
-        hasImageBg, manualOverrides, applyIdentity, resetToAuto,
-        wallpaper, setWallpaper, changeWallpaper, wallpaperTab, setWallpaperTab,
-        openWallpaperUpload: () => openImageEditor('__wallpaperImage'),
-        fontFamily, setFontFamily,
-        nameColor, setNameColor, bioColor, setBioColor, mainTextColor, setMainTextColor, labelColor, setLabelColor,
-        buttonStyle, setButtonStyle, buttonColor, setButtonColor, appsColor, setAppsColor, linkStyle, setLinkStyle,
-        cardTheme, setCardTheme, opacity, setOpacity, blurAmount, setBlurAmount, borderRadius, setBorderRadius,
-        vcardCustom: [vcardNome, vcardEmpresa, vcardCargo, vcardTelefone, vcardTelefone2, vcardEmail, vcardSite, vcardEndereco, vcardObservacoes].some(v => !!(v || '').trim()),
-        vcardSlot: (
-          <div className="space-y-4">
-
-            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
-              <p className="text-xs font-bold text-white mb-0.5">📇 Dados do Cartão de Contato</p>
-              <p className="text-[11px] text-zinc-500">
-                Preencha aqui o que deve ir no arquivo .vcf gerado quando o visitante toca em "Salvar Contato".
-                Campos deixados em branco usam automaticamente os dados já preenchidos no perfil (nome, telefone, e-mail etc).
-              </p>
-            </div>
-            <FormField label="Nome completo">
-              <input className={inputCls} value={vcardNome} onChange={e => setVcardNome(e.target.value)} placeholder={form.nome || form.nomeEmpresa || 'Nome que aparecerá no contato salvo'} />
-            </FormField>
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label="Empresa">
-                <input className={inputCls} value={vcardEmpresa} onChange={e => setVcardEmpresa(e.target.value)} placeholder="Nome da empresa" />
-              </FormField>
-              <FormField label="Cargo">
-                <input className={inputCls} value={vcardCargo} onChange={e => setVcardCargo(e.target.value)} placeholder="Cargo / função" />
-              </FormField>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label="Telefone principal">
-                <input className={inputCls} value={vcardTelefone} onChange={e => setVcardTelefone(e.target.value)} placeholder="(11) 99999-9999" />
-              </FormField>
-              <FormField label="Telefone secundário">
-                <input className={inputCls} value={vcardTelefone2} onChange={e => setVcardTelefone2(e.target.value)} placeholder="Opcional" />
-              </FormField>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label="E-mail">
-                <input type="email" className={inputCls} value={vcardEmail} onChange={e => setVcardEmail(e.target.value)} placeholder="contato@email.com" />
-              </FormField>
-              <FormField label="Site">
-                <input className={inputCls} value={vcardSite} onChange={e => setVcardSite(e.target.value)} placeholder="https://" />
-              </FormField>
-            </div>
-            <FormField label="Endereço">
-              <input className={inputCls} value={vcardEndereco} onChange={e => setVcardEndereco(e.target.value)} placeholder="Endereço completo (opcional)" />
-            </FormField>
-            <FormField label="Observações">
-              <textarea className={textareaCls} value={vcardObservacoes} onChange={e => setVcardObservacoes(e.target.value)} placeholder="Nota extra salva junto ao contato (opcional)" />
-            </FormField>
-          </div>
-        ),
-      }} />
-    );
-    if (sid === 'social') return (
-      <div className="space-y-3">
-        <IconStudioPanel
-          studio={studio}
-          onChange={setStudio}
-          linkStyle={linkStyle}
-          onLinkStyleChange={setLinkStyle}
-          filledKeys={filledSocialKeys}
-          labels={socialLabels}
-          primary={primaryColor}
-          secondary={secondaryColor}
-          light={studioLight}
-        />
-
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/[0.07] to-emerald-500/[0.02] border border-emerald-500/15 shadow-sm shadow-emerald-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">⚡ Contato rápido</p>
-          <p className="text-[11px] text-zinc-500">Ligar, e-mail, SMS, blog, loja, agenda… vira um ícone — o visitante toca e pronto, sem ver o link.</p>
-        </div>
-        {EXTRA_NETWORKS.map(n => (
-          <SocialRow
-            key={n.id}
-            id={n.id}
-            label={n.label}
-            placeholder={n.placeholder}
-            value={form[n.id] || ''}
-            onValue={v => setField(n.id, v)}
-            look={studio.redes[n.id]}
-            onLook={patch => setNetLook(n.id, patch)}
-            studio={studio}
-            primary={primaryColor}
-            secondary={secondaryColor}
-            light={studioLight}
-            inputCls={inputCls}
-          />
-        ))}
-
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">🔗 Redes Sociais</p>
-          <p className="text-[11px] text-zinc-500">Cole o link ou @ de cada rede. Toque em <span className="text-zinc-300">⚙</span> para trocar ícone, cor, fundo, estilo e nome.</p>
-        </div>
-        {SOCIAL_NETWORKS.filter(n => !EXTRA_BY_ID[n.id]).map(s => (
-          <SocialRow
-            key={s.id}
-            id={s.id}
-            label={s.label}
-            placeholder={`Link ou @ do ${s.label}`}
-            value={form[s.id] || ''}
-            onValue={v => setField(s.id, v)}
-            look={studio.redes[s.id]}
-            onLook={patch => setNetLook(s.id, patch)}
-            studio={studio}
-            primary={primaryColor}
-            secondary={secondaryColor}
-            light={studioLight}
-            inputCls={inputCls}
-          />
-        ))}
-        {FREE_LINK_CATEGORIES.includes(cat) && (
-          <div className="pt-2 space-y-3">
-            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15">
-              <p className="text-xs font-bold text-white mb-0.5">✨ Links livres</p>
-              <p className="text-[11px] text-zinc-500">
-                Adicione quantos links quiser (até {MAX_FREE_LINKS}): agenda, portfólio, loja, cardápio, grupo, PDF, e-mail… Escolha o título, o ícone (toque nele para personalizar cor, fundo e estilo) e, se quiser, destaque como botão cheio.
-              </p>
-            </div>
-
-            {linksLivres.map((l, i) => {
-              const open = openLinkId === l.id;
-              return (
-                <div key={l.id} className="p-3 rounded-2xl bg-white/[0.03] border border-white/8 space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setOpenLinkId(open ? null : l.id)}
-                      aria-expanded={open}
-                      aria-label="Personalizar ícone do link"
-                      className={`shrink-0 rounded-xl border p-1.5 transition-all ${open ? 'border-neon-500/60' : 'border-white/10 hover:border-white/25'}`}
-                      style={{ background: studioLight ? '#f4f4f5' : '#0b0b0f' }}
-                    >
-                      <StudioTile look={resolveLook(studio, l.look)} primary={primaryColor} secondary={secondaryColor} light={studioLight} size="sm" boxPx={38} iconPx={19} legacyEmoji={l.icone} />
-                    </button>
-                    <input
-                      type="text"
-                      value={l.titulo}
-                      onChange={e => updateFreeLink(l.id, { titulo: e.target.value })}
-                      placeholder="Título (ex.: Agende uma conversa)"
-                      maxLength={60}
-                      className={inputCls}
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    inputMode="url"
-                    value={l.url}
-                    onChange={e => updateFreeLink(l.id, { url: e.target.value })}
-                    placeholder="https://… ou e-mail ou telefone"
-                    className={inputCls}
-                  />
-                  {open && (
-                    <IconLookEditor
-                      look={l.look || {}}
-                      onChange={patch => updateFreeLink(l.id, { look: { ...(l.look || {}), ...patch } })}
-                      onReset={() => updateFreeLink(l.id, { look: undefined, icone: '' })}
-                      studio={studio}
-                      primary={primaryColor}
-                      secondary={secondaryColor}
-                      light={studioLight}
-                      showButton={!!l.destaque}
-                      legacyEmoji={l.icone}
-                    />
-                  )}
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => updateFreeLink(l.id, { destaque: !l.destaque })}
-                      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${l.destaque ? 'bg-neon-600 border-neon-500 text-white' : 'border-white/10 text-zinc-400 hover:text-white'}`}
-                    >
-                      {l.destaque ? '★ Botão em destaque' : '☆ Destacar'}
-                    </button>
-                    <div className="flex items-center gap-1">
-                      <button type="button" onClick={() => moveFreeLink(l.id, -1)} disabled={i === 0} aria-label="Subir" className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button>
-                      <button type="button" onClick={() => moveFreeLink(l.id, 1)} disabled={i === linksLivres.length - 1} aria-label="Descer" className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button>
-                      <button type="button" onClick={() => removeFreeLink(l.id)} aria-label="Remover link" className="p-2 rounded-lg text-red-400 hover:bg-red-500/10"><Trash2 className="h-4 w-4" /></button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={addFreeLink}
-              disabled={linksLivres.length >= MAX_FREE_LINKS}
-              className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-40"
-            >
-              <Plus className="h-4 w-4" /> Adicionar link
-            </button>
-          </div>
-        )}
-
-        {cat === 'PET' && (
-          <FormField label="WhatsApp Tutor">
-            <div className="relative">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2">
-                <BrandIcon name="whatsapp" className="h-4 w-4" />
-              </div>
-              <input
-                type="text"
-                value={form.whatsappTutor || ''}
-                onChange={e => setField('whatsappTutor', e.target.value)}
-                placeholder="5511999999999"
-                className={`${inputCls} pl-9`}
-              />
-            </div>
-          </FormField>
-        )}
-
-        {cat === 'BUSINESS' && (
-          <div className="pt-2">
-            <div className="p-3.5 rounded-2xl mb-3" style={{ background: 'linear-gradient(135deg, rgba(251,188,5,0.12), rgba(234,67,53,0.12))', border: '1px solid rgba(251,188,5,0.25)' }}>
-              <p className="text-xs font-bold text-white mb-0.5">⭐ Avaliação Google</p>
-              <p className="text-[11px] text-zinc-500">Cole o link direto do formulário de avaliação do Google (Google Meu Negócio). Aparece como um botão de destaque no perfil.</p>
-            </div>
-            <FormField label="Link de Avaliação Google">
-              <input
-                type="text"
-                value={form.googleReview || ''}
-                onChange={e => setField('googleReview', e.target.value)}
-                placeholder="https://g.page/r/SEU-CODIGO/review"
-                className={inputCls}
-              />
-            </FormField>
-          </div>
-        )}
-      </div>
-    );
-
-    /* MIDIA */
-    if (sid === 'midia') return (
-      <div className="space-y-4">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-orange-500/[0.07] to-orange-500/[0.02] border border-orange-500/15 shadow-sm shadow-orange-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">🖼 Galeria de Mídia</p>
-          <p className="text-[11px] text-zinc-500">
-            {cat === 'BUSINESS'
-              ? 'Fotos e vídeos dos seus produtos/ambiente. Este slide fica parado: o cliente desliza com o dedo. Você pode descrever cada item.'
-              : 'Slide principal de fotos e vídeos. Fica parado: o cliente desliza com o dedo.'}
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => openImageEditor('__galeria')}
-            className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
-          >
-            <ImageIcon className="h-6 w-6 text-zinc-600" />
-            <span className="text-xs text-zinc-500 font-bold">+ Foto</span>
-          </button>
-          <button
-            onClick={() => setVideoSheet('main')}
-            className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
-          >
-            <Film className="h-6 w-6 text-zinc-600" />
-            <span className="text-xs text-zinc-500 font-bold">+ Vídeo</span>
-          </button>
-        </div>
-        {mediaItems.length === 0 && (
-          <div className="text-center py-8 text-zinc-700">
-            <ImageIcon className="h-8 w-8 mx-auto mb-2 opacity-30" />
-            <p className="text-xs">Nenhuma mídia adicionada</p>
-          </div>
-        )}
-        <MediaListEditor
-          items={mediaItems}
-          onChange={setMediaItems}
-          captionPlaceholder={cat === 'BUSINESS' ? 'Descrição do produto/serviço (opcional)' : 'Legenda (opcional)'}
-        />
-
-        {/* Galeria grande, em bloco separado */}
-        <div className="pt-5 mt-2 border-t border-white/5 space-y-4">
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15">
-            <p className="text-xs font-bold text-white mb-0.5">🎞 Galeria em Destaque</p>
-            <p className="text-[11px] text-zinc-500">Cartões grandes (retrato 4:5) em um bloco só dela, com fotos e vídeos. Em Organizar você escolhe onde ela aparece.</p>
-          </div>
-          <FormField label="Título do bloco" hint="Deixe vazio para usar “Galeria”.">
-            <input value={vitrineTitulo} onChange={e => setVitrineTitulo(e.target.value)} maxLength={40} placeholder="Galeria" className={inputCls} />
-          </FormField>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => openImageEditor('__vitrine')}
-              className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
-            >
-              <ImageIcon className="h-6 w-6 text-zinc-600" />
-              <span className="text-xs text-zinc-500 font-bold">+ Foto</span>
-            </button>
-            <button
-              onClick={() => setVideoSheet('vitrine')}
-              className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
-            >
-              <Film className="h-6 w-6 text-zinc-600" />
-              <span className="text-xs text-zinc-500 font-bold">+ Vídeo</span>
-            </button>
-          </div>
-          <MediaListEditor
-            items={mediaVitrine}
-            onChange={setMediaVitrine}
-            captionPlaceholder="Legenda (opcional)"
-            thumbAspect="aspect-[4/5]"
-          />
-        </div>
-
-        {cat === 'BUSINESS' && (
-          <div className="pt-5 mt-2 border-t border-white/5 space-y-4">
-            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
-              <p className="text-xs font-bold text-white mb-0.5">🏢 Galeria — Sobre a Empresa</p>
-              <p className="text-[11px] text-zinc-500">Fotos extras (ambiente, equipe, bastidores) exibidas em grade dentro do bloco "Sobre a Empresa", no perfil público.</p>
-            </div>
-            <button
-              onClick={() => openImageEditor('__galeria2')}
-              className="w-full p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex items-center justify-center gap-2 transition-all active:scale-95"
-            >
-              <ImageIcon className="h-5 w-5 text-zinc-600" />
-              <span className="text-xs text-zinc-500 font-bold">+ Adicionar Foto</span>
-            </button>
-            {mediaItems2.length > 0 && (
-              <div className="space-y-3">
-                {mediaItems2.map(m => (
-                  <div key={m.id} className="flex gap-3 p-2.5 rounded-2xl bg-white/[0.02] border border-white/5">
-                    <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-zinc-900 shrink-0 group">
-                      <img src={m.url} className="w-full h-full object-cover" />
-                      <button
-                        onClick={() => setMediaItems2(prev => prev.filter(x => x.id !== m.id))}
-                        aria-label="Remover foto"
-                        className="absolute top-1 right-1 h-6 w-6 bg-black/70 rounded-full flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-red-500/80 active:scale-90"
-                      >
-                        <X className="h-3.5 w-3.5 text-white" />
-                      </button>
-                    </div>
-                    <input
-                      value={m.caption || ''}
-                      onChange={e => setMediaItems2(prev => prev.map(x => x.id === m.id ? { ...x, caption: e.target.value } : x))}
-                      placeholder="Legenda elegante (ex: Nossa equipe, Ambiente, Bastidores...)"
-                      className={`${inputCls} flex-1 self-center`}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    );
-
-    /* NOVIDADES (Destaques / Promoções / Notícias — só BUSINESS) */
-    if (sid === 'novidades') return (
-      <div className="space-y-8">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-orange-500/[0.07] to-orange-500/[0.02] border border-orange-500/15 shadow-sm shadow-orange-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">✨ Destaques do Negócio</p>
-          <p className="text-[11px] text-zinc-500">Cartões grandes e clicáveis, em carrossel, para chamar atenção para atrações, promoções e novidades. Aparecem no perfil público como blocos que você pode reordenar em "Organizar".</p>
-        </div>
-
-        {/* ATRAÇÕES / DESTAQUES */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-orange-400" />
-            <p className="text-xs font-bold text-white">Atrações / Destaques</p>
-          </div>
-          <p className="text-[11px] text-zinc-500 -mt-1">Ex.: novo espaço, serviço-carro-chefe, diferencial da empresa.</p>
-
-          {atracoes.length === 0 && (
-            <div className="text-center py-6 text-zinc-700">
-              <Sparkles className="h-7 w-7 mx-auto mb-2 opacity-30" />
-              <p className="text-xs">Nenhum destaque adicionado</p>
-            </div>
-          )}
-
-          {atracoes.length > 1 && (
-            <p className="text-[10.5px] text-zinc-600 -mb-1 flex items-center gap-1">Arraste para o lado para ver todos <ChevronRight className="h-3 w-3" /></p>
-          )}
-          {atracoes.length > 0 && (
-            <div ref={atracoesScrollRef} className="flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory no-scrollbar -mx-1 px-1">
-              {atracoes.map(a => (
-                <div key={a.id} className="snap-start shrink-0 w-[300px] sm:w-[320px] p-4 rounded-2xl bg-white/[0.03] border border-white/8 space-y-3">
-                  <div className="flex gap-3">
-                    <button
-                      onClick={() => openImageEditor(`__atracaoImg__${a.id}`)}
-                      className="relative shrink-0 w-20 aspect-[4/5] rounded-xl overflow-hidden bg-white/[0.03] border-2 border-dashed border-white/10 hover:border-neon-500/40 flex items-center justify-center transition-all active:scale-95"
-                    >
-                      {a.imagem ? <img src={a.imagem} className="w-full h-full object-cover" /> : <ImageIcon className="h-5 w-5 text-zinc-600" />}
-                    </button>
-                    <div className="flex-1 space-y-2 min-w-0">
-                      <input value={a.titulo} onChange={e => updateAtracao(a.id, { titulo: e.target.value })} placeholder="Título (ex: Conheça nosso novo espaço)" className={inputCls} />
-                      <input value={a.tag || ''} onChange={e => updateAtracao(a.id, { tag: e.target.value })} placeholder="Selo (opcional, ex: NOVO)" className={inputCls} />
-                    </div>
-                  </div>
-                  <textarea value={a.subtitulo || ''} onChange={e => updateAtracao(a.id, { subtitulo: e.target.value })} placeholder="Descrição curta (opcional)" className={textareaCls} rows={2} />
-                  <div className="flex gap-2 items-center">
-                    <input value={a.link || ''} onChange={e => updateAtracao(a.id, { link: e.target.value })} placeholder="Link ao clicar (opcional)" className={`${inputCls} flex-1`} />
-                    <button onClick={() => removeAtracao(a.id)} className="shrink-0 p-3 text-zinc-600 hover:text-red-400 transition-colors">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <button
-            onClick={addAtracao}
-            className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
-          >
-            <Sparkles className="h-4 w-4" /> Adicionar Destaque
-          </button>
-        </div>
-
+        {biz && (<>
         {/* PROMOÇÕES */}
         <div className="space-y-3 pt-6 border-t border-white/5">
           <div className="flex items-center gap-2">
@@ -2422,6 +1798,516 @@ export default function Perfil() {
             className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
           >
             <Megaphone className="h-4 w-4" /> Adicionar Promoção
+          </button>
+        </div>
+
+        </>)}
+
+        {/* Galeria grande, em bloco separado */}
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+            <p className="text-sm font-bold text-white">🎞 Galeria em Destaque</p>
+            <p className="text-[11px] text-zinc-500">Cartões grandes (retrato 4:5) em um bloco só dela, com fotos e vídeos. Em Organizar você escolhe onde ela aparece.</p>
+          </div>
+          <FormField label="Título do bloco" hint="Deixe vazio para usar “Galeria”.">
+            <input value={vitrineTitulo} onChange={e => setVitrineTitulo(e.target.value)} maxLength={40} placeholder="Galeria" className={inputCls} />
+          </FormField>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => openImageEditor('__vitrine')}
+              className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
+            >
+              <ImageIcon className="h-6 w-6 text-zinc-600" />
+              <span className="text-xs text-zinc-500 font-bold">+ Foto</span>
+            </button>
+            <button
+              onClick={() => setVideoSheet('vitrine')}
+              className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
+            >
+              <Film className="h-6 w-6 text-zinc-600" />
+              <span className="text-xs text-zinc-500 font-bold">+ Vídeo</span>
+            </button>
+          </div>
+          <MediaListEditor
+            items={mediaVitrine}
+            onChange={setMediaVitrine}
+            captionPlaceholder="Legenda (opcional)"
+            thumbAspect="aspect-[4/5]"
+          />
+        </div>
+
+
+        {biz && (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0">
+                <CreditCard className="h-4 w-4 text-emerald-400" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-white">Formas de Pagamento Aceitas</p>
+                <p className="text-[11px] text-zinc-500">Selecione as opções que seu negócio aceita.</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {PAYMENT_METHOD_OPTIONS.map(m => {
+                const active = paymentMethods.includes(m.id);
+                return (
+                  <button
+                    key={m.id}
+                    onClick={() => togglePaymentMethod(m.id)}
+                    className={`text-[11px] font-bold px-3 py-2 rounded-xl border transition-all active:scale-95 ${active ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-white/[0.03] border-white/10 text-zinc-500'}`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+      );
+    }
+
+    /* VISUAL — Estúdio Visual (modelos + painéis). Estado continua aqui; ver components/profile/VisualStudio.tsx */
+    const renderVisualEl = () => (
+      <VisualStudio c={{
+        cat,
+        logoUrl: form.foto || '',
+        previewName: (biz ? form.nomeEmpresa : '') || form.nome || '',
+        previewBio: form.bio || form.descricao || '',
+        primaryColor, secondaryColor, palette, resolved, logoColors, brandColors, studioLight, bgAgainst, autoTextHex,
+        hasImageBg, manualOverrides, applyIdentity, resetToAuto, verified,
+        wallpaper, coverUrl: form.capa || '', setWallpaper, changeWallpaper, wallpaperTab, setWallpaperTab,
+        openWallpaperUpload: () => openImageEditor('__wallpaperImage'),
+        fontFamily, setFontFamily,
+        nameColor, setNameColor, bioColor, setBioColor, mainTextColor, setMainTextColor, labelColor, setLabelColor,
+        buttonStyle, setButtonStyle, buttonColor, setButtonColor, appsColor, setAppsColor, linkStyle, setLinkStyle,
+        cardTheme, setCardTheme, opacity, setOpacity, blurAmount, setBlurAmount, borderRadius, setBorderRadius,
+        // Mesmas opções do editor do link na bio (botões, fontes, foto, espaço). `{}` limpa de verdade ao salvar.
+        design: {
+          value: readProDesign(form),
+          raw: (form.__design && typeof form.__design === 'object' ? form.__design : {}) as BioDesign,
+          set: (patch: Partial<BioDesign>) => setForm(prev => ({ ...prev, __design: packProDesign({ ...(prev.__design || {}), ...patch }) || {} })),
+        },
+        vcardCustom: !!(vcardNome || vcardTelefone),
+        vcardHidden: hiddenFields.includes('salvarContato'),
+        vcardSlot: (
+          <div className="space-y-4">
+
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-white">Mostrar o botão “Salvar Contato”</p>
+                <p className="text-[11px] text-zinc-500">Desligado, o botão some do seu perfil público. Os dados abaixo ficam guardados.</p>
+              </div>
+              <Toggle
+                value={!hiddenFields.includes('salvarContato')}
+                onChange={v => setHiddenFields(prev => (v ? prev.filter(k => k !== 'salvarContato') : prev.includes('salvarContato') ? prev : [...prev, 'salvarContato']))}
+              />
+            </div>
+
+            {(() => {
+              const cfg: SaveBtnConfig = form.__saveBtn && typeof form.__saveBtn === 'object' ? form.__saveBtn : {};
+              const set = (patch: SaveBtnConfig) => setField('__saveBtn', { ...cfg, ...patch });
+              const field = 'w-full min-h-[44px] rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white';
+              return (
+                <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+                  <p className="text-sm font-bold text-white">Balão flutuante</p>
+                  <input className={field} aria-label="Nome do botão" maxLength={28} placeholder="Salvar Contato" value={cfg.texto || ''} onChange={e => set({ texto: e.target.value })} />
+                  <div className="flex flex-wrap gap-2">
+                    {(Object.keys(SAVE_ICONS) as (keyof typeof SAVE_ICONS)[]).map(k => {
+                      const I = SAVE_ICONS[k];
+                      const on = (cfg.icone || 'userPlus') === k;
+                      return <button key={k} type="button" aria-label={`Ícone ${k}`} aria-pressed={on} onClick={() => set({ icone: k })} className={`flex h-11 w-11 items-center justify-center rounded-xl border ${on ? 'border-sky-400 bg-sky-400/15 text-sky-200' : 'border-white/10 text-zinc-400'}`}><I className="h-5 w-5" /></button>;
+                    })}
+                  </div>
+                  <select className={field} aria-label="Efeito do botão" value={cfg.efeito || ''} onChange={e => set({ efeito: e.target.value })}>
+                    {FX_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+                  </select>
+                </div>
+              );
+            })()}
+
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+              <p className="text-sm font-bold text-white">📇 Dados do Cartão de Contato</p>
+              <p className="text-[11px] text-zinc-500">
+                Preencha aqui o que deve ir no arquivo .vcf gerado quando o visitante toca em "Salvar Contato".
+                Campos deixados em branco usam automaticamente os dados já preenchidos no perfil (nome, telefone, e-mail etc).
+              </p>
+            </div>
+            <FormField label="Nome completo">
+              <input className={inputCls} value={vcardNome} onChange={e => setVcardNome(e.target.value)} placeholder={form.nome || form.nomeEmpresa || 'Nome que aparecerá no contato salvo'} />
+            </FormField>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Empresa">
+                <input className={inputCls} value={vcardEmpresa} onChange={e => setVcardEmpresa(e.target.value)} placeholder="Nome da empresa" />
+              </FormField>
+              <FormField label="Cargo">
+                <input className={inputCls} value={vcardCargo} onChange={e => setVcardCargo(e.target.value)} placeholder="Cargo / função" />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Telefone principal">
+                <input className={inputCls} value={vcardTelefone} onChange={e => setVcardTelefone(e.target.value)} placeholder="(11) 99999-9999" />
+              </FormField>
+              <FormField label="Telefone secundário">
+                <input className={inputCls} value={vcardTelefone2} onChange={e => setVcardTelefone2(e.target.value)} placeholder="Opcional" />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="E-mail">
+                <input type="email" className={inputCls} value={vcardEmail} onChange={e => setVcardEmail(e.target.value)} placeholder="contato@email.com" />
+              </FormField>
+              <FormField label="Site">
+                <input className={inputCls} value={vcardSite} onChange={e => setVcardSite(e.target.value)} placeholder="https://" />
+              </FormField>
+            </div>
+            <FormField label="Endereço">
+              <input className={inputCls} value={vcardEndereco} onChange={e => setVcardEndereco(e.target.value)} placeholder="Endereço completo (opcional)" />
+            </FormField>
+            <FormField label="Observações">
+              <textarea className={textareaCls} value={vcardObservacoes} onChange={e => setVcardObservacoes(e.target.value)} placeholder="Nota extra salva junto ao contato (opcional)" />
+            </FormField>
+          </div>
+        ),
+      }} />
+    );
+    // Páginas Profissional/Business: fotos + capa + aparência ficam juntas numa só aba “Visual”.
+    if (sid === 'visual') return modernCat
+      ? (<div className="space-y-8">{renderFotoEl(false)}{renderVisualEl()}</div>)
+      : renderVisualEl();
+    if (sid === 'social') return (
+      <div className="space-y-5">
+        <IconStudioPanel
+          studio={studio}
+          onChange={setStudio}
+          linkStyle={linkStyle}
+          onLinkStyleChange={setLinkStyle}
+          filledKeys={filledSocialKeys}
+          labels={socialLabels}
+          primary={primaryColor}
+          secondary={secondaryColor}
+          light={studioLight}
+          extraModels={biz}
+        />
+
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">⚡ Contato rápido</p>
+          <p className="text-[11px] text-zinc-500">Ligar, e-mail, SMS, blog, loja, agenda… vira um ícone — o visitante toca e pronto, sem ver o link.</p>
+        </div>
+        {EXTRA_NETWORKS.map(n => (
+          <SocialRow
+            key={n.id}
+            id={n.id}
+            label={n.label}
+            placeholder={n.placeholder}
+            value={form[n.id] || ''}
+            onValue={v => setField(n.id, v)}
+            look={studio.redes[n.id]}
+            onLook={patch => setNetLook(n.id, patch)}
+            studio={studio}
+            primary={primaryColor}
+            secondary={secondaryColor}
+            light={studioLight}
+            inputCls={inputCls}
+          />
+        ))}
+
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">🔗 Redes Sociais</p>
+          <p className="text-[11px] text-zinc-500">Cole o link ou @ de cada rede. Toque em <span className="text-zinc-300">⚙</span> para trocar ícone, cor, fundo, estilo e nome.</p>
+        </div>
+        {SOCIAL_NETWORKS.filter(n => !EXTRA_BY_ID[n.id]).filter(n => !(FREE_LINK_CATEGORIES.includes(cat) && MEDIA_NETWORKS.includes(n.id) && !form[n.id])).map(s => (
+          <SocialRow
+            key={s.id}
+            id={s.id}
+            label={s.label}
+            placeholder={`Link ou @ do ${s.label}`}
+            value={form[s.id] || ''}
+            onValue={v => setField(s.id, v)}
+            look={studio.redes[s.id]}
+            onLook={patch => setNetLook(s.id, patch)}
+            studio={studio}
+            primary={primaryColor}
+            secondary={secondaryColor}
+            light={studioLight}
+            inputCls={inputCls}
+          />
+        ))}
+        {FREE_LINK_CATEGORIES.includes(cat) && (
+          <div className="pt-2 space-y-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+              <p className="text-sm font-bold text-white">✨ Links livres</p>
+              <p className="text-[11px] text-zinc-500">
+                Adicione quantos links quiser (até {MAX_FREE_LINKS}): agenda, portfólio, loja, cardápio, grupo, PDF, e-mail… Escolha o título, o ícone (toque nele para personalizar cor, fundo e estilo) e, se quiser, destaque como botão cheio.
+              </p>
+              <p className="mt-2 text-[11px] text-emerald-300/90">
+                🎵 Música e vídeo: cole aqui o link de um álbum, playlist, música ou vídeo (YouTube, Spotify, Apple Music, SoundCloud, Deezer, Vimeo) e ele vira um player completo na página (no Spotify, com a lista de faixas navegável). Link de canal ou perfil aparece só como botão.
+              </p>
+            </div>
+
+            {linksLivres.map((l, i) => {
+              const open = openLinkId === l.id;
+              return (
+                <div key={l.id} className="p-3 rounded-2xl bg-white/[0.03] border border-white/8 space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOpenLinkId(open ? null : l.id)}
+                      aria-expanded={open}
+                      aria-label="Personalizar ícone do link"
+                      className={`shrink-0 rounded-xl border p-1.5 transition-all ${open ? 'border-neon-500/60' : 'border-white/10 hover:border-white/25'}`}
+                      style={{ background: studioLight ? '#f4f4f5' : '#0b0b0f' }}
+                    >
+                      <StudioTile look={resolveLook(studio, l.look)} primary={primaryColor} secondary={secondaryColor} light={studioLight} size="sm" boxPx={38} iconPx={19} legacyEmoji={l.icone} />
+                    </button>
+                    <input
+                      type="text"
+                      value={l.titulo}
+                      onChange={e => updateFreeLink(l.id, { titulo: e.target.value })}
+                      placeholder="Título (ex.: Agende uma conversa)"
+                      maxLength={60}
+                      className={inputCls}
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    inputMode="url"
+                    value={l.url}
+                    onChange={e => updateFreeLink(l.id, { url: e.target.value })}
+                    placeholder={(l.app && APP_BY_ID[l.app]?.placeholder) || 'https://… ou e-mail ou telefone'}
+                    aria-label={l.app ? `Endereço do ${APP_BY_ID[l.app]?.label || 'app'}` : 'Endereço do link'}
+                    className={inputCls}
+                  />
+                  {spotifyHint(l.url) && <p role="alert" className="-mt-1 text-[11px] font-semibold text-amber-300">{spotifyHint(l.url)}</p>}
+                  {open && (
+                    <IconLookEditor
+                      look={l.look || {}}
+                      onChange={patch => updateFreeLink(l.id, { look: { ...(l.look || {}), ...patch } })}
+                      onReset={() => updateFreeLink(l.id, { look: l.app ? { icone: `brand:${l.app}` } : undefined, icone: '' })}
+                      studio={studio}
+                      primary={primaryColor}
+                      secondary={secondaryColor}
+                      light={studioLight}
+                      showButton={!!l.destaque}
+                      legacyEmoji={l.icone}
+                    />
+                  )}
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateFreeLink(l.id, { destaque: !l.destaque })}
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${l.destaque ? 'bg-neon-600 border-neon-500 text-white' : 'border-white/10 text-zinc-400 hover:text-white'}`}
+                    >
+                      {l.destaque ? '★ Botão em destaque' : '☆ Destacar'}
+                    </button>
+                    <div className="flex items-center gap-1">
+                      <button type="button" onClick={() => moveFreeLink(l.id, -1)} disabled={i === 0} aria-label="Subir" className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => moveFreeLink(l.id, 1)} disabled={i === linksLivres.length - 1} aria-label="Descer" className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => removeFreeLink(l.id)} aria-label="Remover link" className="p-2 rounded-lg text-red-400 hover:bg-red-500/10"><Trash2 className="h-4 w-4" /></button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {biz && (
+              <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <div>
+                  <h3 className="text-sm font-bold text-white">Apps</h3>
+                  <p className="mt-0.5 text-xs text-zinc-500">Busque o app e toque para adicionar. Ele entra nos seus links com o logo oficial.</p>
+                </div>
+                <AppPicker used={linksLivres.length} max={MAX_FREE_LINKS} onAddApp={addAppLink} onAddStudio={addIconLink} />
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={addFreeLink}
+              disabled={linksLivres.length >= MAX_FREE_LINKS}
+              className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-40"
+            >
+              <Plus className="h-4 w-4" /> Adicionar link
+            </button>
+          </div>
+        )}
+
+        {cat === 'PET' && (
+          <FormField label="WhatsApp Tutor">
+            <div className="relative">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2">
+                <BrandIcon name="whatsapp" className="h-4 w-4" />
+              </div>
+              <input
+                type="text"
+                value={form.whatsappTutor || ''}
+                onChange={e => setField('whatsappTutor', e.target.value)}
+                placeholder="5511999999999"
+                className={`${inputCls} pl-9`}
+              />
+            </div>
+          </FormField>
+        )}
+
+        {biz && (
+          <div className="pt-2">
+            <div className="p-3.5 rounded-2xl mb-3" style={{ background: 'linear-gradient(135deg, rgba(251,188,5,0.12), rgba(234,67,53,0.12))', border: '1px solid rgba(251,188,5,0.25)' }}>
+              <p className="text-sm font-bold text-white">⭐ Avaliação Google</p>
+              <p className="text-[11px] text-zinc-500">Cole o link direto do formulário de avaliação do Google (Google Meu Negócio). Aparece como um botão de destaque no perfil.</p>
+            </div>
+            <FormField label="Link de Avaliação Google">
+              <input
+                type="text"
+                value={form.googleReview || ''}
+                onChange={e => setField('googleReview', e.target.value)}
+                placeholder="https://g.page/r/SEU-CODIGO/review"
+                className={inputCls}
+              />
+            </FormField>
+          </div>
+        )}
+      </div>
+    );
+
+    /* MIDIA */
+    if (sid === 'midia') return (
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">🖼 Galeria de Mídia</p>
+          <p className="text-[11px] text-zinc-500">
+            {biz
+              ? 'Fotos e vídeos dos seus produtos/ambiente. Este slide fica parado: o cliente desliza com o dedo. Você pode descrever cada item.'
+              : 'Slide principal de fotos e vídeos. Fica parado: o cliente desliza com o dedo.'}
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={() => openImageEditor('__galeria')}
+            className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
+          >
+            <ImageIcon className="h-6 w-6 text-zinc-600" />
+            <span className="text-xs text-zinc-500 font-bold">+ Foto</span>
+          </button>
+          <button
+            onClick={() => setVideoSheet('main')}
+            className="p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex flex-col items-center gap-2 transition-all active:scale-95"
+          >
+            <Film className="h-6 w-6 text-zinc-600" />
+            <span className="text-xs text-zinc-500 font-bold">+ Vídeo</span>
+          </button>
+        </div>
+        {mediaItems.length === 0 && (
+          <div className="text-center py-8 text-zinc-700">
+            <ImageIcon className="h-8 w-8 mx-auto mb-2 opacity-30" />
+            <p className="text-xs">Nenhuma mídia adicionada</p>
+          </div>
+        )}
+        <MediaListEditor
+          items={mediaItems}
+          onChange={setMediaItems}
+          captionPlaceholder={biz ? 'Descrição do produto/serviço (opcional)' : 'Legenda (opcional)'}
+        />
+
+        {biz && (
+          <div className="pt-5 mt-2 border-t border-white/5 space-y-4">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+              <p className="text-sm font-bold text-white">🏢 Galeria — Sobre a Empresa</p>
+              <p className="text-[11px] text-zinc-500">Fotos extras (ambiente, equipe, bastidores) exibidas em grade dentro do bloco "Sobre a Empresa", no perfil público.</p>
+            </div>
+            <button
+              onClick={() => openImageEditor('__galeria2')}
+              className="w-full p-4 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] flex items-center justify-center gap-2 transition-all active:scale-95"
+            >
+              <ImageIcon className="h-5 w-5 text-zinc-600" />
+              <span className="text-xs text-zinc-500 font-bold">+ Adicionar Foto</span>
+            </button>
+            {mediaItems2.length > 0 && (
+              <div className="space-y-3">
+                {mediaItems2.map(m => (
+                  <div key={m.id} className="flex gap-3 p-2.5 rounded-2xl bg-white/[0.02] border border-white/5">
+                    <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-zinc-900 shrink-0 group">
+                      <img src={m.url} className="w-full h-full object-cover" />
+                      <button
+                        onClick={() => setMediaItems2(prev => prev.filter(x => x.id !== m.id))}
+                        aria-label="Remover foto"
+                        className="absolute top-1 right-1 h-6 w-6 bg-black/70 rounded-full flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-red-500/80 active:scale-90"
+                      >
+                        <X className="h-3.5 w-3.5 text-white" />
+                      </button>
+                    </div>
+                    <input
+                      value={m.caption || ''}
+                      onChange={e => setMediaItems2(prev => prev.map(x => x.id === m.id ? { ...x, caption: e.target.value } : x))}
+                      placeholder="Legenda elegante (ex: Nossa equipe, Ambiente, Bastidores...)"
+                      className={`${inputCls} flex-1 self-center`}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+
+    /* NOVIDADES (Destaques / Promoções / Notícias — só BUSINESS) */
+    if (sid === 'novidades') return (
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">✨ Destaques do Negócio</p>
+          <p className="text-[11px] text-zinc-500">Cartões grandes e clicáveis, em carrossel, para chamar atenção para atrações, promoções e novidades. Aparecem no perfil público como blocos que você pode reordenar em "Organizar".</p>
+        </div>
+
+        {/* ATRAÇÕES / DESTAQUES */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-orange-400" />
+            <p className="text-xs font-bold text-white">Atrações / Destaques</p>
+          </div>
+          <p className="text-[11px] text-zinc-500 -mt-1">Ex.: novo espaço, serviço-carro-chefe, diferencial da empresa.</p>
+
+          {atracoes.length === 0 && (
+            <div className="text-center py-6 text-zinc-700">
+              <Sparkles className="h-7 w-7 mx-auto mb-2 opacity-30" />
+              <p className="text-xs">Nenhum destaque adicionado</p>
+            </div>
+          )}
+
+          {atracoes.length > 1 && (
+            <p className="text-[10.5px] text-zinc-600 -mb-1 flex items-center gap-1">Arraste para o lado para ver todos <ChevronRight className="h-3 w-3" /></p>
+          )}
+          {atracoes.length > 0 && (
+            <div ref={atracoesScrollRef} className="flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory no-scrollbar -mx-1 px-1">
+              {atracoes.map(a => (
+                <div key={a.id} className="snap-start shrink-0 w-[300px] sm:w-[320px] p-4 rounded-2xl bg-white/[0.03] border border-white/8 space-y-3">
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => openImageEditor(`__atracaoImg__${a.id}`)}
+                      className="relative shrink-0 w-20 aspect-[4/5] rounded-xl overflow-hidden bg-white/[0.03] border-2 border-dashed border-white/10 hover:border-neon-500/40 flex items-center justify-center transition-all active:scale-95"
+                    >
+                      {a.imagem ? <img src={a.imagem} className="w-full h-full object-cover" /> : <ImageIcon className="h-5 w-5 text-zinc-600" />}
+                    </button>
+                    <div className="flex-1 space-y-2 min-w-0">
+                      <input value={a.titulo} onChange={e => updateAtracao(a.id, { titulo: e.target.value })} placeholder="Título (ex: Conheça nosso novo espaço)" className={inputCls} />
+                      <input value={a.tag || ''} onChange={e => updateAtracao(a.id, { tag: e.target.value })} placeholder="Selo (opcional, ex: NOVO)" className={inputCls} />
+                    </div>
+                  </div>
+                  <textarea value={a.subtitulo || ''} onChange={e => updateAtracao(a.id, { subtitulo: e.target.value })} placeholder="Descrição curta (opcional)" className={textareaCls} rows={2} />
+                  <div className="flex gap-2 items-center">
+                    <input value={a.link || ''} onChange={e => updateAtracao(a.id, { link: e.target.value })} placeholder="Link ao clicar (opcional)" className={`${inputCls} flex-1`} />
+                    <button onClick={() => removeAtracao(a.id)} className="shrink-0 p-3 text-zinc-600 hover:text-red-400 transition-colors">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            onClick={addAtracao}
+            className="w-full py-3.5 rounded-2xl border-2 border-dashed border-white/10 hover:border-neon-500/40 bg-white/[0.02] text-sm font-bold text-zinc-500 hover:text-white transition-all flex items-center justify-center gap-2"
+          >
+            <Sparkles className="h-4 w-4" /> Adicionar Destaque
           </button>
         </div>
 
@@ -2483,9 +2369,9 @@ export default function Perfil() {
 
     /* DEPOIMENTOS */
     if (sid === 'depoimentos') return (
-      <div className="space-y-4">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-orange-500/[0.07] to-orange-500/[0.02] border border-orange-500/15 shadow-sm shadow-orange-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">💬 O que dizem de nós</p>
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">💬 O que dizem de nós</p>
           <p className="text-[11px] text-zinc-500">Adicione avaliações e depoimentos de clientes. Aparecem como cartões no perfil público.</p>
         </div>
 
@@ -2554,16 +2440,66 @@ export default function Perfil() {
     );
 
     /* ORGANIZAR (grid arrastável, estilo Apple) */
+    /* BLOCOS PERSONALIZADOS */
+    if (sid === 'blocos') return (
+      <CustomBlocksEditor
+        blocks={customBlocks} setBlocks={setCustomBlocks}
+        blockOrder={blockOrder} setBlockOrder={setBlockOrder}
+        hiddenBlocks={hiddenBlocks} setHiddenBlocks={setHiddenBlocks}
+      />
+    );
+
+    /* INSIGHTS: estatísticas só deste perfil */
+    if (sid === 'insights') return (
+      <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-white/5" />}>
+        <ProfileInsights productId={productId} embedded />
+      </Suspense>
+    );
+
     if (sid === 'organizar') return (
-      <div className="space-y-3">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-white/[0.05] to-white/[0.02] border border-white/15 shadow-sm shadow-neon-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">🧩 Organize seu perfil</p>
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">🧩 Organize seu perfil</p>
           <p className="text-[11px] text-zinc-500">Arraste os blocos para reordenar e use o interruptor para mostrar ou ocultar cada seção. A foto, nome e bio ficam sempre no topo.</p>
         </div>
 
+        {/* Abas: seções do perfil x seções da loja (Shop) */}
+        {(() => {
+          const shopCount = blockOrder.filter(x => SHOP_BLOCKS.includes(x)).length;
+          const profCount = blockOrder.length - shopCount;
+          const tabs: { id: 'perfil' | 'shop'; label: string; n: number; Icon: typeof LayoutGrid }[] = [
+            { id: 'perfil', label: 'Perfil', n: profCount, Icon: LayoutGrid },
+            { id: 'shop', label: 'Loja (Shop)', n: shopCount, Icon: ShoppingBag },
+          ];
+          return (
+            <div role="tablist" aria-label="Grupos de seções" className="grid grid-cols-2 gap-1 rounded-2xl bg-white/[0.05] p-1">
+              {tabs.map(t => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={orgTab === t.id}
+                  onClick={() => setOrgTab(t.id)}
+                  className={`flex min-h-[46px] items-center justify-center gap-2 rounded-xl text-[13px] font-bold transition ${orgTab === t.id ? 'bg-[#4DB5FF] text-[#09090b] shadow' : 'text-zinc-400 hover:text-white'}`}
+                >
+                  <t.Icon className="h-4 w-4" aria-hidden="true" />{t.label}
+                  <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${orgTab === t.id ? 'bg-[#09090b]/15 text-[#09090b]' : 'bg-white/10'}`}>{t.n}</span>
+                </button>
+              ))}
+            </div>
+          );
+        })()}
+        {orgTab === 'shop' && (
+          <p className="-mt-2 px-1 text-[11px] leading-relaxed text-zinc-500">
+            {form.__abas?.on === false
+              ? 'As abas do perfil estão desligadas, então estas seções aparecem junto com as demais. A ordem abaixo vale do mesmo jeito.'
+              : 'Estas seções aparecem na aba Shop do perfil público. Reordene e mostre ou oculte só o que é da loja, sem mexer no resto.'}
+          </p>
+        )}
+
         {/* Posição / alinhamento do layout */}
-        <div className="mb-2">
-          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">Posição do Conteúdo</p>
+        {orgTab === 'perfil' && <Block title="Posição do Conteúdo" className="mb-2">
+          
           <div className="grid grid-cols-2 gap-2">
             {LAYOUT_OPTIONS.map(opt => (
               <button
@@ -2577,13 +2513,15 @@ export default function Perfil() {
             ))}
           </div>
           <p className="text-[10px] text-zinc-600 mt-2">Deixe o layout do jeito que preferir: cada visitante verá o perfil exatamente na posição escolhida.</p>
-        </div>
+        </Block>}
 
-        {blockOrder.map(id => {
-          const def = BLOCK_DEFS.find(b => b.id === id);
+        {blockOrder.filter(x => (orgTab === 'shop') === SHOP_BLOCKS.includes(x)).map(id => {
+          const cb = isCustomBlockId(id) ? customBlocks.find(b => b.id === fromBlockId(id)) : undefined;
+          const def = BLOCK_DEFS.find(b => b.id === id) || (cb ? { id, label: cb.nome || 'Bloco sem nome', icon: Boxes } : undefined);
           if (!def) return null;
           const isHidden = hiddenBlocks.includes(id);
           const Icon = def.icon;
+          const inShop = form.__abas?.on !== false && SHOP_BLOCKS.includes(id);
           return (
             <div
               key={id}
@@ -2591,30 +2529,36 @@ export default function Perfil() {
               onDragStart={e => e.dataTransfer.setData('blockId', id)}
               onDragOver={e => e.preventDefault()}
               onDrop={e => handleBlockDrop(e.dataTransfer.getData('blockId'), id)}
-              className={`flex items-center gap-3 p-4 rounded-2xl border cursor-grab active:cursor-grabbing transition-all ${isHidden ? 'bg-transparent border-white/5 opacity-40' : 'bg-white/5 border-white/8 hover:bg-white/10'}`}
+              className={`flex items-center gap-2 sm:gap-3 p-3 sm:p-4 rounded-2xl border cursor-grab active:cursor-grabbing transition-all ${isHidden ? 'bg-transparent border-white/5 opacity-40' : 'bg-white/5 border-white/8 hover:bg-white/10'}`}
             >
               <GripVertical className="h-4 w-4 text-zinc-700 shrink-0" />
               <div className="h-9 w-9 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
                 <Icon className="h-4 w-4 text-zinc-400" />
               </div>
-              <span className="text-sm font-bold text-white flex-1 min-w-0 truncate">{def.label}</span>
+              <div className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-white">{def.label}</span>
+                {inShop && <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-400"><ShoppingBag className="h-3 w-3" aria-hidden="true" /> Aba Shop</span>}
+              </div>
+              <select value={form.__blockFx?.[id] || ''} onChange={e => setField('__blockFx', { ...(form.__blockFx || {}), [id]: e.target.value })} aria-label={`Efeito de ${def.label}`} className="min-h-[40px] w-[76px] shrink-0 rounded-lg border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-300">
+                {FX_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+              </select>
               <div className="flex shrink-0">
-                <button type="button" onClick={() => moveBlock(id, -1)} aria-label={`Mover ${def.label} para cima`} className="h-11 w-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF]">
+                <button type="button" onClick={() => moveBlock(id, -1)} aria-label={`Mover ${def.label} para cima`} className="h-11 w-8 sm:w-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF]">
                   <ChevronUp className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => moveBlock(id, 1)} aria-label={`Mover ${def.label} para baixo`} className="h-11 w-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF]">
+                <button type="button" onClick={() => moveBlock(id, 1)} aria-label={`Mover ${def.label} para baixo`} className="h-11 w-8 sm:w-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF]">
                   <ChevronDown className="h-4 w-4" />
                 </button>
               </div>
               <button role="switch" aria-checked={!isHidden} aria-label={`Mostrar ${def.label} no perfil`} onClick={() => toggleBlockHidden(id)} className={`relative w-11 h-6 rounded-full transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF] ${isHidden ? 'bg-zinc-700' : 'bg-neon-500'}`}>
-                <div className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${isHidden ? 'translate-x-1' : 'translate-x-6'}`} />
+                <div className={`absolute left-0 top-1 h-4 w-4 rounded-full bg-[#ffffff] shadow transition-transform ${isHidden ? 'translate-x-1' : 'translate-x-6'}`} />
               </button>
             </div>
           );
         })}
 
         {/* Campos individuais — mostrar/ocultar cada informação preenchida, para qualquer categoria */}
-        {(() => {
+        {orgTab === 'perfil' && (() => {
           // Só foto e capa ficam de fora: todo o resto (inclusive nome, cargo, empresa e redes) pode ser ocultado.
           const skipKeys = new Set(['foto', 'capa', 'emailContato']);
           const socialLabel = (id: string) => SOCIAL_NETWORKS.find(n => n.id === id)?.label || id;
@@ -2638,7 +2582,7 @@ export default function Perfil() {
 
           return (
             <div className="mt-2">
-              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">Campos Individuais · {catLabel}</p>
+              <p className="mb-3 text-sm font-bold text-white">Campos Individuais · {catLabel}</p>
               <p className="text-[11px] text-zinc-600 mb-3">Desligue o interruptor para tirar um campo do perfil público sem apagar o conteúdo. A prévia ao lado atualiza na hora — lembre de salvar.</p>
               <div className="space-y-4">
                 {groups.map(g => (
@@ -2670,9 +2614,9 @@ export default function Perfil() {
 
     /* SOS */
     if (sid === 'sos') return (
-      <div className="space-y-4">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-red-500/[0.07] to-red-500/[0.02] border border-red-500/20 shadow-sm shadow-red-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">🚨 Modo SOS · {catLabel}</p>
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">🚨 Modo SOS · {catLabel}</p>
           <p className="text-[11px] text-zinc-500">Exibe banner de emergência no topo do perfil.</p>
         </div>
         <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5">
@@ -2690,8 +2634,8 @@ export default function Perfil() {
           )}
         </div>
         {SOS_FIELDS[cat] && (
-          <div className="space-y-3">
-            <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">Campos de emergência</p>
+          <Block title="Campos de emergência">
+            
             {SOS_FIELDS[cat].map(f => {
               const fieldData = fields.find(ff => ff.key === f.key);
               return (
@@ -2706,24 +2650,22 @@ export default function Perfil() {
                 </FormField>
               );
             })}
-          </div>
+          </Block>
         )}
       </div>
     );
 
     /* PUBLICAR */
     if (sid === 'publicar') return (
-      <div className="space-y-4">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/[0.07] to-emerald-500/[0.02] border border-emerald-500/15 shadow-sm shadow-emerald-500/5">
-          <p className="text-xs font-bold text-white mb-0.5">🚀 Publicar Perfil</p>
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">🚀 Publicar Perfil</p>
           <p className="text-[11px] text-zinc-500">Configure visibilidade e publique.</p>
         </div>
 
         {/* Visibility */}
-        <div className="space-y-2">
-  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
-    Visibilidade
-  </p>
+        <Block title="Visibilidade">
+  
 
   {[
     { id: 'public', label: 'Público', desc: 'Qualquer pessoa pode acessar', icon: Globe },
@@ -2761,10 +2703,10 @@ export default function Perfil() {
       )}
     </button>
   ))}
-</div>
+</Block>
         {/* URL */}
-        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">URL Pública</p>
+        <Block title="URL Pública">
+          
           <div className="flex items-center gap-2 bg-white/5 rounded-xl px-3 py-2.5 border border-white/5">
             <Globe className="h-3.5 w-3.5 text-zinc-600 shrink-0" />
             <span className="text-xs text-neon-400 font-mono flex-1 truncate">airnext.com.br/u/{product.slug || '...'}</span>
@@ -2773,7 +2715,7 @@ export default function Perfil() {
               className="text-[10px] text-zinc-500 hover:text-white transition-colors font-bold shrink-0"
             >Copiar</button>
           </div>
-        </div>
+        </Block>
 
         {/* QR Code */}
         {product.slug && (
@@ -2808,13 +2750,67 @@ export default function Perfil() {
     return null;
   };
 
+  const isBiz = cat === 'BUSINESS';
+
+  // Mesmas seções e mesmo quadro do editor do link na bio: grupos Conteúdo / Personalizar / Publicar.
+  const STEP_META: Record<string, { hint: string; tint: string; group: string }> = {
+    foto: { hint: 'Foto de perfil e capa', tint: '#0ea5e9', group: 'perfil' },
+    info: { hint: modernCat ? 'Nome, empresa, categoria e verificação' : 'Nome, descrição e contato', tint: '#8b5cf6', group: 'perfil' },
+    sobre: { hint: 'Bio, descrição, serviços e endereço', tint: '#a78bfa', group: 'perfil' },
+    visual: { hint: modernCat ? 'Foto, capa, cores, fundo, botões e fontes' : 'Cores, fundo, botões e fontes', tint: '#10b981', group: 'design' },
+    social: { hint: 'Redes sociais e links', tint: '#ec4899', group: 'links' },
+    links: { hint: 'Todos os links, redes e apps em uma lista só', tint: '#ec4899', group: 'links' },
+    blocos: { hint: 'Crie categorias, links e itens do seu jeito', tint: '#a855f7', group: 'links' },
+    agendamento: { hint: 'Agendamento inteligente', tint: '#3b82f6', group: 'links' },
+    horarios: { hint: 'Horários de atendimento', tint: '#f97316', group: 'links' },
+    wifi: { hint: 'Rede e senha do Wi-Fi', tint: '#06b6d4', group: 'links' },
+    pix: { hint: 'Chave Pix e QR Code', tint: '#22c55e', group: 'links' },
+    shop: { hint: 'Catálogo, promoções e loja', tint: '#14b8a6', group: 'loja' },
+    midia: { hint: 'Fotos e vídeos', tint: '#f59e0b', group: 'conteudo' },
+    novidades: { hint: 'Promoções e novidades', tint: '#f97316', group: 'conteudo' },
+    depoimentos: { hint: 'Avaliações de clientes', tint: '#eab308', group: 'conteudo' },
+    sos: { hint: 'Modo de emergência', tint: '#ef4444', group: 'conteudo' },
+    organizar: { hint: 'Ordem e blocos do perfil', tint: '#3b82f6', group: 'design' },
+    insights: { hint: 'Acessos, cliques e canais deste perfil', tint: '#8b5cf6', group: 'insights' },
+    publicar: { hint: 'Link, QR Code e resultados', tint: '#22c55e', group: 'publicar' },
+  };
+  const frameGroups: FrameGroup[] = [
+    { id: 'perfil', label: 'Perfil' },
+    { id: 'links', label: 'Links' },
+    { id: 'conteudo', label: 'Conteúdo' },
+    { id: 'loja', label: 'Loja' },
+    { id: 'design', label: 'Design' },
+    { id: 'insights', label: 'Insights' },
+    { id: 'publicar', label: 'Publicar' },
+  ].map(g => ({
+    ...g,
+    items: activeSteps
+      .filter(st => STEP_META[st.id]?.group === g.id)
+      .map(st => ({ id: st.id, label: st.label, hint: STEP_META[st.id].hint, icon: st.icon, tint: STEP_META[st.id].tint, })),
+  })).filter(g => g.items.length > 0);
+  const goStep = (id: string) => { const i = activeSteps.findIndex(st => st.id === id); if (i >= 0) setStep(i); };
+  // Rascunho = exatamente o que seria publicado; a prévia o desenha com a página pública real.
+  const draftProduct = { ...product, theme, mediaCarousel: mediaItems, profileData: buildProfilePayload() };
+  const frameStatus = isSaving ? 'saving' : saveState === 'error' ? 'error' : dirty ? 'dirty' : 'saved';
+
   return (
-    <div className="h-screen h-dvh flex flex-col lg:flex-row bg-surface overflow-hidden">
+    <>
       {/* Image Editor */}
       {imageEditorOpen && (
         <ImageUploadEditor
           initialImage={imageEditorKey === '__wallpaperImage' ? (wallpaper.startsWith('http') || wallpaper.startsWith('data:') ? wallpaper : '') : (['__galeria', '__galeria2', '__vitrine', '__pixQr', '__wifiQr'].includes(imageEditorKey) || imageEditorKey.startsWith('__atracaoImg__') || imageEditorKey.startsWith('__promocaoImg__') || imageEditorKey.startsWith('__noticiaImg__') || imageEditorKey.startsWith('__catalogoImg__') || imageEditorKey.startsWith('__catalogoFoto__') ? '' : form[imageEditorKey] || '')}
           onUploaded={handleImageSave}
+          kind={imageEditorKey === 'capa' ? 'cover' : imageEditorKey === 'foto' ? 'avatar' : imageEditorKey === '__wallpaperImage' ? 'wallpaper' : imageEditorKey.startsWith('__galeria') || imageEditorKey === '__vitrine' ? 'gallery' : 'generic'}
+          mockup={{
+            cover: form.capa || undefined,
+            wallpaper: wallpaper && (wallpaper.startsWith('http') || wallpaper.startsWith('data:') || wallpaper.includes('gradient(') || wallpaper.startsWith('#')) ? wallpaper : undefined,
+            avatar: form.foto || undefined,
+            name: (biz ? form.nomeEmpresa : '') || form.nome || undefined,
+            primary: primaryColor,
+            avatarShape: normAvatarShape(form.__avatarShape),
+            coverH: readProDesign(form).coverH > 0 ? readProDesign(form).coverH + readProDesign(form).coverTop : 0,
+            coverBlend: readProDesign(form).coverBlend,
+          }}
           onCancel={() => setImageEditorOpen(false)}
           outputLongEdge={imageEditorKey === '__wallpaperImage' ? 2400 : undefined}
           outputQuality={imageEditorKey === '__wallpaperImage' ? 0.9 : undefined}
@@ -2836,238 +2832,27 @@ export default function Perfil() {
         }}
       />
 
-      {/* ── MOBILE HEADER ── */}
-      <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-white/5 bg-surface/95 backdrop-blur-xl sticky top-0 z-40 shrink-0">
-        <button onClick={() => navigate('/dashboard')} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center -ml-2 rounded-full hover:bg-white/5 text-zinc-500 transition-colors">
-          <ArrowLeft className="h-4 w-4" />
-        </button>
-        <div className="flex items-center gap-0.5 bg-white/5 p-0.5 rounded-full border border-white/5">
-          <button onClick={() => setMobileMode('edit')} className={`min-h-[40px] px-4 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'edit' ? 'bg-white/15 text-white' : 'text-zinc-500'}`}>Editar</button>
-          <button onClick={() => setMobileMode('preview')} className={`min-h-[40px] px-4 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${mobileMode === 'preview' ? 'bg-white/15 text-white' : 'text-zinc-500'}`}>Preview</button>
-        </div>
-        <div className="flex items-center gap-1">
-          {saveState === 'saved' && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
-          {saveState === 'saving' && <Loader2 className="h-4 w-4 text-zinc-300 animate-spin" />}
-          <button onClick={handleSave} disabled={isSaving} className="bg-neon-600 disabled:opacity-50 text-white px-3.5 py-3 rounded-full text-sm font-bold flex items-center gap-1 transition-all min-h-[48px]">
-            <Save className="h-3 w-3" />
-          </button>
-        </div>
-      </header>
 
-      {/* ── EDITOR PANEL ── */}
-      <aside className={`${mobileMode === 'preview' ? 'hidden' : 'flex'} lg:flex flex-1 lg:flex-none w-full sm:max-w-2xl sm:mx-auto lg:mx-0 lg:max-w-none lg:w-[480px] xl:w-[540px] 2xl:w-[600px] flex-col border-r border-white/5 overflow-hidden min-h-0`}>
-        {/* Desktop header */}
-        <div className="hidden lg:flex items-center justify-between px-5 py-4 border-b border-white/5 shrink-0 bg-gradient-to-b from-white/[0.02] to-transparent">
-          <div className="flex items-center gap-3">
-            <button onClick={() => navigate('/dashboard')} className="p-2 rounded-full hover:bg-white/8 text-zinc-500 hover:text-white transition-colors">
-              <X className="h-4 w-4" />
-            </button>
-            <div>
-              <h1 className="text-sm font-bold text-white tracking-tight">Estúdio de Perfil</h1>
-              <p className="text-[10.5px] text-zinc-600">{catLabel} · Preview ao vivo</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            {saveState === 'saved' && <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Salvo</span>}
-            {saveState === 'saving' && <span className="text-xs text-neon-400 font-semibold flex items-center gap-1"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Salvando</span>}
-            <button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="group relative overflow-hidden bg-gradient-to-r from-neon-600 to-neon-600 hover:from-neon-500 hover:to-neon-500 disabled:opacity-50 text-black px-5 py-3 rounded-full text-sm font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-lg shadow-neon-600/25 min-h-[48px]"
-            >
-              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-              <span className="relative flex items-center gap-1.5"><Save className="h-3.5 w-3.5" /> Salvar</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Step wizard nav */}
-        <div className="px-4 pt-3 pb-3 border-b border-white/5 shrink-0">
-          <div className="mb-2.5 flex items-center justify-between gap-3 text-[10px] font-semibold text-zinc-500">
-            <span>Perfil {completePct}% preenchido</span>
-            <span>Etapa {step + 1} de {activeSteps.length}</span>
-          </div>
-          <div className="mb-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completePct} aria-label="Preenchimento do perfil">
-            <div className="h-full rounded-full bg-gradient-to-r from-neon-600 to-emerald-400 transition-all duration-500" style={{ width: `${completePct}%` }} />
-          </div>
-          <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 hide-scrollbar [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-24px),transparent)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">
-            {activeSteps.map((s, i) => {
-              const Icon = s.icon;
-              const isActive = step === i;
-              const filled = stepFilled(s.id);
-              const isDone = filled === true;
-              const isMissing = filled === false && !isActive;
-              return (
-                <button
-                  key={s.id}
-                  ref={el => { tabRefs.current[i] = el; }}
-                  type="button"
-                  aria-current={isActive ? 'step' : undefined}
-                  title={isDone ? `${s.label}: preenchido` : isMissing ? `${s.label}: falta preencher` : s.label}
-                  onClick={() => setStep(i)}
-                  className={`flex min-h-[40px] items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all duration-200 shrink-0 ${
-                    isActive ? 'bg-gradient-to-r from-neon-600 to-neon-600 text-black shadow-md shadow-neon-600/25 scale-[1.03]' :
-                    isDone ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/15' :
-                    'text-zinc-600 hover:text-zinc-300 hover:bg-white/5'
-                  }`}
-                >
-                  {isDone ? <CheckCircle2 className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
-                  {s.label}
-                  {isMissing && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Step content */}
-        <div ref={stepScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-5 pb-32 hide-scrollbar space-y-4">
-          {checklist.length > 0 && filledSteps < checklist.length && (
-            <details className="group rounded-2xl border border-white/10 bg-white/[0.03]">
-              <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-4 text-xs font-bold text-white">
-                <span>Próximos passos</span>
-                <span className="text-[11px] font-semibold text-zinc-500">{filledSteps} de {checklist.length}</span>
-              </summary>
-              <ul className="space-y-1 px-2 pb-2">
-                {checklist.map(item => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      disabled={item.done}
-                      onClick={() => item.index >= 0 && setStep(item.index)}
-                      className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-xs transition-colors enabled:hover:bg-white/5"
-                    >
-                      <span className={item.done ? 'text-zinc-600 line-through' : 'font-semibold text-white'}>{item.text}</span>
-                      {item.done
-                        ? <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-400"><CheckCircle2 className="h-3 w-3" /> feito</span>
-                        : <span className="rounded-full bg-neon-600/20 px-2.5 py-1 text-[10px] font-bold text-neon-400">Ir</span>}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
+      <EditorFrame
+        title={`Meu perfil ${catLabel}`}
+        subtitle={catLabel}
+        openHref={product.slug ? `/u/${product.slug}` : undefined}
+        groups={frameGroups}
+        active={currentStep?.id || ''}
+        onSelect={goStep}
+        actions={(
+          <>
+            <ResetDesignButton onConfirm={resetDesign} />
+            <SaveControl status={frameStatus} onSave={() => void handleSave()} />
+          </>
+        )}
+        previewKind="live"
+        renderPreview={({ device }) => <LivePreview product={draftProduct} version={snapshot} device={device} />}
+      >
+        <Panel title={currentStep?.label || ''} description={STEP_META[currentStep?.id || '']?.hint}>
           {renderStep()}
-        </div>
-
-        {/* Nav footer */}
-        <div className="shrink-0 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-white/5 bg-surface/90 backdrop-blur flex items-center justify-between gap-3">
-          <button
-            onClick={() => setStep(s => Math.max(0, s - 1))}
-            disabled={step === 0}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-white/8 text-xs font-bold text-zinc-400 hover:text-white hover:border-white/20 hover:bg-white/5 disabled:opacity-25 transition-all max-sm:flex-1"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" /> Anterior
-          </button>
-          <div className="hidden gap-1 sm:flex">
-            {activeSteps.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setStep(i)}
-                aria-label={`Ir para ${activeSteps[i].label}`}
-                aria-current={step === i ? 'step' : undefined}
-                className="flex h-5 items-center px-0.5"
-              >
-                <span
-                  className="block h-1.5 rounded-full transition-all duration-300"
-                  style={{ width: step === i ? 20 : 6, backgroundColor: step === i ? '#4DB5FF' : 'rgba(255,255,255,0.15)' }}
-                />
-              </button>
-            ))}
-          </div>
-          {isLastStep
-            ? <button onClick={handleSave} disabled={isSaving} className="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-gradient-to-r from-neon-600 to-neon-600 hover:from-neon-500 hover:to-neon-500 text-sm font-bold text-black disabled:opacity-50 transition-all active:scale-95 shadow-md shadow-neon-600/20 min-h-[48px] max-sm:flex-1">
-                {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Publicar
-              </button>
-            : <button onClick={() => setStep(s => Math.min(activeSteps.length - 1, s + 1))} className="flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/8 text-xs font-bold text-white transition-all max-sm:flex-1">
-                Próximo{nextStepLabel && <span className="hidden font-medium text-zinc-400 sm:inline">· {nextStepLabel}</span>} <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-          }
-        </div>
-      </aside>
-
-      {/* ── PREVIEW PANEL ── */}
-      <div className={`${mobileMode === 'edit' ? 'hidden' : 'flex'} lg:flex flex-1 items-center justify-center bg-zinc-950 p-4 sm:p-8 overflow-y-auto min-h-0 relative`}>
-        {/* Ambient glow */}
-        <div className="absolute inset-0 opacity-30 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-neon-600/20 blur-3xl" />
-          <div className="absolute top-1/3 left-1/3 w-56 h-56 rounded-full bg-neon-600/10 blur-3xl" />
-        </div>
-
-        <div className="relative flex flex-col items-center gap-5 z-10">
-          <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-full border border-white/8 backdrop-blur">
-            <Smartphone className="h-3.5 w-3.5 text-zinc-500" />
-            <span className="text-[11px] text-zinc-500 font-semibold">Preview ao vivo</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          </div>
-
-          {/* Phone frame */}
-          <div className="bg-[#0a0a0a] rounded-[3rem] border-[12px] border-[#1c1c1e] shadow-2xl shadow-black/70 overflow-hidden w-[280px] max-w-[88vw] h-[clamp(440px,calc(100dvh-13rem),580px)] relative ring-1 ring-white/10">
-            {/* Glass reflection */}
-            <div className="absolute inset-0 z-40 pointer-events-none rounded-[2.2rem] bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
-            {/* Notch */}
-            <div className="absolute top-0 inset-x-0 h-9 z-50 flex justify-center pt-2.5">
-              <div className="w-28 h-6 bg-black rounded-full" />
-            </div>
-            <div className="h-full overflow-y-auto hide-scrollbar pt-9">
-              <PhonePreview
-              catalogoPro={catalogoPro}
-                form={form}
-                theme={theme}
-                mediaItems={mediaItems}
-                mediaItems2={mediaItems2}
-                mediaVitrine={mediaVitrine}
-                vitrineTitulo={vitrineTitulo}
-                depoimentos={depoimentos}
-                atracoes={atracoes}
-                promocoes={promocoes}
-                noticias={noticias}
-                wifiSsid={wifiSsid}
-                pixQrImage={pixQrImage}
-                blockOrder={blockOrder}
-                hiddenBlocks={hiddenBlocks}
-                hiddenFields={hiddenFields}
-                primaryColor={primaryColor}
-                secondaryColor={secondaryColor}
-                borderRadius={borderRadius}
-                buttonStyle={buttonStyle}
-                wallpaper={resolved.wallpaper}
-                nameColor={nameColor}
-                bioColor={bioColor}
-                buttonColor={resolved.buttonColor}
-                appsColor={resolved.appsColor}
-                fontFamily={fontFamily}
-                linkStyle={linkStyle}
-                cardTheme={cardTheme}
-                verified={verified}
-                sosMode={sosMode}
-                cat={cat}
-              />
-            </div>
-            {/* Home bar */}
-            <div className="absolute bottom-2 inset-x-0 flex justify-center pointer-events-none">
-              <div className="w-28 h-1 bg-white/20 rounded-full" />
-            </div>
-          </div>
-
-          {/* Quick actions */}
-          <div className="flex gap-2">
-            <button
-              onClick={() => product.slug && window.open(`/u/${product.slug}`, '_blank', 'noopener,noreferrer')}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 border border-white/8 text-xs text-zinc-500 hover:text-white hover:bg-white/10 transition-all"
-            >
-              <Eye className="h-3.5 w-3.5" /> Ver público
-            </button>
-            <button
-              onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/u/${product.slug}`); toast.show('Link copiado!', 'success'); }}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 border border-white/8 text-xs text-zinc-500 hover:text-white hover:bg-white/10 transition-all"
-            >
-              <Share2 className="h-3.5 w-3.5" /> Compartilhar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+        </Panel>
+      </EditorFrame>
+    </>
   );
 }

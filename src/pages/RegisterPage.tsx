@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Mail, Lock, User, Phone, Loader2, ArrowRight, Eye, EyeOff, Check, ChevronDown, Info } from 'lucide-react';
+import { Mail, Lock, User, Loader2, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import GoogleButton from '../components/auth/GoogleButton';
 import { AuthShell, AuthDivider, AuthError } from '../components/auth/AuthShell';
-import {
-  ConsentCheckboxes,
-  ConsentState,
-  consentsRequiredOk,
-} from '../components/legal/ConsentCheckboxes';
+import AppleTermsDialog from '../components/legal/AppleTermsDialog';
 import { recordConsents } from '../lib/consents';
 import { supabase } from '../lib/supabase';
-import { MANAGER_OPTIONS, maskPhone, isValidPhone, parseAge, isMinor } from '../lib/account';
+import { splitFullName } from '../lib/account';
 
 /** Traduz o erro do Supabase Auth numa mensagem clara (antes todo erro virava "e-mail já cadastrado"). */
 function registerErrorMessage(err: any): string {
@@ -38,16 +34,9 @@ function registerErrorMessage(err: any): string {
 }
 
 export default function RegisterPage() {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [age, setAge] = useState('');
-  const [managedBy, setManagedBy] = useState('self');
-  const [managerName, setManagerName] = useState('');
-  const [guardianOk, setGuardianOk] = useState(false);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
-  const [pw2, setPw2] = useState('');
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
   // Depois do cadastro sem sessão (conta exige confirmar o e-mail): e-mail para onde o link foi enviado.
@@ -57,7 +46,8 @@ export default function RegisterPage() {
   const [resendMsg, setResendMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
-  const [consents, setConsents] = useState<ConsentState>({ privacy: false, terms: false, marketing: false });
+  // Qual ação está esperando o "concordar" do balão de termos.
+  const [askTerms, setAskTerms] = useState<null | 'google' | 'email'>(null);
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
@@ -70,27 +60,27 @@ export default function RegisterPage() {
   // Preserva o "next" (ex.: /ativar/AIR-XXXXXXXX) vindo de /n/:uuid ou /a/:code.
   const next = searchParams.get('next');
 
-  const ageNum = parseAge(age);
-  const minor = isMinor(ageNum);
+  const pwStrength = pw.length === 0 ? 0 : pw.length < 6 ? 1 : pw.length < 10 ? 2 : 3;
+  const strengthLabel = ['', 'Fraca', 'Boa', 'Forte'][pwStrength];
+  const strengthColor = ['', 'bg-[#ff453a]', 'bg-[#FF8A1F]', 'bg-[#30d158]'][pwStrength];
 
-  const submit = async (e: React.FormEvent) => {
+  // Passo 1 do e-mail: confere os campos. Só depois abre o balão de termos.
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!firstName.trim()) return setError('Informe seu nome.');
-    if (!lastName.trim()) return setError('Informe seu sobrenome.');
-    if (!isValidPhone(phone)) return setError('Informe um telefone válido com DDD, ex.: (47) 99999-9999.');
-    if (age.trim() !== '' && ageNum === null) return setError('Idade inválida. Use um número entre 0 e 120 ou deixe em branco.');
-    if (managedBy !== 'self' && !managerName.trim()) return setError('Informe o nome de quem gerencia a conta.');
-    if (minor && !guardianOk) return setError('Para menores de 18 anos é necessária a autorização de um responsável legal.');
+    if (!name.trim()) return setError('Informe seu nome.');
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('E-mail inválido. Confira o endereço digitado.');
     if (pw.length < 6) return setError('A senha deve ter no mínimo 6 caracteres.');
-    if (pw !== pw2) return setError('As senhas não coincidem.');
-    if (!consentsRequiredOk(consents)) return setError('Aceite a Política de Privacidade e os Termos de Uso para continuar.');
+    setAskTerms('email');
+  };
 
+  const createWithEmail = async (marketing: boolean) => {
     setBusy(true);
     try {
-      const data = await register(`${firstName.trim()} ${lastName.trim()}`, email, pw, {
-        firstName, lastName, phone, age: ageNum, managedBy, managerName,
-      }, { marketing: consents.marketing });
+      const { first, last } = splitFullName(name);
+      const data = await register(name.trim(), email.trim(), pw, {
+        firstName: first, lastName: last, phone: '', age: null, managedBy: 'self', managerName: '',
+      }, { marketing });
       // Com "confirmar e-mail" ligado, o Supabase não dá erro para e-mail já existente: devolve um usuário sem identidades.
       if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
         setError('Este e-mail já está cadastrado. Entre na sua conta ou recupere a senha.');
@@ -101,17 +91,14 @@ export default function RegisterPage() {
         await recordConsents(userId, [
           { type: 'privacy_policy', accepted: true },
           { type: 'terms_of_use', accepted: true },
-          { type: 'marketing', accepted: consents.marketing },
+          { type: 'marketing', accepted: marketing },
         ]);
         nav(next || '/comecar');
         return;
       }
       // Sem sessão = a conta exige confirmação por e-mail. Guarda o aceite para gravar no primeiro login.
       try {
-        sessionStorage.setItem(
-          'airnext:pending_consents',
-          JSON.stringify({ privacy: true, terms: true, marketing: consents.marketing, at: Date.now() })
-        );
+        sessionStorage.setItem('airnext:pending_consents', JSON.stringify({ privacy: true, terms: true, marketing, at: Date.now() }));
       } catch { /* sem sessionStorage: o aceite será pedido de novo no primeiro login */ }
       setSentTo(email.trim());
       setCooldown(60);
@@ -124,27 +111,24 @@ export default function RegisterPage() {
     }
   };
 
-  const submitGoogle = async () => {
-    setError('');
-    if (!consentsRequiredOk(consents)) {
-      return setError('Aceite a Política de Privacidade e os Termos de Uso antes de continuar com o Google.');
-    }
+  const continueWithGoogle = async (marketing: boolean) => {
     setGoogleBusy(true);
     try {
-      sessionStorage.setItem(
-        'airnext:pending_consents',
-        JSON.stringify({ privacy: true, terms: true, marketing: consents.marketing, at: Date.now() })
-      );
-      await loginWithGoogle();
+      sessionStorage.setItem('airnext:pending_consents', JSON.stringify({ privacy: true, terms: true, marketing, at: Date.now() }));
+      await loginWithGoogle('register');
     } catch {
       setError('Não foi possível continuar com o Google. Tente novamente.');
       setGoogleBusy(false);
     }
   };
 
-  const pwStrength = pw.length === 0 ? 0 : pw.length < 6 ? 1 : pw.length < 10 ? 2 : 3;
-  const strengthLabel = ['', 'Fraca', 'Boa', 'Forte'][pwStrength];
-  const strengthColor = ['', 'bg-[#ff453a]', 'bg-[#FF8A1F]', 'bg-[#30d158]'][pwStrength];
+  // "concordar" no balão: executa a ação que estava esperando.
+  const onAccept = async ({ marketing }: { marketing: boolean }) => {
+    const what = askTerms;
+    setAskTerms(null);
+    if (what === 'google') await continueWithGoogle(marketing);
+    else if (what === 'email') await createWithEmail(marketing);
+  };
 
   const resend = async () => {
     if (cooldown > 0 || resending) return;
@@ -197,97 +181,41 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell title="Crie sua conta" subtitle="Comece a compartilhar em poucos minutos" maxWidth="max-w-lg">
-      <GoogleButton onClick={submitGoogle} busy={googleBusy} label="Cadastrar com o Google" />
-      <AuthDivider>ou cadastre-se com e-mail</AuthDivider>
+    <AuthShell title="Crie sua conta grátis" subtitle="Leva menos de um minuto" maxWidth="max-w-md">
+      <GoogleButton onClick={() => { setError(''); setAskTerms('google'); }} busy={googleBusy} label="Continuar com o Google" />
+      <AuthDivider>ou use seu e-mail</AuthDivider>
 
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <AuthError>{error}</AuthError>}
 
-        {/* Nome + sobrenome */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="apple-label" htmlFor="reg-first">Nome</label>
-            <div className="relative">
-              <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#636366]" />
-              <input id="reg-first" type="text" autoComplete="given-name" value={firstName} onChange={e => setFirstName(e.target.value)} required className="apple-input pl-11" placeholder="Seu nome" />
-            </div>
-          </div>
-          <div>
-            <label className="apple-label" htmlFor="reg-last">Sobrenome</label>
-            <input id="reg-last" type="text" autoComplete="family-name" value={lastName} onChange={e => setLastName(e.target.value)} required className="apple-input" placeholder="Seu sobrenome" />
-          </div>
-        </div>
-
-        {/* Telefone + idade */}
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_150px] gap-4">
-          <div>
-            <label className="apple-label" htmlFor="reg-phone">Telefone / WhatsApp</label>
-            <div className="relative">
-              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#636366]" />
-              <input id="reg-phone" type="tel" inputMode="tel" autoComplete="tel-national" value={phone} onChange={e => setPhone(maskPhone(e.target.value))} required className="apple-input pl-11" placeholder="(47) 99999-9999" />
-            </div>
-          </div>
-          <div>
-            <label className="apple-label" htmlFor="reg-age">Idade <span className="text-[#636366]">(opcional)</span></label>
-            <input id="reg-age" type="number" inputMode="numeric" min={0} max={120} value={age} onChange={e => setAge(e.target.value.slice(0, 3))} className="apple-input" placeholder="Ex.: 28" />
-          </div>
-        </div>
-
-        {/* Menor de idade */}
-        {minor && (
-          <div className="rounded-2xl border border-ap-btn/40 bg-ap-btn/10 p-4">
-            <p className="flex items-start gap-2 text-[13px] text-ap-link">
-              <Info className="h-4 w-4 mt-0.5 shrink-0" />
-              Para menores de 18 anos, a conta deve ser criada e administrada por um responsável legal.
-            </p>
-            <label className="mt-3 flex items-start gap-3 cursor-pointer">
-              <input type="checkbox" checked={guardianOk} onChange={e => setGuardianOk(e.target.checked)} className="mt-0.5 h-4 w-4 accent-ap-btn" />
-              <span className="text-[13px] text-white">Tenho autorização do meu responsável legal para criar esta conta.</span>
-            </label>
-          </div>
-        )}
-
-        {/* Quem gerencia */}
         <div>
-          <label className="apple-label" htmlFor="reg-manager">Quem vai gerenciar esta conta?</label>
+          <label className="apple-label" htmlFor="reg-name">Seu nome</label>
           <div className="relative">
-            <select id="reg-manager" value={managedBy} onChange={e => setManagedBy(e.target.value)} className="apple-input appearance-none pr-11">
-              {MANAGER_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#636366]" />
+            <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#636366]" aria-hidden="true" />
+            <input id="reg-name" type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} required className="apple-input pl-11" placeholder="Como você quer ser chamado" />
           </div>
-          <p className="mt-1.5 text-[11px] text-[#636366]">{MANAGER_OPTIONS.find(o => o.id === managedBy)?.hint}</p>
         </div>
-        {managedBy !== 'self' && (
-          <div>
-            <label className="apple-label" htmlFor="reg-manager-name">Nome de quem gerencia</label>
-            <input id="reg-manager-name" type="text" value={managerName} onChange={e => setManagerName(e.target.value)} className="apple-input" placeholder="Nome completo do responsável" />
-          </div>
-        )}
-
-        <div className="h-px bg-white/8" />
 
         <div>
           <label className="apple-label" htmlFor="reg-email">E-mail</label>
           <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#636366]" />
-            <input id="reg-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required className="apple-input pl-11" placeholder="seu@email.com" />
+            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#636366]" aria-hidden="true" />
+            <input id="reg-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} required className="apple-input pl-11" placeholder="seu@email.com" />
           </div>
         </div>
 
         <div>
           <label className="apple-label" htmlFor="reg-pw">Senha</label>
           <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#636366]" />
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#636366]" aria-hidden="true" />
             <input id="reg-pw" type={show ? 'text' : 'password'} autoComplete="new-password" value={pw} onChange={e => setPw(e.target.value)} required className="apple-input pl-11 pr-11" placeholder="Mínimo 6 caracteres" />
-            <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? 'Ocultar senha' : 'Mostrar senha'} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#636366] hover:text-white transition-colors">
+            <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? 'Ocultar senha' : 'Mostrar senha'} className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-[#636366] transition-colors hover:text-white">
               {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {pw.length > 0 && (
-            <div className="flex items-center gap-2 mt-2">
-              <div className="flex-1 h-1 rounded-full bg-white/10 overflow-hidden">
+            <div className="mt-2 flex items-center gap-2">
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
                 <div className={`h-full ${strengthColor} transition-all duration-300`} style={{ width: `${pwStrength * 33.3}%` }} />
               </div>
               <span className="text-[10px] font-semibold text-[#a1a1a6]">{strengthLabel}</span>
@@ -295,26 +223,8 @@ export default function RegisterPage() {
           )}
         </div>
 
-        <div>
-          <label className="apple-label" htmlFor="reg-pw2">Confirmar senha</label>
-          <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#636366]" />
-            <input id="reg-pw2" type={show ? 'text' : 'password'} autoComplete="new-password" value={pw2} onChange={e => setPw2(e.target.value)} required className="apple-input pl-11 pr-11" placeholder="Repita a senha" />
-            {pw2.length > 0 && pw === pw2 && <Check className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#30d158]" />}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-1">
-          <ConsentCheckboxes value={consents} onChange={setConsents} variant="dark" />
-        </div>
-
-        <p className="text-[11px] leading-relaxed text-[#636366]">
-          Usamos seu nome, telefone e idade para identificar a conta, dar suporte e proteger seus perfis. Saiba mais na{' '}
-          <Link to="/politica-de-privacidade" className="apple-link">Política de Privacidade</Link>.
-        </p>
-
-        <button type="submit" disabled={busy || !consentsRequiredOk(consents)} className="apple-btn">
-          {busy ? <><Loader2 className="h-4 w-4 animate-spin" />Criando...</> : <>Criar conta grátis <ArrowRight className="h-4 w-4" /></>}
+        <button type="submit" disabled={busy} className="apple-btn">
+          {busy ? <><Loader2 className="h-4 w-4 animate-spin" />Criando...</> : <>Criar conta <ArrowRight className="h-4 w-4" /></>}
         </button>
       </form>
 
@@ -322,6 +232,8 @@ export default function RegisterPage() {
         Já tem conta?{' '}
         <Link to={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} className="apple-link">Entrar</Link>
       </p>
+
+      <AppleTermsDialog open={askTerms !== null} onAccept={onAccept} onCancel={() => setAskTerms(null)} />
     </AuthShell>
   );
 }

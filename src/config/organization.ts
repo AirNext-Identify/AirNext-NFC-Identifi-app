@@ -32,7 +32,7 @@ export function buildOrganizationJsonLd() {
       ...SERVICE_AREAS.map((name) => ({ '@type': 'City', name })),
       { '@type': 'Country', name: 'Brasil' },
     ],
-    knowsAbout: ['placa de avaliação NFC Google', 'cartão de visita NFC', 'tag NFC para pet', 'pulseira NFC de identificação', 'avaliações no Google'],
+    knowsAbout: ['perfil digital único', 'link na bio', 'página com todas as informações', 'placa de avaliação NFC Google', 'cartão de visita NFC', 'tag NFC para pet', 'pulseira NFC de identificação', 'avaliações no Google'],
     knowsLanguage: 'pt-BR',
     contactPoint: [
       {

@@ -93,12 +93,20 @@ export interface ProfileData {
   __avatarShape?: string;
   /** Layout do topo: 'cover' (padrão) | 'clean' | 'hero' (lib/avatarStyle). */
   __headerStyle?: string;
+  /** Logo no lugar da foto de perfil (lib/logoAvatar): URL, ligado/desligado, tamanho (%), posição (%) e moldura. */
+  __logoUrl?: string;
+  __logoUse?: boolean;
+  __logoScale?: number;
+  __logoX?: number;
+  __logoY?: number;
+  __logoFrame?: boolean;
   __buttonColor?: string;
   __appsColor?: string;
   /** Tema automático: com `auto`, fundo/botões/apps derivam de primária+secundária+estilo (lib/profileTheme). */
   __palette?: { auto?: boolean; mode?: 'dark' | 'light' | 'brand'; colors?: string[]; source?: 'logo' | 'preset' | 'manual' };
   __wallpaper?: string;
   __linkStyle?: string;
+  /** @deprecated NÃO usar: era um toggle livre do cliente. O selo vem de Product.verified (coluna protegida, sql/34). */
   __verified?: boolean;
   /** Ramo de atividade do Business (id em config/businessSegments.ts). Ausente em perfis antigos. */
   __segment?: string;
@@ -179,6 +187,9 @@ export interface Product {
   createdAt?: string;
   productType?: string;
   slug?: string;
+  /** Selo azul: coluna products.verified, só alterada pelo fluxo de verificação (admin). */
+  verified?: boolean;
+  verifiedAt?: string | null;
   profileData?: ProfileData;
   theme?: string;
   stats?: ProductStats;

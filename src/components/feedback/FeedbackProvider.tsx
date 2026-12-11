@@ -1,3 +1,4 @@
+import { isPreviewLocation } from '../../lib/previewBridge';
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,
 } from 'react';
@@ -63,8 +64,8 @@ const readLandingDark = () => {
 /* ─────────────────────────── Provider ─────────────────────────── */
 
 export function FeedbackProvider({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
-  const hidden = isFeedbackHiddenRoute(pathname);
+  const { pathname, search } = useLocation();
+  const hidden = isFeedbackHiddenRoute(pathname) || isPreviewLocation(pathname, search);
   const [dark, setDark] = useState<boolean>(readLandingDark);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [source, setSource] = useState('botão flutuante');

@@ -171,7 +171,7 @@ export default function ProductDetailPage() {
             <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-center">
               Atualize o perfil.<br className="hidden sm:block" /> O produto continua o mesmo.
             </h2>
-            <p className="mt-5 max-w-2xl mx-auto text-center text-lg text-[#6e6e73] leading-snug">
+            <p className="mt-5 max-w-2xl mx-auto text-center text-lg text-[#48484d] leading-snug">
               O QR Code e o NFC levam sempre ao mesmo endereço. O que muda é o conteúdo do seu perfil digital — e isso você faz online, quando quiser.
             </p>
             <div className="mt-10 md:mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -181,11 +181,11 @@ export default function ProductDetailPage() {
                     <Icon size={22} />
                   </span>
                   <h3 className="mt-5 text-xl font-semibold tracking-tight">{title}</h3>
-                  <p className="mt-2 text-[15px] leading-snug text-[#6e6e73]">{text}</p>
+                  <p className="mt-2 text-[15px] leading-snug text-[#48484d]">{text}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-8 max-w-3xl mx-auto text-center text-sm text-[#86868b] leading-relaxed">
+            <p className="mt-8 max-w-3xl mx-auto text-center text-sm text-[#636368] leading-relaxed">
               Suporte AirNext: se precisar, nossa equipe ajuda com a vinculação do QR Code ao seu perfil, bloqueio ou desativação.
             </p>
           </div>
@@ -215,7 +215,7 @@ export default function ProductDetailPage() {
               {AIRNEXT_HOW_IT_WORKS.map((text, i) => (
                 <div key={i} className="p-8 rounded-3xl bg-[#f5f5f7] ring-1 ring-black/[0.04]">
                   <span className="text-5xl font-bold text-[#248a3d]">{i + 1}</span>
-                  <p className="mt-4 text-lg leading-snug text-[#424245]"><BrandedText text={text} /></p>
+                  <p className="mt-4 text-lg leading-snug text-[#2d2d30]"><BrandedText text={text} /></p>
                 </div>
               ))}
             </div>
@@ -226,7 +226,7 @@ export default function ProductDetailPage() {
         <section className="py-16 md:py-28 bg-[#f5f5f7] text-[#1d1d1f]">
           <div className="max-w-3xl mx-auto px-6 text-center">
             <h2 className="text-3xl md:text-5xl font-bold tracking-tight">Pronto para começar?</h2>
-            <p className="mt-4 text-2xl font-semibold text-[#424245]">{priceLabel(product.price)}</p>
+            <p className="mt-4 text-2xl font-semibold text-[#2d2d30]">{priceLabel(product.price)}</p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <button onClick={buy} className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-ap-btn hover:bg-ap-btn-hover text-ap-btn-fg font-medium transition min-h-[48px]">
                 <ShoppingBag size={17} /> Comprar
@@ -255,7 +255,7 @@ export default function ProductDetailPage() {
                     />
                   </div>
                   <p className="mt-3 text-[15px] font-semibold flex items-center gap-1"><BrandedText text={o.name} /> <ChevronRight size={14} className="text-black/30" /></p>
-                  <p className="text-sm text-[#6e6e73]">{priceLabel(o.price)}</p>
+                  <p className="text-sm text-[#48484d]">{priceLabel(o.price)}</p>
                 </Link>
               ))}
             </div>
@@ -263,11 +263,11 @@ export default function ProductDetailPage() {
         </section>
       </main>
 
-      <footer className="bg-white border-t border-black/10 py-8 text-center text-xs text-[#86868b] space-x-4">
+      <footer className="bg-white border-t border-black/10 py-8 text-center text-xs text-[#636368] space-x-4">
         <Link to="/" className="hover:text-[#1d1d1f]">Início</Link>
         <Link to="/termos-de-uso" className="hover:text-[#1d1d1f]">Termos</Link>
         <Link to="/politica-de-privacidade" className="hover:text-[#1d1d1f]">Privacidade</Link>
-        <span>© AirNext NFC Tecnologia</span>
+        <span>© AirNext Tecnologia e Soluções</span>
       </footer>
     </div>
   );

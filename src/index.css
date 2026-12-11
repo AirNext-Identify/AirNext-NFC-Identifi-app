@@ -762,12 +762,12 @@ html:not(.app-ready) body {
    (mais escura no tema claro, para ter contraste) e o preenchimento dos botões. */
 .acc-neon   { --accent-text: var(--acc-neon-t);   --ap-btn:#4DB5FF; --ap-btn-hover:#7CC8FF; --ap-btn-fg:#000; }
 .acc-orange { --accent-text: var(--acc-orange-t); --ap-btn:#FF8A1F; --ap-btn-hover:#FF8A1F; --ap-btn-fg:#000; }
-.acc-coral  { --accent-text: var(--acc-coral-t);  --ap-btn:#FF5A4D; --ap-btn-hover:#FF7A6E; --ap-btn-fg:#000; }
+.acc-coral  { --accent-text: var(--acc-coral-t);  --ap-btn:#4F8BFF; --ap-btn-hover:#6BA3FF; --ap-btn-fg:#000; }
 .acc-teal   { --accent-text: var(--acc-teal-t);   --ap-btn:#5CC8FF; --ap-btn-hover:#5EEAD4; --ap-btn-fg:#000; }
 
 /* Seções com fundo FIXO (não mudam com o tema): força o tom de texto certo. */
-.on-dark  { --acc-neon-t:#4DB5FF; --acc-orange-t:#FF8A1F; --acc-coral-t:#FF5A4D; --acc-teal-t:#5CC8FF; }
-.on-light { --acc-neon-t:#0B5FA5; --acc-orange-t:#B45300; --acc-coral-t:#C4321E; --acc-teal-t:#0B6E63; }
+.on-dark  { --acc-neon-t:#4DB5FF; --acc-orange-t:#FF8A1F; --acc-coral-t:#4F8BFF; --acc-teal-t:#5CC8FF; }
+.on-light { --acc-neon-t:#0B5FA5; --acc-orange-t:#B45300; --acc-coral-t:#1D4ED8; --acc-teal-t:#0B6E63; }
 
 /* Botões da landing: preto com borda neon (estilo Apple, sem encher de cor). */
 .ap-landing .bg-ap-btn {
@@ -794,9 +794,9 @@ html:not(.app-ready) body {
 
 /* ===== Novos acentos: azul e vermelho (equilibram o verde neon) ===== */
 .acc-blue { --accent-text: var(--acc-blue-t); --ap-btn:#2F6BFF; --ap-btn-hover:#4F8BFF; --ap-btn-fg:#fff; }
-.acc-red  { --accent-text: var(--acc-red-t);  --ap-btn:#E11D2E; --ap-btn-hover:#FF3B30; --ap-btn-fg:#fff; }
-.on-dark  { --acc-blue-t:#4F8BFF; --acc-red-t:#FF5A4D; }
-.on-light { --acc-blue-t:#1D4ED8; --acc-red-t:#C4121F; }
+.acc-red  { --accent-text: var(--acc-red-t);  --ap-btn:#0071e3; --ap-btn-hover:#2997ff; --ap-btn-fg:#fff; }
+.on-dark  { --acc-blue-t:#4F8BFF; --acc-red-t:#4F8BFF; }
+.on-light { --acc-blue-t:#1D4ED8; --acc-red-t:#1D4ED8; }
 
 /* Botões da landing: borda azul (antes neon) */
 .ap-landing .bg-ap-btn { border-color: #2F6BFF; }
@@ -841,16 +841,193 @@ html:not(.app-ready) body {
 .swiper-button-disabled { opacity: 0.35 !important; }
 
 
-
-/* ===== Paleta AirNext: nada de laranja/amarelo/coral nas seções =====
-   Mantemos os nomes das classes (.acc-orange etc.) para não mexer nas seções, mas todas
-   usam o azul AirNext. */
-.acc-orange, .acc-coral, .acc-teal { --accent-text: var(--acc-neon-t); --ap-btn:#0071e3; --ap-btn-hover:#0077ed; --ap-btn-fg:#fff; }
-.on-dark  { --acc-orange-t:#4DB5FF; --acc-coral-t:#4DB5FF; --acc-teal-t:#4DB5FF; }
-.on-light { --acc-orange-t:#0066cc; --acc-coral-t:#0066cc; --acc-teal-t:#0066cc; }
-
-/* Fundo azul AirNext (substitui o preto nas seções de destaque): mais claro, mesmo texto branco. */
-.bg-airnext-deep {
-  background: linear-gradient(180deg, #0a4f9e 0%, #0a5fbb 55%, #1478e0 100%);
-  color: #fff;
+/*
+ * Painel (dashboard) em tema CLARO.
+ * As telas do painel foram escritas com classes do tema escuro (text-white, bg-white/5, text-zinc-400, bg-surface…).
+ * Em vez de reescrever cada tela, a classe .dash-light (em DashboardLayout) inverte as variáveis de cor do Tailwind
+ * só dentro do painel: branco vira grafite, a escala zinc se espelha e as superfícies ficam claras.
+ *   • .dash-keep devolve as cores originais (prévia do perfil, que tem tema próprio e não pode mudar);
+ *   • botões sólidos coloridos mantêm texto branco / escuro como foram desenhados.
+ */
+.dash-light {
+  color-scheme: light;
+  --color-white: #18181b;
+  --color-zinc-50: #09090b;
+  --color-zinc-100: #18181b;
+  --color-zinc-200: #27272a;
+  --color-zinc-300: #3f3f46;
+  --color-zinc-400: #3f3f46;
+  --color-zinc-500: #52525b;
+  --color-zinc-600: #636370;
+  --color-zinc-700: #a1a1aa;
+  --color-zinc-800: #e4e4e7;
+  --color-zinc-900: #ffffff;
+  --color-zinc-950: #f5f5f7;
+  --color-surface: #f5f5f7;
+  --color-surface-50: #18181b;
+  --color-surface-100: #27272a;
+  --color-surface-200: #3f3f46;
+  --color-surface-700: #e4e4e7;
+  --color-surface-800: #f4f4f5;
+  --color-surface-900: #ffffff;
+  /* destaques em texto: versões mais escuras para ler bem sobre fundo claro */
+  --color-emerald-400: #047857;
+  --color-emerald-500: #059669;
+  --color-amber-400: #b45309;
+  /* tons pastel de texto (erro, alerta, sucesso, info) ficavam lavados no fundo claro: escala escurecida p/ contraste AA */
+  --color-red-200: #b91c1c;
+  --color-red-300: #b91c1c;
+  --color-red-400: #c81e1e;
+  --color-red-500: #b91c1c;
+  --color-rose-200: #be123c;
+  --color-rose-300: #be123c;
+  --color-rose-400: #be123c;
+  --color-orange-200: #b45309;
+  --color-orange-300: #b45309;
+  --color-orange-400: #c2410c;
+  --color-amber-300: #a16207;
+  --color-yellow-300: #a16207;
+  --color-emerald-200: #047857;
+  --color-emerald-300: #047857;
+  --color-green-400: #15803d;
+  --color-sky-200: #0369a1;
+  --color-sky-300: #0369a1;
+  --color-sky-400: #0369a1;
+  --color-brand-400: #0062c4;
+  --color-neon-400: #0062c4;
+  --ap-link: #0066cc;
+  --ap-btn: #0071e3;
+  --ap-btn-fg: #ffffff;
+  background-color: #f5f5f7;
+  color: #18181b;
 }
+
+/* Cores originais: prévia do perfil e botões sólidos coloridos */
+.dash-keep,
+.dash-light :is(
+  [class~="bg-brand-500"], [class~="bg-brand-600"], [class~="bg-brand-700"],
+  [class~="bg-neon-500"], [class~="bg-neon-600"], [class~="bg-neon-700"],
+  [class~="bg-ap-btn"], [class~="bg-[#4DB5FF]"], [class~="bg-[#7CC8FF]"]
+) {
+  color-scheme: dark;
+  --color-white: #ffffff;
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-400: #9f9fa9;
+  --color-zinc-500: #71717b;
+  --color-zinc-600: #52525c;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-800: #27272a;
+  --color-zinc-900: #18181b;
+  --color-zinc-950: #09090b;
+  --color-surface: #09090b;
+  --color-surface-50: #fafafa;
+  --color-surface-100: #f4f4f5;
+  --color-surface-200: #e4e4e7;
+  --color-surface-700: #3f3f46;
+  --color-surface-800: #27272a;
+  --color-surface-900: #18181b;
+  --color-emerald-400: oklch(76.5% 0.177 163.223);
+  --color-emerald-500: oklch(69.6% 0.17 162.48);
+  --color-amber-400: oklch(82.8% 0.189 84.429);
+  --color-red-400: oklch(70.4% 0.191 22.216);
+  --color-red-200: oklch(88.5% 0.062 18.334);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-red-500: oklch(63.7% 0.237 25.331);
+  --color-rose-200: oklch(89.2% 0.058 10.001);
+  --color-rose-300: oklch(81% 0.117 11.638);
+  --color-rose-400: oklch(71.2% 0.194 13.428);
+  --color-orange-200: oklch(90.1% 0.076 70.697);
+  --color-orange-300: oklch(83.7% 0.128 66.29);
+  --color-orange-400: oklch(75% 0.183 55.934);
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  --color-yellow-300: oklch(90.5% 0.182 98.111);
+  --color-emerald-200: oklch(90.5% 0.093 164.15);
+  --color-emerald-300: oklch(84.5% 0.143 164.978);
+  --color-green-400: oklch(79.2% 0.209 151.711);
+  --color-sky-200: oklch(90.1% 0.058 230.902);
+  --color-sky-300: oklch(82.8% 0.111 230.318);
+  --color-sky-400: oklch(74.6% 0.16 232.661);
+  --color-brand-400: #2997ff;
+  --color-neon-400: #2997ff;
+  --ap-link: #2997ff;
+}
+
+/* Superfícies "vidro" e cores fixas do tema escuro */
+.dash-light .glass {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  backdrop-filter: none;
+}
+.dash-light [class*="bg-[#1c1c1e]"]:not(.dash-keep *),
+.dash-light [class*="bg-[#141416]"]:not(.dash-keep *) { background-color: rgba(255, 255, 255, 0.96); }
+.dash-light [class*="shadow-black"] { --tw-shadow-color: rgba(0, 0, 0, 0.14); }
+.dash-light [class*="text-[#7CC8FF]"]:not(.dash-keep *) { color: #0066cc; }
+.dash-light [class*="text-[#D6EDFF]"]:not(.dash-keep *) { color: #0b3d73; }
+/* Barra de abas do celular */
+/* ── Auditoria de visibilidade ──────────────────────────────────────────────────────────────
+ * Cinzas e azuis CLAROS escritos para o tema escuro (#a1a1a6, #cfe6ff, text-white/40…) sumiam no painel claro
+ * (contraste de 1:1 a 3:1). Aqui viram tons escuros (≥ 7:1). [class~=] = token exato: não pega hover:/focus:. */
+.dash-light :is([class~="text-[#a1a1a6]"], [class~="text-[#8e8e93]"], [class~="text-[#71717a]"], [class~="text-[#98989d]"], [class~="text-[#aeaeb2]"],
+  [class~="text-neutral-400"], [class~="text-neutral-500"], [class~="text-gray-400"], [class~="text-gray-500"], [class~="text-slate-400"], [class~="text-slate-500"],
+  [class~="text-zinc-700"]):not(.dash-keep *) { color: #3f3f46; }
+.dash-light :is([class~="text-[#d1d1d6]"], [class~="text-[#c7c7cc]"], [class~="text-[#ebebf5]"]):not(.dash-keep *) { color: #27272a; }
+.dash-light :is([class~="text-white/10"], [class~="text-white/15"], [class~="text-white/20"], [class~="text-white/25"], [class~="text-white/30"], [class~="text-white/35"],
+  [class~="text-white/40"], [class~="text-white/45"], [class~="text-white/50"], [class~="text-white/55"], [class~="text-white/60"]):not(.dash-keep *) { color: rgba(24, 24, 27, 0.74); }
+.dash-light :is([class~="text-[#4DB5FF]"], [class~="text-[#4db5ff]"], [class~="text-[#9fd2ff]"], [class~="text-[#9FD2FF]"], [class~="text-[#3B9EFF]"], [class~="text-[#0a84ff]"], [class~="text-[#0A84FF]"]):not(.dash-keep *) { color: #0057b8; }
+.dash-light :is([class~="text-[#cfe6ff]"], [class~="text-[#CFE6FF]"]):not(.dash-keep *) { color: #0b3d73; }
+.dash-light :is([class~="text-[#FF453A]"], [class~="text-[#ff453a]"], [class~="text-[#ff6961]"], [class~="text-[#FF6961]"]):not(.dash-keep *) { color: #c81e1e; }
+.dash-light :is([class~="text-emerald-500"]):not(.dash-keep *) { color: #047857; }
+.dash-light :is([class~="text-amber-500"], [class~="text-amber-200"], [class~="text-[#FF8A1F]"]):not(.dash-keep *) { color: #92400e; }
+.dash-light [class~="text-fuchsia-400"]:not(.dash-keep *) { color: #a21caf; }
+.dash-light ::placeholder { color: #71717a !important; opacity: 1; }
+
+.dash-light nav[aria-label="Navegação principal"] {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Botões de esconder/mostrar a barra inferior acompanham o tema claro */
+.dash-light .tabbar-chrome {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #52525b;
+}
+.dash-light nav[aria-label="Navegação principal"] .text-white { color: #0071e3; }
+
+/* Toque: sem atraso de duplo toque e rolagem contida nos menus do painel */
+.dash-light a, .dash-light button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dash-light :focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .dash-light *, .dash-light *::before, .dash-light *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+
+/* ── Ícone AirNext do topo do perfil: o botão fica parado, só a palmeira dá uma giradinha 3D e para ── */
+.an-spin-stage { perspective: 320px; }
+.an-spin-logo {
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: an-spin 2.5s cubic-bezier(.45,.05,.2,1) infinite;
+}
+@keyframes an-spin {
+  0%   { transform: rotateY(0deg); }
+  31%  { transform: rotateY(360deg); }
+  100% { transform: rotateY(360deg); }
+}
+@media (prefers-reduced-motion: reduce) { .an-spin-logo { animation: none; } }
+
+/* ── Destaque opcional: um impulso curto a cada 2 segundos ── */
+.fx-pulsar { animation: fx-pulsar 2s ease-in-out infinite; }
+.fx-balancar { animation: fx-balancar 2s ease-in-out infinite; }
+@keyframes fx-pulsar { 0%, 36%, 100% { transform: scale(1); } 12% { transform: scale(1.035); } 24% { transform: scale(.99); } }
+@keyframes fx-balancar {
+  0%, 30%, 100% { transform: translateX(0) rotate(0); }
+  5% { transform: translateX(-5px) rotate(-1deg); } 10% { transform: translateX(5px) rotate(1deg); }
+  15% { transform: translateX(-4px) rotate(-.7deg); } 20% { transform: translateX(4px) rotate(.7deg); }
+  25% { transform: translateX(-2px); }
+}
+@media (prefers-reduced-motion: reduce) { .fx-pulsar, .fx-balancar { animation: none; } }

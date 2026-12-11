@@ -237,7 +237,7 @@ export default function CatalogoProEditor({ items, onChange, config, onConfigCha
                       <div key={src + i} className="relative h-16 w-16 overflow-hidden rounded-lg border border-white/10">
                         <img src={src} alt="" className="h-full w-full object-cover" />
                         <button type="button" aria-label="Remover foto" onClick={() => patch(it.id, { fotos: it.fotos.filter((_, k) => k !== i) })}
-                          className="absolute right-0.5 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white"><X className="h-3.5 w-3.5" /></button>
+                          className="absolute right-0.5 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-[#ffffff]"><X className="h-3.5 w-3.5" /></button>
                       </div>
                     ))}
                     {it.fotos.length < 8 && onPickExtraImage && (

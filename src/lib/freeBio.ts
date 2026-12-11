@@ -9,11 +9,15 @@ import { isLightBackground } from './background';
 import { readableText } from './palette';
 import { resolveProfileColors, type PaletteMeta } from './profileTheme';
 import { normalizeFreeLink, type FreeLink } from './freeLinks';
+import { resolveDesign, type BioDesign, type ResolvedDesign } from './bioDesign';
+import type { BioHours, BioSecondary } from './bioExtras';
+import { SITE_URL } from '../config/seo';
 
 export const FREE_BIO_LOTE = 'LINK_BIO_GRATIS';
 export const PRO_BIO_LOTE = 'LINK_BIO_PRO';
 export const FREE_BIO_MAX_LINKS = 6;
-export const PRO_BIO_MAX_LINKS = 30;
+/** Pro: sem limite de apps e links. */
+export const PRO_BIO_MAX_LINKS = Number.POSITIVE_INFINITY;
 export const PRO_PRICE_CENTS = 1990;
 export const PRO_PRICE_LABEL = 'R$ 19,90';
 /** WhatsApp da AirNext: o Pro é liberado manualmente depois do pagamento combinado por aqui. */
@@ -30,21 +34,72 @@ export function proWhatsappUrl(i: { slug?: string; email?: string; name?: string
 }
 export const FREE_BIO_MAX_NAME = 60;
 export const FREE_BIO_MAX_BIO = 200;
+export const FREE_BIO_MAX_CARGO = 60;
 
-/** Chaves extras do plano Pro (capa/topo e redes sociais). Mantidas iguais à função link_bio_clean no banco. */
-export const PRO_BIO_EXTRA_KEYS = ['capa', '__headerStyle', 'instagram', 'whatsapp', 'tiktok', 'youtube', 'facebook', 'linkedin', 'twitter', 'spotify', 'site'] as const;
+/** Chaves extras do plano Pro (redes sociais). Mantidas iguais à função link_bio_clean no banco. */
+export const PRO_BIO_EXTRA_KEYS = ['instagram', 'whatsapp', 'tiktok', 'youtube', 'facebook', 'linkedin', 'twitter', 'spotify', 'site'] as const;
 
 /** Mantida igual à lista do trigger no banco. */
 export const FREE_BIO_ALLOWED_KEYS = [
-  'nome', 'bio', 'foto', 'linksLivres',
+  'nome', 'cargo', 'bio', 'foto', 'capa', 'linksLivres',
   '__freeBio', '__primaryColor', '__secondaryColor', '__wallpaper',
-  '__buttonColor', '__buttonStyle', '__palette', '__avatarShape',
+  '__buttonColor', '__buttonStyle', '__palette', '__layout',
 ] as const;
 
 export type FreeBioButtonStyle = 'pill' | 'round' | 'square';
 
+/** Como os links e apps são organizados na página (como no Linktree). */
+export type LinksLayout = 'list' | 'wide' | 'cards' | 'grid' | 'icons';
+/** Forma da foto de perfil. */
+export type PhotoShape = 'round' | 'squircle' | 'square';
+export interface FreeBioLayout {
+  links?: LinksLayout;
+  photo?: PhotoShape;
+  /** Personalização avançada (logo, fundo, botões, fontes). */
+  design?: BioDesign;
+  /** Horário de atendimento (lib/bioExtras). */
+  hours?: BioHours;
+  /** Apps secundários: posição e título (lib/bioExtras). */
+  secondary?: BioSecondary;
+  /** Nomes das abas Links | Shop (vazio = padrão). */
+  tabs?: { home?: string; shop?: string };
+}
+
+export const LINKS_LAYOUTS: { id: LinksLayout; name: string; hint: string }[] = [
+  { id: 'list', name: 'Lista', hint: 'Um botão embaixo do outro, com ícone' },
+  { id: 'wide', name: 'Botões largos', hint: 'Botões altos e grandes, texto em destaque' },
+  { id: 'cards', name: 'Cartões', hint: 'Ícone, título e destino em cada linha' },
+  { id: 'grid', name: 'Grade', hint: '2 por linha, ícone grande no topo' },
+  { id: 'icons', name: 'Ícones', hint: 'Só os ícones, bem compacto' },
+];
+export const PHOTO_SHAPES: { id: PhotoShape; name: string }[] = [
+  { id: 'round', name: 'Redonda' },
+  { id: 'squircle', name: 'Suave' },
+  { id: 'square', name: 'Quadrada' },
+];
+export const PHOTO_RADIUS: Record<PhotoShape, string> = { round: '9999px', squircle: '32%', square: '14px' };
+
+/** Valores seguros (o que vier fora da lista cai no padrão). */
+export function resolveLayout(d: { __layout?: FreeBioLayout }): Required<Omit<FreeBioLayout, 'design' | 'hours' | 'secondary' | 'tabs'>> & { design: ResolvedDesign } {
+  const l = d.__layout;
+  return {
+    design: resolveDesign(l?.design),
+    links: LINKS_LAYOUTS.some(x => x.id === l?.links) ? (l!.links as LinksLayout) : 'list',
+    photo: PHOTO_SHAPES.some(x => x.id === l?.photo) ? (l!.photo as PhotoShape) : 'round',
+  };
+}
+
+/** Rodapé da marca: link com UTM e Instagram oficial da AirNext. */
+export const AIRNEXT_BRAND_URL = `${SITE_URL}/?utm_source=link_bio&utm_medium=gratis&utm_campaign=marca_rodape`;
+export const AIRNEXT_PRIVACY_URL = `${SITE_URL}/politica-de-privacidade`;
+export const AIRNEXT_STORE_URL = `${SITE_URL}/loja?utm_source=link_bio&utm_medium=gratis&utm_campaign=rodape_explorar`;
+export const AIRNEXT_INSTAGRAM_URL = 'https://www.instagram.com/airnext.com.br/';
+export const AIRNEXT_INSTAGRAM_HANDLE = '@airnext.com.br';
+
 export interface FreeBioData {
   nome?: string;
+  /** Cargo ou profissão, aparece abaixo do nome. */
+  cargo?: string;
   bio?: string;
   foto?: string;
   capa?: string;
@@ -56,10 +111,8 @@ export interface FreeBioData {
   __buttonColor?: string;
   __buttonStyle?: FreeBioButtonStyle;
   __palette?: PaletteMeta;
-  /** Formato da foto: 'circle' | 'rounded' | 'portrait' (todos os planos). */
-  __avatarShape?: string;
-  /** Topo: 'clean' (Clássico, grátis) | 'hero' (Capa, Pro) | 'cover' (Banner, Pro). */
-  __headerStyle?: string;
+  /** Organização dos links e forma da foto. */
+  __layout?: FreeBioLayout;
   /** Só Pro: redes sociais (usuário, número ou link). */
   instagram?: string; whatsapp?: string; tiktok?: string; youtube?: string; facebook?: string;
   linkedin?: string; twitter?: string; spotify?: string; site?: string;
@@ -72,6 +125,17 @@ export const isFreeBio = (p?: LoteLike): boolean => !!p && p.loteName === FREE_B
 export const isProBio = (p?: LoteLike): boolean => !!p && p.loteName === PRO_BIO_LOTE;
 /** Qualquer link na bio (grátis ou Pro): usa a página e o editor enxutos. */
 export const isLinkBio = (p?: LoteLike): boolean => isFreeBio(p) || isProBio(p);
+/**
+ * Rota certa para EDITAR qualquer perfil (pessoal, business, pet, kids, senior, TEA e link na bio): /dashboard/perfil/:id.
+ * Perfil.tsx é o único editor: no link na bio grátis abre o painel enxuto (recursos Pro bloqueados); no Pro abre o editor completo.
+ * Use sempre este helper: apontar um link na bio para /perfil/:id causava um redirecionamento extra
+ * e a tela "piscava" (o editor abria e logo em seguida trocava de layout).
+ */
+export const profileEditPath = (p?: { id: string; loteName?: string | null } | null): string =>
+  !p ? '/dashboard/produtos' : `/dashboard/perfil/${p.id}`;
+/** Insights de um perfil: página própria (/dashboard/insights/:id), nunca a tela de edição. */
+export const profileInsightsPath = (p?: any): string =>
+  !p?.id ? '/dashboard/insights' : `/dashboard/insights/${p.id}`;
 export const maxBioLinks = (pro: boolean) => (pro ? PRO_BIO_MAX_LINKS : FREE_BIO_MAX_LINKS);
 
 /** Só o que o plano permite (o banco faz o mesmo no servidor). */
@@ -142,8 +206,10 @@ export function resolveFreeBioTheme(d: FreeBioData): FreeBioTheme {
     buttonColor: d.__buttonColor,
     palette: d.__palette,
   });
-  const background = r.wallpaper || 'linear-gradient(160deg, #0b1b2b 0%, #050b14 100%)';
-  const light = r.theme ? r.theme.light : isLightBackground(background);
+  const background = r.wallpaper || '#ffffff';
+  // Com imagem de fundo o texto segue o "tom" escolhido (escurecer → texto claro; clarear → texto escuro).
+  const design = resolveDesign(d.__layout?.design);
+  const light = design.bgImage ? design.bgTone === 'light' : (r.theme ? r.theme.light : isLightBackground(background));
   const buttonBg = r.buttonColor;
   return {
     background,
@@ -158,16 +224,6 @@ export function resolveFreeBioTheme(d: FreeBioData): FreeBioTheme {
   };
 }
 
-export type BioHeader = 'clean' | 'hero' | 'cover';
-
-/** Topo efetivo: no grátis é sempre Clássico; "Capa" precisa de foto e "Banner" mostra a faixa. */
-export function resolveBioHeader(d: FreeBioData, pro: boolean): BioHeader {
-  if (!pro) return 'clean';
-  if (d.__headerStyle === 'hero') return d.foto ? 'hero' : d.capa ? 'cover' : 'clean';
-  if (d.__headerStyle === 'cover') return 'cover';
-  return 'clean';
-}
-
 export const BUTTON_RADIUS: Record<FreeBioButtonStyle, string> = { pill: '9999px', round: '18px', square: '6px' };
 
 export const newBioLink = (): FreeLink => ({
@@ -179,6 +235,3 @@ export const newBioLink = (): FreeLink => ({
 });
 
 export { normalizeFreeLink };
-
-/** Endereço curto exibido na landing. O link público real hoje é /u/seu-nome (veja o LEIA-ME). */
-export const SHORT_DOMAIN = 'onne.link';

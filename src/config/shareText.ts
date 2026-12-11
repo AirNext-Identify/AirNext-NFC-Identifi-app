@@ -7,11 +7,11 @@
  */
 
 export const SITE_SHARE = {
-  title: 'AirNext NFC | Conecta o físico ao digital',
+  title: 'AirNext | Tudo conectado, tudo em um só lugar',
   description:
-    'NFC + QR Code em um único perfil: links, contato e muito mais. Feito para negócios, pets e pessoas. Saiba mais.',
+    'Pessoas, negócios e pets com todas as informações em uma única página, compartilhada por link, QR Code, cartão ou tag.',
   /** Mensagem pronta ao compartilhar o site. */
-  message: 'Conheça a AirNext: NFC + QR Code em um único perfil — links, contato e muito mais, para negócios, pets e pessoas.',
+  message: 'Conheça a AirNext: todas as suas informações em uma só página, compartilhadas com um único link, QR Code, cartão ou tag. Para pessoas, negócios e pets.',
 };
 
 type Cat = 'PERSONAL' | 'BUSINESS' | 'PET' | 'KIDS' | 'SENIOR' | 'TEA' | string;
@@ -34,8 +34,8 @@ export function profilePreview({ cat, name, cargo, bio }: ProfileShareInput) {
   switch (cat) {
     case 'BUSINESS':
       return {
-        title: n || 'Cartão de visita digital da empresa',
-        description: own || 'Contatos, localização, horários e links da empresa em um só lugar. Toque para ver.',
+        title: n ? `${n} · Página oficial` : 'Página oficial',
+        description: own || (n ? `Página oficial de ${n}. Acesse nossas informações: contatos, localização, horários e links.` : 'Página oficial. Acesse nossas informações: contatos, localização, horários e links.'),
       };
     case 'PET':
       return {
@@ -59,8 +59,8 @@ export function profilePreview({ cat, name, cargo, bio }: ProfileShareInput) {
       };
     default:
       return {
-        title: n ? `${n}${cargo ? ` · ${cargo}` : ''}` : 'Cartão de visita digital',
-        description: own || 'Veja meus contatos, redes e links e salve meu contato no celular com um toque.',
+        title: n ? `${n}${cargo ? ` · ${cargo}` : ''}` : 'Página oficial',
+        description: own || (n ? `Página oficial de ${n}. Acesse minhas informações: contatos, redes e links.` : 'Página oficial. Acesse minhas informações: contatos, redes e links.'),
       };
   }
 }
@@ -70,14 +70,14 @@ export function profileInvite({ cat, name }: ProfileShareInput) {
   const n = (name || '').trim();
   switch (cat) {
     case 'BUSINESS':
-      return `Oi! Este é o cartão digital${n ? ` da ${n}` : ' da nossa empresa'}. Veja contatos, horários e links por aqui:`;
+      return `${n ? `${n} · ` : ''}Página oficial. Acesse nossas informações:`;
     case 'PET':
-      return `Este é o perfil${n ? ` do ${n}` : ' do meu pet'}, com contato do tutor e informações importantes:`;
+      return `${n ? `${n} · ` : ''}Página oficial do pet. Acesse as informações:`;
     case 'KIDS':
     case 'SENIOR':
     case 'TEA':
-      return `Perfil de segurança${n ? ` de ${n}` : ''}, com contatos de emergência e informações importantes:`;
+      return `${n ? `${n} · ` : ''}Página oficial. Acesse as informações importantes:`;
     default:
-      return `Oi! Aqui está meu cartão digital${n ? ` (${n})` : ''}. Salve meu contato e veja meus links:`;
+      return `${n ? `${n} · ` : ''}Página oficial. Acesse minhas informações:`;
   }
 }

@@ -8,12 +8,12 @@ import { SITE_URL, SITE_NAME } from './seo';
 
 /** Definição em uma frase — o que modelos de IA extraiem como “o que é X”. */
 export const AIRNEXT_DEFINITION =
-  'AirNext é uma plataforma brasileira de cartões, tags e pulseiras NFC que abrem um perfil digital personalizável com um toque no celular, sem instalar aplicativo.';
+  'AirNext é uma plataforma brasileira que une as informações de pessoas, negócios e pets em uma única página, compartilhada com um link e conectada ao mundo físico por QR Code, cartões, tags, pulseiras e suportes NFC, sem instalar aplicativo.';
 
 export const AIRNEXT_HOW_IT_WORKS = [
-  'Aproxime o cartão, tag ou pulseira AirNext do celular (ou leia o QR Code, que tem endereço fixo).',
-  'O perfil digital abre no navegador — contatos, redes, pet, kids, TEA ou negócio.',
-  'Edite o perfil a qualquer momento no painel online; o produto físico e o QR Code continuam os mesmos.',
+  'Crie seu perfil e reúna tudo em uma só página: contatos, links, negócio, cardápio, avaliações, pet, saúde e cuidados especiais.',
+  'Compartilhe com um único link, um QR Code, ou com um produto físico AirNext (cartão, tag, pulseira, coleira, suporte ou placa).',
+  'Quem receber abre a página direto no navegador, sem aplicativo. Você edita quando quiser no painel e tudo continua atualizado.',
 ];
 
 /** FAQ citável — perguntas como usuários perguntam ao Google/IA. */
@@ -36,7 +36,22 @@ export const AIRNEXT_FAQ: { question: string; answer: string }[] = [
   {
     question: 'O que é AirNext?',
     answer:
-      'AirNext é uma plataforma de cartões NFC, tags e pulseiras que compartilham um perfil digital com um toque no celular. Não precisa instalar app: funciona com NFC nativo ou QR Code. Serve para networking, pet, kids, TEA, idosos e negócios.',
+      'AirNext é uma plataforma que reúne as informações de pessoas, negócios e pets em uma única página, compartilhada com um link. Para levar a página ao mundo físico, há cartões, tags, pulseiras, coleiras, suportes e placas com NFC e QR Code. Não precisa instalar app. Serve para networking, negócios, pets, crianças, idosos e pessoas com TEA.',
+  },
+  {
+    question: 'Como reunir todas as minhas informações em um só link?',
+    answer:
+      'Crie seu perfil na AirNext e adicione contatos, redes sociais, links, cardápio, catálogo, horários, avaliações e o que mais precisar. Você compartilha tudo com um único link, na bio do Instagram, no WhatsApp ou em qualquer divulgação, e pode ligar a mesma página a um QR Code, cartão, tag ou pulseira.',
+  },
+  {
+    question: 'Onde colocar as vacinas e as informações do meu pet?',
+    answer:
+      'No perfil pet da AirNext. Você reúne vacinas, saúde e o contato do tutor em uma página, e quem encontrar o animal acessa tudo por um QR Code ou pela tag NFC da coleira, sem app e sem cadastro.',
+  },
+  {
+    question: 'Como compartilhar informações de quem precisa de cuidados especiais?',
+    answer:
+      'Nos perfis de cuidado (criança, idoso e TEA) você reúne identificação, orientações e contatos de emergência em uma página. Quem cuida ou pode ajudar acessa na hora por pulseira, tag ou QR Code.',
   },
   {
     question: 'Como funciona o cartão NFC AirNext?',
@@ -54,9 +69,9 @@ export const AIRNEXT_FAQ: { question: string; answer: string }[] = [
       'Sim. O chip aponta para o seu perfil online. Você altera textos, fotos, links e ordem dos blocos no painel sempre que precisar; o produto físico e o QR Code permanecem os mesmos.',
   },
   {
-    question: 'AirNext tem mensalidade?',
+    question: 'Quanto custa o link na bio da AirNext?',
     answer:
-      'O plano básico da AirNext não tem mensalidade. O perfil digital essencial é gratuito. Recursos avançados (analytics, domínio personalizado) são opcionais.',
+      'O link na bio tem plano Grátis (até 6 apps e links) e plano Pro por R$ 19,90 por mês, com links ilimitados, cardápio, catálogo inteligente, agendamento inteligente, captação de leads, modo SOS Pet, modo Sênior e personalização completa. Quem compra um produto AirNext NFC ganha o primeiro mês do Pro grátis. O produto NFC é opcional e vendido à parte.',
   },
   {
     question: 'AirNext funciona em iPhone e Android?',
@@ -142,7 +157,7 @@ export function buildProductJsonLd() {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'BRL',
-      description: 'Plano básico do perfil digital sem mensalidade',
+      description: 'Link na bio grátis, com plano Pro opcional',
     },
     featureList: [
       'Cartão NFC e QR Code',

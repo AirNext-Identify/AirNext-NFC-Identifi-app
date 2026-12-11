@@ -6,16 +6,26 @@ import type { Product } from '../types/product';
 // viviam dentro do AuthContext, o que obrigava toda visita pública (NFC/QR —
 // provavelmente o maior volume de tráfego do app) a montar o AuthProvider
 // inteiro e disparar checagem de sessão só para exibir um cartão público.
+const PUBLIC_COLS = 'id, code, status, activated_at, expires_at, created_at, category, slug, theme, visibility, lote_name, product_type, profile_data, media_carousel, stats';
+
 async function fetchPublicProfile(slug: string): Promise<Product | undefined> {
-  const { data, error } = await supabase
+  // Colunas dinâmicas: o tipo gerado do select vira genérico, por isso o resultado é tratado como any.
+  const query = (cols: string): PromiseLike<{ data: any; error: any }> => supabase
     .from('products')
     // 🔒 FIX: user_id removido do select público — não é usado pela página
     // pública (/u/:slug) e só ampliava a superfície de exposição (permitia
     // cruzar múltiplos produtos do mesmo dono a partir de uma página pública).
-    .select('id, code, status, activated_at, expires_at, created_at, category, slug, theme, visibility, lote_name, product_type, profile_data, media_carousel, stats')
+    .select(cols)
     .eq('slug', slug)
     .eq('status', 'ATIVO')
     .single();
+
+  // verified/verified_at (sql/34_verificacao_contas.sql) vêm junto, numa única ida ao banco.
+  // Se o banco ainda não tem a migração, repete sem elas: o perfil continua abrindo, só sem selo.
+  let { data, error } = await query(`${PUBLIC_COLS}, verified, verified_at`);
+  if (error && /verified/i.test(error.message || '')) {
+    ({ data, error } = await query(PUBLIC_COLS));
+  }
 
   if (error || !data) return undefined;
 

@@ -161,7 +161,23 @@ export function appHref(app: AppDef, raw: string): string {
 }
 
 /** Item de link que pertence a um app do catálogo. */
-export type BioLink = FreeLink & { app?: string };
+export type BioLink = FreeLink & {
+  app?: string;
+  /** Miniatura do botão (ou imagem do cartão em destaque). */
+  imagem?: string;
+  /** Cartão grande com imagem, em qualquer organização (menos "Ícones"). */
+  featured?: boolean;
+  /** Mostra só o ícone, numa fileira junto ao perfil (como as redes do Linktree). */
+  asIcon?: boolean;
+  /** Link desligado: continua salvo, mas não aparece na página pública. */
+  hidden?: boolean;
+  /** Música/vídeo reconhecido vira banner com player. `false` = força o botão simples. Ausente = automático. */
+  embed?: boolean;
+  /** App secundário: sai da lista principal e vai para a área compacta (topo ou perto do rodapé). */
+  secondary?: boolean;
+  /** Vai para a aba "Shop" da página (seletor Links | Shop, estilo Linktree). */
+  shop?: boolean;
+};
 
 export const newAppLink = (app: AppDef): BioLink => ({
   id: `lnk${Date.now()}${Math.floor(Math.random() * 1000)}`,
@@ -185,7 +201,7 @@ export const newStudioLink = (iconName: string, titulo: string): BioLink => ({
 export function visibleBioLinks(list: unknown): (BioLink & { href: string })[] {
   if (!Array.isArray(list)) return [];
   return (list as BioLink[])
-    .filter(l => l && typeof l.titulo === 'string' && l.titulo.trim())
+    .filter(l => l && !l.hidden && typeof l.titulo === 'string' && l.titulo.trim())
     .map(l => {
       const def = l.app ? APP_BY_ID[l.app] : undefined;
       const href = def ? appHref(def, l.url || '') : normalizeFreeLink(l.url || '');

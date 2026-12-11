@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, MessageCircle, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Plus, Compass } from 'lucide-react';
 
 const SLIDES = [
   { img: '/img/airnext-contato-1.webp', label: 'Um toque', title: 'Um toque.', text: 'Aproxime o celular da AirNext Tag e a outra pessoa recebe seu perfil completo na hora. Sem digitar número, sem pedir app.', alt: 'Duas pessoas trocando contato ao aproximar os celulares' },
@@ -24,10 +25,10 @@ export default function TagShowcaseSection({ whatsapp, onBuy }: Props) {
         <div className="sticky top-16 z-20 mx-auto mb-10 flex max-w-xl items-center justify-between rounded-[22px] border border-black/5 bg-white/80 py-2 pl-5 pr-2 shadow-[0_2px_12px_rgba(0,0,0,0.06)] backdrop-blur-xl md:top-28">
           <span className="text-[17px] font-semibold tracking-tight">AirNext Tag</span>
           <div className="flex items-center gap-2">
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer"
+            <Link to="/produto/tag"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#1d1d1f]/60 px-4 py-1.5 text-[13px] font-medium text-[#1d1d1f] transition-colors hover:bg-black/5">
-              <MessageCircle size={13} /> Explorar
-            </a>
+              <Compass size={13} aria-hidden="true" /> Explorar
+            </Link>
             <button onClick={onBuy}
               className="rounded-full bg-ap-btn px-4 py-3 text-[13px] font-medium text-ap-btn-fg transition-colors hover:bg-ap-btn-hover min-h-[48px]">
               Comprar

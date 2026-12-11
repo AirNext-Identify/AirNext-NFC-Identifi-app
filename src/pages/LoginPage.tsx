@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react';
 import GoogleButton from '../components/auth/GoogleButton';
+import { ACCOUNT_NOT_FOUND_MESSAGE } from '../lib/accountExists';
 import { AuthShell, AuthDivider, AuthError } from '../components/auth/AuthShell';
 
 export default function LoginPage() {
@@ -59,7 +60,16 @@ export default function LoginPage() {
       <AuthDivider>ou entre com e-mail</AuthDivider>
 
       <form onSubmit={submit} className="space-y-4">
-        {error && <AuthError>{error}</AuthError>}
+        {error && (
+          <AuthError>
+            {error}
+            {error === ACCOUNT_NOT_FOUND_MESSAGE && (
+              <Link to={next ? `/register?next=${encodeURIComponent(next)}` : '/register'} className="apple-link mt-1 block font-semibold">
+                Fazer novo cadastro
+              </Link>
+            )}
+          </AuthError>
+        )}
         <div>
           <label className="apple-label" htmlFor="login-email">E-mail</label>
           <div className="relative">

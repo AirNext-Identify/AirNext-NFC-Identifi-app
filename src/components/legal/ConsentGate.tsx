@@ -19,7 +19,7 @@ export function ConsentGate({
   children: ReactNode;
   fallback?: ReactNode;
 }) {
-  const { user, loading, consentStatus, refreshConsents } = useAuth();
+  const { user, loading, consentStatus, refreshConsents, logout } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
   // Id do usuário cuja checagem de aceite já foi CONFIRMADA por uma segunda leitura.
   // Logo após o login a primeira leitura pode vir vazia (o token ainda está assentando) e
@@ -72,10 +72,8 @@ export function ConsentGate({
             await refreshConsents();
             setModalOpen(false);
           }}
-          // Não permite fechar sem aceite — validação obrigatória
-          onClose={() => {
-            /* bloqueado até aceite */
-          }}
+          // Sem aceite não há acesso: "cancelar" sai da conta (nada é gravado)
+          onClose={() => { logout(); }}
         />
       </>
     );

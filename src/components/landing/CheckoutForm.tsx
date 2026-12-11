@@ -146,7 +146,7 @@ export default function CheckoutForm({ isDark, value: v, onChange, showErrors }:
   const muted = isDark ? 'text-gray-400' : 'text-gray-500';
   const card = isDark ? 'bg-white/5 border-white/10' : 'bg-gray-50 border-gray-100';
   const inputBase = `w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-white/30 ${
-    isDark ? 'bg-[#050505] text-white placeholder:text-gray-600' : 'bg-white placeholder:text-gray-400'}`;
+    isDark ? 'bg-[#1d1d1f] text-white placeholder:text-gray-600' : 'bg-white placeholder:text-gray-400'}`;
   const inputCls = (k: keyof CheckoutInfo) =>
     `${inputBase} ${err(k) ? 'border-red-500/70' : isDark ? 'border-white/10' : 'border-gray-200'}`;
 

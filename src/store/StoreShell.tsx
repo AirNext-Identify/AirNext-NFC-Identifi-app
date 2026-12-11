@@ -1,3 +1,5 @@
+import FooterWave from '../components/landing/FooterWave';
+import InstagramIcon from '../components/InstagramIcon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -154,22 +156,29 @@ function SearchOverlay() {
 /* ───────────────────────── Rodapé ───────────────────────── */
 function Footer() {
   return (
-    <footer className="mt-24 border-t border-white/10 bg-[#161617]">
+    <div className="mt-16">
+    <FooterWave pageBg="#fbfbfd" footerBg="#0a2a6b" />
+    <footer className="relative text-blue-100/80" style={{ background: 'linear-gradient(180deg, #0a2a6b 0%, #071b47 100%)' }}>
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <BrandLogo to="/" size="md" dark />
-            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/55">NFC conecta pessoas, negócios e pets. Cartões, tags e pulseiras com perfil digital sempre atualizado.</p>
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/65">NFC conecta pessoas, negócios e pets. Cartões, tags e pulseiras com perfil digital sempre atualizado.</p>
             <p className="mb-2 mt-6 text-[12px] font-semibold uppercase tracking-wider text-white/40">Formas de pagamento</p>
             <PaymentBadges />
+            <a href="https://www.instagram.com/airnext.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da AirNext"
+              className="mt-6 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:border-white hover:text-white">
+              <InstagramIcon size={16} />
+            </a>
           </div>
           <FooterCol title="Loja" links={[['Todos os produtos', '/loja'], ['AirNext Pro', '/loja/pro'], ['AirNext Pet', '/loja/pet'], ['AirNext Kids', '/loja/kids'], ['AirNext Sênior', '/loja/senior'], ['AirNext TEA', '/loja/tea'], ['AirNext Tag', '/loja/tag'], ['Combo completo', '/loja/combo']]} />
           <FooterCol title="Ajuda" links={[['Entrega, trocas e devoluções', '/politica-de-trocas-e-entregas'], ['O que é NFC', '/o-que-e-nfc'], ['Suporte e tutoriais', '/suporte'], ['Ativar produto', '/ativar'], ['Contato', '/contato'], ['Sobre a AirNext', '/sobre']]} />
           <FooterCol title="Legal" links={[['Trocas e devoluções', '/politica-de-trocas-e-entregas'], ['Privacidade', '/politica-de-privacidade'], ['Termos de uso', '/termos-de-uso'], ['Cookies', '/politica-de-cookies']]} />
         </div>
-        <p className="mt-10 border-t border-white/10 pt-6 text-[12px] text-white/40">© {new Date().getFullYear()} AirNext NFC Tecnologia. Todos os direitos reservados.</p>
+        <p className="mt-10 border-t border-white/10 pt-6 text-[12px] text-white/40">© {new Date().getFullYear()} AirNext Tecnologia e Soluções. Todos os direitos reservados.</p>
       </div>
     </footer>
+    </div>
   );
 }
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {

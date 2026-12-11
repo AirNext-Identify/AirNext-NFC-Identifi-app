@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Loader2, ShoppingBag, X, PackageCheck } from 'lucide-react';
+import { Loader2, ShoppingBag, X, PackageCheck, ShieldAlert } from 'lucide-react';
 import { Sidebar } from '@/components/admin/layout/Sidebar';
 import { Header } from '@/components/admin/layout/Header';
 import { MobileBottomNav } from '@/components/admin/layout/MobileBottomNav';
@@ -26,6 +26,12 @@ import { FinanceiroView } from '@/components/admin/modules/FinanceiroView';
 import { StickersView } from '@/components/admin/modules/StickersView';
 import { FeedbacksView } from '@/components/admin/modules/FeedbacksView';
 import { useSiteFeedbacks } from '@/hooks/useSiteFeedbacks';
+import { ReportsView } from '@/components/admin/modules/ReportsView';
+import { VerificationsView } from '@/components/admin/modules/VerificationsView';
+import { ProRequestsView, useProPending } from '@/components/admin/modules/ProRequestsView';
+import { useVerificationAdmin } from '@/hooks/useVerification';
+import { useProfileReports } from '@/hooks/useProfileReports';
+import { REASON_BY_ID, type ProfileReport } from '@/lib/profileReports';
 import { useAdminData } from '@/hooks/useAdminData';
 import { useOrders } from '@/hooks/useOrders';
 import { useQrStickers } from '@/hooks/useQrStickers';
@@ -45,6 +51,9 @@ const moduleTitles: Record<AdminModule, { title: string; subtitle?: string }> = 
   orders: { title: 'Pedidos', subtitle: 'Pedidos do site em tempo real' },
   financeiro: { title: 'Financeiro', subtitle: 'Receita bruta dos produtos vendidos' },
   feedbacks: { title: 'Feedbacks', subtitle: 'Avaliações dos clientes — publique na landing page' },
+  proRequests: { title: 'Pedidos Pro', subtitle: 'Pedidos do AirNext Pro por perfil — aprove, acompanhe validades e renovações' },
+  verifications: { title: 'Verificações', subtitle: 'Solicitações do selo azul — analise documentos, aprove ou recuse' },
+  reports: { title: 'Denúncias', subtitle: 'Perfis denunciados pelos visitantes — contas suspeitas em destaque' },
   customers: { title: 'Clientes', subtitle: 'Gerenciamento completo de clientes' },
   products: { title: 'Produtos', subtitle: 'Acompanhamento de todos os produtos' },
   lots: { title: 'Lotes', subtitle: 'Geração e controle de lotes' },
@@ -96,6 +105,17 @@ export default function AdminPanel() {
   // Feedbacks do site (gestão + publicação na landing)
   const siteFeedbacks = useSiteFeedbacks();
 
+  // Denúncias de perfis: aviso na hora em qualquer módulo do painel
+  const [reportAlerts, setReportAlerts] = useState<ProfileReport[]>([]);
+  const profileReports = useProfileReports((r) => {
+    setReportAlerts((prev) => [r, ...prev].slice(0, 3));
+    window.setTimeout(() => setReportAlerts((prev) => prev.filter((x) => x.id !== r.id)), 20000);
+  });
+
+  // Verificação de contas: pedidos novos chegam em tempo real e acendem o contador do menu
+  const verifications = useVerificationAdmin();
+  const proPending = useProPending(true);
+
   const {
     user,
     loading,
@@ -107,6 +127,7 @@ export default function AdminPanel() {
     logs,
     nfcRecords,
     toasts,
+    addToast,
     stats,
     monthlyStats,
     growthMapData,
@@ -168,9 +189,10 @@ export default function AdminPanel() {
   // Título da aba: "(2) Novo pedido · Pedidos · AirNext Admin"
   useEffect(() => {
     const base = `${moduleTitles[module].title} · AirNext Admin`;
-    document.title = unseenOrders > 0 ? `(${unseenOrders}) Novo pedido · ${base}` : base;
+    const unseenReports = profileReports.unseen;
+    document.title = unseenOrders > 0 ? `(${unseenOrders}) Novo pedido · ${base}` : unseenReports > 0 ? `(${unseenReports}) Denúncia · ${base}` : base;
     return () => { document.title = 'AirNext Admin'; };
-  }, [module, unseenOrders]);
+  }, [module, unseenOrders, profileReports.unseen]);
   useEffect(() => {
     const onNav = () => {
       const m = moduleFromHash();
@@ -303,6 +325,8 @@ export default function AdminPanel() {
           onUnlink={unlinkProduct}
           onRenew={renewProduct}
           onBlock={blockProduct}
+          onToast={addToast}
+          onNotifyOwner={(userId, title, message) => { void sendNotification(title, message, 'Painel', userId); }}
         />
       );
     }
@@ -349,6 +373,39 @@ export default function AdminPanel() {
             onDelete={siteFeedbacks.remove}
             onAdd={siteFeedbacks.add}
             onSaveSettings={siteFeedbacks.saveSettings}
+          />
+        );
+      case 'proRequests':
+        return <ProRequestsView onToast={addToast} />;
+      case 'verifications':
+        return (
+          <VerificationsView
+            requests={verifications.requests}
+            events={verifications.events}
+            verifiedIds={verifications.verifiedIds}
+            loading={verifications.loading}
+            error={verifications.error}
+            products={products}
+            customers={customers}
+            onReload={verifications.reload}
+            onOpenProduct={(id) => handleNavigate('products', id)}
+            onNotify={(userId, title, message) => { void sendNotification(title, message, 'Painel', userId); }}
+            onToast={addToast}
+          />
+        );
+      case 'reports':
+        return (
+          <ReportsView
+            items={profileReports.items}
+            products={products}
+            loading={profileReports.loading}
+            error={profileReports.error}
+            onUpdate={profileReports.update}
+            onSetStatus={profileReports.setStatus}
+            onMarkSeen={profileReports.markSeen}
+            onDelete={profileReports.remove}
+            onOpenProduct={(id) => handleNavigate('products', id)}
+            onBlock={blockProduct}
           />
         );
       case 'customers':
@@ -500,7 +557,7 @@ export default function AdminPanel() {
         userName={user?.name}
         userEmail={user?.email}
         onLogout={handleLogout}
-        badges={{ orders: unseenOrders, stickers: stickersToDownload, feedbacks: siteFeedbacks.pending, lots: unseenActivations }}
+        badges={{ orders: unseenOrders, stickers: stickersToDownload, feedbacks: siteFeedbacks.pending, reports: profileReports.unseen, verifications: verifications.pending, proRequests: proPending, lots: unseenActivations }}
       />
       <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         <Header
@@ -521,7 +578,7 @@ export default function AdminPanel() {
         active={module}
         onNavigate={handleNavigate}
         onLogout={handleLogout}
-        badges={{ orders: unseenOrders, stickers: stickersToDownload, feedbacks: siteFeedbacks.pending, lots: unseenActivations }}
+        badges={{ orders: unseenOrders, stickers: stickersToDownload, feedbacks: siteFeedbacks.pending, reports: profileReports.unseen, verifications: verifications.pending, proRequests: proPending, lots: unseenActivations }}
       />
       {/* Aviso de novo pedido */}
       <div className="pointer-events-none fixed right-3 top-3 z-[100] flex w-[min(92vw,360px)] flex-col gap-2 sm:right-4 sm:top-4">
@@ -543,6 +600,28 @@ export default function AdminPanel() {
               </button>
             </div>
             <button onClick={() => setOrderAlerts((p) => p.filter((x) => x.id !== o.id))} className="text-zinc-500 hover:text-zinc-300" aria-label="Fechar">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+        {reportAlerts.map((r) => (
+          <div key={r.id} className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-red-500/50 bg-zinc-900/95 p-4 shadow-2xl backdrop-blur">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-500/20 text-red-300">
+              <ShieldAlert className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-zinc-100">Conta suspeita: perfil denunciado</p>
+              <p className="truncate text-xs text-zinc-400">
+                {r.profile_name || r.slug || 'Perfil'} · {REASON_BY_ID[r.reason]?.label ?? r.reason}
+              </p>
+              <button
+                onClick={() => { handleNavigate('reports'); setReportAlerts((p) => p.filter((x) => x.id !== r.id)); }}
+                className="mt-2 text-xs font-medium text-red-300 hover:text-red-200"
+              >
+                Ver denúncia →
+              </button>
+            </div>
+            <button onClick={() => setReportAlerts((p) => p.filter((x) => x.id !== r.id))} className="text-zinc-500 hover:text-zinc-300" aria-label="Fechar">
               <X className="h-4 w-4" />
             </button>
           </div>

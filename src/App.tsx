@@ -1,7 +1,8 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { supabase } from './lib/supabase';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { GlobalActivationNotice } from './components/ProActivatedNotice';
 import { ToastProvider } from './components/Toast';
 import SmartProtected from './routes/SmartProtected';
 import { ConsentGate } from './components/legal/ConsentGate';
@@ -15,11 +16,13 @@ import ErrorBoundary from './components/ErrorBoundary';
 import ScanLoader from './components/ScanLoader';
 import { startScanLookup } from './lib/scanPrefetch';
 import { prefetchPublicProfile } from './lib/publicApi';
+import { isPreviewLocation } from './lib/previewBridge';
 
 // Layouts do painel só carregam quando alguém entra no painel (fora do caminho da landing).
 const DashboardLayout = lazy(() => import('./components/DashboardLayout'));
 const AdminLayout = lazy(() => import('./components/AdminLayout'));
 const ImageAdmin = lazy(() => import('./pages/ImageAdmin'));
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
 const StoreShell = lazy(() => import('./store/StoreShell'));
 const StorePage = lazy(() => import('./pages/StorePage'));
 const StoreProductPage = lazy(() => import('./pages/StoreProductPage'));
@@ -61,7 +64,7 @@ const FreeBioEditor = lazy(() => import('./pages/dashboard/FreeBioEditor'));
 const ProPage = lazy(() => import('./pages/dashboard/ProPage'));
 const StartPage = lazy(() => import('./pages/StartPage'));
 const GoogleProducts = lazy(() => import('./pages/dashboard/GoogleProducts'));
-const Statistics = lazy(() => import('./pages/dashboard/Statistics'));
+const Insights = lazy(() => import('./pages/dashboard/Insights'));
 const SupportPage = lazy(() => import('./pages/dashboard/SupportPage'));
 const Account = lazy(() => import('./pages/dashboard/Account'));
 const Perfil = lazy(() => import('./pages/dashboard/Perfil'));
@@ -71,8 +74,9 @@ const AdminClients = lazy(() => import('./pages/admin/Clients'));
 const AdminPanel = lazy(() => import('./pages/admin/AdminPanel'));
 
 const Onboarding = lazy(() => import('./pages/Onboarding'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const NfcInfoPage = lazy(() => import('./pages/NfcInfoPage'));
+const BlogPage = lazy(() => import('./pages/BlogPage'));
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 const ShippingReturnsPage = lazy(() => import('./pages/ShippingReturnsPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 const TermsOfUsePage = lazy(() => import('./pages/TermsOfUsePage'));
@@ -91,12 +95,6 @@ function LoadingScreen() {
       </div>
     </div>
   );
-}
-
-/** O endereço oficial de cada produto é /loja/<produto>; o antigo /produto/<produto> só encaminha (evita página duplicada). */
-function ProductRedirect() {
-  const { id } = useParams<{ id: string }>();
-  return <Navigate to={id ? `/loja/${encodeURIComponent(id)}` : '/loja'} replace />;
 }
 
 function Protected({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
@@ -172,7 +170,9 @@ function AuthenticatedRoutes() {
         <Route path="pro" element={<ProPage />} />
         <Route path="google" element={<GoogleProducts />} />
         <Route path="perfil/:productId" element={<Perfil />} />
-        <Route path="estatisticas" element={<Statistics />} />
+        <Route path="estatisticas" element={<Insights />} />
+        <Route path="insights" element={<Insights />} />
+        <Route path="insights/:productId" element={<Insights />} />
         <Route path="suporte" element={<SupportPage />} />
         <Route path="conta" element={<Account />} />
       </Route>
@@ -190,11 +190,7 @@ function AuthenticatedRoutes() {
         <Route path="clientes" element={<AdminClients />} />
       </Route>
 
-      {/* Sub-caminho desconhecido do painel: mantém o comportamento antigo (login → painel). */}
-      <Route path="/dashboard/*" element={<Navigate to="/dashboard" replace />} />
-
-      {/* Qualquer outro endereço inexistente: 404 de verdade (antes redirecionava para /login). */}
-      <Route path="*" element={<NotFoundPage />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
 }
@@ -248,6 +244,12 @@ function AuthCallbackRedirect() {
   return null;
 }
 
+/** "/" é a landing; com ?__preview=1 é a prévia do editor (iframe) — a raiz nunca dá 404 no servidor. */
+function RootRoute() {
+  const { pathname, search } = useLocation();
+  return isPreviewLocation(pathname, search) ? <PublicProfile previewMode /> : <LandingPage />;
+}
+
 export default function App() {
   useEffect(() => {
     document.documentElement.classList.add('app-ready');
@@ -261,16 +263,17 @@ export default function App() {
       <AnalyticsTracker />
         <AuthProvider>
          <AuthCallbackRedirect />
+         <GlobalActivationNotice />
          <FeedbackProvider>
           <ErrorBoundary level="app" name="o site">
           <Suspense fallback={<LoadingScreen />}>
             <Routes>
 
               {/* Landing page institucional (site AirNect) */}
-              <Route path="/" element={<LandingPage />} />
+              <Route path="/" element={<RootRoute />} />
 
-              {/* Endereço antigo "Saiba mais" → loja (mantém links antigos funcionando) */}
-              <Route path="/produto/:id" element={<ProductRedirect />} />
+              {/* Página "Saiba mais" de cada produto */}
+              <Route path="/produto/:id" element={<ProductDetailPage />} />
               <Route path="/loja" element={<StoreShell />}>
                 <Route index element={<StorePage />} />
                 <Route path=":id" element={<StoreProductPage />} />
@@ -279,6 +282,8 @@ export default function App() {
               {/* Páginas com o mesmo cabeçalho e rodapé da loja */}
               <Route element={<StoreShell />}>
                 <Route path="/o-que-e-nfc" element={<NfcInfoPage />} />
+                <Route path="/blog" element={<BlogPage />} />
+                <Route path="/blog/:slug" element={<BlogPostPage />} />
                 <Route path="/politica-de-trocas-e-entregas" element={<ShippingReturnsPage />} />
               </Route>
 
@@ -319,6 +324,9 @@ export default function App() {
               {/* Perfil público */}
               <Route path="/u/:slug" element={<PublicProfile />} />
               <Route path="/p/:slug" element={<PublicProfile />} />
+
+              {/* Prévia do editor: a MESMA página pública, desenhada a partir do rascunho (iframe, mesma origem) */}
+              <Route path="/editor-preview" element={<PublicProfile previewMode />} />
 
               {/* Rotas autenticadas */}
               <Route path="/*" element={<AuthenticatedRoutes />} />

@@ -27,6 +27,14 @@ export const FONT_OPTIONS: FontOption[] = [
   { id: 'general-sans', label: 'Onest', family: "'Onest', sans-serif", google: 'Onest', weights: '400;500;600;700;800' },
   { id: 'playfair', label: 'Playfair Display', family: "'Playfair Display', serif", google: 'Playfair+Display', weights: '400;600;700;800;900' },
   { id: 'fraunces', label: 'Fraunces', family: "'Fraunces', serif", google: 'Fraunces', weights: '400;500;600;700;800' },
+  { id: 'bricolage', label: 'Bricolage Grotesque', family: "'Bricolage Grotesque', sans-serif", google: 'Bricolage+Grotesque', weights: '400;500;600;700;800' },
+  { id: 'syne', label: 'Syne', family: "'Syne', sans-serif", google: 'Syne', weights: '400;500;600;700;800' },
+  { id: 'unbounded', label: 'Unbounded', family: "'Unbounded', sans-serif", google: 'Unbounded', weights: '400;500;600;700;800' },
+  { id: 'archivo-black', label: 'Archivo Black', family: "'Archivo Black', sans-serif", google: 'Archivo+Black', weights: '400' },
+  { id: 'bebas', label: 'Bebas Neue', family: "'Bebas Neue', sans-serif", google: 'Bebas+Neue', weights: '400' },
+  { id: 'dm-serif', label: 'DM Serif Display', family: "'DM Serif Display', serif", google: 'DM+Serif+Display', weights: '400' },
+  { id: 'cormorant', label: 'Cormorant Garamond', family: "'Cormorant Garamond', serif", google: 'Cormorant+Garamond', weights: '400;500;600;700' },
+  { id: 'space-mono', label: 'Space Mono', family: "'Space Mono', monospace", google: 'Space+Mono', weights: '400;700' },
 ];
 
 export function getFontOption(id?: string): FontOption {

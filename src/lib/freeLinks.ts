@@ -11,7 +11,23 @@ export interface FreeLink {
   icone?: string;
   /** Quando true o link aparece como botão cheio, com a cor dos botões do perfil. */
   destaque?: boolean;
+  /** Efeito de atenção: '', 'pulsar' ou 'balancar'. */
+  efeito?: string;
+  /** Alinhamento do título dentro do botão. Padrão: esquerda. */
+  align?: 'left' | 'center' | 'right';
+  /** Cor do título (#rrggbb). Vazio = cor do tema. */
+  corTitulo?: string;
+  /** Cor de fundo do botão (#rrggbb). Vazio = estilo do tema. */
+  corFundo?: string;
+  /** Imagem própria no lugar do ícone (URL ou data URL). */
+  imagem?: string;
 }
+
+const HEX = /^#[0-9a-f]{6}$/i;
+/** Só aceita cores no formato #rrggbb (evita CSS injetado por dados salvos). */
+export const safeHex = (v: unknown): string | undefined => (typeof v === 'string' && HEX.test(v.trim()) ? v.trim() : undefined);
+/** Só aceita imagens http(s) ou data:image. */
+export const safeLinkImg = (v: unknown): string | undefined => (typeof v === 'string' && /^(https?:\/\/|data:image\/)/i.test(v.trim()) ? v.trim() : undefined);
 
 export const MAX_FREE_LINKS = 30;
 
@@ -32,8 +48,18 @@ export const newFreeLink = (): FreeLink => ({
  * é descartado (retorna '').
  */
 export function normalizeFreeLink(raw: string): string {
-  const v = (raw || '').trim();
+  let v = (raw || '').trim();
   if (!v) return '';
+  // Código de incorporação colado (<iframe src="https://open.spotify.com/embed/...">): usa só o endereço do src.
+  if (/^<iframe[\s>]/i.test(v)) {
+    const src = v.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
+    if (!src) return '';
+    v = src.trim().replace(/&amp;/g, '&');
+    if (!/^https:\/\//i.test(v)) return '';
+  }
+  // URI do Spotify (spotify:playlist:ID) vira o link normal.
+  const uri = v.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]{22})$/i);
+  if (uri) return `https://open.spotify.com/${uri[1].toLowerCase()}/${uri[2]}`;
   if (/^(javascript|data|vbscript|file):/i.test(v)) return '';
   if (/^(https?:\/\/|mailto:|tel:)/i.test(v)) return v;
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return `mailto:${v}`;

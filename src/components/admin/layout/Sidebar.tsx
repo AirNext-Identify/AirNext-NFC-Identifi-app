@@ -21,6 +21,9 @@ import {
   Printer,
   QrCode,
   Wallet,
+  Flag,
+  BadgeCheck,
+  Crown,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn, getInitials } from '@/lib/adminUtils';
@@ -31,6 +34,9 @@ export const menuItems: { id: AdminModule; label: string; icon: React.ElementTyp
   { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
   { id: 'financeiro', label: 'Financeiro', icon: Wallet },
   { id: 'feedbacks', label: 'Feedbacks', icon: Star },
+  { id: 'reports', label: 'Denúncias', icon: Flag },
+  { id: 'verifications', label: 'Verificações', icon: BadgeCheck },
+  { id: 'proRequests', label: 'Pedidos Pro', icon: Crown },
   { id: 'customers', label: 'Clientes', icon: Users },
   { id: 'products', label: 'Produtos', icon: CreditCard },
   { id: 'lots', label: 'Lotes', icon: Boxes },
@@ -50,6 +56,9 @@ export const menuIconTone: Partial<Record<AdminModule, string>> = {
   orders: 'text-orange-300',
   financeiro: 'text-emerald-300',
   feedbacks: 'text-red-300',
+  reports: 'text-red-400',
+  verifications: 'text-sky-300',
+  proRequests: 'text-[#4DB5FF]',
   customers: 'text-teal-300',
   products: 'text-orange-400',
   lots: 'text-zinc-300',
@@ -68,7 +77,7 @@ export const menuGroups: { label: string; ids: AdminModule[] }[] = [
   { label: 'Geral', ids: ['dashboard'] },
   { label: 'Vendas', ids: ['orders', 'financeiro', 'customers', 'feedbacks'] },
   { label: 'Produção', ids: ['products', 'lots', 'nfc', 'labels', 'stickers'] },
-  { label: 'Gestão', ids: ['validity', 'notifications', 'analytics'] },
+  { label: 'Gestão', ids: ['validity', 'proRequests', 'notifications', 'reports', 'verifications', 'analytics'] },
   { label: 'Sistema', ids: ['guide', 'settings'] },
 ];
 

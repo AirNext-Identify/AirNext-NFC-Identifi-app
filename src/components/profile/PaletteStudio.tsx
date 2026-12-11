@@ -128,7 +128,7 @@ export function PaletteStudio({ logoUrl, primary, secondary, mode, fallbackMode,
 
   return (
     <div className="space-y-5">
-      <div className={`rounded-2xl px-3.5 py-3 text-[11.5px] leading-relaxed ${mode ? 'bg-emerald-500/10 text-emerald-300' : 'bg-orange-500/10 text-orange-300'}`}>
+      <div className={`rounded-2xl px-3.5 py-3 text-[11.5px] leading-relaxed ${mode ? 'bg-emerald-500/10 text-emerald-300' : 'bg-rose-500/10 text-rose-300'}`}>
         {mode
           ? 'Tema automático ativo: fundo, botões, textos e apps acompanham as cores da sua marca. Mudou uma cor, tudo se ajusta sozinho.'
           : 'Seu perfil usa cores manuais. Escolha as cores da marca e um estilo abaixo — o sistema harmoniza tudo sozinho, sem cores ilegíveis.'}
@@ -157,7 +157,7 @@ export function PaletteStudio({ logoUrl, primary, secondary, mode, fallbackMode,
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
         </div>
         {!logoUrl && <p className="text-[11px] text-zinc-600">Dica: coloque o logo na foto do perfil para extrair as cores com um toque.</p>}
-        {error && <p className="rounded-xl bg-orange-500/10 px-3 py-2 text-[11px] text-orange-400">{error}</p>}
+        {error && <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-[11px] text-rose-400">{error}</p>}
 
         {brand.length > 0 && (
           <div>
@@ -235,7 +235,7 @@ export function PaletteStudio({ logoUrl, primary, secondary, mode, fallbackMode,
       <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-3">
         <p className="text-[11.5px] font-bold uppercase tracking-wider text-zinc-400">Como fica</p>
         <MiniProfile t={theme} />
-        <div className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] ${report.ok ? 'bg-emerald-500/10 text-emerald-400' : 'bg-orange-500/10 text-orange-400'}`}>
+        <div className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] ${report.ok ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
           <Check className="h-3.5 w-3.5 shrink-0" />
           <span>{report.ok ? 'Tudo legível' : 'Contraste ajustado automaticamente'} · texto {report.text.toFixed(1)}:1 · botão {report.btnText.toFixed(1)}:1</span>
         </div>

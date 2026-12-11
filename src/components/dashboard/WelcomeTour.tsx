@@ -157,18 +157,18 @@ export function HelpFab({ onStartTour, pulse }: { onStartTour: () => void; pulse
     { icon: LifeBuoy, label: 'Falar com o suporte', to: '/dashboard/suporte' },
   ];
   return (
-    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-[55] sm:right-6 lg:bottom-5">
+    <div className="fixed bottom-[calc(var(--nav-offset,3.25rem)+1.5rem+env(safe-area-inset-bottom,0px))] right-4 z-[55] sm:right-6 lg:bottom-5">
       {open && (
         <>
           <div className="fixed inset-0" onClick={() => setOpen(false)} />
-          <div className="absolute bottom-14 right-0 w-64 rounded-2xl border border-white/10 bg-[#1c1c1e] p-2 shadow-2xl slide-up" role="menu">
-            <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">Ajuda</p>
+          <div className="absolute bottom-14 right-0 w-72 rounded-2xl border border-[#d4d4d8] bg-[#ffffff] p-2 shadow-2xl slide-up" role="menu">
+            <p className="px-3 pb-1 pt-2 text-xs font-extrabold uppercase tracking-wider text-[#18181b]">Ajuda</p>
             {items.map((it) => {
-              const cls = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] text-[#d1d1d6] hover:bg-white/5 hover:text-white';
+              const cls = 'flex w-full min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] font-semibold text-[#111827] hover:bg-[#eaf3ff] focus-visible:bg-[#eaf3ff] focus-visible:outline-none';
               return it.to ? (
-                <Link key={it.label} to={it.to} onClick={() => setOpen(false)} role="menuitem" className={cls}><it.icon className="h-4 w-4 text-[#7CC8FF]" />{it.label}</Link>
+                <Link key={it.label} to={it.to} onClick={() => setOpen(false)} role="menuitem" className={cls}><it.icon className="h-[18px] w-[18px] text-[#0057b8]" aria-hidden="true" />{it.label}</Link>
               ) : (
-                <button key={it.label} onClick={it.onClick} role="menuitem" className={cls}><it.icon className="h-4 w-4 text-[#7CC8FF]" />{it.label}</button>
+                <button key={it.label} onClick={it.onClick} role="menuitem" className={cls}><it.icon className="h-[18px] w-[18px] text-[#0057b8]" aria-hidden="true" />{it.label}</button>
               );
             })}
           </div>

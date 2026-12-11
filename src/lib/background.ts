@@ -85,20 +85,20 @@ export const SOLID_COLOR_OPTIONS: BgOption[] = [
 ];
 
 /** Fundo automático por categoria — usado quando o usuário não escolhe nada. */
+export const DEFAULT_WHITE_BACKGROUND = 'bg-white';
 export const DEFAULT_BACKGROUND_BY_CATEGORY: Record<string, string> = {
-  PERSONAL: GRADIENT_OPTIONS[0].value,
-  BUSINESS: 'bg-gradient-to-br from-slate-900 via-zinc-900 to-gray-900',
-  PET: 'bg-gradient-to-br from-amber-200 via-orange-100 to-yellow-200',
-  KIDS: 'bg-gradient-to-br from-indigo-400 via-purple-400 to-pink-400',
-  SENIOR: 'bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-950',
-  TEA: 'bg-gradient-to-br from-sky-100 to-blue-200',
+  PERSONAL: DEFAULT_WHITE_BACKGROUND,
+  BUSINESS: DEFAULT_WHITE_BACKGROUND,
+  PET: DEFAULT_WHITE_BACKGROUND,
+  KIDS: DEFAULT_WHITE_BACKGROUND,
+  SENIOR: DEFAULT_WHITE_BACKGROUND,
+  TEA: DEFAULT_WHITE_BACKGROUND,
 };
 
 const LIGHT_VALUES = new Set<string>([
   ...GRADIENT_OPTIONS.filter(g => g.light).map(g => g.value),
   ...SOLID_COLOR_OPTIONS.filter(s => s.light).map(s => s.value),
-  DEFAULT_BACKGROUND_BY_CATEGORY.PET,
-  DEFAULT_BACKGROUND_BY_CATEGORY.TEA,
+  DEFAULT_WHITE_BACKGROUND,
 ]);
 
 /* ─── Fundos personalizados (qualquer cor / degradê) ───────────────────────
@@ -214,5 +214,5 @@ export const EXTRA_SOLID_HEX: BgOption[] = [
 ].map((hex, i) => ({ id: `hx-${i}`, label: hex, value: hex, light: (hexLuminanceLocal(hex) ?? 0) > 0.6 }));
 
 export function getDefaultBackground(cat?: string): string {
-  return (cat && DEFAULT_BACKGROUND_BY_CATEGORY[cat]) || GRADIENT_OPTIONS[0].value;
+  return (cat && DEFAULT_BACKGROUND_BY_CATEGORY[cat]) || DEFAULT_WHITE_BACKGROUND;
 }

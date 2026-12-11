@@ -56,7 +56,7 @@ RewriteRule ^ /_seo/%1.html [L]
 #    (confirmado, recuperar-senha, redefinir-senha e comecar existiam no React mas davam 404 ao abrir direto/F5 — links de e-mail incluídos.)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_URI} ^/(?:(?:loja|suporte|sobre|contato|o-que-e-nfc|politica-de-trocas-e-entregas|politica-de-privacidade|termos-de-uso|politica-de-cookies|login|register|confirmado|recuperar-senha|redefinir-senha|comecar|onboarding|painel-imagens|ativar|a)/?|(?:loja|produto|u|p|n|a|ativar)/[^/]+/?|(?:dashboard|admin|admin-legacy)(?:/.*)?)$ [NC]
+RewriteCond %{REQUEST_URI} ^/(?:(?:loja|suporte|sobre|contato|o-que-e-nfc|politica-de-trocas-e-entregas|politica-de-privacidade|termos-de-uso|politica-de-cookies|login|register|confirmado|recuperar-senha|redefinir-senha|comecar|onboarding|painel-imagens|editor-preview|ativar|a)/?|(?:loja|produto|u|p|n|a|ativar)/[^/]+/?|(?:dashboard|admin|admin-legacy)(?:/.*)?)$ [NC]
 RewriteRule ^ /index.html [L]
 
 # 5) Página 404 própria (estática, em português) — devolvida com status 404.

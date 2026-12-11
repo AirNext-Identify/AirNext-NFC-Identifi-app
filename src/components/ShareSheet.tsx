@@ -5,6 +5,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Check, Link2, Mail, MoreHorizontal, Send, User, X } from 'lucide-react';
 
 import { BRAND_PATHS } from '../lib/brandGlyphs';
+import { VerifiedBadge } from './VerifiedBadge';
 
 export interface ShareSheetProps {
   /** Link público do perfil. */
@@ -17,16 +18,21 @@ export interface ShareSheetProps {
   text?: string;
   /** Foto do perfil para o banner. */
   photo?: string;
+  /** Logo no lugar da foto: mostra inteiro (sem cortar). */
+  photoContain?: boolean;
   /** Cor de destaque do banner (a cor do perfil). */
   accent?: string;
+  /** Mostra o selo de verificado ao lado do nome (products.verified). */
+  verified?: boolean;
   /** Convite opcional exibido no rodapé do sheet (ex.: "Crie o seu grátis"). */
   cta?: { label: string; href: string; hint?: string };
   /** Chamado a cada ação, para as estatísticas do perfil. */
   onAction?: (action: string) => void;
   /** Desativa o botão (prévia dentro do editor). */
   disabled?: boolean;
-  /** Estilo do botão flutuante: sobre foto/capa (vidro escuro) ou sobre fundo claro. */
-  tone?: 'glass' | 'light';
+  /** Estilo do botão flutuante: vidro escuro (sobre foto/capa), claro, ou "ghost": só o ícone, quase transparente,
+   * na cor do texto do pai (`currentColor`). */
+  tone?: 'glass' | 'light' | 'ghost';
   className?: string;
 }
 
@@ -44,12 +50,13 @@ function Brand({ id, size = 22 }: { id: string; size?: number }) {
   );
 }
 
-/** Ícone "avião de papel" no traço do Instagram — botão de compartilhar. */
-function PaperPlane({ size = 20 }: { size?: number }) {
+/** Ícone de compartilhar do iOS: caixa aberta com seta para cima. */
+function IosShare({ size = 20 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21.5 3.2 10.4 13.6" />
-      <path d="M21.5 3.2 14.6 20.8l-4.2-7.2-7.2-4.2z" />
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 15.5V3.5" />
+      <path d="M8.2 7.2 12 3.4l3.8 3.8" />
+      <path d="M8.5 10H7.4A1.9 1.9 0 0 0 5.5 11.9v6.7a1.9 1.9 0 0 0 1.9 1.9h9.2a1.9 1.9 0 0 0 1.9-1.9v-6.7a1.9 1.9 0 0 0-1.9-1.9h-1.1" />
     </svg>
   );
 }
@@ -58,9 +65,12 @@ function PaperPlane({ size = 20 }: { size?: number }) {
  * Botão de compartilhar (estilo Instagram) + sheet com banner de prévia.
  * Serve a todos os perfis: Studio (Pro/Business/Pet…), Link na bio grátis e Pro.
  */
-export default function ShareSheet({ url, title, subtitle, text, photo, accent = '#0071e3', cta, onAction, disabled, tone = 'glass', className = '' }: ShareSheetProps) {
+export default function ShareSheet({ url, title, subtitle, text, photo, photoContain = false, accent = '#0071e3', verified = false, cta, onAction, disabled, tone = 'glass', className = '' }: ShareSheetProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [qrBig, setQrBig] = useState(false);
+  const qrBigRef = useRef(false);
+  qrBigRef.current = qrBig;
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
   const canNative = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -72,7 +82,7 @@ export default function ShareSheet({ url, title, subtitle, text, photo, accent =
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (qrBigRef.current) setQrBig(false); else close(); } };
     window.addEventListener('keydown', onKey);
     closeRef.current?.focus();
     return () => { document.body.style.overflow = prevOverflow; window.removeEventListener('keydown', onKey); };
@@ -109,9 +119,12 @@ export default function ShareSheet({ url, title, subtitle, text, photo, accent =
     { id: 'email', label: 'E-mail', href: `mailto:?subject=${enc(title)}&body=${enc(full)}`, bg: '#6e6e73', icon: <Mail size={22} /> },
   ];
 
-  const triggerCls = tone === 'glass'
-    ? 'border-white/15 bg-black/35 text-white hover:bg-black/55'
-    : 'border-black/10 bg-white/90 text-[#1d1d1f] hover:bg-white';
+  const ghost = tone === 'ghost';
+  const triggerCls = ghost
+    ? 'h-9 w-9 border-transparent bg-transparent text-current opacity-45 shadow-none hover:opacity-90'
+    : tone === 'glass'
+      ? 'h-11 w-11 border-white/15 bg-black/35 text-white shadow-lg backdrop-blur-xl hover:bg-black/55'
+      : 'h-11 w-11 border-black/[0.06] bg-[#ffffff] text-[#1d1d1f] shadow-[0_2px_10px_rgba(0,0,0,0.14)] hover:bg-[#ffffff]';
 
   return (
     <>
@@ -121,9 +134,9 @@ export default function ShareSheet({ url, title, subtitle, text, photo, accent =
         onClick={() => { if (disabled) return; onAction?.('share-open'); setOpen(true); }}
         aria-label="Compartilhar perfil"
         aria-haspopup="dialog"
-        className={`group inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-lg backdrop-blur-xl transition duration-200 hover:scale-105 active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${triggerCls} ${className}`}
+        className={`group inline-flex items-center justify-center rounded-full border transition duration-200 hover:scale-105 active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${triggerCls} ${className}`}
       >
-        <span className="transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px"><PaperPlane /></span>
+        <span className="transition-transform duration-200 group-hover:-translate-y-px"><IosShare size={ghost ? 22 : 20} /></span>
       </button>
 
       {typeof document !== 'undefined' && createPortal(
@@ -176,19 +189,25 @@ export default function ShareSheet({ url, title, subtitle, text, photo, accent =
                       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,rgba(255,255,255,0.16),transparent_55%)]" />
                       <div className="relative flex items-center gap-4">
                         <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white/85 bg-white/15 shadow-lg">
-                          {photo ? <img src={photo} alt="" className="h-full w-full object-cover" decoding="async" /> : <User size={30} className="text-white/80" aria-hidden="true" />}
+                          {photo ? <img src={photo} alt="" className={`h-full w-full ${photoContain ? 'object-contain p-1.5' : 'object-cover'}`} decoding="async" /> : <User size={30} className="text-white/80" aria-hidden="true" />}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[19px] font-extrabold leading-tight tracking-tight">{title}</p>
+                          <p className="flex items-center gap-1.5 text-[19px] font-extrabold leading-tight tracking-tight"><span className="min-w-0 truncate">{title}</span>{verified && <VerifiedBadge size={20} />}</p>
                           {subtitle && <p className="mt-0.5 truncate text-[13px] font-medium text-white/80">{subtitle}</p>}
                           <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 text-[12px] font-semibold text-white/95 backdrop-blur">
                             <Link2 size={12} aria-hidden="true" className="shrink-0" />
                             <span className="truncate">{hostLabel(url)}</span>
                           </p>
                         </div>
-                        <div className="hidden shrink-0 rounded-xl bg-white p-1.5 shadow-md min-[380px]:block" aria-hidden="true">
+                        <button
+                          type="button"
+                          onClick={() => setQrBig(true)}
+                          aria-label="Ampliar QR Code"
+                          title="Toque para ampliar"
+                          className="shrink-0 rounded-xl bg-white p-1.5 shadow-md transition active:scale-95 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        >
                           <QRCodeSVG value={url} size={64} level="M" />
-                        </div>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -233,7 +252,7 @@ export default function ShareSheet({ url, title, subtitle, text, photo, accent =
                         target="_blank"
                         rel="noopener"
                         onClick={() => onAction?.('share-cta')}
-                        className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#1d1d1f] px-6 text-[15px] font-semibold text-white transition hover:bg-black active:scale-[0.98]"
+                        className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#1d1d1f] px-6 text-[15px] font-semibold text-[#ffffff] transition hover:bg-black active:scale-[0.98]"
                       >
                         <Send size={15} aria-hidden="true" /> Criar meu link grátis
                       </a>
@@ -244,6 +263,31 @@ export default function ShareSheet({ url, title, subtitle, text, photo, accent =
             </div>
           )}
         </AnimatePresence>,
+        document.body,
+      )}
+      {typeof document !== 'undefined' && qrBig && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="QR Code ampliado"
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 p-6 backdrop-blur-sm"
+          onClick={() => setQrBig(false)}
+        >
+          <div className="w-full max-w-[340px] rounded-[28px] bg-white p-6 text-center shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="mx-auto aspect-square w-full max-w-[280px]">
+              <QRCodeSVG value={url} size={280} level="M" style={{ width: '100%', height: '100%' }} />
+            </div>
+            <p className="mt-4 truncate text-[15px] font-bold text-[#1d1d1f]">{title}</p>
+            <p className="mt-0.5 truncate text-[12px] text-[#6e6e73]">{hostLabel(url)}</p>
+            <button
+              type="button"
+              onClick={() => setQrBig(false)}
+              className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1d1d1f] px-6 text-[14px] font-semibold text-[#ffffff] active:scale-[0.98]"
+            >
+              <X size={16} aria-hidden="true" /> Fechar
+            </button>
+          </div>
+        </div>,
         document.body,
       )}
     </>

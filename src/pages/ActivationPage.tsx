@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth, Category, ProfileTheme } from '../contexts/AuthContext';
-import { Zap, CheckCircle, Loader2, UserCheck, Briefcase, PawPrint, Baby, Heart, Brain, ChevronLeft, Camera, Phone, Share2, Palette, PartyPopper, ArrowRight, X, QrCode, Nfc, AlertTriangle, Star, ExternalLink, Link2, ShieldCheck } from 'lucide-react';
+import { Zap, CheckCircle, Loader2, UserCheck, Briefcase, PawPrint, Baby, Heart, Brain, ChevronLeft, Camera, Phone, Share2, Palette, PartyPopper, ArrowRight, X, QrCode, Nfc, AlertTriangle, Star, ExternalLink, Link2, ShieldCheck, Eye, Copy, Home, Sparkles } from 'lucide-react';
 import Logo from '../components/Logo';
 import { ConsentModal } from '../components/legal/ConsentModal';
 import { hasCurrentRequiredConsents } from '../lib/consents';
@@ -10,10 +10,14 @@ import { getPendingActivationCode, setPendingActivationCode, clearPendingActivat
 import { GOOGLE_URL_HELP, isValidGoogleReviewUrl, normalizeGoogleReviewUrl } from '../lib/googleReview';
 import { linkChipToProduct, type ChipLinkResult } from '../lib/chipLink';
 import { getWantedSlug } from '../lib/wantedSlug';
+import { useSlugCheck } from '../lib/useSlugCheck';
+import { isValidSlug, sanitizeSlug } from '../lib/freeBio';
 import { loadActivationDraft, saveActivationDraft, clearActivationDraft } from '../lib/activationDraft';
 import { SegmentPicker } from '../components/business/SegmentPicker';
 import ImageUploadEditor from '../components/upload/ImageUploadEditor';
 import { getSegment, getSegmentDisplayName } from '../config/businessSegments';
+import { CAT_LOOK } from '../lib/profileLook';
+import ActivationSuccess from '../components/activation/ActivationSuccess';
 
 const CATS:{id:Category;label:string;desc:string;icon:React.ElementType;color:string}[]=[
   {id:'PERSONAL',label:'Pessoa',desc:'Compartilhamento pessoal',icon:UserCheck,color:'from-neon-500 to-neon-400'},
@@ -96,6 +100,7 @@ export default function ActivationPage() {
   const [photoEditor, setPhotoEditor] = useState<'foto'|'capa'|null>(null);
   const [consentModalOpen, setConsentModalOpen] = useState(false);
   const [pendingActivate, setPendingActivate] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   // AirNext Google
   const [googleCode, setGoogleCode] = useState('');
   const [googleUrl, setGoogleUrl] = useState('');
@@ -104,8 +109,8 @@ export default function ActivationPage() {
   const inp = "w-full bg-white/10 border border-white/15 rounded-2xl px-4 h-14 text-white placeholder:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-white/40 text-base transition-all";
   const inpStyle: React.CSSProperties = { color: '#ffffff' };
   // Botões grandes, brancos, estilo Apple
-  const btnPrimary = "w-full h-14 flex items-center justify-center gap-2 rounded-full bg-white text-black text-base font-semibold shadow-[0_8px_30px_rgba(255,255,255,0.14)] transition-all hover:bg-zinc-100 active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100";
-  const btnSecondary = "h-14 flex items-center justify-center gap-1.5 px-6 rounded-full border border-white/15 text-white text-base font-medium transition-all hover:bg-white/5 active:scale-[0.98] disabled:opacity-40";
+  const btnPrimary = "w-full h-14 flex items-center justify-center gap-2 rounded-2xl bg-white text-black text-base font-semibold shadow-[0_10px_40px_-10px_rgba(255,255,255,0.35)] transition-all hover:bg-zinc-100 active:scale-[0.98] disabled:opacity-40 disabled:shadow-none disabled:active:scale-100";
+  const btnSecondary = "h-14 flex items-center justify-center gap-1.5 px-6 rounded-2xl border border-white/15 text-white text-base font-medium transition-all hover:bg-white/5 active:scale-[0.98] disabled:opacity-40";
 
 // O código só é CONFERIDO aqui: o produto continua DISPONIVEL. Ele só vira ATIVO
 // no último passo (handleFinish → complete_activation), numa única operação.
@@ -139,7 +144,7 @@ const runCheck = async (codeOverride?: string) => {
     setSlug(draft.slug || getWantedSlug());
     setTheme(draft.theme as ProfileTheme);
     setForm(draft.form);
-    setWizStep(draft.wizStep);
+    setWizStep(Math.min(draft.wizStep, ['PET', 'KIDS', 'SENIOR', 'TEA'].includes(draft.category) ? 2 : 1));
     setPhase('wizard');
   } else {
     setPhase('category');
@@ -281,10 +286,13 @@ useEffect(() => {
   saveActivationDraft({ userId: user.id, code: verifiedCode, category, wizStep, slug, theme, form });
 }, [user?.id, verifiedCode, phase, category, wizStep, slug, theme, form]);
 
-  // Step labels for wizard
-  const wizLabels = ['Identidade','Contato','Detalhes','Tema','Finalizar'];
-  const wizNext = ['A seguir: seus contatos','A seguir: redes e detalhes','A seguir: o tema do perfil','A seguir: revisar tudo','Ao tocar em “Gerar Perfil”, seu produto é ativado'];
-  const wizIcons = [Camera, Phone, Share2, Palette, CheckCircle];
+  // Assistente curto: nome e link. Foto, descrição, redes e tema ficam para o editor (opcionais, aos poucos).
+  // Categorias de segurança (pet, kids, sênior, TEA) pedem também um contato, porque quem encontra precisa conseguir ligar.
+  const needsContact = ['PET', 'KIDS', 'SENIOR', 'TEA'].includes(category);
+  const totalSteps = needsContact ? 2 : 1;
+  const wizLabels = ['Seu link', 'Contato'].slice(0, totalSteps);
+  const { check: slugCheck, reason: slugReason } = useSlugCheck(slug);
+  const slugBlocked = !isValidSlug(slug) || slugCheck === 'bad' || slugCheck === 'checking';
 
   // The description fields for step 1 by category
   const nameField = category === 'BUSINESS' ? 'nomeEmpresa' : 'nome';
@@ -294,200 +302,221 @@ useEffect(() => {
   const bioField = category === 'BUSINESS' ? 'endereco' : 'bio';
   const bioPh = category === 'BUSINESS' ? 'Endereço' : category === 'PET' ? 'Idade e observações' : category === 'KIDS' ? 'Observações' : category === 'SENIOR' ? 'Observações' : category === 'TEA' ? 'Informações importantes' : 'Bio / Sobre você';
 
-  return (
-    <div className="min-h-screen apple-bg flex items-center justify-center p-4 pt-24 pb-8 relative overflow-hidden">
-      {/* Discreet Apple-style back button */}
-      <button onClick={() => nav('/dashboard')} className="fixed top-5 left-5 z-50 flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full glass text-zinc-300 hover:text-white hover:scale-105 active:scale-95 transition-all text-xs font-medium">
-        <ChevronLeft className="h-4 w-4" /> Voltar
-      </button>
-      {/* Cancel option top-right */}
-      <button onClick={() => nav('/dashboard')} className="fixed top-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full glass text-zinc-300 hover:text-white hover:scale-105 active:scale-95 transition-all">
-        <X className="h-5 w-5" />
-      </button>
+  const STAGES = ['Código', 'Categoria', 'Sua página', 'Pronto'];
+  const stageIdx = phase === 'code' ? 0 : phase === 'category' ? 1 : phase === 'wizard' ? 2 : phase === 'done' ? 3 : -1;
+  const catLook = CAT_LOOK[category] || CAT_LOOK.PERSONAL;
+  const field = 'w-full h-14 rounded-2xl border border-white/10 bg-white/[0.05] px-4 text-base text-white placeholder:text-zinc-500 outline-none transition focus:border-white/30 focus:bg-white/[0.08] focus:ring-4 focus:ring-white/10';
+  const errBox = (msg: string) => (
+    <div role="alert" className="mb-4 flex items-start gap-2.5 rounded-2xl border border-red-500/25 bg-red-500/10 p-3.5 text-sm text-red-300">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /><span>{msg}</span>
+    </div>
+  );
 
-      {/* Fundo preto com brilho azul — visual Apple */}
+  // Tela de parabéns (produto ativado): página clara e simples, com as cores da AirNext.
+  if (phase === 'google_done') {
+    return <ActivationSuccess variant="google" url={googleResult?.url} onHome={() => nav('/dashboard')} onManage={() => nav('/dashboard/google')} />;
+  }
+  if (phase === 'done') {
+    return (
+      <ActivationSuccess
+        variant="profile"
+        slug={slug}
+        chipLinked={chipLinked}
+        chipBusy={chipBusy}
+        chipMsg={chipMsg}
+        linkCopied={linkCopied}
+        onLinkChip={handleLinkChip}
+        onCustomize={() => nav(`/dashboard/perfil/${activated?.id || ''}?tab=visual`)}
+        onView={() => nav(`/dashboard/perfil/${activated?.id || ''}`)}
+        onCopy={() => { try { void navigator.clipboard.writeText(`${window.location.origin}/u/${slug}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1800); } catch { /* ignore */ } }}
+        onHome={() => nav('/dashboard')}
+      />
+    );
+  }
+
+  return (
+    <div className="relative min-h-screen overflow-hidden apple-bg px-4 pb-10 pt-20">
       <div className="apple-glow" aria-hidden />
 
-      <div className="relative w-full max-w-lg">
-        {/* Banner / Logo */}
-        <div className="flex flex-col items-center text-center mb-6 fade-up">
+      {/* Barra superior */}
+      <div className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3 sm:px-6">
+        <button onClick={() => nav('/dashboard')} className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-4 text-xs font-medium text-zinc-300 backdrop-blur-xl transition hover:text-white active:scale-95">
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Voltar
+        </button>
+        <button onClick={() => nav('/dashboard')} aria-label="Fechar" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/40 text-zinc-300 backdrop-blur-xl transition hover:text-white active:scale-95">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <div className="relative mx-auto w-full max-w-lg">
+        {/* Cabeçalho */}
+        <div className="mb-6 flex flex-col items-center text-center fade-up">
           <Logo to="/dashboard" size="md" withTouchGlow />
-          <div
-            className="inline-flex items-center gap-1.5 mt-4 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest"
-            style={{
-              background: 'rgba(77,181,255,0.16)',
-              border: '1px solid rgba(77,181,255,0.35)',
-              color: '#9ccbff',
-            }}
-          >
-            <Zap className="h-3 w-3 text-[#7CC8FF]" /> Ativação de Produto
-          </div>
+          <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500">Ativação de produto</p>
         </div>
 
-        <div className="auth-card slide-up overflow-hidden relative">
-          {/* ═══ PHASE: CODE ═══ */}
+        {/* Etapas */}
+        {stageIdx >= 0 && (
+          <ol className="mb-5 flex items-center justify-between px-1" aria-label="Etapas da ativação">
+            {STAGES.map((s, i) => (
+              <li key={s} className="flex flex-1 items-center last:flex-none" aria-current={i === stageIdx ? 'step' : undefined}>
+                <div className="flex flex-col items-center gap-1.5">
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all duration-300 ${i < stageIdx ? 'bg-emerald-400 text-black' : i === stageIdx ? 'bg-white text-black ring-4 ring-white/15' : 'bg-white/10 text-zinc-500'}`}>
+                    {i < stageIdx ? <CheckCircle className="h-4 w-4" aria-hidden="true" /> : i + 1}
+                  </span>
+                  <span className={`hidden text-[10px] font-medium sm:block ${i === stageIdx ? 'text-white' : 'text-zinc-500'}`}>{s}</span>
+                </div>
+                {i < STAGES.length - 1 && <span className={`mx-2 mb-0 h-px flex-1 transition-colors duration-500 sm:mb-5 ${i < stageIdx ? 'bg-emerald-400/60' : 'bg-white/10'}`} aria-hidden="true" />}
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <div className="slide-up relative overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.04] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" aria-hidden="true" />
+
+          {/* ═══ CÓDIGO ═══ */}
           {phase === 'code' && (
-            <div className="p-8">
-              <div className="text-center mb-6">
-                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4DB5FF]/20 mb-4"><Zap className="h-7 w-7 text-[#7CC8FF]" /></div>
-                <h2 className="text-xl font-bold text-white">Possui um código AirNext?</h2>
-                <p className="mt-1.5 text-sm text-zinc-300">Insira o código de ativação que acompanha seu produto</p>
+            <div className="p-6 sm:p-8">
+              {/* Ilustração do cartão */}
+              <div className="relative mx-auto mb-7 h-36 w-full max-w-[260px]" aria-hidden="true">
+                <div className="absolute inset-0 -rotate-3 rounded-3xl bg-gradient-to-br from-violet-500/30 to-fuchsia-500/20 blur-2xl" />
+                <div className="relative flex h-full w-full rotate-[-3deg] flex-col justify-between rounded-3xl border border-white/15 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black p-4 shadow-2xl">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-400">AirNext</span>
+                    <Nfc className="h-6 w-6 text-white/80" />
+                  </div>
+                  <div>
+                    <div className="mb-2 h-1.5 w-16 rounded-full bg-white/20" />
+                    <p className="font-mono text-sm tracking-[0.25em] text-zinc-300">AIR-••••••••</p>
+                  </div>
+                </div>
               </div>
-              {error && <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-400 mb-4">{error}</div>}
-              <input type="text" inputMode="text" autoCapitalize="characters" value={code} onChange={e=>setCode(formatActivationCode(e.target.value))}
+
+              <div className="mb-6 text-center">
+                <h1 className="text-2xl font-semibold tracking-tight text-white">Ative o seu produto</h1>
+                <p className="mt-1.5 text-sm text-zinc-400">Digite o código que veio na embalagem.</p>
+              </div>
+
+              {error && errBox(error)}
+
+              <label htmlFor="act-code" className="sr-only">Código de ativação</label>
+              <input id="act-code" type="text" inputMode="text" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false}
+                value={code} onChange={e => setCode(formatActivationCode(e.target.value))}
+                onKeyDown={e => { if (e.key === 'Enter' && code.trim() && !busy) void handleActivate(); }}
                 maxLength={12}
-                className="w-full bg-white/10 border border-white/15 rounded-xl px-4 py-4 text-center text-lg font-mono tracking-[.2em] text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#4DB5FF]/50 mb-1.5"
+                className="mb-2 h-16 w-full rounded-2xl border border-white/10 bg-black/40 px-4 text-center font-mono text-xl tracking-[0.25em] text-white outline-none transition placeholder:text-zinc-600 focus:border-white/40 focus:ring-4 focus:ring-white/10"
                 style={{ color: '#ffffff' }}
                 placeholder="AIR-XXXXXXXX" />
-              <p className="text-center text-[11px] text-zinc-500 mb-4">Digite só as letras e números — os traços são adicionados automaticamente</p>
-              <button onClick={() => handleActivate()} disabled={!code.trim() || busy}
-                className={btnPrimary}>
-                {busy ? <><Loader2 className="h-4 w-4 animate-spin" />Validando...</> : <><Zap className="h-4 w-4" />Ativar Produto</>}
+              <p className="mb-5 text-center text-[11px] text-zinc-500">Só letras e números. O traço entra sozinho.</p>
+
+              <button onClick={() => handleActivate()} disabled={!code.trim() || busy} className={btnPrimary}>
+                {busy ? <><Loader2 className="h-4 w-4 animate-spin" />Validando…</> : <><Zap className="h-4 w-4" />Ativar produto</>}
               </button>
 
-              {/* O código é obrigatório: aproximar ou escanear a placa NÃO ativa. */}
-              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/5 p-3.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#7CC8FF]" />
+              <div className="mt-5 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
                 <p className="text-[12px] leading-relaxed text-zinc-400">
-                  O código de ativação acompanha o seu produto. Mesmo com a placa em mãos, o QR Code e o chip
-                  <span className="text-zinc-200"> não ativam sozinhos</span> — isso protege você contra ativações indevidas.
+                  O QR Code e o chip <span className="text-zinc-200">não ativam sozinhos</span>. O código protege você contra ativações indevidas.
                 </p>
               </div>
             </div>
           )}
 
-          {/* ═══ PHASE: GOOGLE (AirNext Google — só o link de avaliações) ═══ */}
+          {/* ═══ GOOGLE ═══ */}
           {phase === 'google' && (
-            <div className="p-8">
-              <div className="text-center mb-6">
-                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-400/15 mb-4"><Star className="h-7 w-7 text-orange-300" /></div>
-                <h2 className="text-xl font-bold text-white">Plaquinha AirNext Google</h2>
-                <p className="mt-1.5 text-sm text-zinc-300">Código <span className="font-mono text-white">{googleCode}</span> reconhecido. Informe o link de avaliações do seu estabelecimento.</p>
+            <div className="p-6 sm:p-8">
+              <div className="mb-6 text-center">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-orange-500/20"><Star className="h-8 w-8 text-white" aria-hidden="true" /></div>
+                <h1 className="text-2xl font-semibold tracking-tight text-white">Placa AirNext Google</h1>
+                <p className="mt-1.5 text-sm text-zinc-400">Código <span className="font-mono text-white">{googleCode}</span> reconhecido. Agora informe o link de avaliações do seu negócio.</p>
               </div>
-              {error && <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-400 mb-4">{error}</div>}
+              {error && errBox(error)}
 
-              <label className="text-xs font-medium text-zinc-400 mb-1.5 block">Link de avaliações do Google</label>
+              <label htmlFor="act-google" className="mb-1.5 block text-xs font-medium text-zinc-400">Link de avaliações do Google</label>
               <div className="relative">
-                <Link2 className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
-                <input type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                <Link2 className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+                <input id="act-google" type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                   value={googleUrl} onChange={e => { setGoogleUrl(e.target.value); if (error) setError(''); }}
-                  placeholder="https://g.page/r/..../review"
-                  className="w-full bg-white/10 border border-white/15 rounded-xl pl-10 pr-4 py-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#4DB5FF]/50"
-                  style={{ color: '#ffffff' }} />
+                  placeholder="https://g.page/r/…/review"
+                  className={`${field} pl-11`} style={{ color: '#ffffff' }} />
               </div>
               {googleUrl.trim() && !isValidGoogleReviewUrl(normalizeGoogleReviewUrl(googleUrl)) && (
-                <p className="text-[11px] text-orange-300 mt-1.5">{GOOGLE_URL_HELP}</p>
+                <p className="mt-1.5 text-[11px] text-orange-300">{GOOGLE_URL_HELP}</p>
               )}
 
-              <details className="mt-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
+              <details className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-300">
                 <summary className="cursor-pointer font-medium text-zinc-200">Como encontrar meu link?</summary>
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] text-zinc-400">
-                  <li>Abra o Google Maps e procure o nome do seu estabelecimento.</li>
+                  <li>Abra o Google Maps e procure o nome do seu negócio.</li>
                   <li>Na sua ficha, toque em <b>Compartilhar</b> ou em <b>Pedir avaliações</b>.</li>
                   <li>Copie o link e cole aqui.</li>
                 </ol>
               </details>
 
-              <button onClick={handleGoogleSubmit} disabled={!isValidGoogleReviewUrl(normalizeGoogleReviewUrl(googleUrl)) || busy}
-                className={btnPrimary + ' mt-5'}>
-                {busy ? <><Loader2 className="h-4 w-4 animate-spin" />Ativando...</> : <><Zap className="h-4 w-4" />Ativar plaquinha</>}
+              <button onClick={handleGoogleSubmit} disabled={!isValidGoogleReviewUrl(normalizeGoogleReviewUrl(googleUrl)) || busy} className={btnPrimary + ' mt-5'}>
+                {busy ? <><Loader2 className="h-4 w-4 animate-spin" />Ativando…</> : <><Zap className="h-4 w-4" />Ativar placa</>}
               </button>
-              <button onClick={() => { setPhase('code'); setError(''); setGoogleUrl(''); }} disabled={busy}
-                className={btnSecondary + ' w-full mt-3'}>
-                Voltar
-              </button>
-              <p className="text-center text-[11px] text-zinc-500 mt-3">Esta plaquinha só direciona para as suas avaliações — não cria perfil público.</p>
+              <button onClick={() => { setPhase('code'); setError(''); setGoogleUrl(''); }} disabled={busy} className={btnSecondary + ' mt-3 w-full'}>Voltar</button>
+              <p className="mt-3 text-center text-[11px] text-zinc-500">Esta placa só leva para as suas avaliações. Ela não cria perfil público.</p>
             </div>
           )}
 
-          {/* ═══ PHASE: GOOGLE DONE ═══ */}
-          {phase === 'google_done' && (
-            <div className="p-8 text-center space-y-5">
-              <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20">
-                <CheckCircle className="h-10 w-10 text-emerald-400" />
-              </div>
-              <h2 className="text-2xl font-bold text-white">Plaquinha ativada!</h2>
-              <p className="text-zinc-300 text-sm">A partir de agora, quem escanear o QR Code vai direto para as suas avaliações no Google.</p>
-              <div className="glass rounded-2xl p-4 space-y-1 text-left">
-                <p className="text-[10px] text-zinc-500 uppercase tracking-widest">Destino do QR Code</p>
-                <p className="font-mono text-neon-400 text-xs break-all">{googleResult?.url}</p>
-              </div>
-              <p className="text-xs text-zinc-500">Você pode trocar o link quando quiser, sem precisar imprimir outra plaquinha.</p>
-              {googleResult?.url && (
-                <a href={googleResult.url} target="_blank" rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-white/10 font-semibold text-zinc-200 hover:bg-white/5 text-sm transition-all">
-                  <ExternalLink className="h-4 w-4" /> Testar o link
-                </a>
-              )}
-              <button onClick={() => nav('/dashboard/google')} className={btnPrimary}>
-                Gerenciar minhas plaquinhas
-              </button>
-            </div>
-          )}
-
-          {/* ═══ PHASE: CATEGORY ═══ */}
+          {/* ═══ CATEGORIA ═══ */}
           {phase === 'category' && (
-            <div className="p-8">
-              <div className="text-center mb-6">
-                <h2 className="text-xl font-bold text-white">Escolha a categoria</h2>
-                <p className="mt-1 text-sm text-zinc-300">O que deseja compartilhar com este produto?</p>
-                <span className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-full bg-white/10 text-zinc-200 text-[11px] font-semibold">
-                  <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />Código confirmado · o produto só é ativado no último passo
+            <div className="p-6 sm:p-8">
+              <div className="mb-6 text-center">
+                <h1 className="text-2xl font-semibold tracking-tight text-white">O que você vai compartilhar?</h1>
+                <p className="mt-1.5 text-sm text-zinc-400">Escolha a categoria deste produto.</p>
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-300">
+                  <CheckCircle className="h-3.5 w-3.5" aria-hidden="true" />Código confirmado
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                {CATS.map(c => (
-                  <button key={c.id} onClick={() => { setCategory(c.id); setForm({[c.id==='BUSINESS'?'nomeEmpresa':'nome']: user?.name||''}); setPhase('wizard'); setWizStep(1); }}
-                    className="flex flex-col items-center gap-2 p-4 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] hover:border-white/10 transition-all group text-center">
-                    <div className={`h-11 w-11 rounded-xl bg-gradient-to-br ${c.color} flex items-center justify-center text-white group-hover:scale-110 transition-transform`}><c.icon className="h-5 w-5" /></div>
-                    <div><p className="font-semibold text-white text-sm">{c.label}</p><p className="text-[10px] text-zinc-600">{c.desc}</p></div>
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 gap-3">
+                {CATS.map(c => {
+                  const look = CAT_LOOK[c.id] || CAT_LOOK.PERSONAL;
+                  const Icon = look.icon;
+                  return (
+                    <button key={c.id} onClick={() => { setCategory(c.id); setForm({ [c.id === 'BUSINESS' ? 'nomeEmpresa' : 'nome']: user?.name || '' }); setPhase('wizard'); setWizStep(1); }}
+                      className="group flex flex-col items-start gap-3 rounded-3xl border border-white/10 bg-white/[0.03] p-4 text-left transition-all hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.07] active:scale-[0.98]">
+                      <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${look.gradient} text-white shadow-lg transition-transform group-hover:scale-110`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                      <span>
+                        <span className="block text-[15px] font-semibold text-white">{c.label}</span>
+                        <span className="block text-[11px] leading-snug text-zinc-500">{c.desc}</span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
+              <p className="mt-5 text-center text-[11px] text-zinc-500">O produto só é ativado no último passo.</p>
             </div>
           )}
 
-          {/* ═══ PHASE: WIZARD ═══ */}
+          {/* ═══ ASSISTENTE ═══ */}
           {phase === 'wizard' && (
             <div>
-              {/* Indicador de progresso */}
-              <div className="px-6 sm:px-8 pt-6">
-                <div className="flex items-baseline justify-between gap-3 text-xs">
-                  <span className="font-semibold text-white shrink-0">Passo {wizStep} de {wizLabels.length} · {wizLabels[wizStep - 1]}</span>
-                  <span className="text-zinc-400 text-right">{wizNext[wizStep - 1]}</span>
+              <div className="px-6 pt-6 sm:px-8">
+                <div className="flex items-center gap-3">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${catLook.gradient} text-white`}><catLook.icon className="h-5 w-5" aria-hidden="true" /></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-white">{totalSteps > 1 ? `Passo ${wizStep} de ${totalSteps} · ` : ''}{wizLabels[wizStep - 1]}</p>
+                    <p className="truncate text-xs text-zinc-500">{wizStep < totalSteps ? 'A seguir: contato' : 'Ao tocar no botão, seu produto é ativado'}</p>
+                  </div>
                 </div>
-                <div className="mt-3 h-1.5 w-full rounded-full bg-white/10 overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={wizLabels.length} aria-valuenow={wizStep}>
-                  <div className="h-full rounded-full bg-white transition-all duration-500" style={{ width: `${(wizStep / wizLabels.length) * 100}%` }} />
+                <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={1} aria-valuemax={totalSteps} aria-valuenow={wizStep}>
+                  <div className={`h-full rounded-full bg-gradient-to-r ${catLook.gradient} transition-all duration-500`} style={{ width: `${(wizStep / totalSteps) * 100}%` }} />
                 </div>
               </div>
 
               <div className="p-6 sm:p-8">
-                {/* Step 1: Identity */}
                 {wizStep === 1 && (
-                  <div className="space-y-4 fade-up">
-                    <div className="text-center mb-2">
-                      <h3 className="text-lg font-bold text-white">Identidade</h3>
-                      <p className="text-xs text-zinc-300">Foto, nome e descrição</p>
-                    </div>
-                    {/* Foto de perfil — sobe pro Storage e é salva em profile_data.foto */}
-                    <div className="flex flex-col items-center gap-2">
-                      <button type="button" onClick={() => setPhotoEditor('foto')} aria-label="Escolher foto de perfil"
-                        className="relative h-24 w-24 rounded-full overflow-hidden bg-white/5 border-2 border-dashed border-white/20 flex items-center justify-center hover:bg-white/10 transition-colors group">
-                        {form.foto
-                          ? <img src={form.foto} alt="Foto de perfil" className="h-full w-full object-cover" />
-                          : <Camera className="h-6 w-6 text-zinc-400" />}
-                        {form.foto && <span className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-5 w-5 text-white" /></span>}
-                      </button>
-                      <div className="flex items-center gap-3 text-[11px]">
-                        <button type="button" onClick={() => setPhotoEditor('foto')} className="min-h-[44px] font-semibold text-[#7CC8FF] hover:underline">{form.foto ? 'Trocar foto' : 'Adicionar foto'}</button>
-                        {form.foto && <button type="button" onClick={() => set('foto', '')} className="min-h-[44px] px-2 text-zinc-400 hover:text-red-400">Remover</button>}
-                      </div>
-                      <button type="button" onClick={() => setPhotoEditor('capa')} className="min-h-[44px] text-xs text-zinc-300 hover:text-white transition-colors">
-                        {form.capa ? '✓ Capa adicionada — trocar' : '+ Adicionar foto de capa (opcional)'}
-                      </button>
+                  <div className="fade-up space-y-4">
+                    <div className="mb-1">
+                      <h1 className="text-xl font-semibold tracking-tight text-white">Como vai se chamar sua página?</h1>
+                      <p className="mt-1 text-xs text-zinc-400">Foto, descrição e redes você coloca depois, no editor.</p>
                     </div>
                     {category === 'BUSINESS' && (
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                      <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-4">
                         <p className="text-sm font-semibold text-white">Qual é o ramo do seu negócio?</p>
                         <p className="mb-3 mt-0.5 text-[11px] text-zinc-400">Usamos isso para adaptar os títulos e a ordem do seu perfil. Você pode mudar depois.</p>
                         <SegmentPicker
@@ -501,179 +530,53 @@ useEffect(() => {
                         )}
                       </div>
                     )}
-                    <input className={inp} style={inpStyle} placeholder={namePh} value={form[nameField]||''} onChange={e=>set(nameField,e.target.value)} />
-                    <input className={inp} style={inpStyle} placeholder={descPh} value={form[descField]||''} onChange={e=>set(descField,e.target.value)} />
-                    <textarea className={inp+' resize-none'} style={inpStyle} rows={2} placeholder={bioPh} value={form[bioField]||''} onChange={e=>set(bioField,e.target.value)} />
-                    {/* Slug */}
+                    <input className={field} style={inpStyle} placeholder={namePh} aria-label={namePh} value={form[nameField] || ''} onChange={e => set(nameField, e.target.value)} />
                     <div>
-                      <label className="block text-[11px] font-medium text-zinc-300 mb-1">Endereço do perfil</label>
-                      <div className="flex items-center gap-1">
-                        <span className="text-zinc-300 text-xs shrink-0">airnext.com.br/u/</span>
-                        <input className={inp} style={inpStyle} placeholder="joao-silva" value={slug} onChange={e=>setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,''))} />
+                      <label htmlFor="act-slug" className="mb-1.5 block text-xs font-medium text-zinc-400">Link da sua página</label>
+                      <div className={`flex items-center overflow-hidden rounded-2xl border bg-white/[0.05] transition focus-within:ring-4 focus-within:ring-white/10 ${slugCheck === 'ok' ? 'border-emerald-400/40' : 'border-white/10 focus-within:border-white/30'}`}>
+                        <span className="shrink-0 pl-4 text-sm text-zinc-500">airnext.com.br/u/</span>
+                        <input id="act-slug" className="h-14 min-w-0 flex-1 bg-transparent pr-4 text-base text-white outline-none placeholder:text-zinc-600" style={inpStyle} placeholder="seunegocio" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="act-slug-status" value={slug} onChange={e => setSlug(sanitizeSlug(e.target.value))} />
+                        {slugCheck === 'ok' && <CheckCircle className="mr-4 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />}
                       </div>
+                      <p id="act-slug-status" role="status" className={`mt-1.5 min-h-[18px] text-xs ${slugCheck === 'ok' ? 'text-emerald-400' : 'text-red-400'}`}>
+                        {slugCheck === 'ok' ? 'Disponível. Esse link é seu.' : slugCheck === 'checking' ? 'Verificando…' : slugReason}
+                      </p>
                     </div>
                   </div>
                 )}
 
-                {/* Step 2: Contact */}
-                {wizStep === 2 && (
-                  <div className="space-y-4 fade-up">
-                    <div className="text-center mb-2">
-                      <h3 className="text-lg font-bold text-white">Contato</h3>
-                      <p className="text-xs text-zinc-300">Como as pessoas falam com você</p>
+                {wizStep === 2 && needsContact && (
+                  <div className="fade-up space-y-4">
+                    <div className="mb-1">
+                      <h1 className="text-xl font-semibold tracking-tight text-white">Contato</h1>
+                      <p className="mt-1 text-xs text-zinc-400">Quem encontrar precisa conseguir falar com você.</p>
                     </div>
-                    {(STEP2[category]||[]).map(([k,ph]) =>
-                      <input key={k} className={inp} style={inpStyle} placeholder={ph} value={form[k]||''} onChange={e=>set(k,e.target.value)} />
+                    {(STEP2[category] || []).map(([k, ph]) =>
+                      <input key={k} className={field} style={inpStyle} placeholder={ph} aria-label={ph} value={form[k] || ''} onChange={e => set(k, e.target.value)} />
                     )}
                   </div>
                 )}
 
-                {/* Step 3: Details */}
-                {wizStep === 3 && (
-                  <div className="space-y-4 fade-up">
-                    <div className="text-center mb-2">
-                      <h3 className="text-lg font-bold text-white">
-                        {['PET','KIDS','SENIOR','TEA'].includes(category) ? 'Informações' : 'Redes Sociais'}
-                      </h3>
-                      <p className="text-xs text-zinc-300">Preencha o que desejar</p>
-                    </div>
-                    {(STEP3[category]||[]).map(([k,ph]) =>
-                      ['medicacoes','preferenciaComunicacao','sensibilidades','comoAjudar','descricao'].includes(k) ?
-                        <textarea key={k} className={inp+' resize-none'} style={inpStyle} rows={2} placeholder={ph} value={form[k]||''} onChange={e=>set(k,e.target.value)} /> :
-                        <input key={k} className={inp} style={inpStyle} placeholder={ph} value={form[k]||''} onChange={e=>set(k,e.target.value)} />
-                    )}
-                  </div>
-                )}
+                {error && <div className="mt-4">{errBox(error)}</div>}
 
-                {/* Step 4: Theme */}
-                {wizStep === 4 && (
-                  <div className="space-y-4 fade-up">
-                    <div className="text-center mb-2">
-                      <h3 className="text-lg font-bold text-white">Tema</h3>
-                      <p className="text-xs text-zinc-300">Escolha a aparência do seu perfil</p>
-                    </div>
-                    <div className="grid grid-cols-5 gap-2">
-                      {THEMES.map(t => (
-                        <button key={t.id} onClick={()=>setTheme(t.id)}
-                          className={`rounded-xl border-2 p-2.5 transition-all ${theme===t.id ? 'border-[#4DB5FF] ring-1 ring-[#4DB5FF]/30' : 'border-white/5 hover:border-white/15'}`}>
-                          <div className={`h-14 rounded-lg ${t.bg} mb-2`} />
-                          <p className="text-[10px] font-medium text-zinc-300 text-center">{t.label}</p>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Step 5: Finish */}
-                {wizStep === 5 && (
-                  <div className="space-y-4 fade-up text-center">
-                    <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/20 mb-2">
-                      <PartyPopper className="h-7 w-7 text-emerald-400" />
-                    </div>
-                    <h3 className="text-lg font-bold text-white">Tudo pronto!</h3>
-                    <p className="text-sm text-zinc-300">Revise e finalize seu perfil</p>
-                    {form.foto && <img src={form.foto} alt="" className="mx-auto h-16 w-16 rounded-full object-cover border border-white/15" />}
-                    <div className="glass rounded-xl p-4 text-left space-y-2 text-sm">
-                      <div className="flex justify-between"><span className="text-zinc-300">Nome</span><span className="text-white font-medium">{form[nameField]||'—'}</span></div>
-                      <div className="flex justify-between"><span className="text-zinc-300">Categoria</span><span className="text-[#7CC8FF] font-medium">{CATS.find(c=>c.id===category)?.label}</span></div>
-                      {category === 'BUSINESS' && getSegment(form.__segment) && (
-                        <div className="flex justify-between gap-3"><span className="text-zinc-300">Ramo</span><span className="text-white font-medium text-right">{getSegmentDisplayName(getSegment(form.__segment), form.__segmentOutro) || getSegment(form.__segment)?.label}</span></div>
-                      )}
-                      <div className="flex justify-between"><span className="text-zinc-300">URL</span><span className="text-white font-mono text-xs">/u/{slug||'...'}</span></div>
-                      <div className="flex justify-between"><span className="text-zinc-300">Tema</span><span className="text-white font-medium">{THEMES.find(t=>t.id===theme)?.label}</span></div>
-                    </div>
-                  </div>
-                )}
-
-                {error && <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-400 mt-4">{error}</div>}
-
-                {/* Navigation */}
-                <div className="flex gap-3 mt-6">
-                  <button onClick={() => wizStep === 1 ? setPhase('category') : setWizStep(wizStep - 1)} disabled={busy}
-                    className={btnSecondary}>
-                    <ChevronLeft className="h-5 w-5" />Voltar
+                <div className="mt-6 flex gap-3">
+                  <button onClick={() => wizStep === 1 ? setPhase('category') : setWizStep(wizStep - 1)} disabled={busy} className={btnSecondary}>
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />Voltar
                   </button>
                   <button onClick={() => {
-                    if (wizStep < 5) setWizStep(wizStep + 1);
+                    if (wizStep < totalSteps) setWizStep(wizStep + 1);
                     else handleFinish();
-                  }} disabled={busy || (wizStep === 5 && !slug.trim()) || (wizStep === 1 && category === 'BUSINESS' && !form.__segment)}
+                  }} disabled={busy || (wizStep === 1 && (slugBlocked || !(form[nameField] || '').trim())) || (wizStep === 1 && category === 'BUSINESS' && !form.__segment)}
                     className={btnPrimary + ' flex-1'}>
-                    {busy ? <><Loader2 className="h-5 w-5 animate-spin" />Ativando...</>
-                      : wizStep === 5 ? <><CheckCircle className="h-5 w-5" />Gerar Perfil</> : <>Próximo<ArrowRight className="h-5 w-5" /></>}
+                    {busy ? <><Loader2 className="h-5 w-5 animate-spin" />Ativando…</>
+                      : wizStep < totalSteps ? <>Continuar<ArrowRight className="h-5 w-5" /></>
+                      : <><CheckCircle className="h-5 w-5" />Ativar e criar minha página</>}
                   </button>
                 </div>
               </div>
             </div>
           )}
 
-          {/* ═══ PHASE: DONE ═══ */}
-          {phase === 'done' && (
-            <div className="p-8 text-center space-y-5">
-              <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20">
-                <CheckCircle className="h-10 w-10 text-emerald-400" />
-              </div>
-              <h2 className="text-2xl font-bold text-white">Produto ativado! 🎉</h2>
-              <p className="text-zinc-300">Seu perfil digital está no ar</p>
-
-              {/* Profile URL card */}
-              <div className="glass rounded-2xl p-4 space-y-1">
-                <p className="text-[10px] text-zinc-500 uppercase tracking-widest">Link do seu perfil</p>
-                <p className="font-mono text-neon-400 text-sm font-bold">airnext.com.br/u/{slug}</p>
-              </div>
-
-              {/* Inline preview */}
-              <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-zinc-950 max-h-72 overflow-y-auto hide-scrollbar text-left">
-                <div className="absolute top-0 inset-x-0 h-6 bg-zinc-800 flex items-center gap-1.5 px-3 z-10 shrink-0">
-                  <div className="h-2 w-2 rounded-full bg-red-500/60"/><div className="h-2 w-2 rounded-full bg-orange-500/60"/><div className="h-2 w-2 rounded-full bg-emerald-500/60"/>
-                  <span className="text-[9px] text-zinc-500 ml-1 truncate">airnext.com.br/u/{slug}</span>
-                </div>
-                <iframe src={`/u/${slug}`} className="w-full h-72 border-none mt-6 block" title="Pré-visualização" />
-              </div>
-
-              {/* Teste do chip */}
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-left">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-black"><Nfc className="h-5 w-5" /></div>
-                  <div>
-                    <p className="text-base font-semibold text-white">Agora, teste!</p>
-                    <p className="text-sm text-zinc-300">Aproxime o celular do chip da placa. Seu perfil deve abrir na hora.</p>
-                  </div>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold">
-                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300"><QrCode className="h-3.5 w-3.5" />QR Code ativo</span>
-                  <span className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${chipLinked ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/10 text-zinc-300'}`}><Nfc className="h-3.5 w-3.5" />{chipLinked ? 'Chip vinculado' : 'Chip pendente'}</span>
-                </div>
-                {chipMsg && (
-                  <div className={`mt-3 rounded-xl p-3 text-sm flex gap-2 items-start border ${chipMsg.type === 'ok' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300' : chipMsg.type === 'warn' ? 'bg-orange-500/10 border-orange-500/20 text-orange-300' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
-                    {chipMsg.type === 'ok' ? <CheckCircle className="h-4 w-4 mt-0.5 shrink-0" /> : <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />}
-                    <span>{chipMsg.text}</span>
-                  </div>
-                )}
-                {!chipLinked && (
-                  <button onClick={handleLinkChip} disabled={chipBusy} className={btnPrimary + ' mt-4'}>
-                    {chipBusy ? <><Loader2 className="h-5 w-5 animate-spin" />Encoste a placa e aguarde...</> : <><Nfc className="h-5 w-5" />Vincular chip NFC desta placa</>}
-                  </button>
-                )}
-              </div>
-
-              {/* CTA principal: Editar Perfil */}
-              <button onClick={() => nav(`/dashboard/perfil/${activated?.id || ''}?tab=visual`)} className={btnPrimary}>
-                ✏️ Editar Perfil Agora
-              </button>
-
-              <div className="grid grid-cols-3 gap-2">
-                <button onClick={() => nav(`/dashboard/perfil/${activated?.id || ''}`)} className="min-h-[72px] py-3 rounded-2xl border border-white/10 font-semibold text-zinc-200 hover:bg-white/5 text-sm active:scale-[0.97] transition-all flex flex-col items-center gap-1">
-                  <span className="text-base">👁️</span> Ver
-                </button>
-                <button onClick={() => {navigator.clipboard.writeText(`${window.location.origin}/u/${slug}`);}} className="min-h-[72px] py-3 rounded-2xl border border-white/10 font-semibold text-zinc-200 hover:bg-white/5 text-sm active:scale-[0.97] transition-all flex flex-col items-center gap-1">
-                  <span className="text-base">🔗</span> Copiar
-                </button>
-                <button onClick={() => nav('/dashboard')} className="min-h-[72px] py-3 rounded-2xl border border-white/10 font-semibold text-zinc-200 hover:bg-white/5 text-sm active:scale-[0.97] transition-all flex flex-col items-center gap-1">
-                  <span className="text-base">🏠</span> Home
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 

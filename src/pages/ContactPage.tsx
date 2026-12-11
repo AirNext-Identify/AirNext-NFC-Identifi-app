@@ -60,7 +60,7 @@ export default function ContactPage() {
       <LegalSectionBlock id="dados" title="Dados pessoais (LGPD)" lead="Pedidos de acesso, correção ou exclusão de dados.">
         <LegalCard title="Privacidade" icon={<ShieldCheck size={18} />}>
           <a href={`mailto:${LEGAL_CONFIG.privacyEmail}`} className={linkCls}>{LEGAL_CONFIG.privacyEmail}</a>
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="mt-2 text-sm text-zinc-700">
             Detalhes na <Link to="/politica-de-privacidade" className={linkCls}>Política de Privacidade</Link>.
           </p>
         </LegalCard>

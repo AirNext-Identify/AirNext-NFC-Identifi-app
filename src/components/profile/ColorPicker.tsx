@@ -37,7 +37,7 @@ const RECENT_KEY = 'airnext-recent-colors';
 function readRecent(): string[] {
   try {
     const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-    return Array.isArray(raw) ? raw.map((c: unknown) => normHex(String(c))).filter((c): c is string => !!c).slice(0, 8) : [];
+    return Array.isArray(raw) ? raw.map((c: unknown) => normHex(String(c))).filter(Boolean).slice(0, 8) : [];
   } catch {
     return [];
   }
@@ -104,9 +104,6 @@ function PickerSheet({
   const changed = useRef(false);
 
   const current = hsvToHex(h, s, v);
-  // Sempre a cor atual: o listener de Esc é criado uma vez só e não pode enxergar `current` antigo.
-  const currentRef = useRef(current);
-  currentRef.current = current;
 
   const emit = useCallback((nh: number, ns: number, nv: number) => {
     setH(nh); setS(ns); setV(nv);
@@ -128,18 +125,17 @@ function PickerSheet({
   const sv = useDrag((x, y) => emit(h, x, 1 - y));
   const hue = useDrag(x => emit(x * 360, s, v));
 
-  const closeRef = useRef<() => void>(() => {});
-  const close = () => {
-    if (changed.current) pushRecent(currentRef.current);
-    onClose();
-  };
-  closeRef.current = close;
-
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const close = () => {
+    if (changed.current) pushRecent(current);
+    onClose();
+  };
 
   const eyeDropper = typeof window !== 'undefined' && (window as any).EyeDropper
     ? async () => {
@@ -289,7 +285,7 @@ export function ColorPicker({
       </button>
 
       {level && ratio !== null && (
-        <div className={`mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px] ${level === 'ok' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-orange-500/10 text-orange-400'}`}>
+        <div className={`mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px] ${level === 'ok' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
           <span className="flex items-center gap-1.5 min-w-0">
             {level === 'ok' ? <Check className="h-3.5 w-3.5 shrink-0" /> : <AlertTriangle className="h-3.5 w-3.5 shrink-0" />}
             <span className="truncate">
@@ -297,7 +293,7 @@ export function ColorPicker({
             </span>
           </span>
           {level !== 'ok' && (
-            <button type="button" onClick={() => onChange(ensureContrast(own, against!.hexes, minContrast))} className="shrink-0 rounded-lg bg-orange-500/20 px-2.5 py-1 font-bold text-orange-300 hover:bg-orange-500/30">
+            <button type="button" onClick={() => onChange(ensureContrast(own, against!.hexes, minContrast))} className="shrink-0 rounded-lg bg-rose-500/20 px-2.5 py-1 font-bold text-rose-300 hover:bg-rose-500/30">
               Corrigir
             </button>
           )}

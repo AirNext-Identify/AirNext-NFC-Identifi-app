@@ -37,7 +37,7 @@ export function MediaLightbox({ items, index, onChange, onClose }: MediaLightbox
   return (
     <div
       role="dialog" aria-modal="true" aria-label={isVideo ? 'Vídeo' : 'Foto em tela cheia'}
-      className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200"
+      className="dash-keep fixed inset-0 z-[300] flex flex-col items-center justify-center bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200"
       onClick={onClose}
       onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={e => {

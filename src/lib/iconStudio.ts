@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { normalizeFreeLink, MAX_FREE_LINKS } from './freeLinks';
+import { APP_BY_ID, appHref } from './appsCatalog';
 
 /* ════════════════════════════════════════════════════════════════
    ESTÚDIO DE ÍCONES
@@ -10,8 +11,12 @@ import { normalizeFreeLink, MAX_FREE_LINKS } from './freeLinks';
    ════════════════════════════════════════════════════════════════ */
 
 export type TileStyle = 'brand' | 'glass' | 'solid' | 'gradient' | 'soft' | 'outline' | 'none';
-export type TileShape = 'circle' | 'squircle' | 'square';
-export type TileSize = 'sm' | 'md' | 'lg';
+export type TileShape = 'circle' | 'squircle' | 'rounded' | 'square' | 'leaf';
+export type TileSize = 'sm' | 'md' | 'lg' | 'xl';
+export type TileSpacing = 'sm' | 'md' | 'lg';
+/** Modelos extras de apresentação (os demais continuam vindo de __linkStyle + mostrarNomes). */
+export type SocialModelId = 'cards' | 'big';
+export type SocialPreset = 'tiles' | 'list' | 'cards' | 'big' | 'icons';
 
 /** Ajustes de UM ícone (rede social ou link livre). Campo vazio = herda do global. */
 export interface IconLook {
@@ -43,6 +48,9 @@ export interface IconStudioConfig {
   /** Ordem manual das redes (chaves). Redes fora da lista seguem a ordem padrão. */
   ordem: string[];
   redes: Record<string, IconLook>;
+  /** Opcionais: perfis salvos antes não têm e continuam iguais. */
+  modelo?: SocialModelId;
+  espaco?: TileSpacing;
 }
 
 export const DEFAULT_STUDIO: IconStudioConfig = {
@@ -71,7 +79,9 @@ export const TILE_STYLE_OPTIONS: { id: TileStyle; label: string }[] = [
 export const TILE_SHAPE_OPTIONS: { id: TileShape; label: string }[] = [
   { id: 'circle', label: 'Círculo' },
   { id: 'squircle', label: 'Arredondado' },
+  { id: 'rounded', label: 'Suave' },
   { id: 'square', label: 'Quadrado' },
+  { id: 'leaf', label: 'Folha' },
 ];
 
 const STYLE_IDS = TILE_STYLE_OPTIONS.map(o => o.id);
@@ -83,7 +93,7 @@ export function parseStudio(raw: any): IconStudioConfig | null {
   return {
     estilo: STYLE_IDS.includes(raw.estilo) ? raw.estilo : DEFAULT_STUDIO.estilo,
     formato: SHAPE_IDS.includes(raw.formato) ? raw.formato : DEFAULT_STUDIO.formato,
-    tamanho: ['sm', 'md', 'lg'].includes(raw.tamanho) ? raw.tamanho : DEFAULT_STUDIO.tamanho,
+    tamanho: ['sm', 'md', 'lg', 'xl'].includes(raw.tamanho) ? raw.tamanho : DEFAULT_STUDIO.tamanho,
     colunas: [3, 4, 5].includes(raw.colunas) ? raw.colunas : DEFAULT_STUDIO.colunas,
     mostrarNomes: raw.mostrarNomes !== false,
     contatoIcones: raw.contatoIcones === true,
@@ -91,7 +101,40 @@ export function parseStudio(raw: any): IconStudioConfig | null {
     fundo: typeof raw.fundo === 'string' ? raw.fundo : '',
     ordem: Array.isArray(raw.ordem) ? raw.ordem.filter((k: any) => typeof k === 'string') : [],
     redes: raw.redes && typeof raw.redes === 'object' ? raw.redes : {},
+    ...(raw.modelo === 'cards' || raw.modelo === 'big' ? { modelo: raw.modelo as SocialModelId } : {}),
+    ...(['sm', 'md', 'lg'].includes(raw.espaco) ? { espaco: raw.espaco as TileSpacing } : {}),
   };
+}
+
+export const SPACING_PX: Record<TileSpacing, number> = { sm: 6, md: 10, lg: 16 };
+
+/**
+ * Modelo extra em uso. Só vale se combinar com __linkStyle: o Estúdio Visual também troca
+ * grade/lista, e a escolha mais recente do dono não pode ser ignorada.
+ */
+export function activeSocialModel(studio: IconStudioConfig | null, linkStyle: 'grid' | 'list'): SocialModelId | null {
+  if (!studio?.modelo) return null;
+  if (studio.modelo === 'cards') return linkStyle === 'list' ? 'cards' : null;
+  return linkStyle === 'grid' && studio.mostrarNomes ? 'big' : null;
+}
+
+export function socialPresetOf(studio: IconStudioConfig, linkStyle: 'grid' | 'list'): SocialPreset {
+  const extra = activeSocialModel(studio, linkStyle);
+  if (extra) return extra;
+  if (linkStyle === 'list') return 'list';
+  return studio.mostrarNomes ? 'tiles' : 'icons';
+}
+
+/** Traduz um modelo para os campos salvos (mantendo __linkStyle compatível). */
+export function applySocialPreset(studio: IconStudioConfig, preset: SocialPreset): { studio: IconStudioConfig; linkStyle: 'grid' | 'list' } {
+  const { modelo: _drop, ...rest } = studio;
+  switch (preset) {
+    case 'list': return { studio: { ...rest, mostrarNomes: true }, linkStyle: 'list' };
+    case 'cards': return { studio: { ...rest, mostrarNomes: true, modelo: 'cards' }, linkStyle: 'list' };
+    case 'big': return { studio: { ...rest, mostrarNomes: true, modelo: 'big' }, linkStyle: 'grid' };
+    case 'icons': return { studio: { ...rest, mostrarNomes: false }, linkStyle: 'grid' };
+    default: return { studio: { ...rest, mostrarNomes: true }, linkStyle: 'grid' };
+  }
 }
 
 /* ─── CORES ──────────────────────────────────────────────────── */
@@ -111,6 +154,16 @@ const luminance = (hex: string) => {
 
 /** Cor de texto/ícone legível sobre o fundo informado. */
 export const contrastOn = (hex: string): string => (luminance(hex) > 0.62 ? '#111827' : '#ffffff');
+
+/** Cor da marca legível sobre o fundo da página (claro/escuro); se a marca some no fundo, usa o texto padrão. */
+export const legibleBrand = (hex: string | undefined, light: boolean): string | undefined => {
+  const h = normHex(hex);
+  if (!h) return undefined;
+  const l = luminance(h);
+  if (light && l > 0.82) return '#18181b';
+  if (!light && l < 0.28) return '#ffffff';
+  return h;
+};
 
 export const shade = (hex: string, amt: number): string => {
   const n = parseInt(hex.slice(1), 16);
@@ -181,12 +234,22 @@ export function sortByStudioOrder(keys: string[], ordem: string[] | undefined): 
 /* ─── LINKS LIVRES ───────────────────────────────────────────── */
 
 export interface FreeLinkPro {
+  efeito?: string;
   id: string;
   titulo: string;
   url: string;
   icone?: string;
   destaque?: boolean;
   look?: IconLook;
+  /** App do catálogo (aceita @usuário ou número, como no Link na Bio). */
+  app?: string;
+  /** `false` = mostra botão simples em vez do banner de música/vídeo. */
+  embed?: boolean;
+  /** Personalização individual (aba “Links e Apps”). */
+  align?: 'left' | 'center' | 'right';
+  corTitulo?: string;
+  corFundo?: string;
+  imagem?: string;
   href: string;
 }
 
@@ -198,7 +261,10 @@ export function visibleFreeLinksPro(raw: any): FreeLinkPro[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter(l => l && typeof l.titulo === 'string' && l.titulo.trim())
-    .map(l => ({ ...l, titulo: l.titulo.trim(), href: normalizeFreeLink(l.url || '') }))
+    .map(l => {
+      const app = l.app ? APP_BY_ID[l.app] : undefined;
+      return { ...l, titulo: l.titulo.trim(), href: app ? appHref(app, l.url || '') : normalizeFreeLink(l.url || '') };
+    })
     .filter(l => l.href)
     .slice(0, MAX_FREE_LINKS);
 }
@@ -230,9 +296,10 @@ export const TILE_PX: Record<TileSize, { box: number; icon: number }> = {
   sm: { box: 38, icon: 18 },
   md: { box: 46, icon: 22 },
   lg: { box: 58, icon: 28 },
+  xl: { box: 70, icon: 34 },
 };
 
-const RADIUS: Record<TileShape, string> = { circle: '9999px', squircle: '30%', square: '8px' };
+export const TILE_RADIUS: Record<TileShape, string> = { circle: '9999px', squircle: '30%', rounded: '18%', square: '8px', leaf: '48% 12%' };
 
 export interface TileVisual {
   box: CSSProperties;
@@ -256,9 +323,10 @@ export function tileVisual(
   const text = o.light ? '#18181b' : '#ffffff';
 
   const box: CSSProperties = {
-    width: boxPx, height: boxPx, borderRadius: RADIUS[look.formato],
+    width: boxPx, height: boxPx, borderRadius: TILE_RADIUS[look.formato],
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
     transition: 'transform .2s ease, box-shadow .2s ease',
+    overflow: 'hidden',
   };
 
   let color: string | null = null;
@@ -287,7 +355,7 @@ export function tileVisual(
       const accent = look.fundo || brand || primary;
       box.background = `${accent}26`;
       color = look.cor || null;
-      lucideColor = look.cor || accent;
+      lucideColor = look.cor || legibleBrand(accent, o.light) || accent;
       break;
     }
     case 'outline': {
@@ -295,13 +363,13 @@ export function tileVisual(
       box.background = 'transparent';
       box.border = `2px solid ${accent}`;
       color = look.cor || null;
-      lucideColor = look.cor || accent;
+      lucideColor = look.cor || legibleBrand(accent, o.light) || accent;
       break;
     }
     case 'none': {
       box.background = 'transparent';
       color = look.cor || null;
-      lucideColor = look.cor || brand || text;
+      lucideColor = look.cor || legibleBrand(brand, o.light) || text;
       break;
     }
     case 'glass':
@@ -316,7 +384,7 @@ export function tileVisual(
       box.backdropFilter = 'blur(10px)';
       (box as any).WebkitBackdropFilter = 'blur(10px)';
       color = look.cor || null;
-      lucideColor = look.cor || brand || text;
+      lucideColor = look.cor || legibleBrand(brand, o.light) || text;
     }
   }
   return { box, color, lucideColor, iconPx };

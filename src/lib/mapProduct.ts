@@ -14,6 +14,8 @@ export function mapProduct(row: any): Product {
     createdAt: row.created_at,
     category: row.category ?? null,
     slug: row.slug ?? undefined,
+    verified: row.verified === true,
+    verifiedAt: row.verified_at ?? null,
     theme: row.theme ?? 'escuro',
     visibility: row.visibility ?? 'public',
     loteName: row.lote_name ?? undefined,

@@ -19,14 +19,14 @@ export const ROUTES_META: RouteMeta[] = [
     match: /^\/loja\/?$/,
     title: 'Loja NFC: Placa de Avaliação Google, Cartão e Tag Pet | AirNext',
     description:
-      'Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão em até 12x, frete grátis acima de R$150 e sem mensalidade.',
+      'Compre placa de avaliação NFC Google, cartão de visita NFC, tag pet e pulseiras NFC. Pix ou cartão em até 12x, frete grátis acima de R$150 e 1º mês do link na bio Pro grátis.',
     image: DEFAULT_OG_IMAGE,
   },
   {
     match: /^\/loja\/[^/]+\/?$/,
     title: 'Produto AirNext — comprar na loja',
     description:
-      'Veja fotos, formatos e preço e compre o seu AirNext com Pix ou cartão em até 12x. Perfil digital NFC, sem app e sem mensalidade.',
+      'Veja fotos, formatos e preço e compre o seu AirNext com Pix ou cartão em até 12x. Perfil digital NFC, sem app, com 1º mês do link na bio Pro grátis.',
     image: DEFAULT_OG_IMAGE,
   },
   {
@@ -45,9 +45,9 @@ export const ROUTES_META: RouteMeta[] = [
   },
   {
     match: /^\/sobre\/?$/,
-    title: 'Sobre a AirNext',
+    title: 'Sobre a AirNext | Perfil digital para pessoas, negócios e pets',
     description:
-      'Conheça a AirNext: cartões, tags e pulseiras NFC com perfil digital, QR Code de reserva e privacidade conforme a LGPD.',
+      'A AirNext une todas as suas informações em uma só página e as leva a qualquer lugar: link, QR Code, cartões, tags, pulseiras e suportes.',
   },
   {
     match: /^\/contato\/?$/,

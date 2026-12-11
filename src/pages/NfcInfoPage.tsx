@@ -31,7 +31,7 @@ const COMPARE = [
 const FAQ: [string, string][] = [
   ['O que significa NFC?', 'NFC vem de Near Field Communication, ou “comunicação por campo de proximidade”. É a mesma tecnologia do pagamento por aproximação no cartão e no celular.'],
   ['Meu celular lê NFC?', 'A maioria dos celulares vendidos nos últimos anos lê. No iPhone, a leitura é automática a partir do iPhone XS. No Android, o NFC precisa estar ligado nas configurações. Todo produto AirNext também tem QR Code de reserva.'],
-  ['Preciso de aplicativo ou mensalidade?', 'Não é necessário instalar aplicativo para acessar o perfil: o celular abre direto no navegador. O modelo básico da AirNext não exige mensalidade, conforme as condições do produto escolhido.'],
+  ['Preciso de aplicativo ou plano?', 'Não é necessário instalar aplicativo para acessar o perfil: o celular abre direto no navegador. O link na bio tem plano Grátis e Pro, e quem compra um produto NFC AirNext ganha o primeiro mês do Pro.'],
   ['O chip tem bateria?', 'Não. Ele é passivo: usa a energia do sinal do celular na hora da leitura, por isso não descarrega e não precisa de carregador.'],
   ['É seguro? Alguém pode copiar meus dados?', 'O chip guarda apenas um endereço (link) para o seu perfil. Seus dados ficam no perfil, e você decide o que mostrar. Como a leitura exige o celular a poucos centímetros, não funciona à distância.'],
   ['Posso mudar as informações depois?', 'Sim. O endereço no chip não muda, mas você edita o perfil quando quiser, e o toque seguinte já mostra a versão nova.'],
@@ -82,7 +82,7 @@ export default function NfcInfoPage() {
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-[20px] bg-[#1d1d1f] text-lime shadow-[0_14px_30px_-12px_rgba(0,0,0,0.5)]"><Nfc size={30} /></span>
           <p className="mt-6 text-[14px] font-semibold uppercase tracking-wider text-ap-link">Guia rápido</p>
           <h1 className="mt-2 text-[34px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[52px]">O que é NFC e como essa tecnologia facilita o acesso às suas informações?</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-[19px] leading-relaxed text-[#6e6e73] sm:text-[22px]">NFC é uma tecnologia de comunicação por aproximação que abre informações no celular com um simples toque. Com a AirNext, cartões, placas, stands, pulseiras e tags NFC levam as pessoas a um perfil digital com seus links, contato, WhatsApp, Instagram, Pix, Wi-Fi, cardápio, catálogo ou avaliações no Google. Não precisa instalar aplicativo, e todo produto tem QR Code para celulares sem NFC.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-[19px] leading-relaxed text-[#48484d] sm:text-[22px]">NFC é uma tecnologia de comunicação por aproximação que abre informações no celular com um simples toque. Com a AirNext, cartões, placas, stands, pulseiras e tags NFC levam as pessoas a um perfil digital com seus links, contato, WhatsApp, Instagram, Pix, Wi-Fi, cardápio, catálogo ou avaliações no Google. Não precisa instalar aplicativo, e todo produto tem QR Code para celulares sem NFC.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/loja" className="inline-flex h-12 items-center gap-2 rounded-full bg-ap-btn px-7 text-[16px] font-semibold text-ap-btn-fg transition hover:bg-ap-btn-hover active:scale-95">Ver produtos NFC<ArrowRight size={16} /></Link>
             <a href="#como-funciona" className="inline-flex h-12 items-center rounded-full px-7 text-[16px] font-semibold text-ap-link transition hover:underline">Como funciona</a>
@@ -94,8 +94,8 @@ export default function NfcInfoPage() {
         {/* Definição */}
         <section className="mx-auto mt-16 max-w-3xl" aria-labelledby="definicao">
           <h2 id="definicao" className="text-[30px] font-bold tracking-tight sm:text-[38px]">Uma tecnologia que você já usa</h2>
-          <p className="mt-4 text-[18px] leading-relaxed text-[#424245]">NFC (<em>Near Field Communication</em>) permite que dois aparelhos troquem informações quando ficam a poucos centímetros um do outro. É a mesma tecnologia do pagamento por aproximação, do bilhete de transporte e das chaves digitais.</p>
-          <p className="mt-4 text-[18px] leading-relaxed text-[#424245]">Na AirNext, o chip NFC fica dentro de cartões, tags, placas e pulseiras. Ao encostar o celular, ele abre uma página sua, que você edita quando quiser.</p>
+          <p className="mt-4 text-[18px] leading-relaxed text-[#2d2d30]">NFC (<em>Near Field Communication</em>) permite que dois aparelhos troquem informações quando ficam a poucos centímetros um do outro. É a mesma tecnologia do pagamento por aproximação, do bilhete de transporte e das chaves digitais.</p>
+          <p className="mt-4 text-[18px] leading-relaxed text-[#2d2d30]">Na AirNext, o chip NFC fica dentro de cartões, tags, placas e pulseiras. Ao encostar o celular, ele abre uma página sua, que você edita quando quiser.</p>
         </section>
 
         {/* Como funciona */}
@@ -105,9 +105,9 @@ export default function NfcInfoPage() {
             {STEPS.map(({ Icon, t, s }, n) => (
               <li key={t} className="rounded-3xl bg-white p-7 ring-1 ring-black/[0.06]">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ap-btn/10"><Icon size={20} className="text-ap-link" /></span>
-                <p className="mt-5 text-[12px] font-semibold uppercase tracking-wider text-[#86868b]">Passo {n + 1}</p>
+                <p className="mt-5 text-[12px] font-semibold uppercase tracking-wider text-[#636368]">Passo {n + 1}</p>
                 <p className="text-[20px] font-semibold">{t}</p>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-[#6e6e73]">{s}</p>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[#48484d]">{s}</p>
               </li>
             ))}
           </ol>
@@ -116,12 +116,12 @@ export default function NfcInfoPage() {
         {/* Para que serve */}
         <section className="mt-20" aria-labelledby="usos">
           <h2 id="usos" className="text-[30px] font-bold tracking-tight sm:text-[38px]">Para que serve</h2>
-          <p className="mt-2 max-w-2xl text-[17px] text-[#6e6e73]">Um mesmo toque, vários usos do dia a dia.</p>
+          <p className="mt-2 max-w-2xl text-[17px] text-[#48484d]">Um mesmo toque, vários usos do dia a dia.</p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {USES.map(([t, s]) => (
               <li key={t} className="rounded-3xl bg-[#f5f5f7] p-6">
                 <p className="text-[18px] font-semibold">{t}</p>
-                <p className="mt-2 text-[15px] leading-relaxed text-[#6e6e73]">{s}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#48484d]">{s}</p>
               </li>
             ))}
           </ul>
@@ -130,11 +130,11 @@ export default function NfcInfoPage() {
         {/* NFC x QR */}
         <section className="mt-20" aria-labelledby="nfc-qr">
           <h2 id="nfc-qr" className="text-[30px] font-bold tracking-tight sm:text-[38px]">NFC ou QR Code?</h2>
-          <p className="mt-2 max-w-2xl text-[17px] text-[#6e6e73]">O NFC funciona por aproximação, enquanto o QR Code é lido pela câmera do celular. A AirNext combina as duas opções para facilitar o acesso em diferentes aparelhos e situações.</p>
+          <p className="mt-2 max-w-2xl text-[17px] text-[#48484d]">O NFC funciona por aproximação, enquanto o QR Code é lido pela câmera do celular. A AirNext combina as duas opções para facilitar o acesso em diferentes aparelhos e situações.</p>
           <div className="mt-6 overflow-x-auto rounded-3xl bg-white ring-1 ring-black/[0.06]">
             <table className="w-full min-w-[520px] text-left text-[15px]">
               <thead>
-                <tr className="border-b border-black/10 text-[13px] uppercase tracking-wider text-[#86868b]">
+                <tr className="border-b border-black/10 text-[13px] uppercase tracking-wider text-[#636368]">
                   <th className="p-4 font-semibold">&nbsp;</th>
                   <th className="p-4 text-center font-semibold"><Nfc size={16} className="mr-1 inline" />NFC</th>
                   <th className="p-4 text-center font-semibold"><QrCode size={16} className="mr-1 inline" />QR Code</th>
@@ -146,7 +146,7 @@ export default function NfcInfoPage() {
                     <td className="p-4 font-medium">{label}</td>
                     {[nfc, qr].map((v, i) => (
                       <td key={i} className="p-4 text-center">
-                        {v ? <Check size={18} className="inline text-[#1d7f3a]" aria-label="Sim" /> : <X size={18} className="inline text-[#86868b]" aria-label="Não" />}
+                        {v ? <Check size={18} className="inline text-[#1d7f3a]" aria-label="Sim" /> : <X size={18} className="inline text-[#636368]" aria-label="Não" />}
                       </td>
                     ))}
                   </tr>
@@ -174,7 +174,7 @@ export default function NfcInfoPage() {
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
                   {q}<span aria-hidden="true" className="text-[22px] leading-none text-[#1d1d1f] transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-3 text-[16px] leading-relaxed text-[#6e6e73]">{a}</p>
+                <p className="mt-3 text-[16px] leading-relaxed text-[#48484d]">{a}</p>
               </details>
             ))}
           </div>
@@ -183,7 +183,7 @@ export default function NfcInfoPage() {
         {/* CTA */}
         <section className="mt-20 rounded-[32px] bg-[#f5f5f7] px-6 py-14 text-center sm:py-20">
           <h2 className="text-[30px] font-bold tracking-tight sm:text-[42px]">Quero conectar meu negócio ao digital</h2>
-          <p className="mx-auto mt-3 max-w-xl text-[17px] text-[#6e6e73]">Escolha o produto para o seu caso. Sem app e sem mensalidade.</p>
+          <p className="mx-auto mt-3 max-w-xl text-[17px] text-[#48484d]">Escolha o produto para o seu caso. Sem app e com 1º mês do Pro grátis.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link to="/loja" className="inline-flex h-12 items-center gap-2 rounded-full bg-ap-btn px-7 text-[16px] font-semibold text-ap-btn-fg transition hover:bg-ap-btn-hover active:scale-95">Ver coleção completa<ArrowRight size={16} /></Link>
             <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Olá! Tenho uma dúvida sobre NFC.')}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-[16px] font-semibold text-[#1d1d1f] ring-1 ring-black/15 transition hover:bg-white/70 active:scale-95"><MessageCircle size={17} />Tirar dúvidas</a>

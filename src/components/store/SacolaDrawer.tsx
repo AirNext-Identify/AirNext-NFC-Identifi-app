@@ -68,7 +68,7 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
     line: isDark ? 'border-white/10' : 'border-black/10',
     hover: isDark ? 'hover:bg-white/10 text-gray-200' : 'hover:bg-black/5 text-[#1d1d1f]',
     card: isDark ? 'bg-white/5 border-white/10' : 'bg-[#f5f5f7] border-black/[0.06]',
-    muted: isDark ? 'text-gray-400' : 'text-[#6e6e73]',
+    muted: isDark ? 'text-gray-400' : 'text-[#48484d]',
     stepper: isDark ? 'bg-black border-white/10' : 'bg-white border-black/15',
     primary: isDark ? 'bg-white text-black hover:bg-gray-100' : 'bg-[#1d1d1f] text-white hover:bg-black',
   };
@@ -136,7 +136,7 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
                   <div className={`space-y-1.5 rounded-2xl border p-4 text-xs ${t.card}`}>
                     {lines.map((l) => (
                       <div key={l.key} className="flex justify-between gap-3">
-                        <span className={isDark ? 'text-gray-300' : 'text-[#424245]'}>{l.quantity}x {l.product.name} ({l.formatLabel})</span>
+                        <span className={isDark ? 'text-gray-300' : 'text-[#2d2d30]'}>{l.quantity}x {l.product.name} ({l.formatLabel})</span>
                         <span className="font-bold">R$ {fmtPrice(l.product.price * l.quantity)}</span>
                       </div>
                     ))}
@@ -189,7 +189,7 @@ export default function SacolaDrawer({ isDark = false, lockScroll = true, onBrow
                 <div className={`space-y-4 border-t pt-4 ${t.line}`}>
                   <div className="flex justify-between text-sm font-bold"><span>Subtotal</span><span>R$ {fmtPrice(subtotal)}</span></div>
                   <div className={`flex gap-3 rounded-2xl border p-4 ${isDark ? 'border-white/10 bg-white/5 text-zinc-200' : 'border-zinc-200 bg-zinc-50 text-zinc-700'}`}>
-                    <Zap size={18} className={`shrink-0 ${isDark ? 'text-zinc-300' : 'text-zinc-600'}`} />
+                    <Zap size={18} className={`shrink-0 ${isDark ? 'text-zinc-300' : 'text-zinc-800'}`} />
                     <p className="text-[11px] font-semibold leading-relaxed">Frete e prazo são confirmados com você no WhatsApp antes de pagar. Você tem 7 dias para desistir, sem custo. <a href="/politica-de-trocas-e-entregas" className="underline">Entrega e devoluções</a></p>
                   </div>
                   <button type="button" onClick={() => setStep('form')} className={`h-12 w-full rounded-full text-sm font-bold shadow-lg transition active:scale-[0.98] ${t.primary}`}>Finalizar compra</button>

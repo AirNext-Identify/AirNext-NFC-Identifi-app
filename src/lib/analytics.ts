@@ -14,7 +14,7 @@ declare global {
 }
 
 /** Áreas internas: não entram no GA (têm dados de clientes na URL e sujariam as métricas). */
-const EXCLUDED_PREFIXES = ['/admin', '/painel-imagens'];
+const EXCLUDED_PREFIXES = ['/admin', '/painel-imagens', '/editor-preview'];
 
 /**
  * Tira da URL tudo que é código/identificador privado (código de ativação, UUID do chip, id de produto)

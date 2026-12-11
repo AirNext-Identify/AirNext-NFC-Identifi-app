@@ -122,15 +122,15 @@ export default function ProductCard({ product: p, isDark, imgSrc, imgLoading, ba
 
       {/* Texto */}
       <div className="flex flex-col flex-1">
-        <span className={`hidden lg:block text-[11px] font-medium mb-1 truncate ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>{p.tag}</span>
+        <span className={`hidden lg:block text-[11px] font-medium mb-1 truncate ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>{p.tag}</span>
         <h3 className={`text-[13px] sm:text-[14px] lg:text-[17px] font-semibold mb-1 lg:mb-1.5 leading-tight lg:leading-snug tracking-tight line-clamp-2 ${isDark ? 'text-white' : 'text-gray-900'}`}><button type="button" onClick={(e) => { e.stopPropagation(); onOpen(); }} aria-label={`Ver detalhes de ${p.name}`} className="text-left outline-none focus-visible:ring-2 focus-visible:ring-ap-btn focus-visible:ring-offset-2 rounded">{p.name}</button></h3>
-        <p className="hidden lg:block text-[13px] text-gray-500 leading-relaxed mb-4 line-clamp-2">{p.desc}</p>
+        <p className={`hidden lg:block text-[13px] ${isDark ? 'text-gray-400' : 'text-gray-700'} leading-relaxed mb-4 line-clamp-2`}>{p.desc}</p>
 
         <div className="mt-auto flex items-center justify-between gap-3">
           <p className={`text-[13.5px] sm:text-[14.5px] lg:text-[15px] font-semibold whitespace-nowrap ${isDark ? 'text-white' : 'text-gray-900'}`}>
             {priceLabel(p.price)}
             {p.oldPrice ? (
-              <span className={`hidden lg:inline ml-2 text-[12px] font-medium line-through ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>R$ {fmtPrice(p.oldPrice)}</span>
+              <span className={`hidden lg:inline ml-2 text-[12px] font-medium line-through ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>R$ {fmtPrice(p.oldPrice)}</span>
             ) : null}
           </p>
           <button

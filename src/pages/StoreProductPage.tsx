@@ -26,16 +26,8 @@ const STEPS = [
   { i: Wifi, t: 'Aproxime', s: 'Um toque no celular ou o QR Code abre o seu perfil.' },
 ];
 
-/**
- * `key={id}`: ao ir de um produto para outro (ex.: "Você também pode gostar") a página não remonta sozinha,
- * então formato escolhido, quantidade, FAQ aberto e foto da galeria ficavam do produto anterior.
- */
 export default function StoreProductPage() {
   const { id } = useParams<{ id: string }>();
-  return <ProductView key={id} id={id} />;
-}
-
-function ProductView({ id }: { id?: string }) {
   const { add, imgFor } = useStore();
   const product = PRODUCTS.find((p) => p.id === id);
   const [formatId, setFormatId] = useState<string | null>(null);
@@ -45,9 +37,8 @@ function ProductView({ id }: { id?: string }) {
   if (!product) {
     return (
       <section className="mx-auto max-w-xl px-4 py-32 text-center">
-        <Seo title="Produto não encontrado" description="Este produto não existe ou mudou de endereço." noIndex />
         <h1 className="text-[32px] font-bold tracking-tight">Produto não encontrado</h1>
-        <p className="mt-2 text-[#6e6e73]">Ele pode ter saído da loja ou o endereço está incorreto.</p>
+        <p className="mt-2 text-[#48484d]">Ele pode ter saído da loja ou o endereço está incorreto.</p>
         <Link to="/loja" className="mt-8 inline-flex h-12 items-center rounded-full px-7 text-[16px] font-semibold text-ap-btn-fg bg-ap-btn hover:bg-ap-btn-hover">Voltar para a loja</Link>
       </section>
     );
@@ -65,7 +56,7 @@ function ProductView({ id }: { id?: string }) {
       <Seo title={`Comprar ${productSeo(product.id, product).title}`} description={productSeo(product.id, product).description} path={`/loja/${product.id}`} jsonLd={buildProductPageJsonLd(product.id, images[0])} />
 
       <div className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:pb-10">
-        <nav className="mb-6 flex items-center gap-1.5 text-[13px] text-[#6e6e73]" aria-label="Você está em">
+        <nav className="mb-6 flex items-center gap-1.5 text-[13px] text-[#48484d]" aria-label="Você está em">
           <Link to="/loja" className="hover:text-ap-link hover:underline">Loja</Link><ChevronRight size={13} />
           <span className="truncate text-[#1d1d1f]">{product.name}</span>
         </nav>
@@ -75,9 +66,9 @@ function ProductView({ id }: { id?: string }) {
 
           <div className="lg:sticky lg:top-20 lg:self-start">
             {product.badge && <span className="mb-3 inline-block rounded-full bg-[#bf4800]/10 px-3 py-1 text-[12px] font-semibold text-[#bf4800]">{product.badge}</span>}
-            <p className="text-[13px] font-semibold uppercase tracking-wider text-[#86868b]">{product.tag}</p>
+            <p className="text-[13px] font-semibold uppercase tracking-wider text-[#636368]">{product.tag}</p>
             <h1 className="mt-1 text-[34px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[42px]">{product.name}</h1>
-            <p className="mt-3 text-[17px] leading-relaxed text-[#6e6e73]">{product.desc}</p>
+            <p className="mt-3 text-[17px] leading-relaxed text-[#48484d]">{product.desc}</p>
 
             <div className="mt-6">
               {quote ? (
@@ -85,11 +76,11 @@ function ProductView({ id }: { id?: string }) {
               ) : (
                 <>
                   <p className="text-[30px] font-semibold tracking-tight">
-                    {product.oldPrice ? <span className="mr-2 text-[18px] font-normal text-[#86868b] line-through">R$ {fmtPrice(product.oldPrice)}</span> : null}
+                    {product.oldPrice ? <span className="mr-2 text-[18px] font-normal text-[#636368] line-through">R$ {fmtPrice(product.oldPrice)}</span> : null}
                     R$ {fmtPrice(product.price)}
                   </p>
                   {product.oldPrice ? <p className="text-[14px] font-medium text-[#1d7f3a]">Você economiza R$ {fmtPrice(product.oldPrice - product.price)}</p> : null}
-                  <p className="mt-1 flex items-center gap-1.5 text-[14px] text-[#6e6e73]"><CreditCard size={15} />Pix ou até 12x no cartão</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-[14px] text-[#48484d]"><CreditCard size={15} />Pix ou até 12x no cartão</p>
                 </>
               )}
             </div>
@@ -100,7 +91,7 @@ function ProductView({ id }: { id?: string }) {
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Formato">
                   {fmts.map((f) => (
                     <button key={f.id} type="button" role="radio" aria-checked={currentFormat === f.id} onClick={() => setFormatId(f.id)}
-                      className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-[14px] font-medium transition active:scale-95 ${currentFormat === f.id ? 'bg-white text-[#1d1d1f] ring-2 ring-ap-btn' : 'bg-white text-[#424245] ring-1 ring-black/15 hover:ring-black/30'}`}>
+                      className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-[14px] font-medium transition active:scale-95 ${currentFormat === f.id ? 'bg-white text-[#1d1d1f] ring-2 ring-ap-btn' : 'bg-white text-[#2d2d30] ring-1 ring-black/15 hover:ring-black/30'}`}>
                       {f.icon}{f.label}
                     </button>
                   ))}
@@ -111,7 +102,7 @@ function ProductView({ id }: { id?: string }) {
             {product.combo && product.comboItems && (
               <div className="mt-6 rounded-2xl bg-[#f5f5f7] p-4">
                 <p className="mb-2 text-[14px] font-semibold">No kit</p>
-                <ul className="space-y-1.5 text-[14px] text-[#424245]">{product.comboItems.map((it) => <li key={it} className="flex items-center gap-2"><Check size={15} className="text-ap-link" />{it}</li>)}</ul>
+                <ul className="space-y-1.5 text-[14px] text-[#2d2d30]">{product.comboItems.map((it) => <li key={it} className="flex items-center gap-2"><Check size={15} className="text-ap-link" />{it}</li>)}</ul>
               </div>
             )}
 
@@ -122,12 +113,12 @@ function ProductView({ id }: { id?: string }) {
             </div>
 
             <ul className="mt-7 space-y-3 border-t border-black/10 pt-6 text-[14px]">
-              <li className="flex items-start gap-3"><Truck size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>{freeShip ? 'Frete grátis neste pedido' : `Frete grátis acima de R$ ${FREE_SHIPPING_FROM}`}</strong><br /><span className="text-[#6e6e73]">Postagem em {HANDLING_DAYS.min} a {HANDLING_DAYS.max} dias úteis e entrega em {TRANSIT_DAYS.min} a {TRANSIT_DAYS.max} dias úteis. Abaixo do mínimo, o frete é confirmado com você antes do pagamento.</span></span></li>
-              <li className="flex items-start gap-3"><RotateCcw size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>{RETURN_DAYS} dias para desistir, sem custo</strong><br /><span className="text-[#6e6e73]">Devolução grátis e garantia de {DEFECT_DAYS} dias contra defeito. Itens personalizados têm regra própria. <Link to={POLICY_PATH} className="font-medium text-ap-link hover:underline">Ver política completa</Link></span></span></li>
-              <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>Sem app e 1º mês do Pro grátis</strong><br /><span className="text-[#6e6e73]">Você paga o produto uma vez e ganha o primeiro mês do link na bio Pro.</span></span></li>
-              <li className="flex items-start gap-3"><QrCode size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>NFC + QR Code fixo</strong><br /><span className="text-[#6e6e73]">Os dois abrem o mesmo perfil. O QR Code tem endereço fixo; você atualiza o conteúdo online, sem trocar o produto.</span></span></li>
+              <li className="flex items-start gap-3"><Truck size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>{freeShip ? 'Frete grátis neste pedido' : `Frete grátis acima de R$ ${FREE_SHIPPING_FROM}`}</strong><br /><span className="text-[#48484d]">Postagem em {HANDLING_DAYS.min} a {HANDLING_DAYS.max} dias úteis e entrega em {TRANSIT_DAYS.min} a {TRANSIT_DAYS.max} dias úteis. Abaixo do mínimo, o frete é confirmado com você antes do pagamento.</span></span></li>
+              <li className="flex items-start gap-3"><RotateCcw size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>{RETURN_DAYS} dias para desistir, sem custo</strong><br /><span className="text-[#48484d]">Devolução grátis e garantia de {DEFECT_DAYS} dias contra defeito. Itens personalizados têm regra própria. <Link to={POLICY_PATH} className="font-medium text-ap-link hover:underline">Ver política completa</Link></span></span></li>
+              <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>Sem app e 1º mês do Pro grátis</strong><br /><span className="text-[#48484d]">Você paga o produto uma vez e ganha o primeiro mês do link na bio Pro.</span></span></li>
+              <li className="flex items-start gap-3"><QrCode size={18} className="mt-0.5 shrink-0 text-ap-link" /><span><strong>NFC + QR Code fixo</strong><br /><span className="text-[#48484d]">Os dois abrem o mesmo perfil. O QR Code tem endereço fixo; você atualiza o conteúdo online, sem trocar o produto.</span></span></li>
             </ul>
-            <div className="mt-6"><p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[#86868b]">Formas de pagamento</p><PaymentBadges /></div>
+            <div className="mt-6"><p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[#636368]">Formas de pagamento</p><PaymentBadges /></div>
           </div>
         </div>
 
@@ -135,12 +126,12 @@ function ProductView({ id }: { id?: string }) {
         <section className="mt-16 grid gap-8 md:grid-cols-2 md:gap-14" aria-label="Sobre o produto">
           <div>
             <h2 className="text-[28px] font-bold tracking-tight">Sobre</h2>
-            <p className="mt-3 text-[16px] leading-relaxed text-[#424245]">{product.longDesc}</p>
+            <p className="mt-3 text-[16px] leading-relaxed text-[#2d2d30]">{product.longDesc}</p>
           </div>
           <div>
             <h2 className="text-[28px] font-bold tracking-tight">O que tem nele</h2>
             <ul className="mt-3 space-y-2.5">
-              {product.specs.map((s) => <li key={s} className="flex items-start gap-3 text-[15px] text-[#424245]"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ap-btn/10"><Check size={12} className="text-ap-link" strokeWidth={3} /></span>{s}</li>)}
+              {product.specs.map((s) => <li key={s} className="flex items-start gap-3 text-[15px] text-[#2d2d30]"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ap-btn/10"><Check size={12} className="text-ap-link" strokeWidth={3} /></span>{s}</li>)}
             </ul>
           </div>
         </section>
@@ -152,9 +143,9 @@ function ProductView({ id }: { id?: string }) {
             {STEPS.map(({ i: Icon, t, s }, n) => (
               <li key={t} className="rounded-3xl bg-white p-6 ring-1 ring-black/[0.06]">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ap-btn/10"><Icon size={20} className="text-ap-link" /></span>
-                <p className="mt-4 text-[12px] font-semibold uppercase tracking-wider text-[#86868b]">Passo {n + 1}</p>
+                <p className="mt-4 text-[12px] font-semibold uppercase tracking-wider text-[#636368]">Passo {n + 1}</p>
                 <p className="text-[18px] font-semibold">{t}</p>
-                <p className="mt-1 text-[14px] leading-relaxed text-[#6e6e73]">{s}</p>
+                <p className="mt-1 text-[14px] leading-relaxed text-[#48484d]">{s}</p>
               </li>
             ))}
           </ol>
@@ -167,9 +158,9 @@ function ProductView({ id }: { id?: string }) {
             {FAQ.map(([q, a], i) => (
               <div key={q}>
                 <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center justify-between gap-4 py-4 text-left text-[16px] font-medium">
-                  {q}<ChevronDown size={18} className={`shrink-0 text-[#86868b] transition-transform ${open === i ? 'rotate-180' : ''}`} />
+                  {q}<ChevronDown size={18} className={`shrink-0 text-[#636368] transition-transform ${open === i ? 'rotate-180' : ''}`} />
                 </button>
-                {open === i && <p className="pb-4 text-[15px] leading-relaxed text-[#6e6e73]">{a}</p>}
+                {open === i && <p className="pb-4 text-[15px] leading-relaxed text-[#48484d]">{a}</p>}
               </div>
             ))}
           </div>
@@ -184,7 +175,7 @@ function ProductView({ id }: { id?: string }) {
               <li key={p.id}>
                 <Link to={`/loja/${p.id}`} className="group block overflow-hidden rounded-3xl bg-white ring-1 ring-black/[0.06] transition hover:-translate-y-1 hover:shadow-[0_18px_50px_-18px_rgba(0,0,0,0.25)]">
                   <div className="aspect-[4/3] overflow-hidden bg-[#f5f5f7]"><img src={imgFor(p)} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.05]" /></div>
-                  <div className="p-4"><p className="text-[16px] font-semibold">{p.name}</p><p className="mt-0.5 text-[14px] text-[#6e6e73]">{p.price > 0 ? `R$ ${fmtPrice(p.price)}` : 'Sob consulta'}</p></div>
+                  <div className="p-4"><p className="text-[16px] font-semibold">{p.name}</p><p className="mt-0.5 text-[14px] text-[#48484d]">{p.price > 0 ? `R$ ${fmtPrice(p.price)}` : 'Sob consulta'}</p></div>
                 </Link>
               </li>
             ))}
@@ -196,7 +187,7 @@ function ProductView({ id }: { id?: string }) {
       {/* Barra de compra fixa no celular */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-white/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-3">
-          <div className="min-w-0 flex-1"><p className="truncate text-[13px] text-[#6e6e73]">{product.name}</p><p className="text-[17px] font-semibold">{quote ? 'Sob consulta' : `R$ ${fmtPrice(product.price * qty)}`}</p></div>
+          <div className="min-w-0 flex-1"><p className="truncate text-[13px] text-[#48484d]">{product.name}</p><p className="text-[17px] font-semibold">{quote ? 'Sob consulta' : `R$ ${fmtPrice(product.price * qty)}`}</p></div>
           {!quote && <Qty qty={qty} setQty={setQty} compact />}
           <BuyButton quote={quote} name={product.name} onBuy={() => add(product, currentFormat, qty)} compact />
         </div>

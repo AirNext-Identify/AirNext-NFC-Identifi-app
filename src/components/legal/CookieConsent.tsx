@@ -4,6 +4,7 @@ import { ChevronDown, Languages } from 'lucide-react';
 import {
   OPEN_COOKIE_SETTINGS_EVENT, readCookieConsent, writeCookieConsent, type CookiePrefs,
 } from '@/lib/cookieConsent';
+import { setAnalyticsConsent } from '@/lib/analytics';
 
 type Lang = 'pt' | 'en' | 'es' | 'fr';
 
@@ -19,7 +20,7 @@ const T: Record<Lang, Record<string, string>> = {
     title: 'Valorizamos sua privacidade',
     desc: 'Usamos cookies para o perfil funcionar e, com sua permissão, entender o uso e melhorar a experiência.',
     policy: 'Política de cookies',
-    accept: 'Aceitar tudo', reject: 'Rejeitar tudo', customize: 'Personalizar',
+    accept: 'Aceitar tudo', reject: 'Rejeitar tudo', customize: 'Personalizar minhas escolhas',
     save: 'Salvar', back: 'Voltar',
     essential: 'Essenciais', essentialD: 'Fazem o perfil funcionar. Sempre ativos.',
     analytics: 'Análise', analyticsD: 'Entendem como o perfil é usado.',
@@ -30,7 +31,7 @@ const T: Record<Lang, Record<string, string>> = {
     title: 'We value your privacy',
     desc: 'We use cookies to make this profile work and, with your permission, to understand usage and improve the experience.',
     policy: 'Cookie policy',
-    accept: 'Accept all', reject: 'Reject all', customize: 'Customize',
+    accept: 'Accept all', reject: 'Reject all', customize: 'Customize my choices',
     save: 'Save', back: 'Back',
     essential: 'Essential', essentialD: 'Make the profile work. Always on.',
     analytics: 'Analytics', analyticsD: 'Help us understand how the profile is used.',
@@ -41,7 +42,7 @@ const T: Record<Lang, Record<string, string>> = {
     title: 'Valoramos tu privacidad',
     desc: 'Usamos cookies para que el perfil funcione y, con tu permiso, entender el uso y mejorar la experiencia.',
     policy: 'Política de cookies',
-    accept: 'Aceptar todo', reject: 'Rechazar todo', customize: 'Personalizar',
+    accept: 'Aceptar todo', reject: 'Rechazar todo', customize: 'Personalizar mis opciones',
     save: 'Guardar', back: 'Volver',
     essential: 'Esenciales', essentialD: 'Hacen que el perfil funcione. Siempre activas.',
     analytics: 'Análisis', analyticsD: 'Ayudan a entender cómo se usa el perfil.',
@@ -52,7 +53,7 @@ const T: Record<Lang, Record<string, string>> = {
     title: 'Nous respectons votre vie privée',
     desc: 'Nous utilisons des cookies pour faire fonctionner ce profil et, avec votre accord, comprendre l’usage et améliorer l’expérience.',
     policy: 'Politique de cookies',
-    accept: 'Tout accepter', reject: 'Tout refuser', customize: 'Personnaliser',
+    accept: 'Tout accepter', reject: 'Tout refuser', customize: 'Personnaliser mes choix',
     save: 'Enregistrer', back: 'Retour',
     essential: 'Essentiels', essentialD: 'Font fonctionner le profil. Toujours actifs.',
     analytics: 'Analyse', analyticsD: 'Aident à comprendre l’usage du profil.',
@@ -85,7 +86,8 @@ export function CookieConsent() {
 
   useEffect(() => {
     const saved = readCookieConsent();
-    if (saved) { setPrefs(saved); return; }
+    // Quem já escolheu (aqui ou na landing) tem a escolha reaplicada ao Google nesta visita: o padrão é “negado”.
+    if (saved) { setPrefs(saved); setAnalyticsConsent(saved); return; }
     const id = window.setTimeout(() => setOpen(true), 700);
     return () => window.clearTimeout(id);
   }, []);
@@ -178,10 +180,10 @@ export function CookieConsent() {
               </div>
             </div>
           ) : (
-            <div className="mt-2.5 flex gap-2">
+            <div className="mt-2.5 flex flex-wrap gap-2">
               <button type="button" onClick={() => save({ analytics: true, marketing: true })} className={pill}>{t.accept}</button>
               <button type="button" onClick={() => save({ analytics: false, marketing: false })} className={pill}>{t.reject}</button>
-              <button type="button" onClick={() => setCustom(true)} className={pill}>{t.customize}</button>
+              <button type="button" onClick={() => setCustom(true)} className={`${pill} !basis-full`}>{t.customize}</button>
             </div>
           )}
         </motion.div>

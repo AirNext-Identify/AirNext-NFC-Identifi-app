@@ -4,7 +4,7 @@
  */
 export const LEGAL_CONFIG = {
   companyName: 'AirNext',
-  legalName: 'AirNext NFC Tecnologia',
+  legalName: 'AirNext Tecnologia e Soluções',
   /** Preencher quando disponível — deixar vazio para não exibir */
   cnpj: '',
   address: 'Centro, Balneário Camboriú - SC, Brasil',
@@ -23,8 +23,8 @@ export const LEGAL_CONFIG = {
   phone: '+55 47 99628-7761',
   phoneE164: '+5547996287761',
   whatsappNumber: '5547996287761',
-  instagramUrl: 'https://www.instagram.com/airnext.nfc/',
-  instagramHandle: '@airnext.nfc',
+  instagramUrl: 'https://www.instagram.com/airnext.com.br/',
+  instagramHandle: '@airnext.com.br',
   privacyEmail: 'airnext.oficial@gmail.com',
   supportEmail: 'contato@airnext.com.br',
   dataControllerName: 'Gabriel Veloso',
@@ -33,7 +33,7 @@ export const LEGAL_CONFIG = {
   dataHost: 'Supabase',
   /** Onde o site fica hospedado. */
   siteHost: 'Hostinger',
-  tagline: 'Conectando o físico ao digital.',
+  tagline: 'Tudo conectado, tudo em um só lugar.',
   privacyHeadline: 'Privacidade, do seu jeito.',
   privacySubheadline:
     'Na AirNext, você escolhe o que compartilhar, com quem compartilhar e como suas informações são utilizadas.',

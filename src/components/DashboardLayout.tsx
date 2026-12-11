@@ -1,13 +1,17 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { LayoutDashboard, Package, BarChart3, LogOut, Menu, Zap, HelpCircle, Bell, X, Globe, Star, UserCircle, Pencil, ChevronDown, Home, Layers } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { LayoutDashboard, Package, BarChart3, LogOut, Menu, Zap, HelpCircle, Bell, X, Globe, Star, UserCircle, Pencil, ChevronDown, Home, Layers, Crown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import Logo from './Logo';
 import NotificationCenter from './NotificationCenter';
 import PushPrompt from './PushPrompt';
 import { useToast } from './Toast';
 import { WelcomeTour, HelpFab } from './dashboard/WelcomeTour';
+import { supabase } from '../lib/supabase';
 import { AppleTabBar, type TabBarItem } from './ui/AppleTabBar';
+import { profileEditPath } from '../lib/freeBio';
+import { notifySystem, playAlert } from '../lib/alertSound';
+import { AlertsPermissionPill } from './AlertsPermissionPill';
 
 const tourKey = (id: string) => `airnext:tour:${id}`;
 const TOUR_ANCHORS: Record<string, string> = {
@@ -23,30 +27,54 @@ export default function DashboardLayout() {
   const nav = useNavigate();
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  // Preferências de navegação (lembradas no aparelho): menu lateral recolhido e barra inferior escondida.
+  const readPref = (k: string) => { try { return localStorage.getItem(k) === '1'; } catch { return false; } };
+  const [collapsed, setCollapsed] = useState(() => readPref('airnext:nav:collapsed'));
+  const [tabsHidden, setTabsHidden] = useState(() => readPref('airnext:nav:tabs-hidden'));
+  const savePref = (k: string, v: boolean) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch { /* sem storage */ } };
+  const toggleCollapsed = () => setCollapsed(v => { savePref('airnext:nav:collapsed', !v); return !v; });
+  const toggleTabs = () => setTabsHidden(v => { savePref('airnext:nav:tabs-hidden', !v); return !v; });
   const [notifOpen, setNotifOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const seenIds = useRef<Set<string> | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourDone, setTourDone] = useState(true);
 
-  // Primeiro acesso: contas criadas nos últimos 7 dias veem o tour de boas-vindas uma vez.
+  // Primeiro acesso: contas criadas nos últimos 7 dias veem o tour de boas-vindas UMA vez, na vida da conta.
+  // O "já viu" fica no cadastro da conta (user_metadata), então não volta a cada login nem em outro aparelho.
+  // O tour é marcado como visto assim que aparece (fechar a aba no meio dele também conta).
+  const markTourDone = () => {
+    if (!user) return;
+    try { localStorage.setItem(tourKey(user.id), 'done'); } catch { /* ignore */ }
+    void supabase.auth.updateUser({ data: { airnext_tour_done: true } }).catch(() => { /* ignora */ });
+  };
   useEffect(() => {
     if (loading || !user || user.role === 'ADMIN') return;
     let done = false;
-    try { done = localStorage.getItem(tourKey(user.id)) === 'done'; } catch { /* sem storage: mostra */ }
+    try { done = localStorage.getItem(tourKey(user.id)) === 'done'; } catch { /* sem storage */ }
     setTourDone(done);
+    if (done) return;
     const created = user.createdAt ? new Date(`${user.createdAt}T00:00:00`).getTime() : 0;
     const recent = created > 0 && Date.now() - created < 7 * 86400000;
-    if (!done && recent) {
-      const t = setTimeout(() => setTourOpen(true), 800);
-      return () => clearTimeout(t);
-    }
+    if (!recent) return;
+    let off = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    void supabase.auth.getUser().then(({ data }) => {
+      if (off) return;
+      if (data.user?.user_metadata?.airnext_tour_done === true) {
+        try { localStorage.setItem(tourKey(user.id), 'done'); } catch { /* ignore */ }
+        setTourDone(true);
+        return;
+      }
+      timer = setTimeout(() => { setTourOpen(true); markTourDone(); }, 800);
+    });
+    return () => { off = true; if (timer) clearTimeout(timer); };
   }, [loading, user?.id]);
 
   const closeTour = () => {
     setTourOpen(false);
     setTourDone(true);
-    if (user) { try { localStorage.setItem(tourKey(user.id), 'done'); } catch { /* ignore */ } }
+    markTourDone();
   };
   const doLogout = () => { logout(); nav('/'); };
 
@@ -72,155 +100,200 @@ export default function DashboardLayout() {
       if (seenIds.current.has(n.id)) continue;
       seenIds.current.add(n.id);
       toast.show(n.message, n.type === 'login' ? 'success' : 'info');
+      // Som em qualquer alerta novo (visita, mensagem do admin, ativação...). O login é do próprio cliente: sem som.
+      if (n.type !== 'login') { playAlert({ kind: 'success' }); notifySystem(n.title || 'AirNext', n.message, `n-${n.id}`); }
     }
   }, [notifications, toast, loading]);
 
-  // "Perfil" no menu agora sempre leva para a listagem de todos os perfis
-  // (Meus Produtos), onde o usuário vê o resumo de cada um antes de entrar
-  // em um perfil específico para editar.
-
-  const NAV = [
-    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Perfil', href: '/dashboard/produtos', icon: Package },
-    // AirNext Google: só aparece para quem já ativou uma plaquinha de avaliações.
-    ...((googleProducts || []).length > 0 ? [{ name: 'Avaliações Google', href: '/dashboard/google', icon: Star }] : []),
-    { name: 'Estatísticas', href: '/dashboard/estatisticas', icon: BarChart3 },
-    { name: 'Minha conta', href: '/dashboard/conta', icon: UserCircle },
-    { name: 'Suporte', href: '/dashboard/suporte', icon: HelpCircle },
+  // Menu agrupado (estilo Linktree): o que o cliente faz, o que acompanha e a conta.
+  const GROUPS: { label: string; items: { name: string; href: string; icon: any }[] }[] = [
+    { label: 'Meu perfil', items: [
+      { name: 'Início', href: '/dashboard', icon: LayoutDashboard },
+      { name: 'Perfis', href: '/dashboard/produtos', icon: Package },
+      ...((googleProducts || []).length > 0 ? [{ name: 'Avaliações Google', href: '/dashboard/google', icon: Star }] : []),
+    ] },
+    { label: 'Crescer', items: [
+      { name: 'Estatísticas', href: '/dashboard/estatisticas', icon: BarChart3 },
+      { name: 'AirNext Pro', href: '/dashboard/pro', icon: Crown },
+    ] },
+    { label: 'Conta', items: [
+      { name: 'Minha conta', href: '/dashboard/conta', icon: UserCircle },
+      { name: 'Suporte', href: '/dashboard/suporte', icon: HelpCircle },
+    ] },
   ];
 
   // Atalho "Editar perfil": abre direto o perfil ativo mais recente; sem perfil ativo, vai para a lista.
-  const firstActive = (products || []).find(p => p.status === 'ATIVO');
-  const editHref = firstActive ? `/dashboard/perfil/${firstActive.id}` : '/dashboard/produtos';
+  const editHref = useMemo(() => {
+    const list = products || [];
+    return profileEditPath(list.find(p => p.status === 'ATIVO') || list[0]);
+  }, [products]);
 
+  // "Perfis" cobre a lista, o editor de qualquer perfil e o editor de link na bio.
+  const PROFILE_PATHS = ['/dashboard/produtos', '/dashboard/perfil', '/dashboard/link-bio'];
   const isActive = (href: string) => {
     if (href === '/dashboard') return loc.pathname === '/dashboard';
+    if (href === '/dashboard/produtos') return PROFILE_PATHS.some(p => loc.pathname.startsWith(p));
     return loc.pathname.startsWith(href);
   };
 
   const unreadCount = (notifications || []).filter(n => !n.read).length;
 
-  // Barra inferior (mobile/tablet): os 5 destinos mais usados, no padrão dos apps.
+  // Barra inferior (celular/tablet): os 5 destinos mais usados.
   const tabs: TabBarItem[] = [
     { key: 'home', label: 'Início', to: '/dashboard', icon: Home, active: isActive('/dashboard') },
-    { key: 'perfis', label: 'Perfis', to: '/dashboard/produtos', icon: Layers, active: isActive('/dashboard/produtos') || isActive('/dashboard/perfil') || isActive('/dashboard/google') },
+    { key: 'perfis', label: 'Perfis', to: '/dashboard/produtos', icon: Layers, active: isActive('/dashboard/produtos') || isActive('/dashboard/google') },
     { key: 'ativar', label: 'Ativar', to: '/ativar', icon: Zap, active: loc.pathname.startsWith('/ativar'), tour: 'ativar-tab' },
     { key: 'stats', label: 'Estatísticas', to: '/dashboard/estatisticas', icon: BarChart3, active: isActive('/dashboard/estatisticas') },
     { key: 'conta', label: 'Conta', to: '/dashboard/conta', icon: UserCircle, active: isActive('/dashboard/conta') || isActive('/dashboard/suporte') },
   ];
-  // No editor de perfil a tela já tem a própria barra de ações: esconde as abas lá.
-  const showTabs = !loc.pathname.startsWith('/dashboard/perfil/');
-  const sb = (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-5 pt-5 pb-6">
-        <Logo size="md" />
-        <button className="lg:hidden p-1.5 rounded-full hover:bg-white/5 text-zinc-500" onClick={() => setOpen(false)}>
-          <X className="h-5 w-5" />
+
+  // Gaveta do celular: Esc fecha e a página de trás não rola.
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+  }, [open]);
+  useEffect(() => { setOpen(false); setMenuOpen(false); }, [loc.pathname]);
+
+  /** `rail` = menu lateral recolhido (só ícones, só no computador). */
+  const renderSidebar = (rail: boolean) => (
+    <div className="flex h-full flex-col">
+      <div className={`flex items-center pt-5 pb-5 ${rail ? 'justify-center px-2' : 'justify-between px-5'}`}>
+        {rail ? <Link to="/dashboard" aria-label="AirNext, início"><Logo size="sm" /></Link> : <Logo size="md" />}
+        <button type="button" aria-label="Fechar menu" className="lg:hidden flex h-10 w-10 items-center justify-center rounded-full text-zinc-500 hover:bg-white/5" onClick={() => setOpen(false)}>
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <nav className="flex-1 px-3 space-y-1">
-        {NAV.map(n => (
-          <Link key={n.name} to={n.href} data-tour={TOUR_ANCHORS[n.href]} onClick={() => setOpen(false)}
-            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${isActive(n.href) ? 'bg-white/10 text-white' : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'}`}>
-            <n.icon className={`h-4 w-4 ${isActive(n.href) ? 'text-zinc-300' : 'text-zinc-600'}`} />
-            {n.name}
-          </Link>
+
+      <div className={rail ? 'px-2' : 'px-3'}>
+        <Link to="/ativar" data-tour="ativar" title={rail ? 'Ativar produto' : undefined} aria-label="Ativar produto"
+          className={`flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ap-btn text-sm font-bold text-ap-btn-fg transition hover:bg-ap-btn-hover active:scale-[0.98] ${rail ? 'w-full' : 'px-4'}`}>
+          <Zap className="h-4 w-4" aria-hidden="true" />{!rail && 'Ativar produto'}
+        </Link>
+      </div>
+
+      <nav aria-label="Menu do painel" className={`mt-4 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-2 ${rail ? 'px-2' : 'px-3'}`}>
+        {GROUPS.map(g => (
+          <div key={g.label}>
+            {!rail && <p className="mb-1 px-3 text-xs font-bold text-zinc-500">{g.label}</p>}
+            <ul className="space-y-0.5">
+              {g.items.map(n => {
+                const on = isActive(n.href);
+                return (
+                  <li key={n.name}>
+                    <Link to={n.href} data-tour={TOUR_ANCHORS[n.href]} title={rail ? n.name : undefined} aria-label={rail ? n.name : undefined} aria-current={on ? 'page' : undefined}
+                      className={`flex min-h-[44px] items-center gap-3 rounded-xl text-sm font-semibold transition-colors ${rail ? 'justify-center px-0' : 'px-3'} ${on ? 'bg-white/10 text-white' : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'}`}>
+                      <n.icon className={`h-[18px] w-[18px] shrink-0 ${on ? 'text-white' : 'text-zinc-500'}`} aria-hidden="true" />
+                      {!rail && <span className="truncate">{n.name}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))}
-        <div className="pt-4 mt-4 border-t border-white/5">
-          <Link to="/ativar" data-tour="ativar" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-zinc-300 bg-white/5 hover:bg-white/10 transition-all">
-            <Zap className="h-4 w-4" /> Ativar Produto
-          </Link>
-          <Link
-            to="/"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-500 hover:text-zinc-300 hover:bg-white/5 transition-colors"
-          >
-            <Globe className="h-4 w-4 text-zinc-600" /> Visitar Site
-          </Link>
-        </div>
+        <Link to="/" title={rail ? 'Visitar site' : undefined} aria-label={rail ? 'Visitar site' : undefined}
+          className={`flex min-h-[44px] items-center gap-3 rounded-xl text-sm font-medium text-zinc-500 transition-colors hover:bg-white/5 hover:text-zinc-300 ${rail ? 'justify-center' : 'px-3'}`}>
+          <Globe className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />{!rail && 'Visitar site'}
+        </Link>
       </nav>
-      <div className="px-3 pb-4 border-t border-white/5 pt-4 mt-auto">
-        <div className="flex items-center gap-2.5 px-2 mb-3">
-          <Link to="/dashboard/conta" onClick={() => setOpen(false)} className="flex items-center gap-2.5 min-w-0 flex-1 rounded-xl hover:bg-white/5 p-1 -m-1 transition-colors">
-            <div className="h-8 w-8 rounded-full flex items-center justify-center text-ap-btn-fg text-xs font-semibold shrink-0 bg-ap-btn hover:bg-ap-btn-hover">{user?.name?.charAt(0)}</div>
-            <div className="min-w-0 flex-1"><p className="text-xs font-medium text-white truncate">{user?.name}</p><p className="text-[10px] text-zinc-500 truncate">{user?.email}</p></div>
-          </Link>
-          <button onClick={() => { setNotifOpen(true); setOpen(false); }} className={`relative p-1.5 rounded-full lg:hidden transition-all ${unreadCount > 0 ? 'bell-lit' : 'hover:bg-white/5 text-zinc-500'}`}>
-            <Bell className={`h-4 w-4 ${unreadCount > 0 ? 'bell-ring' : ''}`} />
-            {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-[#4DB5FF] ring-2 ring-black" />}
-          </button>
-        </div>
-        <button onClick={doLogout} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"><LogOut className="h-4 w-4" /> Sair</button>
+
+      <div className={`mt-auto border-t border-white/5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-3 ${rail ? 'px-2' : 'px-3'}`}>
+        <Link to="/dashboard/conta" title={rail ? user?.name : undefined} aria-label={rail ? 'Minha conta' : undefined}
+          className={`mb-1 flex min-h-[48px] items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-white/5 ${rail ? 'justify-center' : ''}`}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ap-btn text-xs font-semibold text-ap-btn-fg">{user?.name?.charAt(0)}</span>
+          {!rail && <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-white">{user?.name}</span><span className="block truncate text-[11px] text-zinc-500">{user?.email}</span></span>}
+        </Link>
+        <button type="button" onClick={doLogout} title={rail ? 'Sair' : undefined} aria-label="Sair"
+          className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl text-sm font-medium text-zinc-500 transition-colors hover:bg-red-500/10 hover:text-red-400 ${rail ? 'justify-center' : 'px-3'}`}>
+          <LogOut className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />{!rail && 'Sair'}
+        </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-surface">
-      {/* Mobile drawer */}
-      <div className={`fixed inset-0 z-[60] lg:hidden transition-opacity ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-        <div className={`fixed inset-y-0 left-0 w-72 bg-surface-900 border-r border-white/5 transition-transform ${open ? 'translate-x-0' : '-translate-x-full'}`}>{sb}</div>
+    <div className="dash-light min-h-screen bg-surface" style={{ ['--nav-offset' as any]: tabsHidden ? '0px' : '3.25rem' }}>
+      {/* Gaveta do celular */}
+      <div className={`fixed inset-0 z-[60] lg:hidden transition-opacity ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden={!open}>
+        <button type="button" tabIndex={open ? 0 : -1} aria-label="Fechar menu" className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
+        <div role="dialog" aria-modal="true" aria-label="Menu" className={`fixed inset-y-0 left-0 w-[19rem] max-w-[86vw] border-r border-white/5 bg-surface-900 pt-[env(safe-area-inset-top,0px)] shadow-2xl transition-transform duration-200 motion-reduce:transition-none ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+          {renderSidebar(false)}
+        </div>
       </div>
 
-      {/* Desktop sidebar */}
-      <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col bg-surface-900 border-r border-white/5">{sb}</div>
+      {/* Menu lateral do computador (recolhível) */}
+      <aside className={`hidden border-r border-white/5 bg-surface-900 transition-[width] duration-200 motion-reduce:transition-none lg:fixed lg:inset-y-0 lg:z-30 lg:flex lg:flex-col ${collapsed ? 'lg:w-[72px]' : 'lg:w-60'}`}>
+        {renderSidebar(collapsed)}
+      </aside>
 
-      <div className="lg:pl-60 flex flex-col min-h-screen">
-        {/* Top bar */}
-        <div className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-white/5 bg-surface/80 backdrop-blur-xl px-4 lg:px-8">
-          <button className="lg:hidden p-2 -ml-2 text-zinc-500 hover:text-white transition-colors" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
+      <div className={`flex min-h-screen min-w-0 flex-col transition-[padding] duration-200 motion-reduce:transition-none ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-60'}`}>
+        {/* Barra do topo */}
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-white/5 bg-surface/85 px-3 backdrop-blur-xl sm:px-4 lg:px-8 pt-[env(safe-area-inset-top,0px)] box-content">
+          <button type="button" aria-label="Abrir menu" aria-expanded={open} className="flex h-11 w-11 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/5 hover:text-white lg:hidden" onClick={() => setOpen(true)}>
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button type="button" aria-label={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'} aria-pressed={collapsed} onClick={toggleCollapsed}
+            className="hidden h-10 w-10 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/5 hover:text-white lg:flex">
+            {collapsed ? <PanelLeftOpen className="h-5 w-5" aria-hidden="true" /> : <PanelLeftClose className="h-5 w-5" aria-hidden="true" />}
+          </button>
           <div className="lg:hidden"><Logo size="sm" /></div>
           <div className="flex-1" />
-          {/* Notifications bell */}
-          <button onClick={() => setNotifOpen(true)} className={`relative p-2 rounded-full transition-all ${unreadCount > 0 ? 'bell-lit' : 'hover:bg-white/5 text-zinc-400 hover:text-white'}`} title={unreadCount > 0 ? `${unreadCount} notificação(ões) nova(s)` : 'Notificações'}>
-            <Bell className={`h-5 w-5 ${unreadCount > 0 ? 'bell-ring' : ''}`} />
+          <Link to={editHref} className="hidden min-h-[40px] items-center gap-1.5 rounded-full border border-white/10 px-3.5 text-sm font-semibold text-zinc-300 transition-colors hover:bg-white/5 sm:inline-flex">
+            <Pencil className="h-4 w-4" aria-hidden="true" /> Editar perfil
+          </Link>
+          <button type="button" onClick={() => setNotifOpen(true)} aria-label={unreadCount > 0 ? `${unreadCount} notificações novas` : 'Notificações'}
+            className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-all ${unreadCount > 0 ? 'bell-lit' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}>
+            <Bell className={`h-5 w-5 ${unreadCount > 0 ? 'bell-ring' : ''}`} aria-hidden="true" />
             {unreadCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#4DB5FF] px-1 text-[10px] font-bold leading-none text-black">
-                <span className="absolute inset-0 animate-ping rounded-full bg-[#4DB5FF] opacity-60" />
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#4DB5FF] px-1 text-[10px] font-bold leading-none text-black">
                 <span className="relative">{unreadCount > 9 ? '9+' : unreadCount}</span>
               </span>
             )}
           </button>
           <div className="relative">
-            <button onClick={() => setMenuOpen(v => !v)} aria-haspopup="menu" aria-expanded={menuOpen} className="flex items-center gap-1.5 rounded-full pl-1 pr-2 py-1 hover:bg-white/5 transition-colors">
-              <span className="h-7 w-7 rounded-full flex items-center justify-center text-ap-btn-fg text-[11px] font-semibold bg-ap-btn hover:bg-ap-btn-hover">{user?.name?.charAt(0)}</span>
-              <ChevronDown className={`h-3.5 w-3.5 text-zinc-500 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
+            <button type="button" onClick={() => setMenuOpen(v => !v)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Menu da conta" className="flex min-h-[44px] items-center gap-1 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-white/5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ap-btn text-[11px] font-semibold text-ap-btn-fg">{user?.name?.charAt(0)}</span>
+              <ChevronDown className={`h-3.5 w-3.5 text-zinc-500 transition-transform ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
             {menuOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
-                <div role="menu" className="absolute right-0 top-full mt-2 w-64 z-50 rounded-2xl bg-[#1c1c1e]/95 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/60 p-1.5 scale-in">
-                  <div className="px-3 py-2.5 border-b border-white/8 mb-1">
-                    <p className="text-sm font-semibold text-white truncate">{user?.name}</p>
-                    <p className="text-[11px] text-zinc-500 truncate">{user?.email}</p>
+                <div role="menu" className="scale-in absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-white/10 bg-surface-900 p-1.5 shadow-xl shadow-black/20">
+                  <div className="mb-1 border-b border-white/10 px-3 py-2.5">
+                    <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
+                    <p className="truncate text-[11px] text-zinc-500">{user?.email}</p>
                   </div>
                   {[
                     { to: '/dashboard/conta', icon: UserCircle, label: 'Minha conta' },
                     { to: editHref, icon: Pencil, label: 'Editar perfil' },
                     { to: '/dashboard/produtos', icon: Package, label: 'Meus perfis' },
-                    { to: '/ativar', icon: Zap, label: 'Ativar produto' },
-                    { to: '/dashboard/estatisticas', icon: BarChart3, label: 'Estatísticas' },
+                    ...((googleProducts || []).length > 0 ? [{ to: '/dashboard/google', icon: Star, label: 'Avaliações Google' }] : []),
+                    { to: '/dashboard/pro', icon: Crown, label: 'AirNext Pro' },
                     { to: '/dashboard/suporte', icon: HelpCircle, label: 'Suporte' },
                   ].map(i => (
-                    <Link key={i.label} to={i.to} role="menuitem" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/8 transition-colors">
-                      <i.icon className="h-4 w-4 text-ap-link" /> {i.label}
+                    <Link key={i.label} to={i.to} role="menuitem" onClick={() => setMenuOpen(false)} className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm text-zinc-200 transition-colors hover:bg-white/8">
+                      <i.icon className="h-4 w-4 text-ap-link" aria-hidden="true" /> {i.label}
                     </Link>
                   ))}
-                  <button onClick={() => { setMenuOpen(false); doLogout(); }} role="menuitem" className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#ff6961] hover:bg-[#ff453a]/10 transition-colors mt-1 border-t border-white/8">
-                    <LogOut className="h-4 w-4" /> Sair
+                  <button type="button" onClick={() => { setMenuOpen(false); doLogout(); }} role="menuitem" className="mt-1 flex min-h-[44px] w-full items-center gap-3 rounded-xl border-t border-white/10 px-3 text-sm text-red-500 transition-colors hover:bg-red-500/10">
+                    <LogOut className="h-4 w-4" aria-hidden="true" /> Sair
                   </button>
                 </div>
               </>
             )}
           </div>
-        </div>
-        <main className={`flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 max-w-[1400px] w-full mx-auto ${showTabs ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] lg:pb-8' : ''}`}><Outlet /></main>
+        </header>
+        <main className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 overflow-x-clip px-4 py-5 pb-[calc(var(--nav-offset)+2.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-8 lg:py-8 lg:pb-8"><Outlet /></main>
       </div>
 
-      {showTabs && <AppleTabBar items={tabs} />}
+      <AppleTabBar items={tabs} hidden={tabsHidden} onToggle={toggleTabs} />
       <NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} />
       <PushPrompt />
+      <AlertsPermissionPill />
       <WelcomeTour open={tourOpen} firstName={user?.firstName || user?.name?.split(' ')[0]} onClose={closeTour} />
       {!tourOpen && <HelpFab pulse={!tourDone} onStartTour={() => setTourOpen(true)} />}
     </div>

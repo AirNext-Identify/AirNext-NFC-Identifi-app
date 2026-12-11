@@ -21,6 +21,7 @@ import { Modal } from '@/components/admin/ui/Modal';
 import { formatDate, formatDateTime, getValidityStatus, cn } from '@/lib/adminUtils';
 import { MoveProductModal, type MoveProductOptions } from '@/components/admin/modules/MoveProductModal';
 import { LinkProductsModal } from '@/components/admin/modules/LinkProductsModal';
+import { ProductVerificationPanel } from '@/components/admin/modules/ProductVerificationPanel';
 import type { Customer, Lot, Product } from '@/types/admin';
 
 interface ProductDetailViewProps {
@@ -39,6 +40,9 @@ interface ProductDetailViewProps {
   onTransfer: (productId: string, customerId: string | undefined) => void;
   onRenew: (productId: string, customerId: string, years: number) => void;
   onBlock: (productId: string, blocked: boolean) => void;
+  /** Feedback visual e aviso ao dono (usados pelo painel do selo de verificação). */
+  onToast?: (message: string, type: 'success' | 'error' | 'info' | 'warning') => void;
+  onNotifyOwner?: (userId: string, title: string, message: string) => void;
 }
 
 export function ProductDetailView({
@@ -55,6 +59,8 @@ export function ProductDetailView({
   onTransfer,
   onRenew,
   onBlock,
+  onToast,
+  onNotifyOwner,
 }: ProductDetailViewProps) {
   const [showDelete, setShowDelete] = useState(false);
   const [showTransfer, setShowTransfer] = useState(false);
@@ -123,6 +129,20 @@ export function ProductDetailView({
         <InfoCard icon={Box} label="Código interno" value={product.internalCode} />
         <InfoCard icon={Calendar} label="Data de criação" value={formatDate(product.createdAt)} />
       </div>
+
+      {product.customerId && onToast && (
+        <SectionCard title="Selo de verificação">
+          <ProductVerificationPanel
+            productId={product.id}
+            onToast={onToast}
+            onChanged={(verified, reason) => onNotifyOwner?.(
+              product.customerId as string,
+              verified ? 'Seu perfil foi verificado ✓' : 'O selo de verificação foi removido',
+              verified ? 'A equipe AirNext concedeu o selo azul ao seu perfil.' : `A equipe AirNext removeu o selo do seu perfil. Motivo: ${reason.trim()}`,
+            )}
+          />
+        </SectionCard>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SectionCard title="Validade">

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import ArrowCarousel from './ArrowCarousel';
 import {
-  EVENTO_EXPOSITOR_IMG, PET_CAVALIER_TOQUE_IMG, PET_THOR_TAG_IMG, STAND_POSTO_IMG,
+  PET_CAVALIER_TOQUE_IMG, PET_THOR_TAG_IMG, STAND_POSTO_IMG,
 } from '../../lib/productImages';
 
 interface Props {
@@ -19,14 +19,13 @@ interface Props {
 
 // Destaques — cada cartão tem uma foto diferente (nenhuma repetida nas outras seções).
 const HIGHLIGHTS = [
-  { img: EVENTO_EXPOSITOR_IMG, eyebrow: 'Networking', title: 'Um toque.\nTodos os seus contatos.', alt: 'Expositor aproximando o cartão AirNext do celular de uma visitante' },
   { img: PET_CAVALIER_TOQUE_IMG, eyebrow: 'Pet', title: 'Aproxime o celular.\nO tutor aparece.', alt: 'Cachorro com a tag AirNext na coleira e um celular sendo aproximado' },
   { img: STAND_POSTO_IMG, eyebrow: 'Negócios', title: 'Seu balcão\nfala por você.', alt: 'Stand AirNext NFC sobre o balcão de um estabelecimento' },
   { img: PET_THOR_TAG_IMG, eyebrow: 'Sem app, sem bateria', title: 'Chip NFC.\nQR Code de backup.', alt: 'Mão aproximando o celular da tag NFC na coleira do Thor' },
 ];
 
 const REASONS = [
-  { eyebrow: 'Opções de pagamento', icon: <Wallet size={84} strokeWidth={1.6} />, title: 'Compre em até\n12 vezes.', text: 'Parcele com facilidade e sem mensalidade.', modalTitle: 'Pague do jeito que ficar melhor.', detail: 'Parcele em até 12x no cartão. Sem assinatura, sem mensalidade: você paga uma vez e usa para sempre.' },
+  { eyebrow: 'Opções de pagamento', icon: <Wallet size={84} strokeWidth={1.6} />, title: 'Compre em até\n12 vezes.', text: 'Parcele com facilidade no cartão.', modalTitle: 'Pague do jeito que ficar melhor.', detail: 'Parcele em até 12x no cartão. O produto NFC é pago uma vez e funciona para sempre. O link na bio tem plano Grátis e Pro, com o 1º mês do Pro grátis na compra.' },
   { eyebrow: 'Frete', icon: <Truck size={84} strokeWidth={1.6} />, title: 'Envio por\nnossa conta.', text: 'Frete grátis para todo o Brasil em compras acima de R$ 150.', modalTitle: 'Do nosso pedido à sua porta.', detail: 'Enviamos para todo o Brasil com rastreio. Em compras acima de R$ 150 o frete é por nossa conta.' },
   { eyebrow: 'Tecnologia', icon: <Zap size={84} strokeWidth={1.6} />, title: 'Sem app.\nSem bateria.', text: 'Aproxime o celular ou escaneie o QR Code.', modalTitle: 'Funciona na hora, em qualquer celular.', detail: 'O chip NFC dispensa bateria e aplicativo. Se o celular não tiver NFC, o QR Code de backup abre o mesmo perfil.' },
   { eyebrow: 'Perfil digital', icon: <Nfc size={84} strokeWidth={1.6} />, title: 'Sempre\natualizado.', text: 'Troque links, fotos e contatos quando quiser.', modalTitle: 'Mudou algo? Edite e pronto.', detail: 'Altere o perfil a qualquer momento pelo painel. Nada de reimprimir: o mesmo produto mostra sempre a versão mais recente.' },
@@ -34,11 +33,11 @@ const REASONS = [
   { eyebrow: 'Suporte', icon: <Headphones size={84} strokeWidth={1.6} />, title: 'Ajuda de\nverdade.', text: 'Atendimento humano pelo WhatsApp.', modalTitle: 'Estamos com você.', detail: 'Nossa equipe ajuda a ativar, configurar e tirar dúvidas, direto pelo WhatsApp.' },
 ];
 
-// Cor de cada motivo (tons do sistema iOS): verde, laranja, vermelho, menta, marrom e lima.
+// Cor de cada motivo (tons do sistema iOS): verde, laranja, azul, menta, marrom e lima.
 const REASON_COLORS: Record<string, string> = {
   'Opções de pagamento': '#34C759',
   'Frete': '#FF9500',
-  'Tecnologia': '#FF3B30',
+  'Tecnologia': '#0071E3',
   'Perfil digital': '#00C7BE',
   'Privacidade': '#A2845E',
   'Suporte': '#8CC63F',
@@ -119,7 +118,7 @@ export default function AirNextHighlightsSection({ videoSrc, whatsapp }: Props) 
   return (
     <>
       {/* ── Comece pelos destaques ── */}
-      <section id="destaques-airnext" className="acc-blue on-dark bg-airnext-deep py-20 md:py-28 overflow-hidden">
+      <section id="destaques-airnext" className="acc-blue on-dark bg-black text-[#f5f5f7] py-20 md:py-28 overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-5 md:px-6">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-8 md:mb-12">
             <h2 className="text-[34px] md:text-6xl font-bold tracking-tight leading-[1.05]">

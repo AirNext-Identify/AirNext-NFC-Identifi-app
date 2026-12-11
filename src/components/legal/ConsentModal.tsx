@@ -1,85 +1,38 @@
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
-import { Modal } from '../Modal';
-import { ConsentCheckboxes, ConsentState, consentsRequiredOk } from './ConsentCheckboxes';
+
+import AppleTermsDialog from './AppleTermsDialog';
 import { acceptRequiredConsents } from '../../lib/consents';
 
 interface ConsentModalProps {
   isOpen: boolean;
   userId: string;
   onAccepted: () => void | Promise<void>;
+  /** Tocar em "cancelar" (ou Esc). */
   onClose?: () => void;
-  /** Inclui checkbox de marketing (padrão: false no gate obrigatório) */
+  /** Mostra a opção de novidades (padrão: sim). */
   showMarketing?: boolean;
+  /** Mantidos por compatibilidade; o balão usa sempre o mesmo texto. */
   title?: string;
   description?: string;
 }
 
-export function ConsentModal({
-  isOpen,
-  userId,
-  onAccepted,
-  onClose,
-  showMarketing = false,
-  title = 'Antes de continuar',
-  description = 'Para usar a AirNext com segurança e transparência, precisamos confirmar que você leu e concorda com os documentos atualizados.',
-}: ConsentModalProps) {
-  const [consents, setConsents] = useState<ConsentState>({
-    privacy: false,
-    terms: false,
-    marketing: false,
-  });
+/** Aceite dos termos e da política para quem já tem conta (ex.: primeiro acesso pelo Google). */
+export function ConsentModal({ isOpen, userId, onAccepted, onClose, showMarketing = true }: ConsentModalProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const canContinue = consentsRequiredOk(consents);
-
-  const handleContinue = async () => {
-    if (!canContinue || !userId) return;
+  const accept = async ({ marketing }: { marketing: boolean }) => {
+    if (!userId) return;
     setBusy(true);
     setError('');
-    const res = await acceptRequiredConsents(userId, { marketing: consents.marketing });
+    const res = await acceptRequiredConsents(userId, { marketing });
     setBusy(false);
     if (!res.ok) {
-      setError(res.error || 'Não foi possível registrar o aceite. Tente novamente.');
+      setError('não foi possível registrar o aceite. tente de novo.');
       return;
     }
     await onAccepted();
   };
 
-  return (
-    <Modal isOpen={isOpen} onClose={onClose || (() => undefined)} title={title}>
-      <div className="space-y-5">
-        <p className="text-sm leading-relaxed text-zinc-400">{description}</p>
-
-        <ConsentCheckboxes
-          value={consents}
-          onChange={setConsents}
-          variant="dark"
-          showMarketing={showMarketing}
-        />
-
-        {error && (
-          <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="button"
-          disabled={!canContinue || busy}
-          onClick={handleContinue}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3.5 text-sm font-semibold text-zinc-900 transition enabled:hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {busy ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" /> Salvando...
-            </>
-          ) : (
-            'Continuar'
-          )}
-        </button>
-      </div>
-    </Modal>
-  );
+  return <AppleTermsDialog open={isOpen} onAccept={accept} onCancel={onClose || (() => undefined)} busy={busy} error={error} showMarketing={showMarketing} />;
 }

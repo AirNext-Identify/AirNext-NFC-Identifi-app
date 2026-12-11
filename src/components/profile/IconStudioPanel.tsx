@@ -1,19 +1,27 @@
 import { useState } from 'react';
 import { ChevronUp, ChevronDown, SlidersHorizontal, RotateCcw, Sparkles, ArrowUpDown } from 'lucide-react';
-import { StudioTile, ICON_MAP, ICON_CHOICES, lucideRef } from './StudioTile';
+import { StudioTile, ICON_MAP, ICON_CHOICES, lucideRef, glyphIdOf, Glyph } from './StudioTile';
+import { Thumb } from '../freebio/LayoutPicker';
+import { chipCls, labelCls } from './studioUi';
+import { APPS } from '../../lib/appsCatalog';
 import {
   DEFAULT_STUDIO, TILE_STYLE_OPTIONS, TILE_SHAPE_OPTIONS, resolveLook, sortByStudioOrder, normHex,
-  type IconLook, type IconStudioConfig, type TileSize, type TileStyle, type TileShape,
+  TILE_RADIUS, socialPresetOf, applySocialPreset,
+  type IconLook, type IconStudioConfig, type TileSize, type TileStyle, type TileShape, type SocialPreset, type TileSpacing,
 } from '../../lib/iconStudio';
 
-const SWATCHES = ['#ffffff', '#111827', '#4DB5FF', '#8b5cf6', '#FF5A4D', '#ef4444', '#f97316', '#FF8A1F', '#22c55e', '#14b8a6'];
+const SWATCHES = ['#ffffff', '#111827', '#4DB5FF', '#4DB5FF', '#FF5A4D', '#ef4444', '#f97316', '#FF8A1F', '#22c55e', '#14b8a6'];
 
-const chipCls = (on: boolean) =>
-  `px-3 py-2 rounded-xl text-[11px] font-bold border transition-all ${on
-    ? 'border-neon-500 bg-white/[0.07] text-white shadow-sm shadow-neon-500/20'
-    : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:border-white/25 hover:text-zinc-200'}`;
+/** Apps do catálogo com logo oficial disponível. */
+const LOGO_APPS = APPS.filter(a => glyphIdOf(a.id));
 
-const labelCls = 'text-[10.5px] font-bold text-zinc-500 uppercase tracking-wider mb-2';
+const SOCIAL_PRESETS: { id: SocialPreset; label: string; thumb: 'grid' | 'list' | 'cards' | 'icons'; extra?: boolean }[] = [
+  { id: 'tiles', label: 'Mosaico', thumb: 'grid' },
+  { id: 'list', label: 'Lista', thumb: 'list' },
+  { id: 'cards', label: 'Cartões', thumb: 'cards', extra: true },
+  { id: 'big', label: 'Blocos', thumb: 'grid', extra: true },
+  { id: 'icons', label: 'Só ícones', thumb: 'icons' },
+];
 
 /* ─── controles básicos ─────────────────────────────────────── */
 
@@ -48,7 +56,7 @@ function MiniColor({ label, value, onChange, autoLabel = 'Auto' }: { label: stri
 function Switch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={() => onChange(!value)}
-      className={`relative h-6 w-12 shrink-0 rounded-full transition-colors ${value ? 'bg-neon-500' : 'bg-zinc-700/70'}`}>
+      className={`relative h-6 w-12 shrink-0 rounded-full transition-colors ${value ? 'bg-gradient-to-r from-neon-500 to-neon-500' : 'bg-zinc-700/70'}`}>
       <span className={`absolute left-0 top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${value ? 'translate-x-7' : 'translate-x-1'}`} />
     </button>
   );
@@ -78,7 +86,7 @@ export function IconLookEditor(p: IconLookEditorProps) {
   const resolved = resolveLook(studio, look);
   const customIcon = look.icone || '';
   const isLucide = customIcon.startsWith('lucide:');
-  const emojiValue = customIcon && !isLucide ? customIcon : '';
+  const emojiValue = customIcon && !isLucide && !customIcon.startsWith('brand:') ? customIcon : '';
 
   return (
     <div className="space-y-4 rounded-2xl border border-white/8 bg-black/20 p-3.5">
@@ -121,6 +129,18 @@ export function IconLookEditor(p: IconLookEditorProps) {
             aria-label="Emoji como ícone"
             className="w-24 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-center text-sm text-white placeholder:text-zinc-600 focus:border-neon-500/50 focus:outline-none"
           />
+        </div>
+        <div className="mb-2.5 grid max-h-32 grid-cols-7 gap-1.5 overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-white/[0.02] p-2">
+          {LOGO_APPS.map(a => {
+            const on = customIcon === `brand:${a.id}`;
+            return (
+              <button key={a.id} type="button" title={a.label} aria-label={`Logo ${a.label}`} aria-pressed={on}
+                onClick={() => onChange({ icone: `brand:${a.id}` })}
+                className={`flex aspect-square items-center justify-center rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-500 ${on ? 'border-white bg-white/15' : 'border-transparent hover:bg-white/10'}`}>
+                <Glyph id={a.id} px={18} color="#ffffff" />
+              </button>
+            );
+          })}
         </div>
         <div className="grid max-h-40 grid-cols-7 gap-1.5 overflow-y-auto rounded-xl border border-white/6 bg-white/[0.02] p-2">
           {ICON_CHOICES.map(name => {
@@ -258,6 +278,8 @@ export interface IconStudioPanelProps {
   primary: string;
   secondary: string;
   light: boolean;
+  /** Libera os modelos "Cartões" e "Blocos" e o espaçamento (perfil Business). */
+  extraModels?: boolean;
 }
 
 export function IconStudioPanel(p: IconStudioPanelProps) {
@@ -275,7 +297,14 @@ export function IconStudioPanel(p: IconStudioPanelProps) {
     set({ ordem: next });
   };
 
-  const sizes: { id: TileSize; label: string }[] = [{ id: 'sm', label: 'Pequeno' }, { id: 'md', label: 'Médio' }, { id: 'lg', label: 'Grande' }];
+  const sizes: { id: TileSize; label: string }[] = [{ id: 'sm', label: 'Pequeno' }, { id: 'md', label: 'Médio' }, { id: 'lg', label: 'Grande' }, { id: 'xl', label: 'Extra' }];
+  const spacings: { id: TileSpacing; label: string }[] = [{ id: 'sm', label: 'Justo' }, { id: 'md', label: 'Padrão' }, { id: 'lg', label: 'Amplo' }];
+  const preset = socialPresetOf(studio, p.linkStyle);
+  const pickPreset = (id: SocialPreset) => {
+    const next = applySocialPreset(studio, id);
+    onChange(next.studio);
+    p.onLinkStyleChange(next.linkStyle);
+  };
 
   return (
     <div className="space-y-4 rounded-2xl border border-white/15 bg-gradient-to-br from-white/[0.05] to-white/[0.02] p-4">
@@ -297,14 +326,31 @@ export function IconStudioPanel(p: IconStudioPanelProps) {
       </div>
 
       <div>
-        <p className={labelCls}>Disposição</p>
-        <div className="flex flex-wrap gap-1.5">
-          <button type="button" onClick={() => p.onLinkStyleChange('grid')} className={chipCls(p.linkStyle === 'grid')}>Grade</button>
-          <button type="button" onClick={() => p.onLinkStyleChange('list')} className={chipCls(p.linkStyle === 'list')}>Lista</button>
+        <p className={labelCls}>Modelo</p>
+        <div role="group" aria-label="Modelo de apresentação" className="grid grid-cols-3 gap-2">
+          {SOCIAL_PRESETS.filter(o => p.extraModels || !o.extra).map(o => {
+            const on = preset === o.id;
+            return (
+              <button key={o.id} type="button" aria-pressed={on} onClick={() => pickPreset(o.id)}
+                className={`flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-xl border p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-500 motion-safe:active:scale-95 ${on ? 'border-white bg-white text-zinc-900' : 'border-white/10 text-zinc-300 hover:bg-white/5'}`}>
+                <span aria-hidden="true" className="flex h-11 w-full items-center px-1"><Thumb id={o.thumb} /></span>
+                <span className="text-xs font-bold">{o.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {p.linkStyle === 'grid' && (
+      {p.extraModels && (
+        <div>
+          <p className={labelCls}>Espaçamento</p>
+          <div role="group" aria-label="Espaçamento" className="flex gap-1.5">
+            {spacings.map(o => <button key={o.id} type="button" aria-pressed={(studio.espaco || 'md') === o.id} onClick={() => set({ espaco: o.id })} className={chipCls((studio.espaco || 'md') === o.id)}>{o.label}</button>)}
+          </div>
+        </div>
+      )}
+
+      {preset === 'tiles' && (
         <div>
           <p className={labelCls}>Ícones por linha</p>
           <div className="flex gap-1.5">
@@ -324,14 +370,6 @@ export function IconStudioPanel(p: IconStudioPanelProps) {
 
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold text-white">Mostrar nomes</p>
-          <p className="text-[11px] text-zinc-500">Desligado: só os ícones, sem moldura nem texto.</p>
-        </div>
-        <Switch value={studio.mostrarNomes} onChange={v => set({ mostrarNomes: v })} label="Mostrar nomes dos ícones" />
-      </div>
-
-      <div className="flex items-center justify-between gap-3">
-        <div>
           <p className="text-xs font-bold text-white">Informações como ícones</p>
           <p className="text-[11px] text-zinc-500">Telefone, e-mail, site e endereço aparecem como ícones, sem o link à mostra.</p>
         </div>
@@ -340,15 +378,27 @@ export function IconStudioPanel(p: IconStudioPanelProps) {
 
       <div>
         <p className={labelCls}>Estilo do ícone</p>
-        <div className="flex flex-wrap gap-1.5">
-          {TILE_STYLE_OPTIONS.map(o => <button key={o.id} type="button" onClick={() => set({ estilo: o.id as TileStyle })} className={chipCls(studio.estilo === o.id)}>{o.label}</button>)}
+        <div role="group" aria-label="Estilo do ícone" className="grid grid-cols-4 gap-2">
+          {TILE_STYLE_OPTIONS.map(o => (
+            <button key={o.id} type="button" aria-pressed={studio.estilo === o.id} onClick={() => set({ estilo: o.id as TileStyle })}
+              className={`flex min-w-0 flex-col items-center gap-1.5 rounded-xl border p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-500 ${studio.estilo === o.id ? 'border-white bg-white/10' : 'border-white/10 hover:bg-white/5'}`}>
+              <StudioTile netKey="instagram" look={resolveLook({ ...studio, estilo: o.id }, undefined)} primary={p.primary} secondary={p.secondary} light={false} size="sm" />
+              <span className="w-full truncate text-center text-[10px] font-bold text-zinc-300">{o.label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
       <div>
         <p className={labelCls}>Formato</p>
-        <div className="flex flex-wrap gap-1.5">
-          {TILE_SHAPE_OPTIONS.map(o => <button key={o.id} type="button" onClick={() => set({ formato: o.id as TileShape })} className={chipCls(studio.formato === o.id)}>{o.label}</button>)}
+        <div role="group" aria-label="Formato do ícone" className="grid grid-cols-5 gap-2">
+          {TILE_SHAPE_OPTIONS.map(o => (
+            <button key={o.id} type="button" aria-pressed={studio.formato === o.id} onClick={() => set({ formato: o.id as TileShape })}
+              className={`flex min-w-0 flex-col items-center gap-1.5 rounded-xl border p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-500 ${studio.formato === o.id ? 'border-white bg-white/10' : 'border-white/10 hover:bg-white/5'}`}>
+              <span aria-hidden="true" className="h-8 w-8 bg-white/70" style={{ borderRadius: TILE_RADIUS[o.id] }} />
+              <span className="w-full truncate text-center text-[10px] font-bold text-zinc-300">{o.label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
