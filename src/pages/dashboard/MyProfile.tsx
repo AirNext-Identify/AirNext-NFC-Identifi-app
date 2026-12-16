@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { IosSwitch } from '../../components/ui/IosSwitch';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth, ProfileTheme } from '../../contexts/AuthContext';
 
@@ -214,9 +215,7 @@ export default function MyProfile() {
                     <GripVertical className="h-4 w-4 text-zinc-700 shrink-0" />
                     {f.icon ? <BrandIcon name={f.icon} className="w-5 h-5 shrink-0" /> : <div className="w-5 h-5 shrink-0" />}
                     <span className="text-sm font-medium text-white flex-1 min-w-0 truncate">{f.label}</span>
-                    <button onClick={() => toggleHidden(f.key)} className={`relative w-10 h-5 rounded-full transition-colors shrink-0 ${isHidden ? 'bg-zinc-700' : 'bg-neon-500'}`}>
-                      <div className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${isHidden ? 'translate-x-0.5' : 'translate-x-5'}`} />
-                    </button>
+                    <IosSwitch checked={!isHidden} onChange={() => toggleHidden(f.key)} label={`Mostrar ${f.label} no perfil`} />
                   </div>
                 );
               })}
@@ -266,9 +265,7 @@ export default function MyProfile() {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs font-bold text-zinc-600 uppercase tracking-wider ml-1 flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /> Localização (Maps)</p>
-                    <button onClick={() => toggleHidden('endereco')} className={`relative w-9 h-5 rounded-full transition-colors ${hiddenFields.includes('endereco') ? 'bg-zinc-700' : 'bg-neon-500'}`}>
-                      <div className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${hiddenFields.includes('endereco') ? 'translate-x-0.5' : 'translate-x-4'}`} />
-                    </button>
+                    <IosSwitch checked={!hiddenFields.includes('endereco')} onChange={() => toggleHidden('endereco')} label="Mostrar localização (Maps)" />
                   </div>
                   {form.endereco && !hiddenFields.includes('endereco') ? (
                     <div className="rounded-2xl overflow-hidden border border-white/10 mt-2">

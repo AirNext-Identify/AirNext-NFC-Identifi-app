@@ -67,6 +67,7 @@ const GoogleProducts = lazy(() => import('./pages/dashboard/GoogleProducts'));
 const Insights = lazy(() => import('./pages/dashboard/Insights'));
 const SupportPage = lazy(() => import('./pages/dashboard/SupportPage'));
 const Account = lazy(() => import('./pages/dashboard/Account'));
+const Agendamentos = lazy(() => import('./pages/dashboard/Agendamentos'));
 const Perfil = lazy(() => import('./pages/dashboard/Perfil'));
 
 const AdminHome = lazy(() => import('./pages/admin/AdminHome'));
@@ -174,6 +175,7 @@ function AuthenticatedRoutes() {
         <Route path="insights" element={<Insights />} />
         <Route path="insights/:productId" element={<Insights />} />
         <Route path="suporte" element={<SupportPage />} />
+        <Route path="agendamentos" element={<Agendamentos />} />
         <Route path="conta" element={<Account />} />
       </Route>
 

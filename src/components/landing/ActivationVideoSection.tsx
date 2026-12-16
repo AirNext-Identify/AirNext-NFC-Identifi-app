@@ -4,6 +4,7 @@ import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 
 import ativarVideo from '../../assets/airnext/ativar-airnext.mp4';
 import ativarPoster from '../../assets/airnext/ativar-airnext-poster-v.jpg';
+import CadastroCta from './CadastroCta';
 
 interface Props { isDark: boolean }
 
@@ -194,6 +195,9 @@ export default function ActivationVideoSection({ isDark }: Props) {
             </div>
           </div>
         </div>
+      </div>
+      <div className="mx-auto mt-10 max-w-6xl px-5 sm:px-6">
+        <CadastroCta label="Cadastre-se grátis" tone={isDark ? 'dark' : 'light'} />
       </div>
     </section>
   );

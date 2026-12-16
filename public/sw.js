@@ -15,6 +15,7 @@ self.addEventListener('push', (event) => {
     // Mesma "tag" que o painel usa (id do alerta): se a aba estiver aberta, uma notificação substitui a outra
     tag: data.tag || undefined,
     renotify: !!data.tag,
+    vibrate: [200, 100, 200],
     data: { url: data.url || '/' },
   };
   event.waitUntil(self.registration.showNotification(title, options));

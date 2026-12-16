@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 import { markProNotificationsSeen, type ProRequest } from './proSubscription';
 import { notifySystem, playAlert } from './alertSound';
 
-/** Mantido por compatibilidade: agora toca o som oficial do AirNext (/sounds/notificacao.mp3). */
+/** Mantido por compatibilidade: toca o aviso padrão. */
 export const playProChime = () => playAlert();
 
 /** Avisos do Pro do cliente: pedidos aprovados/recusados que ele ainda não viu. Atualiza em tempo real + a cada 20 s. */

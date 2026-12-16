@@ -45,19 +45,24 @@ async function saveSubscription(sub: PushSubscription) {
   if (error) throw error;
 }
 
-/** Chame a partir de um clique (botão "Ativar notificações"). */
+const sameKey = (a: ArrayBuffer | null | undefined, b: Uint8Array) => {
+  if (!a) return false;
+  const x = new Uint8Array(a);
+  return x.length === b.length && x.every((v, i) => v === b[i]);
+};
+
+/** Chame a partir de um clique (botão "Ativar notificações"). Também refaz a assinatura quando ela some. */
 export async function enablePush(): Promise<PushState> {
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return permission === 'denied' ? 'denied' : 'off';
 
   await navigator.serviceWorker.register('/sw.js');
   const reg = await navigator.serviceWorker.ready;
-  const sub =
-    (await reg.pushManager.getSubscription()) ||
-    (await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY!),
-    }));
+  const key = urlBase64ToUint8Array(VAPID_PUBLIC_KEY!);
+  let sub = await reg.pushManager.getSubscription();
+  // Assinatura feita com outra chave VAPID não recebe mais nada: descarta e refaz.
+  if (sub && !sameKey(sub.options?.applicationServerKey, key)) { await sub.unsubscribe().catch(() => {}); sub = null; }
+  sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   await saveSubscription(sub);
   return 'on';
 }
@@ -71,11 +76,18 @@ export async function disablePush(): Promise<PushState> {
   return 'off';
 }
 
-/** Chame ao logar: se já deu permissão, vincula este aparelho ao usuário atual. */
+/**
+ * Chame ao logar e ao voltar para o app: se já deu permissão, vincula este aparelho ao usuário atual
+ * e, se o navegador perdeu a assinatura (limpeza de dados, troca de chave), refaz sozinho, sem perguntar.
+ */
 export async function syncPushOnLogin() {
   try {
-    if ((await getPushState()) !== 'on') return;
-    const sub = await currentSubscription();
-    if (sub) await saveSubscription(sub);
+    const st = await getPushState();
+    if (st === 'on') {
+      const sub = await currentSubscription();
+      if (sub) await saveSubscription(sub);
+    } else if (st === 'off' && Notification.permission === 'granted') {
+      await enablePush();
+    }
   } catch { /* silencioso */ }
 }

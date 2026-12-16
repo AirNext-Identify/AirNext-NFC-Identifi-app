@@ -166,7 +166,7 @@ export default function MacbookVideoSection({ isDark }: Props) {
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link to="/comecar" className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#0071e3] px-6 text-[15px] font-semibold text-white transition hover:bg-[#c8182a] active:scale-[0.97]">
-            Criar meu perfil grátis
+            Crie seu link grátis
           </Link>
           <Link to="/suporte?video=painel" className={`inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-[15px] font-semibold hover:underline ${isDark ? 'text-white' : 'text-[#14161a]'}`}>
             Ver na página de suporte

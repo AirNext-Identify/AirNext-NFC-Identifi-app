@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
+import { SwitchVisual } from '../ui/IosSwitch';
 import { ArrowRight, Check, Nfc, PawPrint, QrCode, ShieldCheck, Star, Phone, MapPin, Eye } from 'lucide-react';
 
 /**
@@ -123,9 +124,7 @@ const BLOCKS: Block[] = [
           {['Telefone', 'E-mail', 'Endereço', 'Redes sociais'].map((t, i) => (
             <div key={t} className="flex items-center justify-between rounded-2xl bg-white px-3 py-2.5 shadow-sm">
               <span className="text-[13px] font-semibold text-[#06304F]">{t}</span>
-              <span className={`flex h-6 w-11 items-center rounded-full p-0.5 ${i % 3 === 2 ? 'bg-[#cfd6de] justify-start' : 'bg-[#0B5FA5] justify-end'}`}>
-                <span className="h-5 w-5 rounded-full bg-white shadow" />
-              </span>
+              <SwitchVisual checked={i % 3 !== 2} size="sm" tone="light" accent="#0B5FA5" />
             </div>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { IosSwitch } from '../../ui/IosSwitch';
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
 
 /* Primitivos visuais do editor do link na bio: mesmos tokens em todas as seções
@@ -84,17 +85,7 @@ export function Toggle({ label, hint, checked, onChange, disabled }: { label: st
         <span className="block text-sm font-semibold text-zinc-200">{label}</span>
         {hint && <span className="mt-0.5 block text-xs text-zinc-500">{hint}</span>}
       </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${checked ? 'bg-emerald-500' : 'bg-zinc-700'}`}
-      >
-        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
-      </button>
+      <IosSwitch checked={checked} onChange={onChange} label={label} disabled={disabled} />
     </label>
   );
 }

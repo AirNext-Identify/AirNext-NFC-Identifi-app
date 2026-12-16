@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IosSegmented } from '../../ui/IosSegmented';
 import { Check } from 'lucide-react';
 
 import { ColorPicker } from '../../profile/ColorPicker';
@@ -246,6 +247,15 @@ export function LayoutSection({ d }: Pick<Props, 'd'>) {
             <label htmlFor="tab-shop" className="mb-1.5 block text-xs font-semibold text-zinc-400">Nome da aba da loja</label>
             <input id="tab-shop" maxLength={14} value={data.__layout?.tabs?.shop || ''} onChange={e => setLayout({ tabs: { ...(data.__layout?.tabs || {}), shop: e.target.value } })} placeholder="Shop" className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-neon-400" />
           </div>
+        </div>
+        <div className="mt-4">
+          <p className="mb-1.5 text-xs font-semibold text-zinc-400">Qual aba abre primeiro?</p>
+          <IosSegmented
+            label="Aba inicial"
+            value={data.__layout?.tabs?.first === 'shop' ? 'shop' : 'home'}
+            onChange={id => setLayout({ tabs: { ...(data.__layout?.tabs || {}), first: id as 'home' | 'shop' } })}
+            options={[{ id: 'home', label: `Aba ${data.__layout?.tabs?.home || 'Links'}` }, { id: 'shop', label: `Aba ${data.__layout?.tabs?.shop || 'Shop'}` }]}
+          />
         </div>
       </Block>
 

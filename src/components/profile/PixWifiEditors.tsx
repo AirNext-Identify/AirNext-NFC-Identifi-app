@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IosSwitch } from '../ui/IosSwitch';
 import { QRCodeSVG } from 'qrcode.react';
 import { Wallet, Wifi, ClipboardPaste, Check, AlertTriangle, Eye, EyeOff, Copy, Image as ImageIcon, Sparkles, Lock, Unlock, EyeOff as Hidden } from 'lucide-react';
 import { detectPixKey, buildPixPayload, parsePixPayload } from '../../lib/pix';
@@ -26,9 +27,11 @@ interface PixEditorProps {
   qrImage: string;
   onUploadQr: () => void;
   onRemoveQr: () => void;
+  /** Esconde o envio do print do QR (usado no 2º Pix, que sempre usa o QR automático). */
+  hideQrUpload?: boolean;
 }
 
-export function PixEditor({ value, onChange, city, onCityChange, receiverName, qrImage, onUploadQr, onRemoveQr }: PixEditorProps) {
+export function PixEditor({ hideQrUpload, value, onChange, city, onCityChange, receiverName, qrImage, onUploadQr, onRemoveQr }: PixEditorProps) {
   const [note, setNote] = useState<{ type: 'ok' | 'warn'; text: string } | null>(null);
   const [copied, setCopied] = useState<'key' | 'payload' | null>(null);
   const info = detectPixKey(value);
@@ -124,7 +127,7 @@ export function PixEditor({ value, onChange, city, onCityChange, receiverName, q
             <span className="block text-sm font-semibold text-zinc-200">Cidade do recebedor <span className="font-normal text-zinc-400">(aparece no app do banco)</span></span>
             <input value={city} maxLength={15} onChange={e => onCityChange(e.target.value)} placeholder="Ex: Balneário Camboriú" className={big + ' mt-2'} />
           </label>
-          {qrImage ? (
+          {!hideQrUpload && (qrImage ? (
             <div className="flex items-center gap-3">
               <img src={qrImage} alt="" className="h-16 w-16 rounded-xl object-contain bg-white p-1" />
               <button type="button" onClick={onRemoveQr} className="min-h-[48px] px-2 text-sm font-semibold text-red-400">Remover e usar QR automático</button>
@@ -133,7 +136,7 @@ export function PixEditor({ value, onChange, city, onCityChange, receiverName, q
             <button type="button" onClick={onUploadQr} className="w-full h-14 rounded-2xl border-2 border-dashed border-white/15 hover:border-emerald-400/40 flex items-center justify-center gap-2 text-sm font-semibold text-zinc-300 active:scale-[0.98] transition-all">
               <ImageIcon className="h-5 w-5" />Prefiro enviar o print do QR do banco
             </button>
-          )}
+          ))}
         </div>
       </details>
     </section>
@@ -277,13 +280,3 @@ export function WifiEditor(p: WifiEditorProps) {
 }
 
 /** Interruptor no padrão iOS (51×31). */
-function IosSwitch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-      className="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200"
-      style={{ backgroundColor: checked ? '#34C759' : 'rgba(120,120,128,0.36)' }}>
-      <span className="absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_4px_rgba(0,0,0,0.3)] transition-transform duration-200"
-        style={{ transform: checked ? 'translateX(20px)' : 'translateX(0)' }} />
-    </button>
-  );
-}

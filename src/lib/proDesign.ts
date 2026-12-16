@@ -9,6 +9,7 @@
 import type { CSSProperties } from 'react';
 import { resolveDesign, shadowColorOf, buttonShadowCss, SPACINGS, TEXT_SIZES, TITLE_WEIGHTS, PHOTO_SIZES, type BioDesign, type ResolvedDesign } from './bioDesign';
 import { getFontOption } from './fonts';
+import { legibleText } from './palette';
 
 export const PRO_DESIGN_KEY = '__design';
 
@@ -69,6 +70,8 @@ export interface ButtonTheme {
   text: string;
   border: string;
   light: boolean;
+  /** Fundo real da página (hex), se conhecido — base para checar a legibilidade dos botões sem preenchimento. */
+  pageBg?: string;
 }
 
 /**
@@ -77,21 +80,22 @@ export interface ButtonTheme {
  */
 export function proButtonStyle(D: ResolvedDesign, t: ButtonTheme, radius: string, opts: { solidOnly?: boolean } = {}): CSSProperties {
   const hard = shadowColorOf(D, t.light);
+  const pageBg = t.pageBg && /^#[0-9a-f]{6}$/i.test(t.pageBg) ? t.pageBg : (t.light ? '#ffffff' : '#0b0b0f');
   const shadow = buttonShadowCss(D, t.light);
   const strong = D.btnShadow === 'hard' ? `2px solid ${hard}` : undefined;
   const base: CSSProperties = { borderRadius: radius, boxShadow: shadow };
   const fill = opts.solidOnly ? 'solid' : D.btnFill;
-  if (fill === 'solid') return { ...base, background: t.buttonBg, color: D.btnText || t.buttonText, border: strong || '1px solid transparent' };
-  if (fill === 'outline') return { ...base, background: 'transparent', color: D.btnText || t.text, border: D.btnShadow === 'hard' ? `2px solid ${hard}` : `2px solid ${t.buttonBg}` };
+  if (fill === 'solid') return { ...base, background: t.buttonBg, color: legibleText(D.btnText, t.buttonBg, t.buttonText), border: strong || '1px solid transparent' };
+  if (fill === 'outline') return { ...base, background: 'transparent', color: legibleText(D.btnText, pageBg, t.text), border: D.btnShadow === 'hard' ? `2px solid ${hard}` : `2px solid ${t.buttonBg}` };
   if (fill === 'soft') {
-    return { ...base, background: `color-mix(in srgb, ${t.buttonBg} ${Math.round(D.surfaceOpacity * 0.3)}%, transparent)`, color: D.btnText || t.text, border: strong || `1px solid ${t.border}` };
+    return { ...base, background: `color-mix(in srgb, ${t.buttonBg} ${Math.round(D.surfaceOpacity * 0.3)}%, transparent)`, color: legibleText(D.btnText, pageBg, t.text), border: strong || `1px solid ${t.border}` };
   }
   return {
     ...base,
     background: t.light ? `rgba(255,255,255,${(D.surfaceOpacity / 100) * 0.8})` : `rgba(255,255,255,${0.04 + (D.surfaceOpacity / 100) * 0.16})`,
     backdropFilter: 'blur(14px)',
     WebkitBackdropFilter: 'blur(14px)',
-    color: D.btnText || t.text,
+    color: legibleText(D.btnText, pageBg, t.text),
     border: strong || `1px solid ${t.border}`,
   };
 }

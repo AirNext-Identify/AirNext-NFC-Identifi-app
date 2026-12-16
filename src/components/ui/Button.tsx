@@ -1,6 +1,7 @@
 import { ButtonHTMLAttributes, forwardRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { normHex, readableText } from '../../lib/palette';
 
 /**
  * Button — peça base do design system.
@@ -53,7 +54,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 ) {
   const customStyle =
     customColor && (variant === 'primary' || variant === 'danger' || variant === 'glow')
-      ? { backgroundColor: customColor, ...style }
+      ? { backgroundColor: customColor, color: normHex(customColor) ? readableText(customColor) : '#ffffff', ...style }
       : customColor && variant === 'outline'
       ? { borderColor: customColor, color: customColor, ...style }
       : style;
@@ -69,7 +70,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         sizeClasses[size],
         !customColor && variantClasses[variant],
         customColor && variant === 'outline' && 'border bg-transparent hover:opacity-80',
-        customColor && (variant === 'primary' || variant === 'danger' || variant === 'glow') && 'text-white hover:opacity-90',
+        customColor && (variant === 'primary' || variant === 'danger' || variant === 'glow') && 'hover:opacity-90',
         fullWidth && 'w-full',
         className
       )}

@@ -62,7 +62,7 @@ export interface FreeBioLayout {
   /** Apps secundários: posição e título (lib/bioExtras). */
   secondary?: BioSecondary;
   /** Nomes das abas Links | Shop (vazio = padrão). */
-  tabs?: { home?: string; shop?: string };
+  tabs?: { home?: string; shop?: string; first?: 'home' | 'shop' };
 }
 
 export const LINKS_LAYOUTS: { id: LinksLayout; name: string; hint: string }[] = [

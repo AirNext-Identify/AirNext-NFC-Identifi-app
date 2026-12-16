@@ -224,7 +224,7 @@ export default function CasosDeUsoSection({ isDark = false }: { isDark?: boolean
         </div>
 
         <Link to="/comecar" className="mt-6 inline-flex min-h-[50px] items-center gap-2 rounded-full bg-gradient-to-r from-[#0066ff] to-[#00a2ff] px-7 text-[15px] font-bold text-white shadow-[0_14px_34px_-12px_rgba(0,102,255,0.8)] transition hover:brightness-110 active:scale-95">
-          Criar meu perfil <ArrowRight size={16} />
+          Criar link grátis <ArrowRight size={16} />
         </Link>
       </div>
       <style>{`@keyframes casoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}.caso-float{animation:casoFloat 5s ease-in-out infinite}`}</style>

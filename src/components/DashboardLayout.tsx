@@ -1,15 +1,18 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { LayoutDashboard, Package, BarChart3, LogOut, Menu, Zap, HelpCircle, Bell, X, Globe, Star, UserCircle, Pencil, ChevronDown, Home, Layers, Crown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { LayoutDashboard, Package, BarChart3, LogOut, Menu, Zap, HelpCircle, Bell, X, Globe, Star, UserCircle, Pencil, ChevronDown, Home, Layers, CalendarCheck, Crown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import Logo from './Logo';
 import NotificationCenter from './NotificationCenter';
 import PushPrompt from './PushPrompt';
 import { useToast } from './Toast';
-import { WelcomeTour, HelpFab } from './dashboard/WelcomeTour';
+import { WelcomeTour } from './dashboard/WelcomeTour';
+import BentoFlutuante from './BentoFlutuante';
+import { tocar } from '../lib/sons';
 import { supabase } from '../lib/supabase';
 import { AppleTabBar, type TabBarItem } from './ui/AppleTabBar';
 import { profileEditPath } from '../lib/freeBio';
+import { supabase } from '../lib/supabase';
 import { notifySystem, playAlert } from '../lib/alertSound';
 import { AlertsPermissionPill } from './AlertsPermissionPill';
 
@@ -22,10 +25,11 @@ const TOUR_ANCHORS: Record<string, string> = {
 };
 
 export default function DashboardLayout() {
- const { user, logout, notifications, loading, googleProducts, products } = useAuth();
+ const { user, logout, notifications, loading, googleProducts, products, addLocalNotification } = useAuth();
   const loc = useLocation();
   const nav = useNavigate();
   const toast = useToast();
+  const ultimoAvisoAgenda = useRef(0); // quando o sininho avisou por último de agendamento (evita aviso em dobro)
   const [open, setOpen] = useState(false);
   // Preferências de navegação (lembradas no aparelho): menu lateral recolhido e barra inferior escondida.
   const readPref = (k: string) => { try { return localStorage.getItem(k) === '1'; } catch { return false; } };
@@ -38,7 +42,7 @@ export default function DashboardLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const seenIds = useRef<Set<string> | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
-  const [tourDone, setTourDone] = useState(true);
+  const [, setTourDone] = useState(true);
 
   // Primeiro acesso: contas criadas nos últimos 7 dias veem o tour de boas-vindas UMA vez, na vida da conta.
   // O "já viu" fica no cadastro da conta (user_metadata), então não volta a cada login nem em outro aparelho.
@@ -101,9 +105,56 @@ export default function DashboardLayout() {
       seenIds.current.add(n.id);
       toast.show(n.message, n.type === 'login' ? 'success' : 'info');
       // Som em qualquer alerta novo (visita, mensagem do admin, ativação...). O login é do próprio cliente: sem som.
-      if (n.type !== 'login') { playAlert({ kind: 'success' }); notifySystem(n.title || 'AirNext', n.message, `n-${n.id}`); }
+      if (n.type !== 'login') { if (n.title === 'Novo agendamento' || n.title === 'Agendamento cancelado') { ultimoAvisoAgenda.current = Date.now(); void tocar('agendamento'); } else if (n.type === 'visit') void tocar('acesso'); else playAlert({ kind: 'success' }); notifySystem(n.title || 'AirNext', n.message, `n-${n.id}`); }
     }
   }, [notifications, toast, loading]);
+
+  // Agendamento novo ou cancelado (pelo cliente, pelo Bento ou por você): som, aviso na tela e aviso do sistema.
+  // O RLS entrega só os agendamentos do dono. `avisados` evita repetir o mesmo evento.
+  const avisados = useRef(new Set<string>());
+  useEffect(() => {
+    if (!user) return;
+    const quando = (iso?: string) => { const d = iso ? new Date(iso) : null; return d && !isNaN(+d) ? d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às') : ''; };
+    const avisar = (r: any, tipo: 'novo' | 'cancelado') => {
+      const chave = `${r?.id}:${tipo}`;
+      if (!r?.id || avisados.current.has(chave)) return;
+      avisados.current.add(chave);
+      const quem = r.nome || 'Um cliente';
+      const detalhe = [r.servicos, quando(r.inicio)].filter(Boolean).join(' · ');
+      const titulo = tipo === 'novo' ? 'Novo agendamento' : 'Agendamento cancelado';
+      const msg = tipo === 'novo' ? `${quem} agendou${detalhe ? `: ${detalhe}` : ''}` : `${quem} cancelou${detalhe ? `: ${detalhe}` : ''}`;
+      window.dispatchEvent(new Event('agenda:novo'));
+      // O sininho (admin_notifications) normalmente já avisa; se em ~3,5 s ele não avisou (gatilho do banco ausente),
+      // cria o aviso aqui: entra no sininho e o laço de notificações toca o som, mostra o aviso e o banner.
+      window.setTimeout(() => {
+        if (Date.now() - ultimoAvisoAgenda.current < 8000) return;
+        addLocalNotification({ title: titulo, message: msg });
+      }, 3500);
+      // O Bento (tela Agendamentos) avisa no chat sozinho, sem ninguém perguntar.
+      if (tipo === 'cancelado') window.dispatchEvent(new CustomEvent('agenda:cancelado', { detail: { id: r.id, product_id: r.product_id, nome: r.nome, servicos: r.servicos, inicio: r.inicio } }));
+    };
+    const canal = supabase.channel('agenda-novos')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'agendamentos' }, (p: any) => avisar(p.new, 'novo'))
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'agendamentos' }, (p: any) => { if (p.new?.status === 'cancelado') avisar(p.new, 'cancelado'); })
+      .subscribe();
+    return () => { void supabase.removeChannel(canal); };
+  }, [user?.id]);
+
+  // Número no menu: agendamentos que ainda vão acontecer.
+  const [totalAgenda, setTotalAgenda] = useState(0);
+  useEffect(() => {
+    if (!user) { setTotalAgenda(0); return; }
+    const contar = () => void supabase.from('agendamentos').select('id', { count: 'exact', head: true })
+      .in('status', ['pendente', 'confirmado']).gte('fim', new Date().toISOString())
+      .then(({ count, error }) => { if (!error) setTotalAgenda(count || 0); });
+    contar();
+    const canal = supabase.channel('agenda-total')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'agendamentos' }, contar)
+      .subscribe();
+    const t = window.setInterval(contar, 60_000);
+    return () => { window.clearInterval(t); void supabase.removeChannel(canal); };
+  }, [user?.id, loc.pathname]);
+  const selo = totalAgenda > 99 ? '99+' : totalAgenda;
 
   // Menu agrupado (estilo Linktree): o que o cliente faz, o que acompanha e a conta.
   const GROUPS: { label: string; items: { name: string; href: string; icon: any }[] }[] = [
@@ -113,6 +164,7 @@ export default function DashboardLayout() {
       ...((googleProducts || []).length > 0 ? [{ name: 'Avaliações Google', href: '/dashboard/google', icon: Star }] : []),
     ] },
     { label: 'Crescer', items: [
+      { name: 'Agendamentos', href: '/dashboard/agendamentos', icon: CalendarCheck },
       { name: 'Estatísticas', href: '/dashboard/estatisticas', icon: BarChart3 },
       { name: 'AirNext Pro', href: '/dashboard/pro', icon: Crown },
     ] },
@@ -185,9 +237,12 @@ export default function DashboardLayout() {
                 return (
                   <li key={n.name}>
                     <Link to={n.href} data-tour={TOUR_ANCHORS[n.href]} title={rail ? n.name : undefined} aria-label={rail ? n.name : undefined} aria-current={on ? 'page' : undefined}
-                      className={`flex min-h-[44px] items-center gap-3 rounded-xl text-sm font-semibold transition-colors ${rail ? 'justify-center px-0' : 'px-3'} ${on ? 'bg-white/10 text-white' : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'}`}>
+                      className={`relative flex min-h-[44px] items-center gap-3 rounded-xl text-sm font-semibold transition-colors ${rail ? 'justify-center px-0' : 'px-3'} ${on ? 'bg-white/10 text-white' : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'}`}>
                       <n.icon className={`h-[18px] w-[18px] shrink-0 ${on ? 'text-white' : 'text-zinc-500'}`} aria-hidden="true" />
                       {!rail && <span className="truncate">{n.name}</span>}
+                      {n.href === '/dashboard/agendamentos' && totalAgenda > 0 && (
+                        <span className={`min-w-5 rounded-full bg-red-600 px-1.5 text-center text-[11px] font-bold leading-5 text-[#fff] ${rail ? 'absolute -right-1 -top-1' : 'ml-auto'}`}>{selo}</span>
+                      )}
                     </Link>
                   </li>
                 );
@@ -233,8 +288,9 @@ export default function DashboardLayout() {
       <div className={`flex min-h-screen min-w-0 flex-col transition-[padding] duration-200 motion-reduce:transition-none ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-60'}`}>
         {/* Barra do topo */}
         <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-white/5 bg-surface/85 px-3 backdrop-blur-xl sm:px-4 lg:px-8 pt-[env(safe-area-inset-top,0px)] box-content">
-          <button type="button" aria-label="Abrir menu" aria-expanded={open} className="flex h-11 w-11 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/5 hover:text-white lg:hidden" onClick={() => setOpen(true)}>
+          <button type="button" aria-label="Abrir menu" aria-expanded={open} className="relative flex h-11 w-11 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/5 hover:text-white lg:hidden" onClick={() => setOpen(true)}>
             <Menu className="h-5 w-5" aria-hidden="true" />
+            {totalAgenda > 0 && <span className="absolute right-0 top-0 min-w-5 rounded-full bg-red-600 px-1 text-center text-[11px] font-bold leading-5 text-[#fff]">{selo}</span>}
           </button>
           <button type="button" aria-label={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'} aria-pressed={collapsed} onClick={toggleCollapsed}
             className="hidden h-10 w-10 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/5 hover:text-white lg:flex">
@@ -272,11 +328,13 @@ export default function DashboardLayout() {
                     { to: editHref, icon: Pencil, label: 'Editar perfil' },
                     { to: '/dashboard/produtos', icon: Package, label: 'Meus perfis' },
                     ...((googleProducts || []).length > 0 ? [{ to: '/dashboard/google', icon: Star, label: 'Avaliações Google' }] : []),
+                    { to: '/dashboard/agendamentos', icon: CalendarCheck, label: 'Agendamentos' },
                     { to: '/dashboard/pro', icon: Crown, label: 'AirNext Pro' },
                     { to: '/dashboard/suporte', icon: HelpCircle, label: 'Suporte' },
                   ].map(i => (
                     <Link key={i.label} to={i.to} role="menuitem" onClick={() => setMenuOpen(false)} className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm text-zinc-200 transition-colors hover:bg-white/8">
                       <i.icon className="h-4 w-4 text-ap-link" aria-hidden="true" /> {i.label}
+                      {i.to === '/dashboard/agendamentos' && totalAgenda > 0 && <span className="ml-auto min-w-5 rounded-full bg-red-600 px-1.5 text-center text-xs font-bold leading-5 text-[#fff]">{selo}</span>}
                     </Link>
                   ))}
                   <button type="button" onClick={() => { setMenuOpen(false); doLogout(); }} role="menuitem" className="mt-1 flex min-h-[44px] w-full items-center gap-3 rounded-xl border-t border-white/10 px-3 text-sm text-red-500 transition-colors hover:bg-red-500/10">
@@ -295,7 +353,7 @@ export default function DashboardLayout() {
       <PushPrompt />
       <AlertsPermissionPill />
       <WelcomeTour open={tourOpen} firstName={user?.firstName || user?.name?.split(' ')[0]} onClose={closeTour} />
-      {!tourOpen && <HelpFab pulse={!tourDone} onStartTour={() => setTourOpen(true)} />}
+      {!tourOpen && <BentoFlutuante />}
     </div>
   );
 }

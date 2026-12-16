@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { IosSwitch } from '../ui/IosSwitch';
 import { Reorder, useDragControls } from 'framer-motion';
 import {
   AlignCenter, AlignLeft, AlignRight, Check, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Link2, Plus, Trash2, Upload, X,
@@ -44,14 +45,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button
-      type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF] ${on ? 'bg-emerald-500' : 'bg-zinc-700'}`}
-    >
-      <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}`} />
-    </button>
-  );
+  return <IosSwitch checked={on} onChange={onChange} label={label} />;
 }
 
 function Seg<T extends string | number>({ value, options, onChange, label }: { value: T; options: { id: T; label: ReactNode; aria?: string }[]; onChange: (v: T) => void; label: string }) {

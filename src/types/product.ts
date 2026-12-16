@@ -156,6 +156,11 @@ export interface ProfileData {
   __wifiQrImage?: string;
   __wifiColor?: string;
   __pixQrImage?: string;
+  /** Segundo Pix (opcional) e nomes dos cartões. */
+  chavePix2?: string;
+  __pixCity2?: string;
+  __pixLabel?: string;
+  __pixLabel2?: string;
   __horarios?: { day: number; open: string; close: string; closed: boolean }[];
   /** Quando true, ignora os horários por dia e mostra sempre "Aberto agora" (24h/7 dias). */
   __horariosAlwaysOpen?: boolean;

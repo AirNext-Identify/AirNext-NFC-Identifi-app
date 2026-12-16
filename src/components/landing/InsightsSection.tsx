@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, u
 import {
   BarChart3, ChevronLeft, ChevronRight, Clock, Eye, Globe2, MousePointerClick, Smartphone, Sparkles, Users,
 } from 'lucide-react';
+import CadastroCta from './CadastroCta';
 
 /**
  * Estatísticas: carrossel clicável com um painel ilustrativo que flutua em 3D
@@ -248,6 +249,9 @@ export default function InsightsSection() {
           </div>
           <p className="mt-3 text-center text-[11px] text-[#5b6788]/80">Painel ilustrativo, com dados de exemplo.</p>
         </div>
+      </div>
+      <div className="mx-auto mt-10 max-w-6xl px-5 sm:px-6">
+        <CadastroCta label="Cadastre-se grátis" tone={'light'} />
       </div>
     </section>
   );

@@ -13,6 +13,8 @@ interface Props {
   accent: string;
   /** Quantos blocos existem na aba Shop (só para o leitor de tela). */
   shopCount: number;
+  /** Aba que abre primeiro quando o endereço não pede uma (padrão: links). */
+  initial?: TabId;
 }
 
 /**
@@ -21,22 +23,26 @@ interface Props {
  * pedidos não se perdem ao alternar. A aba escolhida vai para o #shop do endereço, para
  * poder compartilhar o link direto da vitrine.
  */
-export default function ProfileTabs({ home, shop, homeLabel, shopLabel, light, accent, shopCount }: Props) {
-  const [tab, setTab] = useState<TabId>('home');
+export default function ProfileTabs({ home, shop, homeLabel, shopLabel, light, accent, shopCount, initial = 'home' }: Props) {
+  const [tab, setTab] = useState<TabId>(initial);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const fromHash = () => setTab(window.location.hash === '#shop' ? 'shop' : 'home');
+    // #shop e #links sempre vencem; sem hash, vale a aba inicial escolhida pelo dono do perfil.
+    const fromHash = () => {
+      const h = window.location.hash;
+      setTab(h === '#shop' ? 'shop' : h === '#links' ? 'home' : initial);
+    };
     fromHash();
     window.addEventListener('hashchange', fromHash);
     return () => window.removeEventListener('hashchange', fromHash);
-  }, []);
+  }, [initial]);
 
   const select = (next: TabId) => {
     if (next === tab) return;
     setTab(next);
     try {
-      const url = `${window.location.pathname}${window.location.search}${next === 'shop' ? '#shop' : ''}`;
+      const url = `${window.location.pathname}${window.location.search}${next === initial ? '' : next === 'shop' ? '#shop' : '#links'}`;
       window.history.replaceState(null, '', url);
     } catch { /* ambiente sem history: ignora */ }
     // Ao trocar de aba, volta o topo do conteúdo para a vista (a barra de abas fica visível).
@@ -52,10 +58,10 @@ export default function ProfileTabs({ home, shop, homeLabel, shopLabel, light, a
 
   const trackBg = light ? 'rgba(0,0,0,0.52)' : 'rgba(0,0,0,0.5)';
   const trackBorder = 'rgba(255,255,255,0.1)';
-  const tabs: { id: TabId; label: string }[] = [
-    { id: 'home', label: homeLabel },
-    { id: 'shop', label: shopLabel },
-  ];
+  // Quem abre primeiro vem primeiro no seletor: com "Shop primeiro" a ordem vira Shop | Links.
+  const tabs: { id: TabId; label: string }[] = initial === 'shop'
+    ? [{ id: 'shop', label: shopLabel }, { id: 'home', label: homeLabel }]
+    : [{ id: 'home', label: homeLabel }, { id: 'shop', label: shopLabel }];
 
   return (
     <div ref={rootRef} className="w-full scroll-mt-4">
@@ -70,7 +76,7 @@ export default function ProfileTabs({ home, shop, homeLabel, shopLabel, light, a
           <span
             aria-hidden="true"
             className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.35)] ring-1 ring-black/10 transition-transform duration-300 ease-[cubic-bezier(.3,.9,.3,1)]"
-            style={{ transform: tab === 'shop' ? 'translateX(100%)' : 'translateX(0)' }}
+            style={{ transform: tabs[1].id === tab ? 'translateX(100%)' : 'translateX(0)' }}
           />
           {tabs.map(({ id, label }) => {
             const on = tab === id;

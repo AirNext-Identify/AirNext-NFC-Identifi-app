@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IosSwitch } from '../ui/IosSwitch';
 import { ChevronUp, ChevronDown, Trash2, Plus, Star, Eye, EyeOff, SlidersHorizontal, ImagePlus, X, Truck } from 'lucide-react';
 import {
   CatalogItem, CatalogConfig, CatalogOption, DEFAULT_CATALOG_CONFIG, PAGAMENTOS, PagamentoId,
@@ -25,12 +26,7 @@ const chip = (on: boolean) =>
   `min-h-[44px] px-4 rounded-xl text-xs font-bold border transition-all ${on ? 'border-neon-500 bg-neon-600 text-white shadow-sm shadow-neon-600/25' : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/30 hover:text-white'}`;
 
 function Switch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={() => onChange(!value)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${value ? 'bg-neon-600' : 'bg-zinc-700/70'}`}>
-      <span className={`absolute top-1 h-5 w-5 rounded-full shadow transition-transform ${value ? 'translate-x-6 bg-white' : 'translate-x-1 bg-white'}`} />
-    </button>
-  );
+  return <IosSwitch checked={value} onChange={onChange} label={label} />;
 }
 
 /** Lista editável de variações / adicionais. */

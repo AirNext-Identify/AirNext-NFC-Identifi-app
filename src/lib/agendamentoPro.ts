@@ -294,7 +294,7 @@ export function buildAgendaMessage(p: {
     `*Telefone:* ${p.telefone.trim()}`,
   ];
   if (p.obs.trim()) out.push(`*Observações:* ${p.obs.trim()}`);
-  out.push('', 'Poderia confirmar a disponibilidade? Obrigado!');
+  out.push('', 'Agendei pela sua página. Obrigado!');
   return out.join('\n');
 }
 

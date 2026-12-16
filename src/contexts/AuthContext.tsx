@@ -134,6 +134,8 @@ interface Ctx {
   loadProducts: (userId: string) => Promise<void>;
   loadAdminData: () => Promise<void>;
   markNotificationsRead: () => void;
+  /** Põe um aviso no sininho só neste aparelho (reserva quando o banco não criou o aviso). */
+  addLocalNotification: (n: { title: string; message: string }) => void;
   deleteNotification: (id: string) => void;
   clearAllNotifications: () => void;
   requestAccountDeletion: () => Promise<{ ok: boolean; error?: string }>;
@@ -336,7 +338,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (role === 'USER' && data.user) {
       const reason = await checkAccountBlocked(data.user.id);
       if (reason) {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
         const err: any = new Error(reason);
         err.blocked = true;
         throw err;
@@ -421,7 +423,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await supabase.auth.signOut();
+    // scope 'local': sai só DESTE aparelho/navegador. O padrão do Supabase ('global') revoga o token de
+    // TODAS as sessões da conta e derrubava o login nos outros aparelhos e abas.
+    try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* sem rede: a sessão local é limpa mesmo assim */ }
     clearTabSessionNotified();
     loadedUserIdRef.current = null;
     setUser(null); setAllProducts([]); setGoogleProducts([]); setVisits([]); setNotifications([]); setHasProfile(null);
@@ -516,7 +520,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: visitRows, error: visitErr } = await supabase
       .from('visits')
-      .select('id, product_id, type, action, city, device, created_at')
+      .select('id, product_id, type, action, city, device, created_at, notificar')
       .in('product_id', ids)
       .order('created_at', { ascending: false })
       .limit(500);
@@ -540,7 +544,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Notificações de acesso derivadas do MESMO array acima — antes era uma
     // 3ª query separada em `visits` (limit 30) dentro de loadNotifications.
-    const visitNotifs: AppNotification[] = mappedVisits.slice(0, 30).map(v => {
+    const visitNotifs: AppNotification[] = mappedVisits.filter(v => visitRows.some((r: any) => r.id === v.id && r.notificar !== false && (!r.action || r.action === 'view'))).slice(0, 30).map(v => {
       const prod = prods.find((p: any) => p.id === v.productId);
       const name = prod?.profile_data?.nome || prod?.profile_data?.nomeEmpresa || 'seu perfil';
       return {
@@ -954,6 +958,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, [user]);
 
+  // Aviso local (type 'system': nunca vai ao banco). O DashboardLayout toca o som, mostra o aviso e o banner ao ver um novo.
+  const addLocalNotification = useCallback((n: { title: string; message: string }) => {
+    const id = `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setNotifications(prev => [{ id, type: 'system', title: n.title, message: n.message, origin: 'Painel', read: false, createdAt: new Date().toISOString() }, ...prev]);
+  }, []);
+
   // Exclui UMA notificação permanentemente. Como notificações de visita são
   // recalculadas a partir da tabela `visits` a cada carregamento, marcamos o
   // id como "descartado" localmente para que ele nunca mais seja
@@ -1119,7 +1129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const reason = await checkAccountBlocked(u.id);
         if (cancelled) return;
         if (reason) {
-          await supabase.auth.signOut();
+          await supabase.auth.signOut({ scope: 'local' });
           clearTabSessionNotified();
           setUser(null); setAllProducts([]); setGoogleProducts([]); setVisits([]); setNotifications([]); setHasProfile(null);
           setAdminUsers([]); setAdminProducts([]); setFeedbacks([]); setAdminDataLoaded(false);
@@ -1219,6 +1229,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         (payload: any) => {
           const productId = payload.new?.product_id;
           if (!productId) return;
+          if (payload.new.notificar === false || (payload.new.action && payload.new.action !== 'view')) return;
           const prod = allProducts.find(p => p.id === productId);
           if (!prod) return; // segurança extra, não deveria acontecer com o filter acima
           const name = prod.profileData?.nome || prod.profileData?.nomeEmpresa || 'seu perfil';
@@ -1278,7 +1289,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     consentStatus, refreshConsents,
     login, register, updateAccount, sendPasswordReset, loginWithGoogle, logout, activateProduct, checkActivationCode, completeActivation, updateGoogleRedirect, setupProfile,
     updateProfile, updateTheme, updateVisibility, getPublicProfile, loadProducts, loadAdminData,
-    markNotificationsRead, deleteNotification, clearAllNotifications, requestAccountDeletion, recordVisit,
+    markNotificationsRead, addLocalNotification, deleteNotification, clearAllNotifications, requestAccountDeletion, recordVisit,
     adminCreateBatch, adminBlockProduct,
   }), [
     user, allProducts, googleProducts, visits, notifications, unreadCount, loading, hasProfile,
@@ -1286,7 +1297,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     consentStatus, refreshConsents,
     login, register, updateAccount, sendPasswordReset, loginWithGoogle, logout, activateProduct, checkActivationCode, completeActivation, updateGoogleRedirect, setupProfile, updateProfile,
     updateTheme, updateVisibility, loadProducts, loadAdminData,
-    markNotificationsRead, deleteNotification, clearAllNotifications, requestAccountDeletion,
+    markNotificationsRead, addLocalNotification, deleteNotification, clearAllNotifications, requestAccountDeletion,
     adminCreateBatch, adminBlockProduct,
   ]);
 

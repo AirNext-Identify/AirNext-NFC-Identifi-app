@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { IosSwitch } from '../../components/ui/IosSwitch';
+import { IosSegmented } from '../../components/ui/IosSegmented';
 import { FX_OPTIONS } from '../../lib/attention';
 import { SAVE_ICONS, type SaveBtnConfig } from '../../components/profile/FloatingSaveButton';
 import { parseServicos } from '../../utils/servicos';
@@ -118,6 +120,13 @@ import { normHex as normHexColor, readableText, worstContrast, ensureContrast } 
 /** Blocos que podem ir para a aba Shop (vitrine, catálogos, promoções…). */
 const ProfileInsights = lazy(() => import('./Statistics'));
 const SHOP_BLOCKS = ['vitrine', 'catalogo', 'catalogoPro', 'promocoes', 'pagamento'];
+/** Blocos da aba Shop: o Pix entra aqui quando o cliente escolhe mostrá-lo na aba Shop. */
+const shopBlocksOf = (abas: any): string[] => (abas && abas.pixTab === 'shop' ? [...SHOP_BLOCKS, 'pix'] : SHOP_BLOCKS);
+
+/** Seletor de duas opções (usado nas abas Links | Shop). */
+function Segmented({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: { id: string; name: string }[]; label: string }) {
+  return <IosSegmented label={label} value={value} onChange={onChange} options={options.map(o => ({ id: o.id, label: o.name }))} />;
+}
 
 const MEDIA_NETWORKS = ['youtube', 'spotify', 'applemusic', 'soundcloud'];
 
@@ -445,18 +454,8 @@ export function SectionCard({
 }
 
 /* ─── TOGGLE ─────────────────────────────────────────────── */
-function Toggle({ value, onChange, danger }: { value: boolean; onChange: (v: boolean) => void; danger?: boolean }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={value}
-      onClick={() => onChange(!value)}
-      className={`relative w-12 h-6 shrink-0 rounded-full shadow-inner transition-all duration-300 ${value ? (danger ? 'bg-gradient-to-r from-red-500 to-red-500 shadow-red-500/25' : 'bg-gradient-to-r from-neon-500 to-neon-500 shadow-neon-500/25') : 'bg-zinc-700/70'}`}
-    >
-      <div className={`absolute left-0 top-1 h-4 w-4 rounded-full bg-[#ffffff] shadow-md transition-transform duration-300 ease-out ${value ? 'translate-x-7' : 'translate-x-1'}`} />
-    </button>
-  );
+function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void; danger?: boolean }) {
+  return <IosSwitch checked={value} onChange={onChange} label="Alternar" />;
 }
 
 /* ─── MAIN COMPONENT ─────────────────────────────────────── */
@@ -655,7 +654,7 @@ export default function Perfil() {
       setCustomBlocks(loadedCustom);
       const customIds = new Set(loadedCustom.map(b => b.id));
       // Blocos personalizados mantêm a posição salva; os que ainda não têm posição vão ao fim.
-      const savedOrder: string[] = Array.isArray(data.__blockOrder) ? data.__blockOrder.filter((id: string) => allowedIds.includes(id) || (isCustomBlockId(id) && customIds.has(fromBlockId(id)))) : [];
+      const savedOrder: string[] = Array.isArray(data.__blockOrder) ? data.__blockOrder.filter((id: string) => allowedIds.includes(id) || String(id).startsWith('link:') || (isCustomBlockId(id) && customIds.has(fromBlockId(id)))) : [];
       const missing = [...allowedIds.filter(id => !savedOrder.includes(id)), ...loadedCustom.map(b => toBlockId(b.id)).filter(id => !savedOrder.includes(id))];
       // Perfil sem ordem própria e com ramo definido começa pela ordem sugerida do ramo;
       // quem já personalizou a ordem mantém exatamente a que salvou.
@@ -725,7 +724,8 @@ export default function Perfil() {
 
   const handleBlockDrop = (sourceId: string, targetId: string) => {
     if (sourceId === targetId) return;
-    setBlockOrder(prev => {
+    setBlockOrder(antes => {
+      const prev = expandir(antes);
       const next = [...prev];
       const from = next.indexOf(sourceId);
       const to = next.indexOf(targetId);
@@ -737,12 +737,20 @@ export default function Perfil() {
   };
   // Em Organizar, as seções da loja têm aba própria: mover só troca de lugar com vizinhos do mesmo grupo.
   const [orgTab, setOrgTab] = useState<'perfil' | 'shop'>('perfil');
+  // Cada link vira um item próprio; 'linksLivres' fica como âncora dos links ainda não posicionados.
+  const expandir = (ordem: string[]): string[] => {
+    const ids: string[] = (Array.isArray(form.linksLivres) ? form.linksLivres : []).map((l: any) => `link:${l.id}`);
+    if (!ids.length || hiddenBlocks.includes('linksLivres')) return ordem;
+    const limpa = ordem.filter(x => !x.startsWith('link:') || ids.includes(x));
+    return limpa.flatMap(x => x === 'linksLivres' ? [...ids.filter(l => !limpa.includes(l)), x] : [x]);
+  };
   const moveBlock = (id: string, dir: -1 | 1) =>
-    setBlockOrder(prev => {
+    setBlockOrder(antes => {
+      const prev = expandir(antes);
       const i = prev.indexOf(id);
-      const sameGroup = (x: string) => SHOP_BLOCKS.includes(x) === SHOP_BLOCKS.includes(id);
+      const sameGroup = (x: string) => shopBlocksOf(form.__abas).includes(x) === shopBlocksOf(form.__abas).includes(id);
       let j = i + dir;
-      while (j >= 0 && j < prev.length && !sameGroup(prev[j])) j += dir;
+      while (j >= 0 && j < prev.length && (!sameGroup(prev[j]) || prev[j] === 'linksLivres' && id.startsWith('link:'))) j += dir;
       if (i === -1 || j < 0 || j >= prev.length) return prev;
       const next = [...prev];
       [next[i], next[j]] = [next[j], next[i]];
@@ -1388,16 +1396,7 @@ export default function Perfil() {
                   <span className="block text-sm font-semibold text-zinc-200">Ocultar categoria na página</span>
                   <span className="mt-0.5 block text-xs text-zinc-500">O selo com o ramo some do perfil público. A adaptação dos blocos continua.</span>
                 </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={!!form.__hideSegment}
-                  aria-label="Ocultar categoria na página"
-                  onClick={() => setField('__hideSegment', !form.__hideSegment)}
-                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${form.__hideSegment ? 'bg-emerald-500' : 'bg-zinc-700'}`}
-                >
-                  <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-[#ffffff] shadow transition-all ${form.__hideSegment ? 'left-[22px]' : 'left-0.5'}`} />
-                </button>
+                <IosSwitch checked={!!form.__hideSegment} onChange={v => setField('__hideSegment', v)} label="Ocultar categoria na página" />
               </label>
             )}
             {(segmentOpen || !segment) && (
@@ -1486,26 +1485,84 @@ export default function Perfil() {
     );
     }
 
-    if (sid === 'pix') return (
+    if (sid === 'pix') {
+      const abasP: { on?: boolean; homeLabel?: string; shopLabel?: string; first?: string; pixTab?: string } = form.__abas && typeof form.__abas === 'object' ? form.__abas : {};
+      const setAbasP = (patch: Record<string, any>) => setField('__abas', { ...abasP, ...patch });
+      const hasPix2 = form.chavePix2 != null;
+      const tabHome = (abasP.homeLabel || '').trim() || 'Links';
+      const tabShop = (abasP.shopLabel || '').trim() || 'Shop';
+      return (
       <div className="space-y-5">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
           <p className="text-sm font-bold text-white">Pix</p>
-          <p className="text-xs leading-relaxed text-zinc-500">Sua chave Pix e o QR Code para receber pagamentos.</p>
+          <p className="text-xs leading-relaxed text-zinc-500">Sua chave Pix e o QR Code para receber pagamentos. Você pode ter até dois Pix na página.</p>
         </div>
-        {fields.some(f => f.key === 'chavePix') && (
-          <PixEditor
-            value={form.chavePix || ''}
-            onChange={v => setField('chavePix', v)}
-            city={form.__pixCity || ''}
-            onCityChange={v => setField('__pixCity', v)}
-            receiverName={form.nomeEmpresa || form.nome || ''}
-            qrImage={pixQrImage}
-            onUploadQr={() => openImageEditor('__pixQr')}
-            onRemoveQr={() => setPixQrImage('')}
+
+        <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <p className="text-sm font-bold text-white">Em qual aba o Pix aparece?</p>
+          <Segmented
+            label="Aba do Pix"
+            value={abasP.pixTab === 'shop' ? 'shop' : 'home'}
+            onChange={v => setAbasP({ pixTab: v })}
+            options={[{ id: 'home', name: `Aba ${tabHome}` }, { id: 'shop', name: `Aba ${tabShop}` }]}
           />
+          <p className="text-[11px] leading-relaxed text-zinc-500">
+            {abasP.pixTab === 'shop'
+              ? `O Pix sai da aba ${tabHome} e fica na aba ${tabShop}. Se a página ainda não tinha loja, a aba ${tabShop} passa a aparecer só com ele.`
+              : `O Pix aparece na aba ${tabHome}, junto com o restante da página.`}
+            {abasP.on === false ? ' As abas estão desligadas na seção Shop, então o Pix aparece junto com as demais seções.' : ''}
+          </p>
+        </div>
+
+        {fields.some(f => f.key === 'chavePix') && (
+          <>
+            <FormField label="Nome do 1º Pix (opcional)" hint='Vazio = "Pagar com Pix".'>
+              <input type="text" maxLength={28} value={form.__pixLabel ?? ''} onChange={e => setField('__pixLabel', e.target.value)} placeholder="Pagar com Pix" className={inputCls} />
+            </FormField>
+            <PixEditor
+              value={form.chavePix || ''}
+              onChange={v => setField('chavePix', v)}
+              city={form.__pixCity || ''}
+              onCityChange={v => setField('__pixCity', v)}
+              receiverName={form.nomeEmpresa || form.nome || ''}
+              qrImage={pixQrImage}
+              onUploadQr={() => openImageEditor('__pixQr')}
+              onRemoveQr={() => setPixQrImage('')}
+            />
+
+            {hasPix2 ? (
+              <div className="space-y-5 rounded-[28px] border border-white/10 bg-white/[0.02] p-3 sm:p-4">
+                <div className="flex items-center justify-between gap-3 px-1 pt-1">
+                  <p className="text-sm font-bold text-white">2º Pix</p>
+                  <button type="button" onClick={() => { setField('chavePix2', undefined); setField('__pixCity2', undefined); setField('__pixLabel2', undefined); }}
+                    className="min-h-[44px] px-2 text-sm font-semibold text-red-400">Remover este Pix</button>
+                </div>
+                <FormField label="Nome do 2º Pix (opcional)" hint='Ex.: "Pix da loja". Vazio = "Pagar com Pix".'>
+                  <input type="text" maxLength={28} value={form.__pixLabel2 ?? ''} onChange={e => setField('__pixLabel2', e.target.value)} placeholder="Pagar com Pix" className={inputCls} />
+                </FormField>
+                <PixEditor
+                  value={form.chavePix2 || ''}
+                  onChange={v => setField('chavePix2', v)}
+                  city={form.__pixCity2 || ''}
+                  onCityChange={v => setField('__pixCity2', v)}
+                  receiverName={form.nomeEmpresa || form.nome || ''}
+                  qrImage=""
+                  onUploadQr={() => {}}
+                  onRemoveQr={() => {}}
+                  hideQrUpload
+                />
+              </div>
+            ) : (
+              <button type="button" onClick={() => setField('chavePix2', '')}
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/15 text-sm font-bold text-zinc-200 transition hover:border-emerald-400/40 active:scale-[0.98]">
+                <Plus className="h-5 w-5" aria-hidden="true" />Adicionar mais um Pix
+              </button>
+            )}
+          </>
         )}
       </div>
-    );
+      );
+    }
     if (sid === 'wifi') return (
       <div className="space-y-5">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
@@ -1665,10 +1722,20 @@ export default function Perfil() {
                 Ligado (padrão), logo depois da bio a página ganha o seletor <b className="text-zinc-300">{(abas.homeLabel || '').trim() || 'Links'} | {(abas.shopLabel || '').trim() || 'Shop'}</b> (igual ao Linktree). Tudo desta seção sai da página inicial e fica só na aba da loja. Só aparece quando houver algo na loja. Desligado, tudo aparece junto na página.
               </p>
             </div>
-            <button role="switch" aria-checked={abas.on !== false} aria-label="Ativar a aba Shop" onClick={() => setAbas({ on: abas.on === false ? true : false })} className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${abas.on !== false ? 'bg-neon-500' : 'bg-white/10'}`}>
-              <span className={`absolute top-1 h-4 w-4 rounded-full bg-[#ffffff] shadow transition-transform ${abas.on !== false ? 'translate-x-6' : 'translate-x-1'}`} />
-            </button>
+            <IosSwitch checked={abas.on !== false} onChange={v => setAbas({ on: v })} label="Ativar a aba Shop" />
           </div>
+          {abas.on !== false && (
+            <div className="space-y-2">
+              <p className="text-sm font-bold text-white">Qual aba abre primeiro?</p>
+              <Segmented
+                label="Aba inicial"
+                value={(abas as any).first === 'shop' ? 'shop' : 'home'}
+                onChange={v => setAbas({ first: v } as any)}
+                options={[{ id: 'home', name: `Aba ${(abas.homeLabel || '').trim() || 'Links'}` }, { id: 'shop', name: `Aba ${(abas.shopLabel || '').trim() || 'Shop'}` }]}
+              />
+              <p className="text-[11px] leading-relaxed text-zinc-500">É a aba que o visitante vê assim que a página abre. Ele pode trocar quando quiser.</p>
+            </div>
+          )}
           {abas.on !== false && (
             <div className="grid grid-cols-2 gap-3">
               <FormField label="Nome da 1ª aba" hint='Vazio = "Links".'>
@@ -1912,11 +1979,11 @@ export default function Perfil() {
               return (
                 <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
                   <p className="text-sm font-bold text-white">Balão flutuante</p>
-                  <input className={field} aria-label="Nome do botão" maxLength={28} placeholder="Salvar Contato" value={cfg.texto || ''} onChange={e => set({ texto: e.target.value })} />
+                  <input className={field} aria-label="Nome do botão" maxLength={28} placeholder="Mensagem" value={cfg.texto || ''} onChange={e => set({ texto: e.target.value })} />
                   <div className="flex flex-wrap gap-2">
                     {(Object.keys(SAVE_ICONS) as (keyof typeof SAVE_ICONS)[]).map(k => {
                       const I = SAVE_ICONS[k];
-                      const on = (cfg.icone || 'userPlus') === k;
+                      const on = (cfg.icone || 'message') === k;
                       return <button key={k} type="button" aria-label={`Ícone ${k}`} aria-pressed={on} onClick={() => set({ icone: k })} className={`flex h-11 w-11 items-center justify-center rounded-xl border ${on ? 'border-sky-400 bg-sky-400/15 text-sky-200' : 'border-white/10 text-zinc-400'}`}><I className="h-5 w-5" /></button>;
                     })}
                   </div>
@@ -2465,28 +2532,20 @@ export default function Perfil() {
 
         {/* Abas: seções do perfil x seções da loja (Shop) */}
         {(() => {
-          const shopCount = blockOrder.filter(x => SHOP_BLOCKS.includes(x)).length;
+          const shopCount = blockOrder.filter(x => shopBlocksOf(form.__abas).includes(x)).length;
           const profCount = blockOrder.length - shopCount;
           const tabs: { id: 'perfil' | 'shop'; label: string; n: number; Icon: typeof LayoutGrid }[] = [
             { id: 'perfil', label: 'Perfil', n: profCount, Icon: LayoutGrid },
             { id: 'shop', label: 'Loja (Shop)', n: shopCount, Icon: ShoppingBag },
           ];
           return (
-            <div role="tablist" aria-label="Grupos de seções" className="grid grid-cols-2 gap-1 rounded-2xl bg-white/[0.05] p-1">
-              {tabs.map(t => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={orgTab === t.id}
-                  onClick={() => setOrgTab(t.id)}
-                  className={`flex min-h-[46px] items-center justify-center gap-2 rounded-xl text-[13px] font-bold transition ${orgTab === t.id ? 'bg-[#4DB5FF] text-[#09090b] shadow' : 'text-zinc-400 hover:text-white'}`}
-                >
-                  <t.Icon className="h-4 w-4" aria-hidden="true" />{t.label}
-                  <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${orgTab === t.id ? 'bg-[#09090b]/15 text-[#09090b]' : 'bg-white/10'}`}>{t.n}</span>
-                </button>
-              ))}
-            </div>
+            <IosSegmented
+              kind="tablist"
+              label="Grupos de seções"
+              value={orgTab}
+              onChange={id => setOrgTab(id as 'perfil' | 'shop')}
+              options={tabs.map(t => ({ id: t.id, label: t.label, badge: t.n, icon: <t.Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> }))}
+            />
           );
         })()}
         {orgTab === 'shop' && (
@@ -2515,13 +2574,15 @@ export default function Perfil() {
           <p className="text-[10px] text-zinc-600 mt-2">Deixe o layout do jeito que preferir: cada visitante verá o perfil exatamente na posição escolhida.</p>
         </Block>}
 
-        {blockOrder.filter(x => (orgTab === 'shop') === SHOP_BLOCKS.includes(x)).map(id => {
+        {expandir(blockOrder).filter(x => (orgTab === 'shop') === shopBlocksOf(form.__abas).includes(x)).map(id => {
+          const link: any = id.startsWith('link:') ? (form.linksLivres || []).find((l: any) => `link:${l.id}` === id) : undefined;
+          if (id === 'linksLivres' && expandir(blockOrder).some(x => x.startsWith('link:'))) return null;
           const cb = isCustomBlockId(id) ? customBlocks.find(b => b.id === fromBlockId(id)) : undefined;
-          const def = BLOCK_DEFS.find(b => b.id === id) || (cb ? { id, label: cb.nome || 'Bloco sem nome', icon: Boxes } : undefined);
+          const def = BLOCK_DEFS.find(b => b.id === id) || (link ? { id, label: link.titulo || 'Link sem título', icon: Link2 } : cb ? { id, label: cb.nome || 'Bloco sem nome', icon: Boxes } : undefined);
           if (!def) return null;
           const isHidden = hiddenBlocks.includes(id);
           const Icon = def.icon;
-          const inShop = form.__abas?.on !== false && SHOP_BLOCKS.includes(id);
+          const inShop = form.__abas?.on !== false && shopBlocksOf(form.__abas).includes(id);
           return (
             <div
               key={id}
@@ -2550,9 +2611,7 @@ export default function Perfil() {
                   <ChevronDown className="h-4 w-4" />
                 </button>
               </div>
-              <button role="switch" aria-checked={!isHidden} aria-label={`Mostrar ${def.label} no perfil`} onClick={() => toggleBlockHidden(id)} className={`relative w-11 h-6 rounded-full transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7CC8FF] ${isHidden ? 'bg-zinc-700' : 'bg-neon-500'}`}>
-                <div className={`absolute left-0 top-1 h-4 w-4 rounded-full bg-[#ffffff] shadow transition-transform ${isHidden ? 'translate-x-1' : 'translate-x-6'}`} />
-              </button>
+              <IosSwitch checked={!isHidden} onChange={() => toggleBlockHidden(id)} label={`Mostrar ${def.label} no perfil`} />
             </div>
           );
         })}

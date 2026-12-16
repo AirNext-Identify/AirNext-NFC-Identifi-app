@@ -94,12 +94,21 @@ export async function recordVisit(
 
   // Sem .select() no final: o retorno do insert nunca era usado pelo
   // chamador, só somava payload de resposta desnecessário.
+  // Avisa o dono só no primeiro acesso deste navegador ao perfil; cliques não avisam.
+  let notificar = action === 'view';
+  try {
+    const chave = `av:${productId}`;
+    if (notificar && localStorage.getItem(chave)) notificar = false;
+    else if (notificar) localStorage.setItem(chave, '1');
+  } catch { /* sem armazenamento: avisa */ }
+
   const { error } = await supabase.from('visits').insert([
     {
       product_id: productId,
       type,
       action: action || null,
       device,
+      notificar,
       created_at: new Date().toISOString(),
     },
   ]);

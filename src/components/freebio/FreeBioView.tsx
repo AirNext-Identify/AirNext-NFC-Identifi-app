@@ -22,6 +22,7 @@ import {
 } from '../../lib/freeBio';
 import { PHOTO_SIZES, SPACINGS, TEXT_SIZES, TITLE_WEIGHTS, shadowColorOf, buttonShadowCss, type ButtonFill, type TitleAlign } from '../../lib/bioDesign';
 import { getFontOption, loadGoogleFont } from '../../lib/fonts';
+import { legibleText } from '../../lib/palette';
 import { APP_BY_ID, visibleBioLinks, type BioLink } from '../../lib/appsCatalog';
 import { OPEN_COOKIE_SETTINGS_EVENT } from '../../lib/cookieConsent';
 import { BRAND_PATHS } from '../../lib/brandGlyphs';
@@ -178,6 +179,8 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
 
   /* ── Botões: preenchimento, contorno, sombra ── */
   const hardColor = shadowColorOf(D, t.light);
+  // Fundo de referência para botões sem preenchimento (contorno/suave/vidro): o fundo real da página (ou claro/escuro).
+  const pageBg = /^#[0-9a-f]{6}$/i.test(t.background) ? t.background : (t.light ? '#ffffff' : '#0b0b0f');
   const shadow = buttonShadowCss(D, t.light);
   const fillOf = (l: { destaque?: boolean }): ButtonFill => (D.btnFill !== 'solid' ? D.btnFill : l.destaque === false ? 'soft' : 'solid');
   const boxStyle = (l: { destaque?: boolean }): React.CSSProperties => {
@@ -185,16 +188,16 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
     const strong = D.btnShadow === 'hard' ? `2px solid ${hardColor}` : undefined;
     const base: React.CSSProperties = { borderRadius: boxRadius, boxShadow: shadow };
     if (fill === 'solid') {
-      return { ...base, background: t.buttonBg, color: D.btnText || t.buttonText, border: strong || '1px solid transparent' };
+      return { ...base, background: t.buttonBg, color: legibleText(D.btnText, t.buttonBg, t.buttonText), border: strong || '1px solid transparent' };
     }
     if (fill === 'outline') {
-      return { ...base, background: 'transparent', color: D.btnText || t.text, border: D.btnShadow === 'hard' ? `2px solid ${hardColor}` : `2px solid ${t.buttonBg}` };
+      return { ...base, background: 'transparent', color: legibleText(D.btnText, pageBg, t.text), border: D.btnShadow === 'hard' ? `2px solid ${hardColor}` : `2px solid ${t.buttonBg}` };
     }
     if (fill === 'soft') {
       return {
         ...base,
         background: `color-mix(in srgb, ${t.buttonBg} ${Math.round(D.surfaceOpacity * 0.3)}%, transparent)`,
-        color: D.btnText || t.text,
+        color: legibleText(D.btnText, pageBg, t.text),
         border: strong || `1px solid ${t.border}`,
       };
     }
@@ -203,7 +206,7 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
       background: t.light ? `rgba(255,255,255,${(D.surfaceOpacity / 100) * 0.8})` : `rgba(255,255,255,${0.04 + (D.surfaceOpacity / 100) * 0.16})`,
       backdropFilter: 'blur(14px)',
       WebkitBackdropFilter: 'blur(14px)',
-      color: D.btnText || t.text,
+      color: legibleText(D.btnText, pageBg, t.text),
       border: strong || `1px solid ${t.border}`,
     };
   };
@@ -530,6 +533,7 @@ export default function FreeBioView({ data, preview = false, onLinkClick, showBr
               homeLabel={(data.__layout?.tabs?.home || '').trim().slice(0, 14) || 'Links'}
               shopLabel={(data.__layout?.tabs?.shop || '').trim().slice(0, 14) || 'Shop'}
               shopCount={shopLinks.length}
+              initial={data.__layout?.tabs?.first === 'shop' ? 'shop' : 'home'}
               home={linksBlock}
               shop={shopBlock}
             />

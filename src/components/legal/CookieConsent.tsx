@@ -1,3 +1,4 @@
+import { IosSwitch } from '../ui/IosSwitch';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Languages } from 'lucide-react';
@@ -163,13 +164,7 @@ export function CookieConsent() {
                         <p className="text-[13px] font-bold leading-tight">{t[k]}</p>
                         <p className="text-xs leading-tight text-neutral-600">{t[`${k}D`]}</p>
                       </div>
-                      <button
-                        type="button" role="switch" aria-checked={on} aria-label={t[k]} disabled={locked}
-                        onClick={() => !locked && setPrefs(p => ({ ...p, [k]: !p[k] }))}
-                        className={`flex h-5 w-9 shrink-0 items-center rounded-full px-0.5 transition ${on ? 'justify-end bg-neutral-900' : 'justify-start bg-neutral-300'} ${locked ? 'opacity-50' : ''}`}
-                      >
-                        <span className="h-4 w-4 rounded-full bg-white shadow" />
-                      </button>
+                      <IosSwitch tone="light" size="sm" checked={on} disabled={locked} label={t[k]} onChange={() => !locked && setPrefs(p => ({ ...p, [k]: !p[k] }))} />
                     </li>
                   );
                 })}

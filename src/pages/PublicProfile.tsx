@@ -117,6 +117,7 @@ import { sectionBgCss, headerBgCss, TITLE_JUSTIFY, type TitleAlign } from '../li
 import { getEmbed } from '../lib/mediaEmbed';
 import { fxClass } from '../lib/attention';
 import FloatingSaveButton, { type SaveBtnConfig } from '../components/profile/FloatingSaveButton';
+import ChatContato from '../components/profile/ChatContato';
 import MediaBanner from '../components/freebio/MediaBanner';
 import CustomBlockView from '../components/profile/CustomBlockView';
 import LocationBanner from '../components/profile/LocationBanner';
@@ -306,6 +307,8 @@ export default function PublicProfile({ previewMode = false }: { previewMode?: b
   const [depIdx, setDepIdx] = useState(0);
   const depRef = useRef<HTMLDivElement>(null);
   const [inAppHelp, setInAppHelp] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [agendaSignal, setAgendaSignal] = useState(0);
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   const isInApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|Snapchat|LinkedInApp|Line\//i.test(ua);
   const isAndroid = /Android/i.test(ua);
@@ -633,7 +636,7 @@ export default function PublicProfile({ previewMode = false }: { previewMode?: b
   // Aba Shop: automática quando o perfil tem loja (catálogo, vitrine, promoções ou link de catálogo).
   // O cliente pode desligar em Estúdio → Shop; só `on: false` desliga.
   const shopEnabled = !(d.__abas && typeof d.__abas === 'object' && d.__abas.on === false);
-  const designBtnTheme = { buttonBg: normHexColor(buttonColor) || '#4DB5FF', buttonText: buttonFg, text: isLightTheme ? '#18181b' : '#ffffff', border: isLightTheme ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.16)', light: isLightTheme };
+  const designBtnTheme = { buttonBg: normHexColor(buttonColor) || '#4DB5FF', buttonText: buttonFg, text: isLightTheme ? '#18181b' : '#ffffff', border: isLightTheme ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.16)', light: isLightTheme, pageBg: normHexColor(wallpaperValue || '') || undefined };
   const linkStyle = d.__linkStyle || 'grid';
   // Selo: SÓ a coluna protegida products.verified (concedida por um admin). profile_data.__verified é ignorado.
   const verified = product.verified === true;
@@ -881,11 +884,11 @@ export default function PublicProfile({ previewMode = false }: { previewMode?: b
   ) : null;
 
   const freeLinks = FREE_LINK_CATEGORIES.includes(cat) ? visibleFreeLinksPro(d.linksLivres) : [];
-  const linksLivresBlock = freeLinks.length > 0 ? (
-    <div className="px-5 py-5" style={{ backgroundColor: secBg('rgba(255,255,255,0.55)', 'rgba(0,0,0,0.11)') }}>
-      <p className={`text-[10px] font-bold uppercase tracking-widest ${th.muted} mb-4`} style={titleStyle}>Links</p>
+  const blocoLinks = (lista: typeof freeLinks, titulo: boolean) => lista.length > 0 ? (
+    <div className={titulo ? 'px-5 py-5' : 'px-5 py-1.5'} style={{ backgroundColor: secBg('rgba(255,255,255,0.55)', 'rgba(0,0,0,0.11)') }}>
+      {titulo && <p className={`text-[10px] font-bold uppercase tracking-widest ${th.muted} mb-4`} style={titleStyle}>Links</p>}
       <div className={pdGap ? 'flex flex-col' : 'space-y-2.5'} style={pdGap ? { gap: pdGap } : undefined}>
-        {freeLinks.map(l => {
+        {lista.map(l => {
           // Link de música/vídeo reconhecido vira banner com player (YouTube, Spotify, Apple Music, SoundCloud, Deezer, Vimeo).
           const em = getEmbed(l.href);
           if (em) {
@@ -1558,28 +1561,40 @@ export default function PublicProfile({ previewMode = false }: { previewMode?: b
   };
   // QR no padrão "Pix copia e cola" (o app do banco lê direto). Se a chave não for
   // reconhecida, cai no comportamento antigo (QR com a chave pura).
-  const pixPayload = d.chavePix ? buildPixPayload(d.chavePix, d.nomeEmpresa || d.nome || '', d.__pixCity || '') : null;
-
-  const pixInfo = d.chavePix ? detectPixKey(d.chavePix) : null;
   const sectionBg = secBg('rgba(255,255,255,0.5)', 'rgba(0,0,0,0.1)');
 
-  const pixQrNode = d.__pixQrImage
-    ? <img src={d.__pixQrImage} alt="QR Code Pix" className="h-52 w-52 max-w-full rounded-lg object-contain" />
-    : <Suspense fallback={<div className="h-52 w-52 max-w-full" />}><QRCodeSVG value={pixPayload || d.chavePix} size={208} fgColor="#0a0a0a" aria-label="QR Code da chave Pix" /></Suspense>;
-  const pixBlock = ((d.chavePix || d.__pixQrImage) && !hidden.includes('chavePix')) ? (
-    <div className="px-4 py-6 sm:px-6" style={{ backgroundColor: sectionBg }}>
-      <p className={`text-[10px] font-bold uppercase tracking-widest ${th.muted} mb-3 px-1`} style={titleStyle}>Pagamento</p>
+  // Até dois cartões Pix (o 2º é opcional). O 1º aceita QR enviado do banco; o 2º usa o QR automático da chave.
+  const pixEntries = [
+    { id: 'a', key: String(d.chavePix || ''), city: String(d.__pixCity || ''), qrImg: String(d.__pixQrImage || ''), title: String(d.__pixLabel || '').trim().slice(0, 28) },
+    { id: 'b', key: String(d.chavePix2 || ''), city: String(d.__pixCity2 || ''), qrImg: '', title: String(d.__pixLabel2 || '').trim().slice(0, 28) },
+  ].filter(e => e.key || e.qrImg);
+  const pixCards = pixEntries.map(e => {
+    // QR no padrão "Pix copia e cola" (o app do banco lê direto). Se a chave não for reconhecida, cai no QR com a chave pura.
+    const payload = e.key ? buildPixPayload(e.key, d.nomeEmpresa || d.nome || '', e.city) : null;
+    const info = e.key ? detectPixKey(e.key) : null;
+    const qr = e.qrImg
+      ? <img src={e.qrImg} alt="QR Code Pix" className="h-52 w-52 max-w-full rounded-lg object-contain" />
+      : <Suspense fallback={<div className="h-52 w-52 max-w-full" />}><QRCodeSVG value={payload || e.key} size={208} fgColor="#0a0a0a" aria-label="QR Code da chave Pix" /></Suspense>;
+    return (
       <PixLinkCard
+        key={e.id}
+        title={e.title}
         light={isLightTheme}
         radius={customBr}
-        keyType={d.chavePix ? pixKeyType(d.chavePix) : ''}
-        keyText={d.chavePix ? (pixInfo?.valid ? pixInfo.formatted : d.chavePix) : ''}
-        hasKey={!!d.chavePix}
-        qr={pixQrNode}
-        hasCopyPaste={!!pixPayload}
-        onCopyKey={() => { navigator.clipboard.writeText(pixInfo?.valid ? pixInfo.normalized : d.chavePix); toast.show('Chave copiada!', 'success'); }}
-        onCopyPaste={() => { navigator.clipboard.writeText(pixPayload as string); toast.show('Pix copia e cola copiado!', 'success'); }}
+        keyType={e.key ? pixKeyType(e.key) : ''}
+        keyText={e.key ? (info?.valid ? info.formatted : e.key) : ''}
+        hasKey={!!e.key}
+        qr={qr}
+        hasCopyPaste={!!payload}
+        onCopyKey={() => { navigator.clipboard.writeText(info?.valid ? info.normalized : e.key); toast.show('Chave copiada!', 'success'); }}
+        onCopyPaste={() => { navigator.clipboard.writeText(payload as string); toast.show('Pix copia e cola copiado!', 'success'); }}
       />
+    );
+  });
+  const pixBlock = (pixCards.length > 0 && !hidden.includes('chavePix')) ? (
+    <div className="px-4 py-6 sm:px-6" style={{ backgroundColor: sectionBg }}>
+      <p className={`text-[10px] font-bold uppercase tracking-widest ${th.muted} mb-3 px-1`} style={titleStyle}>Pagamento</p>
+      <div className="space-y-4">{pixCards}</div>
     </div>
   ) : null;
 
@@ -2080,6 +2095,8 @@ export default function PublicProfile({ previewMode = false }: { previewMode?: b
     <div className="px-5 py-5" style={{ backgroundColor: secBg('rgba(255,255,255,0.5)', 'rgba(0,0,0,0.1)') }}>
       <AgendamentoProPublic
         config={d.__agendamento}
+        productId={previewMode ? undefined : product.id}
+        openRequest={agendaSignal}
         phone={pickWhatsapp(d.whatsapp, d.telefone, d.__vcard?.telefone, d.__vcard?.telefone2)}
         storeName={d.nomeEmpresa}
         accent={buttonColor}
@@ -2132,7 +2149,7 @@ export default function PublicProfile({ previewMode = false }: { previewMode?: b
         {socialBlock}
       </>
     ) : null,
-    linksLivres: linksLivresBlock,
+    linksLivres: null,
     contato: contatoBlock,
     maisInfo: maisInfoBlock,
     sobreEmpresa: sobreEmpresaBlock,
@@ -2156,14 +2173,19 @@ export default function PublicProfile({ previewMode = false }: { previewMode?: b
     if (visibleItems(b).length === 0) return;
     BLOCK_MAP[toBlockId(b.id)] = <CustomBlockView block={b} isLight={isLightTheme} accent={primaryColor} track={trackClick} sectionBg={PD.secBg !== 'auto' ? secBg('', '') : undefined} titleAlign={pdTitleAlign} />;
   });
+  // Links posicionados um a um em "Organizar"; os demais continuam juntos no bloco "Links".
+  freeLinks.forEach(l => { BLOCK_MAP[`link:${l.id}`] = blocoLinks([l], false); });
+  BLOCK_MAP.linksLivres = blocoLinks(freeLinks.filter(l => !blockOrder.includes(`link:${l.id}`)), true);
   const orderedBlockIds = [...new Set([...blockOrder, ...defaultBlockOrder, ...customBlocks.map(b => toBlockId(b.id))])]
-    .filter(id => !hiddenBlockIds.includes(id) && (!isCustomBlockId(id) || !!BLOCK_MAP[id]));
+    .filter(id => !hiddenBlockIds.includes(id) && !(id.startsWith('link:') && hiddenBlockIds.includes('linksLivres')) && (!isCustomBlockId(id) || !!BLOCK_MAP[id]));
   // Aba "Shop" (estilo Linktree): catálogo, vitrine, promoções e pagamento saem da página inicial e ficam
   // numa aba própria, logo depois da bio. Só aparece se houver loja de verdade (catálogo, galeria em destaque,
   // promoções ou link de catálogo) e se o cliente não desligou.
-  const abasCfg: { on?: boolean; homeLabel?: string; shopLabel?: string } = d.__abas && typeof d.__abas === 'object' ? d.__abas : {};
-  const SHOP_BLOCK_IDS = ['catalogoPro', 'vitrine', 'promocoes', 'catalogo', 'pagamento'];
-  const SHOP_CORE_IDS = ['catalogoPro', 'vitrine', 'promocoes', 'catalogo'];
+  const abasCfg: { on?: boolean; homeLabel?: string; shopLabel?: string; first?: 'home' | 'shop'; pixTab?: 'home' | 'shop' } = d.__abas && typeof d.__abas === 'object' ? d.__abas : {};
+  // O Pix fica na aba de links por padrão; o dono pode levá-lo para a aba Shop (e, só com ele, a aba já aparece).
+  const pixInShop = abasCfg.pixTab === 'shop';
+  const SHOP_BLOCK_IDS = ['catalogoPro', 'vitrine', 'promocoes', 'catalogo', 'pagamento', ...(pixInShop ? ['pix'] : [])];
+  const SHOP_CORE_IDS = ['catalogoPro', 'vitrine', 'promocoes', 'catalogo', ...(pixInShop ? ['pix'] : [])];
   const hasShopContent = SHOP_CORE_IDS.some(id => orderedBlockIds.includes(id) && !!BLOCK_MAP[id]);
   const shopIds = shopEnabled && hasShopContent ? orderedBlockIds.filter(id => SHOP_BLOCK_IDS.includes(id) && !!BLOCK_MAP[id]) : [];
   const homeIds = orderedBlockIds.filter(id => !shopIds.includes(id));
@@ -2294,8 +2316,23 @@ export default function PublicProfile({ previewMode = false }: { previewMode?: b
         );
       })()}
 
-      {(vis('telefone') || vis('whatsapp') || vis('email') || vcard.telefone || vcard.email) && !hidden.includes('salvarContato') && (
-        <FloatingSaveButton cfg={saveCfg} photo={d.foto} color={buttonColor} textColor={buttonFg} onClick={saveContact} />
+      {(vis('telefone') || vis('whatsapp') || vis('email') || vcard.telefone || vcard.email || !!agendamentoBlock) && !hidden.includes('salvarContato') && (
+        <FloatingSaveButton cfg={saveCfg} photo={d.foto} color={buttonColor} textColor={buttonFg} onClick={() => { trackClick('open_chat'); setChatOpen(true); }} />
+      )}
+      {chatOpen && (
+        <ChatContato
+          onClose={() => setChatOpen(false)}
+          nome={d.nomeEmpresa || name || ''}
+          foto={d.foto}
+          accent={buttonColor}
+          accentText={buttonFg}
+          light={isLightTheme}
+          radius={Number(borderRadius) || 16}
+          productId={previewMode ? undefined : product.id}
+          hasAgenda={!!agendamentoBlock}
+          onSaveContact={saveContact}
+          onSchedule={() => { setChatOpen(false); setAgendaSignal(n => n + 1); }}
+        />
       )}
 
       {/* Botões do topo (AirNext e compartilhar): ficam no alto da página e rolam junto com ela, sem ficar fixos */}
@@ -2505,6 +2542,7 @@ export default function PublicProfile({ previewMode = false }: { previewMode?: b
               homeLabel={String(abasCfg.homeLabel || '').trim().slice(0, 14) || 'Links'}
               shopLabel={String(abasCfg.shopLabel || '').trim().slice(0, 14) || 'Shop'}
               shopCount={shopIds.length}
+              initial={abasCfg.first === 'shop' ? 'shop' : 'home'}
               home={<div className="space-y-0">{homeIds.map(id => (
                 <div key={id} data-pp-reveal className="scroll-reveal">{withFx(id)}</div>
               ))}</div>}

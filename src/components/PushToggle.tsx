@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BellRing, BellOff, Smartphone } from 'lucide-react';
 import { getPushState, enablePush, disablePush, type PushState } from '@/lib/push';
+import { notifySystem } from '@/lib/alertSound';
 
 export default function PushToggle() {
   const [state, setState] = useState<PushState>('loading');
@@ -57,6 +58,12 @@ export default function PushToggle() {
           </span>
         </span>
       </button>
+      {on && (
+        <button type="button" onClick={() => notifySystem('AirNext', 'Teste: é assim que os avisos aparecem no seu aparelho.', `teste-${Date.now()}`)}
+          className="mt-1.5 min-h-[36px] text-[11px] font-semibold text-zinc-300 underline underline-offset-2">
+          Enviar aviso de teste
+        </button>
+      )}
       {error && <p className="mt-1.5 text-[11px] text-red-400">{error}</p>}
     </div>
   );

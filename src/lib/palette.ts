@@ -152,6 +152,19 @@ export function readableText(bg: string): '#ffffff' | '#111827' {
   return contrastRatio(INK, bg) > white ? '#111827' : '#ffffff';
 }
 
+/**
+ * Texto de botão à prova de troca de cor: usa a cor escolhida à mão (`preferred`) só enquanto ela continuar
+ * legível sobre o fundo atual; se o botão mudou (ex.: preto → branco) e a cor manual ficou ilegível,
+ * cai para `fallback` (automática). Evita branco sobre branco / preto sobre preto em qualquer troca.
+ */
+export function legibleText(preferred: string | undefined | null, bg: string | string[], fallback: string, min = 3): string {
+  const p = normHex(preferred || '');
+  if (!p) return fallback;
+  const bgs = (Array.isArray(bg) ? bg : [bg]).map(b => normHex(b)).filter(Boolean);
+  if (bgs.length === 0) return p;
+  return worstContrast(p, bgs) >= min ? p : fallback;
+}
+
 /** Ajusta a luminosidade de `fg` (mantendo o matiz) até atingir `min` de contraste contra todos os fundos. */
 export function ensureContrast(fg: string, bg: string | string[], min = 4.5): string {
   const bgs = (Array.isArray(bg) ? bg : [bg]).map(b => normHex(b)).filter(Boolean);

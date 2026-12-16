@@ -3,49 +3,47 @@ import { BellRing, X } from 'lucide-react';
 import { getPushState, enablePush, syncPushOnLogin } from '@/lib/push';
 
 const DISMISS_KEY = 'airnext:push-prompt-dismissed';
-const DISMISS_DAYS = 7;
-const DELAY_MS = 3000;
+const DELAY_MS = 1500;
 
-function recentlyDismissed() {
-  try {
-    const t = Number(localStorage.getItem(DISMISS_KEY) || 0);
-    return t && Date.now() - t < DISMISS_DAYS * 86400000;
-  } catch { return false; }
-}
+// "Agora não" esconde só nesta visita: na próxima vez que abrir o painel o aviso volta, até as notificações ficarem ligadas.
+const dismissedNow = () => { try { return sessionStorage.getItem(DISMISS_KEY) === '1'; } catch { return false; } };
+
+type Mode = 'off' | 'ios-install' | 'denied';
 
 /** Monte UMA vez no layout do cliente (DashboardLayout) e do admin (AdminPanel). */
 export default function PushPrompt() {
-  const [show, setShow] = useState(false);
+  const [mode, setMode] = useState<Mode | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const show = mode !== null;
 
   useEffect(() => {
     let timer: number | undefined;
-    (async () => {
-      // Já aceitou antes: só vincula este aparelho ao usuário logado, sem perguntar nada
-      await syncPushOnLogin();
+    const check = async () => {
+      await syncPushOnLogin();   // já aceitou antes: vincula (e refaz a assinatura se sumiu), sem perguntar
       const state = await getPushState();
-      if (state !== 'off') return;                       // ligado, bloqueado, sem suporte ou iPhone fora do app
-      if (Notification.permission !== 'default') return; // permissão já decidida
-      if (recentlyDismissed()) return;
-      timer = window.setTimeout(() => setShow(true), DELAY_MS);
-    })();
-    return () => window.clearTimeout(timer);
+      if ((state === 'off' || state === 'ios-install' || state === 'denied') && !dismissedNow()) setMode(state);
+      else setMode(null);
+    };
+    timer = window.setTimeout(() => void check(), DELAY_MS);
+    const onVisible = () => { if (document.visibilityState === 'visible') void check(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
 
   if (!show) return null;
 
   const dismiss = () => {
-    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* ignore */ }
-    setShow(false);
+    try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignore */ }
+    setMode(null);
   };
 
   const accept = async () => {
     setBusy(true); setError('');
     try {
       const s = await enablePush();   // aqui o navegador mostra a janela "Permitir notificações"
-      if (s === 'on') setShow(false);
-      else dismiss();
+      if (s === 'on') setMode(null);
+      else setMode(s === 'denied' ? 'denied' : 'off');
     } catch (e: any) {
       setError(e?.message || 'Não foi possível ativar agora.');
     } finally { setBusy(false); }
@@ -61,15 +59,21 @@ export default function PushPrompt() {
           <BellRing className="h-4 w-4 text-neon-400" />
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white">Receber avisos no seu aparelho?</p>
-          <p className="mt-0.5 text-xs text-zinc-400">Saiba na hora quando alguém acessar seu perfil, mesmo com o painel fechado.</p>
+          <p className="text-sm font-semibold text-white">{mode === 'off' ? 'Receber avisos no seu aparelho?' : mode === 'ios-install' ? 'Instale o painel para receber avisos' : 'Avisos bloqueados neste navegador'}</p>
+          <p className="mt-0.5 text-xs text-zinc-400">
+            {mode === 'off' && 'Saiba na hora quando alguém agendar, cancelar ou acessar seu perfil, mesmo com o painel fechado.'}
+            {mode === 'ios-install' && 'No iPhone: toque em Compartilhar → Adicionar à Tela de Início e abra o painel por lá. Depois ative os avisos.'}
+            {mode === 'denied' && 'Toque no cadeado ao lado do endereço → Notificações → Permitir, e recarregue a página.'}
+          </p>
           <div className="mt-3 flex gap-2">
-            <button onClick={accept} disabled={busy}
-              className="rounded-full bg-neon-500 px-4 py-3 text-sm font-semibold text-black hover:bg-neon-400 disabled:opacity-60 min-h-[48px]">
-              {busy ? 'Ativando…' : 'Ativar avisos'}
-            </button>
-            <button onClick={dismiss} className="rounded-full px-3 py-1.5 text-xs font-medium text-zinc-400 hover:bg-white/5">
-              Agora não
+            {mode === 'off' && (
+              <button onClick={accept} disabled={busy}
+                className="rounded-full bg-neon-500 px-4 py-3 text-sm font-semibold text-black hover:bg-neon-400 disabled:opacity-60 min-h-[48px]">
+                {busy ? 'Ativando…' : 'Ativar avisos'}
+              </button>
+            )}
+            <button onClick={dismiss} className="min-h-[44px] rounded-full px-3 py-1.5 text-xs font-medium text-zinc-400 hover:bg-white/5">
+              {mode === 'off' ? 'Agora não' : 'Entendi'}
             </button>
           </div>
           {error && <p className="mt-2 text-[11px] text-red-400">{error}</p>}

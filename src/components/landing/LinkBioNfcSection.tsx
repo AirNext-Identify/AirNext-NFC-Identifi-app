@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Crown, Link2, Nfc, Sparkles } fr
 
 import { PRO_PRICE_LABEL } from '../../lib/freeBio';
 import { PRO_MODULES } from '../../lib/proPlan';
+import CadastroCta from './CadastroCta';
 
 interface Props { isDark: boolean }
 
@@ -70,6 +71,9 @@ export default function LinkBioNfcSection({ isDark }: Props) {
 
       <div className="mt-2 flex items-center justify-center gap-1.5" aria-hidden="true">
         {cards.map((c, i) => <span key={c.title} className={`h-1.5 rounded-full transition-all ${i === active ? 'w-6 bg-[#0071e3]' : 'w-1.5 bg-[#0071e3]/25'}`} />)}
+      </div>
+      <div className="mx-auto mt-10 max-w-6xl px-5 sm:px-6">
+        <CadastroCta label="Crie seu link grátis" tone={isDark ? 'dark' : 'light'} />
       </div>
     </section>
   );

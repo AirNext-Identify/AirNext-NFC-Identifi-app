@@ -1031,3 +1031,11 @@ html:not(.app-ready) body {
   25% { transform: translateX(-2px); }
 }
 @media (prefers-reduced-motion: reduce) { .fx-pulsar, .fx-balancar { animation: none; } }
+
+
+/* Landing: cada bloco cobre 1px do anterior. Fecha a fresta de subpixel (zoom, DPR fracionado, rolagem)
+   que deixava uma faixa de outra cor entre duas seções. */
+.ap-landing main > * + * { margin-top: -1px; }
+
+/* No painel claro "bg-white" vira escuro: o texto preto sobre ele precisa virar branco. */
+.dash-light [class~="bg-white"][class~="text-black"]:not(.dash-keep *) { color: #ffffff; }

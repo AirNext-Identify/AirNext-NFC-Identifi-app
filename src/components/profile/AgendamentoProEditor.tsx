@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { IosSwitch } from '../ui/IosSwitch';
 import { CalendarCheck, CalendarOff, CheckCircle2, ChevronDown, Circle, Clock, Copy, MessageCircle, Plus, SlidersHorizontal, Trash2, Type, UserRound, Scissors, X } from 'lucide-react';
 import {
   AgendaConfig, DiaHorario, AGENDA_MODELOS, ANTECEDENCIAS, DIAS_SEMANA, DIAS_CURTOS, DURACOES, INTERVALOS, JANELAS,
@@ -26,12 +27,7 @@ const dangerIcon = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-
 
 /** Interruptor: trilho flex com folga interna, o botão nunca sai do trilho (antes usava translate absoluto). */
 function Switch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={() => onChange(!value)}
-      className={`inline-flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-500 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${value ? 'bg-neon-600' : 'bg-zinc-700'}`}>
-      <span aria-hidden className={`block h-6 w-6 rounded-full bg-[#ffffff] shadow-md transition-transform duration-200 ${value ? 'translate-x-6' : 'translate-x-0'}`} />
-    </button>
-  );
+  return <IosSwitch checked={value} onChange={onChange} label={label} />;
 }
 
 type SecId = 'negocio' | 'servicos' | 'equipe' | 'horarios' | 'regras' | 'textos';

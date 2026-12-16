@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IosSwitch } from '../../ui/IosSwitch';
 import { Link } from 'react-router-dom';
 import { Reorder, useDragControls } from 'framer-motion';
 import { AlertCircle, ChevronDown, GripVertical, LayoutGrid, Link2, Lock, MonitorPlay, Plus, Trash2, X } from 'lucide-react';
@@ -72,16 +73,7 @@ function LinkRow({ l, open, onToggleOpen, update, remove, d, fillSolid }: {
             </span>
             <ChevronDown className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={!off}
-            aria-label={off ? `Mostrar ${l.titulo || 'link'} na página` : `Esconder ${l.titulo || 'link'} da página`}
-            onClick={() => update({ hidden: !off })}
-            className={`relative mr-1 h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${off ? 'bg-zinc-700' : 'bg-emerald-500'}`}
-          >
-            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${off ? 'left-0.5' : 'left-[22px]'}`} />
-          </button>
+          <IosSwitch className="mr-1" checked={!off} onChange={v => update({ hidden: !v })} label={off ? `Mostrar ${l.titulo || 'link'} na página` : `Esconder ${l.titulo || 'link'} da página`} />
         </div>
 
         {open && (

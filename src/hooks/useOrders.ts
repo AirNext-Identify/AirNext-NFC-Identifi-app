@@ -1,25 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { playAlert } from '@/lib/alertSound';
 import { supabase } from '@/lib/supabase';
 import type { Order, OrderStatus } from '@/lib/orders';
 
-/** Bipe curto (sem arquivo de áudio) para avisar um pedido novo. */
-export function beep() {
-  try {
-    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
-    const ctx = new Ctx();
-    [880, 1175].forEach((freq, i) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.16);
-      g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.16 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.15);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime + i * 0.16); o.stop(ctx.currentTime + i * 0.16 + 0.16);
-    });
-    setTimeout(() => ctx.close().catch(() => {}), 800);
-  } catch { /* navegador bloqueou o áudio: tudo bem */ }
-}
+/** Aviso sonoro de pedido novo. */
+export const beep = () => playAlert();
 
 /**
  * Pedidos do site em tempo real. Fica montado no AdminPanel, então o aviso de

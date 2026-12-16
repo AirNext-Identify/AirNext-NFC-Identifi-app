@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IosSwitch } from '../../ui/IosSwitch';
 import { Shield, Bell, Users, Database, Lock, Globe, Loader2, Save, AlertTriangle, CheckCircle2, Search } from 'lucide-react';
 import { EmptyState } from '@/components/admin/ui/EmptyState';
 import { formatDateTime } from '@/lib/adminUtils';
@@ -138,17 +139,14 @@ function SettingCard({ title, icon: Icon, children }: { title: string; icon: Rea
 }
 
 function ToggleRow({ label, description, defaultChecked }: { label: string; description: string; defaultChecked?: boolean }) {
+  const [on, setOn] = useState(!!defaultChecked);
   return (
-    <div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
-      <div>
+    <div className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-0">
         <p className="text-sm font-medium text-zinc-200">{label}</p>
         <p className="text-xs text-zinc-500">{description}</p>
       </div>
-      <label className="relative inline-flex cursor-pointer items-center">
-        <input type="checkbox" defaultChecked={defaultChecked} className="peer sr-only" />
-        <div className="h-6 w-11 rounded-full bg-zinc-800 transition-colors peer-checked:bg-neon-500" />
-        <div className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5" />
-      </label>
+      <IosSwitch checked={on} onChange={setOn} label={label} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IosSwitch } from '../ui/IosSwitch';
 import { ChevronUp, ChevronDown, SlidersHorizontal, RotateCcw, Sparkles, ArrowUpDown } from 'lucide-react';
 import { StudioTile, ICON_MAP, ICON_CHOICES, lucideRef, glyphIdOf, Glyph } from './StudioTile';
 import { Thumb } from '../freebio/LayoutPicker';
@@ -54,12 +55,7 @@ function MiniColor({ label, value, onChange, autoLabel = 'Auto' }: { label: stri
 }
 
 function Switch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={() => onChange(!value)}
-      className={`relative h-6 w-12 shrink-0 rounded-full transition-colors ${value ? 'bg-gradient-to-r from-neon-500 to-neon-500' : 'bg-zinc-700/70'}`}>
-      <span className={`absolute left-0 top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${value ? 'translate-x-7' : 'translate-x-1'}`} />
-    </button>
-  );
+  return <IosSwitch checked={value} onChange={onChange} label={label} />;
 }
 
 /* ─── editor de UM ícone (rede ou link livre) ───────────────── */

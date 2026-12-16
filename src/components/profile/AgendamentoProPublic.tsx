@@ -1,20 +1,26 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarCheck, Check, Clock, MessageCircle, Sparkles, X } from 'lucide-react';
+import { CalendarCheck, Check, Clock, Copy, MessageCircle, Sparkles, X } from 'lucide-react';
+import { descobrirCodigo, fmtCodigo } from '../../lib/agendamentoCodigo';
 import {
-  parseAgenda, diasDaJanela, slotsDoDia, proximoHorario, periodoDe, rotuloDia, dataExtenso, fmtDuracao, ymd, parseYmd,
+  parseAgenda, diasDaJanela, periodoDe, rotuloDia, dataExtenso, fmtDuracao, ymd, parseYmd,
   buildAgendaMessage, agendaWhatsappOk, termosDaAgenda, DIAS_CURTOS,
 } from '../../lib/agendamentoPro';
+import { horariosLivres, type Ocupado } from '../../lib/agendamentos';
+import { supabase } from '../../lib/supabase';
 import { buildWhatsappUrl, formatBRL, pickWhatsapp } from '../../lib/catalogoPro';
 import { contrastOn, normHex } from '../../lib/iconStudio';
 
 type Props = {
   config?: unknown;
+  productId?: string;
   phone?: string;
   storeName?: string;
   accent?: string;
   light?: boolean;
   radius?: number;
+  /** Muda de valor para abrir a aba de agendamento de fora (ex.: pelo chat). */
+  openRequest?: number;
 };
 
 const CLIENTE_KEY = 'airnext:cliente';
@@ -68,7 +74,7 @@ function AgendaSheet({ title, light, onClose, children }: { title: string; light
   );
 }
 
-export default function AgendamentoProPublic({ config, phone, storeName, accent = '#22c55e', light = false, radius = 16 }: Props) {
+export default function AgendamentoProPublic({ config, productId, phone, storeName, accent = '#22c55e', light = false, radius = 16, openRequest = 0 }: Props) {
   const cfg = useMemo(() => parseAgenda(config), [config]);
   const termos = useMemo(() => termosDaAgenda(cfg), [cfg]);
   const servicos = useMemo(() => cfg.servicos.filter(s => s.nome.trim()), [cfg]);
@@ -84,21 +90,32 @@ export default function AgendamentoProPublic({ config, phone, storeName, accent 
   const [obs, setObs] = useState('');
   const [errs, setErrs] = useState<{ servico?: string; dia?: string; hora?: string; nome?: string; tel?: string }>({});
   const [sentUrl, setSentUrl] = useState('');
+  const [codigo, setCodigo] = useState('');
+  const [copiado, setCopiado] = useState(false);
   const [open, setOpen] = useState(false);
+
+  const [ocupados, setOcupados] = useState<Ocupado[]>([]);
+  const [enviando, setEnviando] = useState(false);
+  const carregar = async () => {
+    if (!productId) return;
+    const { data } = await supabase.rpc('horarios_ocupados', { p_product: productId });
+    if (data) setOcupados(data as Ocupado[]);
+  };
+  useEffect(() => { if (open) void carregar(); }, [open, productId]);
+  useEffect(() => { if (openRequest) { setSentUrl(''); setCodigo(''); setOpen(true); } }, [openRequest]);
+  const profNome = profissionais.find(p => p.id === prof)?.nome || '';
+  const livres = (d: Date) => horariosLivres(cfg, duracao, d, ocupados, profNome, now);
 
   const escolhidos = servicos.filter(s => sel.includes(s.id));
   const duracao = escolhidos.reduce((s, x) => s + x.duracao, 0);
   const total = escolhidos.reduce((s, x) => s + (x.preco || 0), 0);
   const totalCompleto = escolhidos.length > 0 && escolhidos.every(s => s.preco);
 
-  const dias = useMemo(
-    () => (duracao > 0 ? diasDaJanela(cfg, now).filter(d => slotsDoDia(cfg, duracao, d, now).length > 0) : []),
-    [cfg, duracao, now],
-  );
+  const dias = duracao > 0 ? diasDaJanela(cfg, now).filter(d => livres(d).length > 0) : [];
   const dia = dias.find(d => ymd(d) === diaSel) || null;
-  const slots = useMemo(() => (dia ? slotsDoDia(cfg, duracao, dia, now) : []), [cfg, duracao, dia, now]);
+  const slots = dia ? livres(dia) : [];
   const hora = slots.includes(horaSel) ? horaSel : '';
-  const proximo = useMemo(() => (duracao > 0 ? proximoHorario(cfg, duracao, now) : null), [cfg, duracao, now]);
+  const proximo = dias[0] ? { date: dias[0], hora: livres(dias[0])[0] } : null;
   const periodos = (['Manhã', 'Tarde', 'Noite'] as const)
     .map(p => ({ p, horas: slots.filter(h => periodoDe(h) === p) }))
     .filter(g => g.horas.length > 0);
@@ -119,7 +136,8 @@ export default function AgendamentoProPublic({ config, phone, storeName, accent 
     setErrs(e => ({ ...e, servico: undefined }));
   };
 
-  const submit = () => {
+  const submit = async () => {
+    if (enviando) return;
     const e: typeof errs = {};
     if (!escolhidos.length) e.servico = `Escolha pelo menos um item em “${termos.servico}”.`;
     else if (!dia) e.dia = 'Escolha o dia.';
@@ -129,14 +147,37 @@ export default function AgendamentoProPublic({ config, phone, storeName, accent 
     setErrs(e);
     if (Object.keys(e).length || !dia) return;
     saveCliente(nome.trim(), tel);
-    const url = buildWhatsappUrl(destino, buildAgendaMessage({
+    const msg = buildAgendaMessage({
       storeName: storeName || '', servicos: escolhidos,
-      profissional: profissionais.find(p => p.id === prof)?.nome || '',
+      profissional: profNome,
       date: dia, hora, nome, telefone: tel, obs,
       termoServico: termos.servico, termoProfissional: termos.profissional,
-    }));
+    });
+    let code = '';
+    if (productId) {
+      setEnviando(true);
+      const [h, m] = hora.split(':').map(Number);
+      const inicioIso = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h, m).toISOString();
+      const { data: rpcData, error } = await supabase.rpc('criar_agendamento', {
+        p_product: productId, p_nome: nome.trim(), p_telefone: tel,
+        p_servicos: escolhidos.map(s => s.nome).join(' + '), p_profissional: profNome, p_obs: obs,
+        p_inicio: inicioIso, p_duracao: duracao,
+      });
+      setEnviando(false);
+      if (error) {
+        setErrs({ hora: /OCUPADO/.test(error.message) ? 'Esse horário acabou de ser reservado. Escolha outro.' : /LIMITE/.test(error.message) ? 'Você já tem 3 horários marcados.' : 'Não foi possível reservar. Tente de novo.' });
+        void carregar();
+        return;
+      }
+      code = await descobrirCodigo(rpcData, productId, tel, inicioIso).catch(() => '');
+      void carregar();
+    }
+    const url = buildWhatsappUrl(destino, code ? `${msg}\n\n*Código do agendamento:* ${fmtCodigo(code)}` : msg);
+    setCodigo(code);
+    // Mostra a tela de sucesso NA MESMA página. Não abrimos mais uma aba em branco (window.open('')),
+    // que ficava toda branca em iOS/Safari/navegadores embutidos. O WhatsApp abre pelo botão (toque do usuário).
     setSentUrl(url);
-    window.open(url, '_blank', 'noopener,noreferrer');
+    // Sem window.open automático: depois de esperar o servidor o navegador abre uma aba vazia (about:blank). O botão abre o WhatsApp.
   };
 
   const Err = ({ m }: { m?: string }) => (m ? <p className="mt-2 text-[13px] font-medium text-red-500" role="alert">{m}</p> : null);
@@ -153,12 +194,23 @@ export default function AgendamentoProPublic({ config, phone, storeName, accent 
   const sucesso = (
       <div className="flex flex-col items-center gap-4 py-2 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: accent, color: onAcc }}><Check className="h-8 w-8" strokeWidth={3} /></div>
-        <h3 className={`text-xl font-bold ${text}`}>Quase lá!</h3>
-        <p className={`text-[15px] leading-relaxed ${sub}`}>Abrimos o WhatsApp com o seu pedido de agendamento. Toque em <strong>enviar</strong> e aguarde a confirmação do horário.</p>
-        <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="flex h-14 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold" style={{ background: accent, color: onAcc }}>
-          <MessageCircle className="h-5 w-5" /> Abrir WhatsApp novamente
+        <h3 className={`text-xl font-bold ${text}`}>Horário confirmado</h3>
+        <p className={`text-[15px] leading-relaxed ${sub}`}>Seu horário já está confirmado. Toque no botão abaixo para abrir o WhatsApp e <strong>enviar</strong> o aviso ao estabelecimento.</p>
+        {codigo && (
+          <div className="w-full rounded-2xl p-4" style={{ background: soft }}>
+            <p className={`text-[11px] font-bold uppercase tracking-wider ${sub}`}>Seu código de agendamento</p>
+            <p className={`mt-1 font-mono text-2xl font-bold tracking-[0.2em] ${text}`}>{fmtCodigo(codigo)}</p>
+            <button type="button" onClick={() => { try { void navigator.clipboard.writeText(fmtCodigo(codigo)); setCopiado(true); window.setTimeout(() => setCopiado(false), 2000); } catch { /* sem clipboard */ } }}
+              className={`mx-auto mt-2 flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold ${text}`} style={{ background: soft }}>
+              <Copy className="h-4 w-4" aria-hidden /> {copiado ? 'Copiado!' : 'Copiar código'}
+            </button>
+            <p className={`mt-2 text-xs ${sub}`}>Guarde este código. Pelo botão <strong>Mensagem</strong> do perfil você consulta ou cancela o horário.</p>
+          </div>
+        )}
+        <a href={sentUrl} {...(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? {} : { target: '_blank', rel: 'noopener noreferrer' })} className="flex h-14 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold" style={{ background: accent, color: onAcc }}>
+          <MessageCircle className="h-5 w-5" /> Abrir WhatsApp
         </a>
-        <button type="button" onClick={() => { setSentUrl(''); setSel([]); setDiaSel(''); setHoraSel(''); setObs(''); }} className={`h-12 w-full rounded-full text-[15px] font-semibold ${text}`} style={{ background: soft }}>Fazer outro agendamento</button>
+        <button type="button" onClick={() => { setSentUrl(''); setCodigo(''); setSel([]); setDiaSel(''); setHoraSel(''); setObs(''); }} className={`h-12 w-full rounded-full text-[15px] font-semibold ${text}`} style={{ background: soft }}>Fazer outro agendamento</button>
       </div>
   );
 
@@ -308,7 +360,7 @@ export default function AgendamentoProPublic({ config, phone, storeName, accent 
                 style={{ background: accent, color: onAcc }}>
                 <MessageCircle className="h-5 w-5" /> {termos.botao}
               </button>
-              <p className={`text-center text-xs ${sub}`}>O horário fica reservado após a confirmação do estabelecimento.</p>
+              <p className={`text-center text-xs ${sub}`}>O horário é confirmado assim que você agenda.</p>
             </>
           )}
         </>

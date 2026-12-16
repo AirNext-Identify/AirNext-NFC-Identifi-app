@@ -78,9 +78,11 @@ interface PixProps {
   hasCopyPaste: boolean;
   onCopyKey: () => void;
   onCopyPaste: () => void;
+  /** Título do cartão (vazio = "Pagar com Pix"). */
+  title?: string;
 }
 
-export function PixLinkCard({ radius, keyType, keyText, hasKey, qr, hasCopyPaste, onCopyKey, onCopyPaste }: PixProps) {
+export function PixLinkCard({ title, radius, keyType, keyText, hasKey, qr, hasCopyPaste, onCopyKey, onCopyPaste }: PixProps) {
   const [big, setBig] = useState(false);
   const [copied, setCopied] = useState<'key' | 'paste' | null>(null);
   const flash = (w: 'key' | 'paste') => { setCopied(w); window.setTimeout(() => setCopied(null), 1800); };
@@ -97,7 +99,7 @@ export function PixLinkCard({ radius, keyType, keyText, hasKey, qr, hasCopyPaste
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-white text-[#32bcad] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.5)]"><PixGlyph size={24} /></span>
         <div className="min-w-0">
-          <p className="truncate text-[20px] font-extrabold leading-tight tracking-[-0.02em]">Pagar com Pix</p>
+          <p className="truncate text-[20px] font-extrabold leading-tight tracking-[-0.02em]">{title || 'Pagar com Pix'}</p>
           <p className="text-[13px] leading-tight text-white/75">Cai na hora, a qualquer horário</p>
         </div>
       </div>

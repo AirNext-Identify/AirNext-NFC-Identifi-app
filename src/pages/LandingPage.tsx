@@ -11,7 +11,8 @@ import { writeCookieConsent } from '../lib/cookieConsent';
 import { COMBO_KIT_IMG, HUB_GALLERY, STAND_GALLERY, PET_GALLERY, PET_THOR_IMG, NFC_TAG_IMG } from '../lib/productImages';
 import { fmtPrice, priceLabel } from '../lib/price';
 import ProductHero from '../components/landing/ProductHero';
-import HeroScroll3D, { QuemJaUsaSection } from '../components/landing/HeroScroll3D';
+import HeroSection, { QuemJaUsaSection } from '../components/landing/HeroSection';
+import CadastroCta from '../components/landing/CadastroCta';
 import TeaTechSlider from '../components/landing/TeaTechSlider';
 import { productImage } from '../lib/productShowcase';
 import { LOGO_ON_DARK, LOGO_ON_LIGHT } from '../components/BrandLogo';
@@ -30,6 +31,7 @@ import InstagramIcon from '../components/InstagramIcon';
 import FooterWave from '../components/landing/FooterWave';
 import ActivationVideoSection from '../components/landing/ActivationVideoSection';
 import MacbookVideoSection from '../components/landing/MacbookVideoSection';
+import { IosSwitch, SwitchVisual } from '../components/ui/IosSwitch';
 const TagShowcaseSection = lazy(() => import('../components/landing/TagShowcaseSection'));
 import { ParaQuemDropdown, ParaQuemAccordion } from '../components/landing/ParaQuemMenu';
 const CasosDeUsoSection = lazy(() => import('../components/landing/CasosDeUsoSection'));
@@ -647,9 +649,9 @@ export default function LandingPage() {
   };
 
   // Botões do topo (estilo Linktree): "Entrar" suave e "Cadastre-se grátis" em destaque. No mobile a barra é sempre escura.
-  const navBtn = 'inline-flex h-8 md:h-9 flex-shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3 md:px-4 text-[12px] md:text-[12.5px] font-semibold tracking-tight transition duration-200 active:scale-95';
-  const navEntrar = `${navBtn} bg-white/10 text-white hover:bg-white/15 ${navDark ? 'md:bg-white/10 md:text-white md:hover:bg-white/15' : 'md:bg-gray-900/[0.06] md:text-gray-900 md:hover:bg-gray-900/10'}`;
-  const navCadastro = `${navBtn} border border-white bg-transparent text-white hover:bg-white/10`;
+  const navBtn = 'inline-flex h-10 md:h-9 flex-shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-[13.5px] md:text-[12.5px] font-semibold tracking-tight transition duration-200 active:scale-95';
+  const navEntrar = `${navBtn} bg-white/[0.14] text-white hover:bg-white/20 ${navDark ? 'md:bg-white/10 md:text-white md:hover:bg-white/15' : 'md:bg-gray-900/[0.06] md:text-gray-900 md:hover:bg-gray-900/10'}`;
+  const navCadastro = `${navBtn} bg-white text-[#1d1d1f] hover:bg-white/90 md:border md:border-white md:bg-transparent md:text-white md:hover:bg-white/10`;
 
   const links = [
     { label: 'O que é NFC', href: '/o-que-e-nfc' },
@@ -783,7 +785,7 @@ export default function LandingPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-0.5 md:gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 md:gap-2 flex-shrink-0">
             {/* Tema claro/escuro — só no desktop (no mobile fica dentro do menu) */}
             <button
               onClick={() => setIsDark(!isDark)}
@@ -806,7 +808,7 @@ export default function LandingPage() {
             {/* Loja — mesmo botão do menu mobile, visível já no celular (a partir de 420px) */}
             <Link
               to="/loja"
-              className="hidden min-[420px]:inline-flex md:hidden h-8 flex-shrink-0 items-center gap-1.5 rounded-full bg-[#0071e3] px-3 text-[12px] font-semibold text-white transition duration-200 hover:bg-[#0077ed] active:scale-95"
+              className="hidden md:hidden h-8 flex-shrink-0 items-center gap-1.5 rounded-full bg-[#0071e3] px-3 text-[12px] font-semibold text-white transition duration-200 hover:bg-[#0077ed] active:scale-95"
             >
               <ShoppingBag size={13} aria-hidden="true" /> Loja
             </Link>
@@ -823,7 +825,7 @@ export default function LandingPage() {
               <>
                 <Link to="/login" className={navEntrar}>Entrar</Link>
                 <Link to="/register" className={navCadastro}>
-                  Cadastre-se
+                  Cadastre-se grátis
                 </Link>
               </>
             )}
@@ -832,7 +834,7 @@ export default function LandingPage() {
             <div className={`hidden md:block w-px h-6 mx-0.5 flex-shrink-0 ${navDark ? 'bg-white/10' : 'bg-gray-200'}`} />
 
             {/* Menu (dois tracinhos) */}
-            <button onClick={() => setMobileOpen(true)} className={`xl:hidden flex-shrink-0 p-2.5 md:w-10 md:h-10 md:p-0 rounded-full flex items-center justify-center transition-all text-white/90 active:bg-white/10 ${navDark ? 'md:bg-white/[0.08] md:text-white md:hover:bg-white/[0.14]' : 'md:bg-gray-900/[0.06] md:text-gray-900 md:hover:bg-gray-900/[0.1]'}`} aria-label="Abrir menu">
+            <button onClick={() => setMobileOpen(true)} className={`max-md:hidden xl:hidden flex-shrink-0 p-2.5 md:w-10 md:h-10 md:p-0 rounded-full flex items-center justify-center transition-all text-white/90 active:bg-white/10 ${navDark ? 'md:bg-white/[0.08] md:text-white md:hover:bg-white/[0.14]' : 'md:bg-gray-900/[0.06] md:text-gray-900 md:hover:bg-gray-900/[0.1]'}`} aria-label="Abrir menu">
               <MenuLines size={18} />
             </button>
           </div>
@@ -884,9 +886,7 @@ export default function LandingPage() {
                   {isDark ? <Sun size={16} className="text-orange-300" /> : <Moon size={16} />}
                   Modo {isDark ? 'Claro' : 'Escuro'}
                 </span>
-                <span className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition ${isDark ? 'bg-ap-btn' : 'bg-gray-300'}`}>
-                  <span className={`inline-block h-[18px] w-[18px] transform rounded-full bg-white transition-transform ${isDark ? 'translate-x-[22px]' : 'translate-x-[3px]'}`} />
-                </span>
+                <SwitchVisual checked={isDark} size="sm" tone={isDark ? 'dark' : 'light'} accent="var(--ap-btn)" />
               </button>
 
               <Link
@@ -926,7 +926,7 @@ export default function LandingPage() {
                       <UserRound size={16} /> Entrar
                     </Link>
                     <Link to="/register" onClick={() => setMobileOpen(false)} className="py-4 rounded-full text-center font-semibold flex items-center justify-center border border-white bg-transparent text-white">
-                      Cadastre-se
+                      Cadastre-se grátis
                     </Link>
                   </div>
                 )}
@@ -982,15 +982,15 @@ export default function LandingPage() {
       <SacolaDrawer isDark={isDark} lockScroll={false} />
 
       <main>
-        {/* --- Hero: palco 3D com scroll (celular se aproxima da tag NFC) --- */}
-        <HeroScroll3D isDark={isDark} />
+        {/* --- Hero: mensagem de vantagem + cadastro direto (sem cena 3D) --- */}
+        <HeroSection isDark={isDark} />
         <QuemJaUsaSection />
 
         {/* --- Funcionalidades AirNext: galeria horizontal com barra de scroll --- */}
         <FuncionalidadesSection isDark={false} />
 
         {/* --- Estatísticas: veja quantos visitam e onde cada um clica --- */}
-        <LazyOnView id="estatisticas" minHeight={700}><InsightsSection /></LazyOnView>
+        <LazyOnView id="estatisticas" minHeight={700} bg="#eef3ff"><InsightsSection /></LazyOnView>
 
         {/* --- Destaques: slider estilo Apple (imagem do produto + descrição + Saiba mais / Comprar) --- */}
         <section id="destaques" className="ap-light bg-[#f5f5f7] text-[#1d1d1f] py-16 md:py-24">
@@ -1029,27 +1029,27 @@ export default function LandingPage() {
         </section>
 
         {/* --- Link na bio (Grátis e Pro) + integração com o NFC --- */}
-        <LazyOnView id="link-na-bio"><LinkBioNfcSection isDark={isDark} /></LazyOnView>
+        <LazyOnView id="link-na-bio" bg={isDark ? '#232326' : '#f5f8ff'}><LinkBioNfcSection isDark={isDark} /></LazyOnView>
 
         {/* --- Vídeo: como ativar o produto --- */}
-        <LazyOnView id="como-ativar" minHeight={760}><ActivationVideoSection isDark={isDark} /></LazyOnView>
+        <LazyOnView id="como-ativar" minHeight={760} bg={isDark ? '#1d1d1f' : '#ffffff'}><ActivationVideoSection isDark={isDark} /></LazyOnView>
 
         {/* --- Vídeo: tour pelo painel num MacBook --- */}
-        <LazyOnView id="painel-em-video" minHeight={720}><MacbookVideoSection isDark={isDark} /></LazyOnView>
+        <LazyOnView id="painel-em-video" minHeight={720} bg={isDark ? '#232326' : '#f5f5f7'}><MacbookVideoSection isDark={isDark} /></LazyOnView>
 
         {/* --- AirNext Pet: coleira inteligente, identificação digital e Modo SOS --- */}
-        <LazyOnView id="coleira-pet"><PetStorySection
+        <LazyOnView id="coleira-pet" bg="linear-gradient(to bottom, #f5f8ff, #ffffff)"><PetStorySection
           whatsapp={AIRNEXT_WHATSAPP}
           image={PRODUCTS.find(x => x.id === 'pet')?.img ?? ''}
           onBuy={() => { const pt = PRODUCTS.find(x => x.id === 'pet'); if (pt) setSelectedProduct(pt); }}
         /></LazyOnView>
 
         {/* --- AirNext Tag: demonstração interativa --- */}
-        <LazyOnView id="airnext-tag"><TagShowcaseSection whatsapp={AIRNEXT_WHATSAPP} onBuy={() => { const tg = PRODUCTS.find(x => x.id === 'tag'); if (tg) setSelectedProduct(tg); }}
+        <LazyOnView id="airnext-tag" bg="#f5f5f7"><TagShowcaseSection whatsapp={AIRNEXT_WHATSAPP} onBuy={() => { const tg = PRODUCTS.find(x => x.id === 'tag'); if (tg) setSelectedProduct(tg); }}
         /></LazyOnView>
 
         {/* --- Destaques + motivos para comprar (estilo apple.com) --- */}
-        <LazyOnView id="destaques-airnext" minHeight={900}><AirNextHighlightsSection
+        <LazyOnView id="destaques-airnext" minHeight={900} bg="#000000"><AirNextHighlightsSection
           whatsapp={AIRNEXT_WHATSAPP}
           videoSrc={resolveImg('video-demo', 'https://assets.mixkit.co/videos/preview/mixkit-network-connection-lines-and-dots-31580-large.mp4')}
         /></LazyOnView>
@@ -1168,7 +1168,7 @@ export default function LandingPage() {
         </AnimatePresence>
 
         {/* --- Interactive Use Cases Simulator Section --- */}
-        <LazyOnView id="casos-uso" minHeight={620}><CasosDeUsoSection isDark={isDark} /></LazyOnView>
+        <LazyOnView id="casos-uso" minHeight={620} bg={isDark ? '#1d1d1f' : 'linear-gradient(to bottom, #ffffff, #f5f8ff)'}><CasosDeUsoSection isDark={isDark} /></LazyOnView>
 
         
         {/* --- Quem Usa Recomenda / Feedbacks Section --- */}
@@ -1236,6 +1236,7 @@ export default function LandingPage() {
                 </FeedbackLink>
               </div>
             </div>
+            <CadastroCta label="Crie seu link grátis" tone={isDark ? 'dark' : 'light'} className="mt-12" />
           </div>
         </section>
         ))(false)}
@@ -1244,7 +1245,7 @@ export default function LandingPage() {
         <PrivacyShowcaseSection />
 
         {/* --- For Everyone --- */}
-        <LazyOnView id="para-todos" minHeight={800}>
+        <LazyOnView id="para-todos" minHeight={800} bg="#f5f5f7">
         {((isDark: boolean) => (
         <section id="para-todos" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#28282c] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
@@ -1322,13 +1323,14 @@ export default function LandingPage() {
               </AnimatePresence>
               {everyoneData[activeEveryone].id === 'tea' && <TeaTechSlider isDark={isDark} />}
             </div>
+            <CadastroCta label="Cadastre-se grátis" tone={isDark ? 'dark' : 'light'} className="mt-12" />
           </div>
         </section>
         ))(false)}
         </LazyOnView>
 
         {/* --- Quem Somos --- */}
-        <LazyOnView id="quem-somos" minHeight={700}>
+        <LazyOnView id="quem-somos" minHeight={700} bg={isDark ? '#1d1d1f' : '#ffffff'}>
         <section id="quem-somos" className={`acc-blue py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-14">
@@ -1363,12 +1365,13 @@ export default function LandingPage() {
               ))}
             </Swiper>
             <SwipeIndicator isDark={isDark} />
+            <CadastroCta label="Crie seu link grátis" tone={isDark ? 'dark' : 'light'} className="mt-8" />
           </div>
         </section>
         </LazyOnView>
 
         {/* --- B2B & Wholesale Section --- */}
-        <LazyOnView id="b2b" minHeight={800}>
+        <LazyOnView id="b2b" minHeight={800} bg="#f5f5f7">
         {((isDark: boolean) => (
         <section id="b2b" className={`acc-orange py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#28282c] text-white' : 'bg-[#f5f5f7] text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
@@ -1420,7 +1423,7 @@ export default function LandingPage() {
         </LazyOnView>
 
         {/* --- Help & Support --- */}
-        <LazyOnView id="ajuda" minHeight={1100}>
+        <LazyOnView id="ajuda" minHeight={1100} bg={isDark ? '#1d1d1f' : '#ffffff'}>
         <section id="ajuda" className={`acc-coral py-20 md:py-28 transition-colors duration-500 ${isDark ? 'bg-[#1d1d1f] text-white' : 'bg-white text-gray-900'}`}>
           <div className="max-w-7xl mx-auto px-6">
                 <div className="text-center mb-16">
@@ -1520,6 +1523,7 @@ export default function LandingPage() {
                 ))}
               </div>
             </div>
+            <CadastroCta label="Cadastre-se grátis" tone={isDark ? 'dark' : 'light'} className="mt-12" />
           </div>
         </section>
         </LazyOnView>
@@ -1550,7 +1554,8 @@ export default function LandingPage() {
               className="flex flex-wrap justify-center gap-4 mb-12"
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.8, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Link to="/loja" className="bg-white text-black px-10 py-4 rounded-full font-bold text-lg hover:bg-gray-100 transition shadow-xl flex items-center gap-2 active:scale-95">
+              <CadastroCta label="Cadastre-se grátis" tone="dark" />
+              <Link to="/loja" className="bg-white/10 text-white border border-white/20 px-10 py-4 rounded-full font-bold text-lg hover:bg-gray-100 transition shadow-xl flex items-center gap-2 active:scale-95">
                 <ShoppingBag size={18} /> Comprar Agora
               </Link>
               <a href="#destaques" className="bg-white/10 text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-white/20 transition border border-white/20 flex items-center gap-2 active:scale-95">
@@ -1570,6 +1575,10 @@ export default function LandingPage() {
         
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="mb-14 flex flex-col items-center gap-5 text-center">
+            <p className={`text-2xl font-bold tracking-tight md:text-3xl ${footerDark ? 'text-white' : 'text-gray-900'}`}>Seu conteúdo e sua loja em um só link.</p>
+            <CadastroCta label="Crie seu link grátis" tone={footerDark ? 'dark' : 'light'} />
+          </div>
           <div className="grid md:grid-cols-5 gap-12 mb-16">
             <div className="md:col-span-2 space-y-6">
               <div className="flex items-center gap-3">
@@ -1744,9 +1753,7 @@ export default function LandingPage() {
                     <p className="text-sm font-bold">Essenciais</p>
                     <p className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-700'}`}>Necessários para o site funcionar (carrinho, login). Sempre ativos.</p>
                   </div>
-                  <div className="w-11 h-6 rounded-full bg-ap-btn flex items-center px-0.5 justify-end flex-shrink-0 opacity-50">
-                    <div className="w-5 h-5 rounded-full bg-white" />
-                  </div>
+                  <SwitchVisual checked size="sm" tone={isDark ? 'dark' : 'light'} accent="var(--ap-btn)" className="opacity-50" />
                 </div>
 
                 <div className={`flex items-center justify-between p-4 rounded-2xl border ${isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-gray-50'}`}>
@@ -1754,12 +1761,7 @@ export default function LandingPage() {
                     <p className="text-sm font-bold">Analíticos</p>
                     <p className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-700'}`}>Nos ajudam a entender como o site é usado (Google Analytics).</p>
                   </div>
-                  <button
-                    onClick={() => setCookiePrefs(p => ({ ...p, analytics: !p.analytics }))}
-                    className={`w-11 h-6 rounded-full flex items-center px-0.5 flex-shrink-0 transition ${cookiePrefs.analytics ? 'bg-ap-btn justify-end' : `justify-start ${isDark ? 'bg-white/20' : 'bg-gray-300'}`}`}
-                  >
-                    <div className="w-5 h-5 rounded-full bg-white" />
-                  </button>
+                  <IosSwitch size="sm" tone={isDark ? 'dark' : 'light'} accent="var(--ap-btn)" checked={cookiePrefs.analytics} label="Analíticos" onChange={v => setCookiePrefs(p => ({ ...p, analytics: v }))} />
                 </div>
 
                 <div className={`flex items-center justify-between p-4 rounded-2xl border ${isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-gray-50'}`}>
@@ -1767,12 +1769,7 @@ export default function LandingPage() {
                     <p className="text-sm font-bold">Marketing</p>
                     <p className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-700'}`}>Usados para personalizar anúncios no Instagram/Facebook (Meta Pixel).</p>
                   </div>
-                  <button
-                    onClick={() => setCookiePrefs(p => ({ ...p, marketing: !p.marketing }))}
-                    className={`w-11 h-6 rounded-full flex items-center px-0.5 flex-shrink-0 transition ${cookiePrefs.marketing ? 'bg-ap-btn justify-end' : `justify-start ${isDark ? 'bg-white/20' : 'bg-gray-300'}`}`}
-                  >
-                    <div className="w-5 h-5 rounded-full bg-white" />
-                  </button>
+                  <IosSwitch size="sm" tone={isDark ? 'dark' : 'light'} accent="var(--ap-btn)" checked={cookiePrefs.marketing} label="Marketing" onChange={v => setCookiePrefs(p => ({ ...p, marketing: v }))} />
                 </div>
               </div>
 
@@ -1986,6 +1983,7 @@ function FuncionalidadesSection({ isDark }: { isDark: boolean }) {
             {String(FEATURES.length).padStart(2, '0')}
           </span>
         </div>
+        <CadastroCta label="Cadastre-se grátis" tone={isDark ? 'dark' : 'light'} className="mt-10" />
       </div>
     </section>
   );
