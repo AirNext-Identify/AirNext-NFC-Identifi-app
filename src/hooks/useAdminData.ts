@@ -72,6 +72,17 @@ interface ProductRow {
   linked_to?: string | null;
 }
 
+// Lê todas as linhas em páginas: o Supabase limita cada consulta (1000 por padrão).
+async function fetchAll(page: (from: number, to: number) => PromiseLike<{ data: any; error: any }>) {
+  const all: any[] = [];
+  for (;;) {
+    const { data, error } = await page(all.length, all.length + 999);
+    if (error) return { data: null, error };
+    if (!data?.length) return { data: all, error: null };
+    all.push(...data);
+  }
+}
+
 const PRODUCT_SELECT_LEGACY =
   'id, code, nfc_uuid, internal_code, user_id, status, category, slug, theme, visibility, lote_name, lot_id, product_type, activated_at, expires_at, created_at, programmed_at, programmed_by, programmed_by_name, chip_serial_number';
 const PRODUCT_SELECT = `${PRODUCT_SELECT_LEGACY}, product_line, redirect_url`;
@@ -280,9 +291,9 @@ export function useAdminData() {
   const reloadAll = useCallback(async () => {
     setLoading(true);
     const [profilesRes, custProfRes, productsRes, lotsRes, nfcRes, renewalsRes, logsRes, notifRes, settingsRes, visitsRes, authUsersRes] = await Promise.all([
-      supabase.from('profiles').select('user_id, name, email, created_at'),
+      fetchAll((a, b) => supabase.from('profiles').select('user_id, name, email, created_at').order('user_id').range(a, b)),
       supabase.from('customer_profiles').select('*'),
-      supabase.from('products').select(PRODUCT_SELECT_LINK).order('created_at', { ascending: false }),
+      fetchAll((a, b) => supabase.from('products').select(PRODUCT_SELECT_LINK).order('created_at', { ascending: false }).order('id').range(a, b)),
       supabase.from('lots').select('*').order('created_at', { ascending: false }),
       supabase.from('nfc_programming_records').select('*').order('programmed_at', { ascending: false }).limit(500),
       supabase.from('renewals').select('*').order('renewed_at', { ascending: false }),
@@ -290,7 +301,7 @@ export function useAdminData() {
       supabase.from('admin_notifications').select('*').order('sent_at', { ascending: false }),
       supabase.from('app_settings').select('key, value').eq('key', 'nfc_base_url').maybeSingle(),
       supabase.from('visits').select('id, product_id, type, action, city, device, created_at').order('created_at', { ascending: false }).limit(5000),
-      supabase.rpc('admin_list_users'),
+      fetchAll((a, b) => supabase.rpc('admin_list_users').range(a, b)),
     ]);
 
     // Banco ainda sem a migração sql/10_airnext_google.sql (colunas product_line /
@@ -299,14 +310,14 @@ export function useAdminData() {
     let productsError = productsRes.error;
     if (productsError) {
       // Sem a coluna linked_to (migração 29 não rodada): tenta sem ela antes de cair no legado.
-      const noLink = await supabase.from('products').select(PRODUCT_SELECT).order('created_at', { ascending: false });
+      const noLink = await fetchAll((a, b) => supabase.from('products').select(PRODUCT_SELECT).order('created_at', { ascending: false }).order('id').range(a, b));
       if (!noLink.error) {
         productsData = noLink.data as ProductRow[] | null;
         productsError = null;
       }
     }
     if (productsError) {
-      const legacy = await supabase.from('products').select(PRODUCT_SELECT_LEGACY).order('created_at', { ascending: false });
+      const legacy = await fetchAll((a, b) => supabase.from('products').select(PRODUCT_SELECT_LEGACY).order('created_at', { ascending: false }).order('id').range(a, b));
       if (!legacy.error) {
         productsData = legacy.data as ProductRow[] | null;
         productsError = null;
@@ -516,7 +527,7 @@ export function useAdminData() {
     const expiringCustomers = customers.filter((c) => c.daysRemaining <= 180 && c.daysRemaining > 0).length;
     const expiredCustomers = customers.filter((c) => c.daysRemaining <= 0 && c.productCount > 0).length;
     const availableProducts = stdProducts.filter((p) => p.status === 'Disponível para ativação').length;
-    const activatedProducts = stdProducts.filter((p) => p.status === 'Ativado' || p.status === 'Renovado' || p.status === 'Expirando').length;
+    const activatedProducts = products.filter((p) => p.status === 'Ativado' || p.status === 'Renovado' || p.status === 'Expirando').length;
     const notActivatedProducts = stdProducts.filter((p) => p.status === 'Não programado').length;
     const now = new Date();
     const activationsToday = stdProducts.filter((p) => p.activatedAt && new Date(p.activatedAt).toDateString() === now.toDateString()).length;

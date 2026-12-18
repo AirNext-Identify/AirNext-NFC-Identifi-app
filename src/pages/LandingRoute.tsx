@@ -1,14 +1,16 @@
-import LandingPage from './LandingPage';
+import HomePage from './HomePage';
 import { StoreProvider } from '../store/StoreContext';
 
 /**
- * A landing e a loja usam a MESMA sacola (StoreProvider, persistida no navegador).
- * Este wrapper fica no mesmo pacote da landing, então ela continua carregando sob demanda.
+ * "/" agora mostra a NOVA landing (pages/HomePage.tsx).
+ * Mantemos o StoreProvider porque a sacola da loja é compartilhada com o resto do site e
+ * a landing continua carregando sob demanda (lazy em App.tsx).
+ * A landing antiga (pages/LandingPage.tsx) segue no projeto só porque a loja importa PRODUCTS/FORMATS dela.
  */
 export default function LandingRoute() {
   return (
     <StoreProvider>
-      <LandingPage />
+      <HomePage />
     </StoreProvider>
   );
 }

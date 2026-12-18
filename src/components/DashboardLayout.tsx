@@ -12,7 +12,6 @@ import { tocar } from '../lib/sons';
 import { supabase } from '../lib/supabase';
 import { AppleTabBar, type TabBarItem } from './ui/AppleTabBar';
 import { profileEditPath } from '../lib/freeBio';
-import { supabase } from '../lib/supabase';
 import { notifySystem, playAlert } from '../lib/alertSound';
 import { AlertsPermissionPill } from './AlertsPermissionPill';
 
@@ -195,7 +194,7 @@ export default function DashboardLayout() {
     { key: 'home', label: 'Início', to: '/dashboard', icon: Home, active: isActive('/dashboard') },
     { key: 'perfis', label: 'Perfis', to: '/dashboard/produtos', icon: Layers, active: isActive('/dashboard/produtos') || isActive('/dashboard/google') },
     { key: 'ativar', label: 'Ativar', to: '/ativar', icon: Zap, active: loc.pathname.startsWith('/ativar'), tour: 'ativar-tab' },
-    { key: 'stats', label: 'Estatísticas', to: '/dashboard/estatisticas', icon: BarChart3, active: isActive('/dashboard/estatisticas') },
+    { key: 'agenda', label: 'Agenda', to: '/dashboard/agendamentos', icon: CalendarCheck, active: isActive('/dashboard/agendamentos') },
     { key: 'conta', label: 'Conta', to: '/dashboard/conta', icon: UserCircle, active: isActive('/dashboard/conta') || isActive('/dashboard/suporte') },
   ];
 
@@ -209,6 +208,16 @@ export default function DashboardLayout() {
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
   }, [open]);
   useEffect(() => { setOpen(false); setMenuOpen(false); }, [loc.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  // Nome da seção atual, mostrado na barra do topo.
+  const secao = GROUPS.flatMap(g => g.items).find(i => isActive(i.href))?.name;
 
   /** `rail` = menu lateral recolhido (só ícones, só no computador). */
   const renderSidebar = (rail: boolean) => (
@@ -272,8 +281,9 @@ export default function DashboardLayout() {
 
   return (
     <div className="dash-light min-h-screen bg-surface" style={{ ['--nav-offset' as any]: tabsHidden ? '0px' : '3.25rem' }}>
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-ap-btn focus:px-4 focus:py-2 focus:text-ap-btn-fg">Pular para o conteúdo</a>
       {/* Gaveta do celular */}
-      <div className={`fixed inset-0 z-[60] lg:hidden transition-opacity ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden={!open}>
+      <div className={`fixed inset-0 z-[60] lg:hidden transition-[opacity,visibility] ${open ? 'visible opacity-100' : 'invisible pointer-events-none opacity-0'}`} aria-hidden={!open}>
         <button type="button" tabIndex={open ? 0 : -1} aria-label="Fechar menu" className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
         <div role="dialog" aria-modal="true" aria-label="Menu" className={`fixed inset-y-0 left-0 w-[19rem] max-w-[86vw] border-r border-white/5 bg-surface-900 pt-[env(safe-area-inset-top,0px)] shadow-2xl transition-transform duration-200 motion-reduce:transition-none ${open ? 'translate-x-0' : '-translate-x-full'}`}>
           {renderSidebar(false)}
@@ -297,7 +307,7 @@ export default function DashboardLayout() {
             {collapsed ? <PanelLeftOpen className="h-5 w-5" aria-hidden="true" /> : <PanelLeftClose className="h-5 w-5" aria-hidden="true" />}
           </button>
           <div className="lg:hidden"><Logo size="sm" /></div>
-          <div className="flex-1" />
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{secao}</p>
           <Link to={editHref} className="hidden min-h-[40px] items-center gap-1.5 rounded-full border border-white/10 px-3.5 text-sm font-semibold text-zinc-300 transition-colors hover:bg-white/5 sm:inline-flex">
             <Pencil className="h-4 w-4" aria-hidden="true" /> Editar perfil
           </Link>
@@ -345,14 +355,14 @@ export default function DashboardLayout() {
             )}
           </div>
         </header>
-        <main className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 overflow-x-clip px-4 py-5 pb-[calc(var(--nav-offset)+2.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-8 lg:py-8 lg:pb-8"><Outlet /></main>
+        <main id="conteudo" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 overflow-x-clip px-4 py-5 pb-[calc(var(--nav-offset)+2.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-8 lg:py-8 lg:pb-8"><Outlet /></main>
       </div>
 
       <AppleTabBar items={tabs} hidden={tabsHidden} onToggle={toggleTabs} />
       <NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} />
       <PushPrompt />
       <AlertsPermissionPill />
-      <WelcomeTour open={tourOpen} firstName={user?.firstName || user?.name?.split(' ')[0]} onClose={closeTour} />
+      <WelcomeTour open={tourOpen} firstName={user?.name?.split(' ')[0]} onClose={closeTour} />
       {!tourOpen && <BentoFlutuante />}
     </div>
   );

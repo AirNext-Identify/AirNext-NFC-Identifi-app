@@ -30,6 +30,7 @@ import { cn, formatCurrency, formatDate, formatDateTime, getInitials, getValidit
 import type { Customer, CustomerStatus, Product, Notification, Renewal, LogEntry, AdminVisit } from '@/types/admin';
 
 interface CustomerDetailViewProps {
+  renderProduct: (product: Product, close: () => void) => React.ReactNode;
   customer: Customer;
   products: Product[];
   notifications: Notification[];
@@ -47,7 +48,7 @@ interface CustomerDetailViewProps {
 
 const tabs = [
   { id: 'overview', label: 'Visão geral', icon: BarChart3 },
-  { id: 'products', label: 'Produtos ativados', icon: CreditCard },
+  { id: 'products', label: 'Produtos', icon: CreditCard },
   { id: 'history', label: 'Histórico completo', icon: History },
   { id: 'logs', label: 'Logs', icon: Activity },
   { id: 'activations', label: 'Ativações', icon: Zap },
@@ -71,7 +72,9 @@ export function CustomerDetailView({
   onNotify,
   onAddNote,
   onDeleteNotification,
+  renderProduct,
 }: CustomerDetailViewProps) {
+  const [openProductId, setOpenProductId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useState(customer);
@@ -250,10 +253,12 @@ export function CustomerDetailView({
         </>
       )}
 
-      {activeTab === 'products' && (
-        <SectionCard title="Produtos ativados">
-          {activatedProducts.length === 0 ? (
-            <EmptyState title="Nenhum produto ativado" description="Este cliente ainda não ativou produtos." />
+      {activeTab === 'products' && (() => {
+        const open = customerProducts.find((p) => p.id === openProductId);
+        return open ? renderProduct(open, () => setOpenProductId(null)) : (
+        <SectionCard title="Produtos do cliente">
+          {customerProducts.length === 0 ? (
+            <EmptyState title="Nenhum produto" description="Este cliente ainda não tem produtos." />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -264,10 +269,11 @@ export function CustomerDetailView({
                     <th className="px-3 py-2">Status</th>
                     <th className="px-3 py-2">Validade</th>
                     <th className="px-3 py-2">Lote</th>
+                    <th className="px-3 py-2">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800">
-                  {activatedProducts.map((p) => {
+                  {customerProducts.map((p) => {
                     const v = getValidityStatus(p.daysRemaining);
                     return (
                       <tr key={p.id} className="hover:bg-zinc-800/30">
@@ -276,6 +282,7 @@ export function CustomerDetailView({
                         <td className="px-3 py-2"><Badge colorClass={cn(v.bg, v.text)}>{p.status}</Badge></td>
                         <td className="px-3 py-2 text-zinc-400">{p.expiresAt ? formatDate(p.expiresAt) : '—'}</td>
                         <td className="px-3 py-2 text-zinc-400">{p.lotId}</td>
+                        <td className="px-3 py-2"><button type="button" onClick={() => setOpenProductId(p.id)} className="min-h-[40px] whitespace-nowrap rounded-lg border border-zinc-700 px-3 text-zinc-200 hover:bg-zinc-800">Ver detalhes</button></td>
                       </tr>
                     );
                   })}
@@ -284,7 +291,8 @@ export function CustomerDetailView({
             </div>
           )}
         </SectionCard>
-      )}
+        );
+      })()}
 
       {activeTab === 'history' && (
         <SectionCard title="Histórico completo">

@@ -302,6 +302,28 @@ export default function AdminPanel() {
           onNotify={(c) => setNotifyTarget({ fixed: true, customer: c })}
           onAddNote={addCustomerNote}
           onDeleteNotification={deleteNotification}
+          renderProduct={(p, close) => (
+            <ProductDetailView
+          product={p}
+          customers={customers}
+          onBack={close}
+          onDelete={(id) => {
+            deleteProduct(id);
+            close();
+          }}
+          onDuplicate={duplicateProduct}
+          onTransfer={transferProduct}
+          lots={lots}
+          onMove={moveProductToLot}
+          products={products}
+          onLink={linkProducts}
+          onUnlink={unlinkProduct}
+          onRenew={renewProduct}
+          onBlock={blockProduct}
+          onToast={addToast}
+          onNotifyOwner={(userId, title, message) => { void sendNotification(title, message, 'Painel', userId); }}
+        />
+          )}
         />
       );
     }
